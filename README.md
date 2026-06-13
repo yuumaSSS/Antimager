@@ -99,6 +99,9 @@ to the chosen provider).
 - **Tools**: the coach can `create_task` / `update_task` / `delete_task` through
   function calling, e.g. *"Add 'Pay electricity' to Do First, 6 points, due
   tomorrow 5pm."*
+- **Rendering**: assistant replies render as Markdown (`**bold**`, lists, code,
+  tables) in a Claude-style serif face (via `gpt_markdown` + `google_fonts`);
+  your own messages stay plain text.
 
 ## Build
 
