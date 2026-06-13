@@ -1,0 +1,323 @@
+# PRD — Antimager
+Versi: 0.3 | Terakhir diperbarui: 2026-06-13
+
+> Catatan: dokumen ini sudah disinkronkan dengan implementasi aktual.
+> Bagian §6.5, §6.6, §6.10, dan §11 mencerminkan keputusan teknis final
+> (mis. AI dipanggil langsung on-device, bukan via Firebase Genkit; database
+> memakai Drift/SQLite). Ringkasan apa yang sudah/belum dibangun ada di §12.
+
+---
+
+## 1. Problem Statement
+
+Banyak orang kesulitan memprioritaskan pekerjaan sehari-hari karena semua tugas terasa sama pentingnya.
+Akibatnya mereka reaktif, terjebak pada hal-hal mendesak tapi tidak penting, dan kehilangan motivasi
+saat progres tidak terasa nyata. Antimager hadir untuk membantu user menyusun prioritas kerja
+menggunakan Matriks Eisenhower sambil memberikan dorongan motivasi melalui sistem gamifikasi ringan.
+
+---
+
+## 2. Identitas Aplikasi
+
+| Atribut    | Nilai                                                         |
+|------------|---------------------------------------------------------------|
+| Nama       | Antimager                                                     |
+| Deskripsi  | Membantumu gamifying strategi kerja yang rapi, adaptif, dan bebas pusing |
+| Motto      | Carpe Diem                                                    |
+| Bahasa     | English, Indonesia (dapat dipilih dari Settings)              |
+| Platform   | Android (min. Android 8.0 / API 26), iOS (min. iOS 14)        |
+
+---
+
+## 3. Target User / Persona
+
+**Persona Utama — "Si Penunda Produktif"**
+- Pelajar, mahasiswa, atau profesional muda (18–35 tahun)
+- Punya banyak tugas tapi kesulitan menentukan mana yang harus dikerjakan duluan
+- Terbiasa dengan aplikasi mobile dan responsif terhadap reward / notifikasi
+- Tidak ingin ribet dengan akun dan login
+
+**Pain Point:**
+- Semua task terasa urgent → panik atau malah procrastinate
+- Tidak ada feedback loop yang terasa "rewarding" setelah menyelesaikan tugas
+- Aplikasi task manager yang ada terlalu serius dan tidak menyenangkan
+
+---
+
+## 4. Out of Scope (Tidak Akan Dibangun)
+
+- Fitur kolaborasi / berbagi task dengan orang lain
+- Sync lintas perangkat / cloud storage
+- Login / akun pengguna
+- Kalender terintegrasi (Google Calendar, dsb.)
+- Monetisasi / in-app purchase
+
+---
+
+## 5. Feature Priority
+
+### Must Have (wajib ada di v1.0)
+- Manajemen task dengan Matriks Eisenhower (4 kuadran)
+- Sistem poin gamifikasi (skala 1–10 per task, ditentukan user)
+- Penalty poin saat task melewati deadline (setengah dari nilai poin task tersebut)
+- Sistem reward kustom (bobot poin ditentukan user, skala 1–1000)
+- Notifikasi reminder real-time di OS device (sistem notifikasi Android/iOS)
+- Input API key AI dari dalam aplikasi
+- Chatbot berbasis konteks task yang ada
+- Mode gelap dan terang
+- Tutorial onboarding + tombol ulangi tutorial
+- Streak harian (berturut-turut menyelesaikan minimal 1 task per hari)
+- Statistik mingguan sederhana (task selesai, distribusi per kuadran)
+
+### Should Have (target v1.0, bisa geser ke v1.1 jika waktu tidak cukup)
+- Validasi API key sebelum disimpan
+- Animasi & sound effect ringan saat task selesai atau reward diraih
+
+### Nice to Have (v1.1 ke atas)
+- Export data ke JSON / CSV sebagai backup manual
+- Level / rank berdasarkan total poin akumulasi
+
+---
+
+## 6. Requirements Detail
+
+### 6.1 Task Management (Matriks Eisenhower)
+
+Empat kuadran standar:
+- **Q1 — Do First**: Penting & Mendesak
+- **Q2 — Schedule**: Penting & Tidak Mendesak
+- **Q3 — Delegate**: Tidak Penting & Mendesak
+- **Q4 — Eliminate**: Tidak Penting & Tidak Mendesak
+
+Setiap task memiliki:
+- Judul (wajib)
+- Deskripsi (opsional)
+- Kuadran (wajib, dipilih saat membuat task)
+- Deadline — tanggal & waktu (opsional)
+- Game-points value: skala 1–10, ditentukan user saat membuat task
+- Status: Active | Completed | Archived
+
+Alur hidup task:
+- User membuat task → masuk ke kuadran yang dipilih → bisa diedit kapan saja
+- User menandai task selesai → poin langsung ditambahkan ke total poin user
+- Task yang sudah selesai masuk ke riwayat
+- Task dapat dihapus manual oleh user
+- User dapat memindahkan task antar kuadran secara manual
+- Task yang melewati deadline ditandai visual (warna/ikon berbeda) dan dikenakan penalty poin:
+  - Penalty dijalankan sekali saat status task berubah menjadi "terlambat" (tepat setelah deadline terlewat)
+  - Poin berkurang sebesar setengah dari nilai poin task tersebut (dibulatkan ke bawah)
+  - Contoh: task bernilai 7 poin yang melewati deadline → poin user berkurang 3
+
+### 6.2 Sistem Poin Gamifikasi
+
+- Poin diperoleh hanya saat task ditandai selesai
+- Nilai poin per task ditentukan user saat membuat task (1–10)
+- Total poin bersifat akumulatif
+- Poin dapat berkurang karena: penukaran reward atau penalty deadline
+- Total poin tidak bisa negatif (minimum 0)
+
+### 6.3 Sistem Reward
+
+- User dapat membuat reward kustom dengan:
+  - Nama reward (wajib)
+  - Deskripsi (opsional)
+  - Bobot poin yang dibutuhkan (ditentukan user, skala 1–1000)
+- User menukarkan reward saat total poin ≥ bobot reward tersebut
+- Saat ditukar: poin berkurang sejumlah bobot reward, penukaran tercatat di riwayat
+- Riwayat penukaran reward dibatasi 50 entri terbaru (entri lama dihapus otomatis)
+- Tidak ada batas jumlah reward yang bisa dibuat
+
+### 6.4 Notifikasi Reminder
+
+- Notifikasi dikirim sebagai push notification real-time di sistem OS (notification tray Android/iOS)
+- Notifikasi berjalan secara lokal — tidak membutuhkan server, tetap berfungsi tanpa internet
+- Default reminder: 1 jam sebelum deadline
+- User dapat menambahkan hingga 3 waktu reminder per task (custom)
+- Notifikasi tambahan dikirim saat total poin cukup untuk menukarkan setidaknya satu reward yang belum ditukar
+- Notifikasi penalty dikirim saat task melewati deadline (memberitahu berapa poin yang dikurangi)
+
+### 6.5 Chatbot
+
+- Arsitektur: panggilan REST **langsung dari perangkat (on-device)** ke provider
+  AI — tidak ada server/backend. (Catatan: rencana awal "Firebase Genkit" tidak
+  dipakai karena Genkit berjalan di sisi server dan tak bisa jalan di dalam app
+  Flutter; pendekatan on-device sesuai prinsip lokal-first/tanpa server.)
+- Provider & model: ditentukan API key yang diinput user — Google Gemini,
+  OpenAI, dan Anthropic (Claude); model dipilih dari dropdown (termasuk varian
+  lite/mini)
+- Konteks yang diberikan ke AI: seluruh daftar task aktif user (id, judul,
+  kuadran, deadline, poin)
+- Contoh pertanyaan yang bisa dijawab:
+  - "Tugas mana yang harus saya kerjakan sekarang?"
+  - "Berikan rencana kerja saya hari ini"
+  - "Apa task paling penting minggu ini?"
+- **Aksi tugas (tool/function calling)**: chatbot dapat membuat, mengedit, dan
+  menghapus task atas perintah user (mis. "tambahkan task X ke Do First 5 poin").
+  Eksekusi memakai use case/repository yang sama dengan UI.
+- Chatbot tidak memiliki akses ke riwayat task yang sudah dihapus
+- Jika API key belum diisi: chatbot menampilkan pesan panduan untuk mengisi API key di Settings
+- Jika tidak ada koneksi internet: tampilkan pesan error yang jelas, fitur lain tetap berjalan normal
+
+### 6.6 Input API Key
+
+- Tersedia di halaman Settings → AI Coach
+- User memasukkan: provider (dropdown), model (dropdown), API key (text field,
+  karakter disembunyikan). Tidak ada input URL backend — semua on-device.
+- Validasi "Test & Save" sebelum simpan: **belum diimplementasikan** (Should
+  Have) — saat ini key langsung disimpan
+- API key disimpan di local encrypted storage (flutter_secure_storage) — dikirim
+  hanya ke provider AI yang dipilih
+- Provider yang didukung: Google Gemini, OpenAI, Anthropic (Claude)
+
+### 6.7 Tutorial Onboarding
+
+- Muncul otomatis saat pertama kali aplikasi dibuka
+- Terdiri dari beberapa langkah: pengenalan kuadran, sistem poin & penalty, reward, dan chatbot
+- Bisa dilewati (skip) kapan saja
+- Tersedia tombol "Ulangi Tutorial" di halaman Settings
+- Implementasi: rangkaian halaman intro (PageView) ber-swipe, bukan overlay
+  interaktif yang menyorot elemen UI (penyederhanaan dari rencana awal)
+
+### 6.8 Streak & Statistik
+
+- **Streak**: dihitung berdasarkan hari kalender; bertambah jika minimal 1 task diselesaikan hari itu;
+  reset ke 0 jika tidak ada task selesai dalam 1 hari penuh
+- **Statistik mingguan**:
+  - Jumlah task selesai per hari dalam 7 hari terakhir (bar chart sederhana)
+  - Distribusi task per kuadran (pie/donut chart)
+  - Total poin diperoleh minggu ini
+
+### 6.9 Riwayat & Batasan Data
+
+Untuk menjaga aplikasi tetap ringan:
+- Riwayat task selesai: dibatasi **100 entri** terbaru (entri lama dihapus otomatis)
+- Riwayat penukaran reward: dibatasi **50 entri** terbaru
+- Task yang dihapus manual tidak masuk riwayat
+
+### 6.10 Database Lokal
+
+- **SQLite via Drift** (dipilih saat implementasi)
+- Semua data tersimpan di perangkat, tidak ada sinkronisasi cloud
+- Data yang disimpan: tasks, reminders, rewards, riwayat penukaran, total poin,
+  streak, pengaturan user (termasuk provider/model AI)
+
+---
+
+## 7. Screen Flow / Navigation
+
+```
+App Launch
+  ├── (first time) → Tutorial Onboarding
+  └── Home / Dashboard
+        ├── Task Board (Eisenhower Matrix — 4 kuadran)
+        │     ├── Tap kuadran → List task di kuadran tersebut
+        │     │     ├── Tap task → Task Detail / Edit
+        │     │     └── FAB (+) → Buat Task Baru
+        │     └── Filter / Sort task
+        ├── Reward Center
+        │     ├── Total poin user (ditampilkan prominent)
+        │     ├── Daftar reward yang dibuat user
+        │     ├── Tombol tukar reward (disabled jika poin tidak cukup)
+        │     ├── Riwayat penukaran (maks. 50 entri)
+        │     └── FAB (+) → Buat Reward Baru
+        ├── Chatbot (AI Coach)
+        │     └── Chat interface (tanya jawab + tambah/edit/hapus task)
+        ├── Statistics
+        │     ├── Streak harian
+        │     ├── Task selesai per hari (7 hari terakhir)
+        │     └── Distribusi task per kuadran
+        └── Settings
+              ├── Pilihan bahasa
+              ├── Mode gelap / terang
+              ├── AI Coach (provider + model + API key)
+              ├── Ulangi Tutorial
+              └── Tentang Aplikasi
+```
+
+---
+
+## 8. UI Specification
+
+- **Mode**: Gelap dan Terang (system default + toggle manual di Settings)
+- **Tema warna**: Clean-pastel — warna lembut dengan kontras cukup, kesan profesional namun tidak kaku
+- **Referensi gaya visual**: Duolingo — gamified, card-based, warna cerah yang tidak noisy,
+  celebratory micro-interaction saat pencapaian, ikon dan ilustrasi yang friendly
+- **Depth & dimensi**:
+  - Setiap card dan tombol memiliki subtle shadow berlapis (seperti card Duolingo yang memiliki
+    "bottom border" tebal sebagai efek 3D/depth)
+  - Tombol memiliki efek "press down" saat ditekan (shadow berkurang, card sedikit turun)
+  - Kuadran Eisenhower memiliki warna aksen berbeda untuk identifikasi visual yang cepat
+- **Micro-interactions**:
+  - Animasi celebrasi saat task selesai (confetti ringan atau checkmark animation)
+  - Animasi poin bertambah (angka "fly up" dari task ke counter poin)
+  - Animasi streak (api/flame yang membesar saat streak naik, seperti Duolingo)
+- **Empty states**: Setiap halaman yang bisa kosong memiliki ilustrasi kecil dan teks panduan
+  yang encouraging (bukan hanya teks "Belum ada data")
+- **Typography**: Bersih, konsisten, readable — heading bold, body regular, spacing lega
+
+---
+
+## 9. Edge Cases & Error States
+
+| Kondisi                              | Perilaku Aplikasi                                              |
+|--------------------------------------|----------------------------------------------------------------|
+| Tidak ada task sama sekali           | Empty state dengan panduan membuat task pertama               |
+| Task melewati deadline               | Visual indicator (warna merah/ikon), penalty poin dijalankan sekali, notifikasi dikirim |
+| Total poin di bawah 0 setelah penalty | Poin dikunci di 0, tidak bisa negatif                        |
+| Poin tidak cukup untuk tukar reward  | Tombol tukar disabled + tampilkan berapa poin yang kurang     |
+| API key belum diisi / tidak valid    | Chatbot disabled, tampilkan CTA ke Settings                   |
+| Tidak ada koneksi internet           | Chatbot menampilkan error toast, semua fitur lokal tetap berjalan |
+| User hapus task aktif                | Poin tidak berubah, notifikasi terkait task dibatalkan        |
+| Riwayat mencapai batas maksimum      | Entri terlama dihapus otomatis secara silent                  |
+
+---
+
+## 10. Success Metrics (untuk evaluasi post-launch)
+
+- Retention D7: ≥ 40% user masih aktif di hari ke-7
+- Task completion rate: ≥ 60% task yang dibuat berakhir dengan status Completed
+- Chatbot engagement: ≥ 30% user yang install menggunakan chatbot setidaknya 1x
+- Crash rate: < 1% session
+
+---
+
+## 11. Tech Stack (Final)
+
+| Layer          | Teknologi                                              |
+|----------------|--------------------------------------------------------|
+| Framework      | Flutter (Dart 3)                                       |
+| State Mgmt     | Riverpod                                               |
+| Database       | SQLite via Drift                                       |
+| Notifikasi     | flutter_local_notifications + timezone                 |
+| Chatbot AI     | REST langsung on-device ke Gemini / OpenAI / Anthropic |
+| Secure Storage | flutter_secure_storage                                 |
+| Grafik         | fl_chart                                               |
+| Ikon / Splash  | flutter_launcher_icons, flutter_native_splash          |
+
+---
+
+## 12. Status Implementasi
+
+**Sudah dibangun (sesuai spec):**
+- Matriks Eisenhower 4 kuadran: buat / edit / pindah / selesai / hapus (§6.1)
+- Sistem poin + penalty deadline (sekali, floor 0) (§6.2)
+- Reward kustom + penukaran, riwayat cap 50 (§6.3)
+- Notifikasi reminder lokal + default 1 jam + hingga 3 reminder + notifikasi penalty (§6.4)
+- Chatbot AI on-device (Gemini/OpenAI/Anthropic) + **bisa tambah/edit/hapus task** (§6.5)
+- Input provider + model + API key di Settings, tersimpan terenkripsi (§6.6)
+- Onboarding (intro pages) + tombol ulangi (§6.7)
+- Streak harian + statistik mingguan (bar chart + donut kuadran) (§6.8)
+- Batasan riwayat 100 task / 50 reward (§6.9)
+- Database lokal Drift/SQLite (§6.10)
+- Mode gelap/terang; UI Duolingo-style + efek liquid glass
+
+**Belum / sebagian (lihat catatan di tiap bagian):**
+- Lokalisasi penuh EN/ID: toggle bahasa tersimpan, tetapi teks UI masih English
+- Validasi "Test & Save" API key (§6.6, Should Have) — belum
+- Micro-interaction §8 (confetti, poin "fly up", animasi flame) — belum;
+  saat ini perayaan via snackbar + warna aksen
+- Onboarding overlay interaktif (§6.7) — disederhanakan jadi halaman intro
+- Nice to Have (§5): export JSON/CSV, level/rank — belum
+
+**Platform:** Android & iOS target produk (Android min API 26); Linux desktop
+untuk dev. Web tidak didukung (SQLite native memakai dart:ffi).

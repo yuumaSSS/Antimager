@@ -1,0 +1,128 @@
+Antimager Personal-Use License (v1.0)
+
+Copyright (c) 2026 yuumaSSS (https://github.com/yuumaSSS).
+All rights reserved.
+
+Project repository ("the Repository"):
+https://github.com/yuumaSSS/Antimager
+
+This is a proprietary, source-available license. The source code is published so
+that people can use, install, and build the application for themselves — it is
+NOT open source, and it does NOT grant the freedoms of an open-source or free
+software license.
+
+--------------------------------------------------------------------------------
+PLAIN-LANGUAGE SUMMARY (informational only — the binding terms are below)
+
+You MAY:
+  • Install and use the app for personal, non-commercial purposes, free of charge.
+  • Build the app from source for your own personal use, including for platforms
+    the author does not distribute (for example, iOS).
+  • Share the app (the source or an unmodified build) with others, for free,
+    as long as you clearly credit and link back to the Repository.
+
+You MAY NOT:
+  • Use the app, or anything derived from it, for any commercial purpose.
+  • Modify the app or create derived/modified versions without the author's
+    prior written permission.
+  • Reverse engineer, decompile, or disassemble any compiled build of the app.
+  • Remove or hide the copyright, attribution, or this license.
+
+Ringkasan (Bahasa Indonesia, informatif):
+  Anda boleh memasang dan memakai aplikasi ini untuk keperluan pribadi (non-
+  komersil) secara gratis, dan boleh membangun dari source untuk diri sendiri
+  (mis. untuk iOS). Anda boleh membagikannya secara gratis asalkan mencantumkan
+  dan menautkan Repository ini. Anda DILARANG memakainya untuk tujuan komersil,
+  memodifikasi tanpa izin tertulis penulis, melakukan reverse engineering, atau
+  menghapus atribusi.
+--------------------------------------------------------------------------------
+
+DEFINITIONS
+
+  "Software" means the Antimager application, including its source code, assets,
+  and any build or binary produced from it.
+
+  "Author" means the copyright holder named above.
+
+  "You" means any individual or entity exercising rights under this license.
+
+  "Personal, non-commercial use" means use by a natural person for their own
+  private purposes that is not primarily intended for, or directed toward,
+  commercial advantage or monetary compensation.
+
+  "Derivative Work" means any modification, adaptation, translation, or other
+  work based on the Software, other than the unmodified output of compiling the
+  unmodified source code.
+
+TERMS
+
+1. GRANT OF LICENSE
+   Subject to your full compliance with this license, the Author grants you a
+   worldwide, royalty-free, non-exclusive, non-transferable, revocable license
+   to:
+   (a) install, run, and use the Software for personal, non-commercial use; and
+   (b) compile and build the Software from its unmodified source code for the
+       sole purpose of installing and running it for personal, non-commercial
+       use, including on platforms that the Author does not distribute (for
+       example, iOS). Configuration strictly necessary to build and run the
+       Software (such as supplying your own signing identity or API keys) is
+       permitted and is not, by itself, a Derivative Work.
+
+2. REDISTRIBUTION
+   You may redistribute the Software — either as unmodified source or as an
+   unmodified build — only if ALL of the following are met:
+   (a) the redistribution is free of charge and for non-commercial purposes;
+   (b) the Software is not modified (no Derivative Works — see Section 3(b));
+   (c) you retain this license, the copyright notice, and all attribution; and
+   (d) you clearly credit the Author and provide a visible link to the
+       Repository (https://github.com/yuumaSSS/Antimager) wherever you publish
+       or share the Software (for example, in the description of a repository,
+       release page, post, or download page).
+
+3. RESTRICTIONS
+   Except as expressly permitted above, you may NOT:
+   (a) use the Software, or any part or output of it, for any commercial purpose,
+       including selling it, charging for access, bundling it into a paid or
+       revenue-generating product or service, or monetizing its distribution;
+   (b) modify, adapt, translate, or create Derivative Works of the Software, or
+       distribute any such Derivative Work, without the Author's prior written
+       permission;
+   (c) reverse engineer, decompile, disassemble, or otherwise attempt to derive
+       source code from any compiled or binary form of the Software, except and
+       only to the extent that this restriction is prohibited by applicable law;
+   (d) remove, obscure, or alter any copyright, attribution, or license notice;
+   (e) sublicense, rent, lease, or sell the Software; or
+   (f) use the Author's name, or the Repository, to endorse or promote products
+       derived from the Software without prior written permission.
+
+4. RESERVATION OF RIGHTS
+   All rights not expressly granted are reserved by the Author. No rights are
+   granted by implication, estoppel, or otherwise. The Author may grant
+   additional permissions (for example, to modify or to use commercially) only
+   in a separate written agreement.
+
+5. TERMINATION
+   This license terminates automatically if you breach any of its terms. Upon
+   termination you must stop using and distributing the Software and destroy
+   copies in your possession. Sections 3 through 9 survive termination.
+
+6. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+7. LIMITATION OF LIABILITY
+   TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL THE AUTHOR BE LIABLE
+   FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE
+   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+8. THIRD-PARTY COMPONENTS
+   The Software depends on third-party packages that are licensed under their own
+   terms. This license applies to the Author's own code and assets, not to those
+   third-party components, which remain governed by their respective licenses.
+
+9. PERMISSIONS & CONTACT
+   For permission to modify, to redistribute commercially, or for any use not
+   granted above, contact the Author through the Repository
+   (https://github.com/yuumaSSS/Antimager).

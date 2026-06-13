@@ -1,0 +1,72 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+# Note: pubspec.lock is intentionally committed (this is an app, not a package).
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# --- Project-specific ---
+
+# Secrets — AI keys are entered at runtime (secure storage), never committed.
+# Android signing config / keystores for release builds.
+android/key.properties
+*.keystore
+*.jks
+.env
+.env.*
+
+# Local tool config (commit the shared .claude/skills, not local settings).
+.claude/settings.local.json
+
+# Flutter Version Management (if used).
+.fvm/
+
+# Stray build artifacts outside /build/.
+*.apk
+*.aab
+*.ipa
+
+# Generated code (Drift `*.g.dart`, etc.) IS committed so a fresh clone builds
+# without running build_runner first. To exclude it instead, uncomment:
+# *.g.dart

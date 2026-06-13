@@ -1,0 +1,92 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
+
+import 'daos/reward_dao.dart';
+import 'daos/settings_dao.dart';
+import 'daos/task_dao.dart';
+import 'daos/user_stats_dao.dart';
+import 'tables/app_settings_table.dart';
+import 'tables/reminder_table.dart';
+import 'tables/reward_table.dart';
+import 'tables/task_table.dart';
+import 'tables/user_stats_table.dart';
+
+part 'app_database.g.dart';
+
+/// The single Drift SQLite database for the whole app.
+///
+/// All persistence (tasks, rewards, history, points, streak, settings) lives
+/// on-device here — there is no cloud sync (PRD §6.10). Feature repositories
+/// talk to the database exclusively through the DAOs registered below.
+@DriftDatabase(
+  tables: [
+    Tasks,
+    Reminders,
+    Rewards,
+    RewardRedemptions,
+    UserStats,
+    AppSettingsTable,
+  ],
+  daos: [
+    TaskDao,
+    RewardDao,
+    UserStatsDao,
+    SettingsDao,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
+
+  /// Testing constructor that accepts an in-memory or custom executor.
+  AppDatabase.forTesting(super.executor);
+
+  @override
+  int get schemaVersion => 3;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+        },
+        onUpgrade: (m, from, to) async {
+          // v2: per-provider AI model selection (PRD §6.5).
+          if (from < 2) {
+            await m.addColumn(appSettingsTable, appSettingsTable.aiModel);
+          }
+          // v3: dropped the unused aiBackendUrl column (AI now calls providers
+          // directly on-device, no backend). Recreate the table from the
+          // current schema; columns still present are preserved by name.
+          if (from < 3) {
+            // ignore: experimental_member_use
+            await m.alterTable(TableMigration(appSettingsTable));
+          }
+        },
+        beforeOpen: (details) async {
+          // Enforce foreign keys (reminders cascade-delete with their task).
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+}
+
+/// Opens the on-device SQLite file lazily on a background isolate.
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dir.path, 'antimager.sqlite'));
+
+    // Work around old Android sqlite versions and temp-dir issues.
+    if (Platform.isAndroid) {
+      await applyWorkaroundToOpenSqlite3OnOldAndroidVersions();
+    }
+    final cacheBase = (await getTemporaryDirectory()).path;
+    sqlite3.tempDirectory = cacheBase;
+
+    return NativeDatabase.createInBackground(file);
+  });
+}
