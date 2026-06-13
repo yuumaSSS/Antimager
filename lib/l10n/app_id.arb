@@ -3,7 +3,7 @@
 
   "navTasks": "Tugas",
   "navRewards": "Hadiah",
-  "navCoach": "Coach",
+  "navCoach": "Asisten",
   "navStats": "Statistik",
   "navSettings": "Pengaturan",
 
@@ -87,13 +87,13 @@
   "quadrantDistribution": "Distribusi kuadran",
   "distributionEmpty": "Selesaikan tugas untuk melihat distribusimu.",
 
-  "aiCoach": "AI Coach",
+  "aiCoach": "Asisten AI",
   "newConversation": "Percakapan baru",
-  "setupCoachTitle": "Siapkan AI coach-mu",
+  "setupCoachTitle": "Siapkan asisten AI-mu",
   "setupCoachMessage": "Tambahkan provider AI dan API key di Pengaturan untuk mulai mengobrol soal tugasmu.",
   "askAnythingTitle": "Tanya apa saja",
   "askAnythingMessage": "Aku bisa merencanakan harimu dan mengatur tugas — mis. \"Tambah 'Beli susu' ke Kerjakan Dulu, 5 poin\", \"Pindahkan laporan ke Jadwalkan\", atau \"Hapus tugas gym\".",
-  "askCoachHint": "Tanya coach-mu…",
+  "askCoachHint": "Tanya asisten-mu…",
 
   "appearance": "Tampilan",
   "language": "Bahasa",
@@ -119,7 +119,7 @@
   "apiKeyNote": "Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke provider AI yang kamu pilih.",
   "removeAiConfig": "Hapus konfigurasi AI",
   "enterApiKey": "Silakan masukkan API key",
-  "aiConfiguredToast": "AI coach dikonfigurasi",
+  "aiConfiguredToast": "Asisten AI dikonfigurasi",
   "aiConfigRemoved": "Konfigurasi AI dihapus",
 
   "skip": "Lewati",
@@ -131,6 +131,6 @@
   "onboard2Body": "Selesaikan tugas untuk dapat poinnya. Lewat deadline, kamu kehilangan separuhnya — jadi tetap on track!",
   "onboard3Title": "Beri hadiah untuk dirimu",
   "onboard3Body": "Buat hadiah kustom dan tukarkan dengan poin yang kamu kumpulkan. Produktivitas harus terasa menyenangkan.",
-  "onboard4Title": "Kenalan dengan AI coach-mu",
-  "onboard4Body": "Tambahkan API key di Pengaturan dan tanyakan ke coach apa yang harus dikerjakan berikutnya, berdasarkan tugas nyatamu."
+  "onboard4Title": "Kenalan dengan asisten AI-mu",
+  "onboard4Body": "Tambahkan API key di Pengaturan dan tanyakan ke asisten apa yang harus dikerjakan berikutnya, berdasarkan tugas nyatamu."
 }
