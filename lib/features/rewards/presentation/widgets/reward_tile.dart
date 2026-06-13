@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_card.dart';
 import '../../../../shared/widgets/depth_button.dart';
 import '../../domain/entities/reward.dart';
@@ -24,6 +25,7 @@ class RewardTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final affordable = reward.isAffordableWith(totalPoints);
     final shortfall = reward.shortfallFrom(totalPoints);
 
@@ -59,7 +61,7 @@ class RewardTile extends StatelessWidget {
               ],
               const SizedBox(height: AppSpacing.md),
               DepthButton(
-                label: affordable ? 'Redeem' : 'Need $shortfall more',
+                label: affordable ? l.redeem : l.needMore(shortfall),
                 color: affordable ? AppColors.success : null,
                 onPressed: affordable ? onRedeem : null,
               ),

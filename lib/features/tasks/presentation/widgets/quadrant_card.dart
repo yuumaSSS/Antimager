@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_card.dart';
 import '../../domain/entities/quadrant.dart';
 import '../quadrant_ui.dart';
@@ -23,6 +24,7 @@ class QuadrantCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final accent = AppColors.forQuadrant(quadrant);
 
     return DepthCard(
@@ -43,10 +45,10 @@ class QuadrantCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(quadrant.label, style: theme.textTheme.titleMedium),
+          Text(quadrant.label(l), style: theme.textTheme.titleMedium),
           const SizedBox(height: 2),
           Text(
-            quadrant.subtitle,
+            quadrant.subtitle(l),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

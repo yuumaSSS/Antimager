@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../domain/entities/reward_redemption.dart';
@@ -17,17 +18,18 @@ class RedemptionHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final historyAsync = ref.watch(redemptionHistoryProvider);
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: glassAppBar(title: const Text('Redemption History')),
+      appBar: glassAppBar(title: Text(l.redemptionHistory)),
       body: AsyncValueView<List<RewardRedemption>>(
         value: historyAsync,
         data: (history) {
           if (history.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.history_rounded,
-              title: 'No redemptions yet',
-              message: 'Once you redeem a reward, it will show up here.',
+              title: l.noRedemptionsTitle,
+              message: l.noRedemptionsMessage,
             );
           }
           return ListView.separated(
