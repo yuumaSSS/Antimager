@@ -3,7 +3,7 @@
 
   "navTasks": "Tasks",
   "navRewards": "Rewards",
-  "navCoach": "Coach",
+  "navCoach": "Assistant",
   "navStats": "Stats",
   "navSettings": "Settings",
 
@@ -96,13 +96,13 @@
   "quadrantDistribution": "Quadrant distribution",
   "distributionEmpty": "Complete tasks to see your distribution.",
 
-  "aiCoach": "AI Coach",
+  "aiCoach": "AI Assistant",
   "newConversation": "New conversation",
-  "setupCoachTitle": "Set up your AI coach",
+  "setupCoachTitle": "Set up your AI assistant",
   "setupCoachMessage": "Add an AI provider and API key in Settings to start chatting about your tasks.",
   "askAnythingTitle": "Ask me anything",
   "askAnythingMessage": "I can plan your day and manage tasks — e.g. \"Add 'Buy milk' to Do First, 5 points\", \"Move the report to Schedule\", or \"Delete the gym task\".",
-  "askCoachHint": "Ask your coach…",
+  "askCoachHint": "Ask your assistant…",
 
   "appearance": "Appearance",
   "language": "Language",
@@ -129,7 +129,7 @@
   "apiKeyNote": "Your key is stored encrypted on this device and sent only to the AI provider you choose.",
   "removeAiConfig": "Remove AI configuration",
   "enterApiKey": "Please enter an API key",
-  "aiConfiguredToast": "AI coach configured",
+  "aiConfiguredToast": "AI assistant configured",
   "aiConfigRemoved": "AI configuration removed",
 
   "skip": "Skip",
@@ -141,6 +141,6 @@
   "onboard2Body": "Finish a task to earn its points. Miss a deadline and you lose half of them — so stay on track!",
   "onboard3Title": "Reward yourself",
   "onboard3Body": "Create custom rewards and redeem them with the points you earn. Productivity should feel good.",
-  "onboard4Title": "Meet your AI coach",
-  "onboard4Body": "Add an API key in Settings and ask the coach what to work on next, based on your real tasks."
+  "onboard4Title": "Meet your AI assistant",
+  "onboard4Body": "Add an API key in Settings and ask the assistant what to work on next, based on your real tasks."
 }
