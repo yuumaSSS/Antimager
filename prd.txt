@@ -158,6 +158,10 @@ Alur hidup task:
 - Chatbot tidak memiliki akses ke riwayat task yang sudah dihapus
 - Jika API key belum diisi: chatbot menampilkan pesan panduan untuk mengisi API key di Settings
 - Jika tidak ada koneksi internet: tampilkan pesan error yang jelas, fitur lain tetap berjalan normal
+- **Tampilan balasan**: balasan asisten dirender sebagai Markdown (mis. `**tebal**`,
+  miring, daftar, heading, blok kode, tabel ditampilkan terformat), pesan user tetap
+  teks polos. Gaya huruf meniru Claude — serif untuk teks asisten, sans-serif untuk
+  teks user — agar nyaman dibaca
 
 ### 6.6 Input API Key
 
