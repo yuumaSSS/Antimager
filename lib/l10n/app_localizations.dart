@@ -1,0 +1,854 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+    Locale('id'),
+    Locale('ja'),
+    Locale('zh'),
+  ];
+
+  /// No description provided for @navTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get navTasks;
+
+  /// No description provided for @navRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get navRewards;
+
+  /// No description provided for @navCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach'**
+  String get navCoach;
+
+  /// No description provided for @navStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get navStats;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @somethingWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
+  String get somethingWrong;
+
+  /// No description provided for @quadrantDoFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Do First'**
+  String get quadrantDoFirst;
+
+  /// No description provided for @quadrantSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get quadrantSchedule;
+
+  /// No description provided for @quadrantDelegate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delegate'**
+  String get quadrantDelegate;
+
+  /// No description provided for @quadrantEliminate.
+  ///
+  /// In en, this message translates to:
+  /// **'Eliminate'**
+  String get quadrantEliminate;
+
+  /// No description provided for @quadrantDoFirstSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Important & Urgent'**
+  String get quadrantDoFirstSub;
+
+  /// No description provided for @quadrantScheduleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Important · Not Urgent'**
+  String get quadrantScheduleSub;
+
+  /// No description provided for @quadrantDelegateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Important · Urgent'**
+  String get quadrantDelegateSub;
+
+  /// No description provided for @quadrantEliminateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Important · Not Urgent'**
+  String get quadrantEliminateSub;
+
+  /// No description provided for @myTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My Tasks'**
+  String get myTasks;
+
+  /// No description provided for @newTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New Task'**
+  String get newTask;
+
+  /// No description provided for @nothingHereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get nothingHereTitle;
+
+  /// No description provided for @nothingHereMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first \"{quadrant}\" task and start earning points.'**
+  String nothingHereMessage(String quadrant);
+
+  /// No description provided for @pointsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 +{points} points! Great job.'**
+  String pointsEarned(int points);
+
+  /// No description provided for @editTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Task'**
+  String get editTask;
+
+  /// No description provided for @titleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get titleLabel;
+
+  /// No description provided for @titleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to get done?'**
+  String get titleHint;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptional;
+
+  /// No description provided for @quadrantLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quadrant'**
+  String get quadrantLabel;
+
+  /// No description provided for @pointsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get pointsLabel;
+
+  /// No description provided for @titleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title is required'**
+  String get titleRequired;
+
+  /// No description provided for @addDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Add deadline (optional)'**
+  String get addDeadline;
+
+  /// No description provided for @clearDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear deadline'**
+  String get clearDeadline;
+
+  /// No description provided for @createTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Task'**
+  String get createTask;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @couldNotSaveTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save task'**
+  String get couldNotSaveTask;
+
+  /// No description provided for @task.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get task;
+
+  /// No description provided for @completeWithPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete  ·  +{points}'**
+  String completeWithPoints(int points);
+
+  /// No description provided for @moveToQuadrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to quadrant'**
+  String get moveToQuadrant;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @noDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'No deadline'**
+  String get noDeadline;
+
+  /// No description provided for @overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdue;
+
+  /// No description provided for @deleteTaskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task?'**
+  String get deleteTaskTitle;
+
+  /// No description provided for @deleteTaskMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. No points will change.'**
+  String get deleteTaskMessage;
+
+  /// No description provided for @taskNoLongerExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This task no longer exists.'**
+  String get taskNoLongerExists;
+
+  /// No description provided for @pointsBang.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 +{points} points!'**
+  String pointsBang(int points);
+
+  /// No description provided for @rewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get rewards;
+
+  /// No description provided for @newReward.
+  ///
+  /// In en, this message translates to:
+  /// **'New Reward'**
+  String get newReward;
+
+  /// No description provided for @redemptionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Redemption History'**
+  String get redemptionHistory;
+
+  /// No description provided for @yourBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance'**
+  String get yourBalance;
+
+  /// No description provided for @pointsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String pointsValue(int points);
+
+  /// No description provided for @noRewardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No rewards yet'**
+  String get noRewardsTitle;
+
+  /// No description provided for @noRewardsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Create rewards to treat yourself when you earn enough points.'**
+  String get noRewardsMessage;
+
+  /// No description provided for @redeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get redeem;
+
+  /// No description provided for @needMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Need {points} more'**
+  String needMore(int points);
+
+  /// No description provided for @rewardRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy! \"{name}\" redeemed.'**
+  String rewardRedeemed(String name);
+
+  /// No description provided for @deleteRewardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reward?'**
+  String get deleteRewardTitle;
+
+  /// No description provided for @deleteRewardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes \"{name}\".'**
+  String deleteRewardMessage(String name);
+
+  /// No description provided for @editReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Reward'**
+  String get editReward;
+
+  /// No description provided for @rewardName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward name'**
+  String get rewardName;
+
+  /// No description provided for @rewardNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Movie night'**
+  String get rewardNameHint;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get nameRequired;
+
+  /// No description provided for @cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get cost;
+
+  /// No description provided for @costValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{cost} pts'**
+  String costValue(int cost);
+
+  /// No description provided for @createReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Reward'**
+  String get createReward;
+
+  /// No description provided for @couldNotSaveReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save reward'**
+  String get couldNotSaveReward;
+
+  /// No description provided for @noRedemptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No redemptions yet'**
+  String get noRedemptionsTitle;
+
+  /// No description provided for @noRedemptionsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you redeem a reward, it will show up here.'**
+  String get noRedemptionsMessage;
+
+  /// No description provided for @statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statistics;
+
+  /// No description provided for @dayStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Day streak'**
+  String get dayStreak;
+
+  /// No description provided for @bestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best streak'**
+  String get bestStreak;
+
+  /// No description provided for @doneThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Done this week'**
+  String get doneThisWeek;
+
+  /// No description provided for @pointsThisWeekLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Points this week'**
+  String get pointsThisWeekLabel;
+
+  /// No description provided for @completedLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed in last 7 days'**
+  String get completedLast7Days;
+
+  /// No description provided for @quadrantDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Quadrant distribution'**
+  String get quadrantDistribution;
+
+  /// No description provided for @distributionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete tasks to see your distribution.'**
+  String get distributionEmpty;
+
+  /// No description provided for @aiCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Coach'**
+  String get aiCoach;
+
+  /// No description provided for @newConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get newConversation;
+
+  /// No description provided for @setupCoachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your AI coach'**
+  String get setupCoachTitle;
+
+  /// No description provided for @setupCoachMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an AI provider and API key in Settings to start chatting about your tasks.'**
+  String get setupCoachMessage;
+
+  /// No description provided for @askAnythingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me anything'**
+  String get askAnythingTitle;
+
+  /// No description provided for @askAnythingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'I can plan your day and manage tasks — e.g. \"Add \'Buy milk\' to Do First, 5 points\", \"Move the report to Schedule\", or \"Delete the gym task\".'**
+  String get askAnythingMessage;
+
+  /// No description provided for @askCoachHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your coach…'**
+  String get askCoachHint;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @apiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API Key'**
+  String get apiKey;
+
+  /// No description provided for @aiConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} configured'**
+  String aiConfigured(String provider);
+
+  /// No description provided for @notConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get notConfigured;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @replayTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay tutorial'**
+  String get replayTutorial;
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Antimager · Carpe Diem'**
+  String get aboutTagline;
+
+  /// No description provided for @langEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get langEnglish;
+
+  /// No description provided for @langIndonesian.
+  ///
+  /// In en, this message translates to:
+  /// **'Bahasa Indonesia'**
+  String get langIndonesian;
+
+  /// No description provided for @langMandarin.
+  ///
+  /// In en, this message translates to:
+  /// **'中文'**
+  String get langMandarin;
+
+  /// No description provided for @langJapanese.
+  ///
+  /// In en, this message translates to:
+  /// **'日本語'**
+  String get langJapanese;
+
+  /// No description provided for @langArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get langArabic;
+
+  /// No description provided for @provider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get provider;
+
+  /// No description provided for @model.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get model;
+
+  /// No description provided for @apiKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your secret key'**
+  String get apiKeyHint;
+
+  /// No description provided for @apiKeyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your key is stored encrypted on this device and sent only to the AI provider you choose.'**
+  String get apiKeyNote;
+
+  /// No description provided for @removeAiConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove AI configuration'**
+  String get removeAiConfig;
+
+  /// No description provided for @enterApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an API key'**
+  String get enterApiKey;
+
+  /// No description provided for @aiConfiguredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'AI coach configured'**
+  String get aiConfiguredToast;
+
+  /// No description provided for @aiConfigRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'AI configuration removed'**
+  String get aiConfigRemoved;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @letsGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go!'**
+  String get letsGo;
+
+  /// No description provided for @onboard1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Prioritise with the Eisenhower Matrix'**
+  String get onboard1Title;
+
+  /// No description provided for @onboard1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort tasks into four quadrants — Do First, Schedule, Delegate, Eliminate — so you always know what matters most.'**
+  String get onboard1Body;
+
+  /// No description provided for @onboard2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn points, avoid penalties'**
+  String get onboard2Title;
+
+  /// No description provided for @onboard2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a task to earn its points. Miss a deadline and you lose half of them — so stay on track!'**
+  String get onboard2Body;
+
+  /// No description provided for @onboard3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward yourself'**
+  String get onboard3Title;
+
+  /// No description provided for @onboard3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom rewards and redeem them with the points you earn. Productivity should feel good.'**
+  String get onboard3Body;
+
+  /// No description provided for @onboard4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet your AI coach'**
+  String get onboard4Title;
+
+  /// No description provided for @onboard4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an API key in Settings and ask the coach what to work on next, based on your real tasks.'**
+  String get onboard4Body;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'id', 'ja', 'zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'id':
+      return AppLocalizationsId();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -3,6 +3,7 @@ import '../../../../shared/widgets/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../providers/chat_controller.dart';
 import '../providers/chatbot_providers.dart';
@@ -49,15 +50,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final available = ref.watch(chatbotAvailableProvider);
     final state = ref.watch(chatControllerProvider);
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: glassAppBar(
-        title: const Text('AI Coach'),
+        title: Text(l.aiCoach),
         actions: [
           if (state.messages.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.refresh_rounded),
-              tooltip: 'New conversation',
+              tooltip: l.newConversation,
               onPressed: () =>
                   ref.read(chatControllerProvider.notifier).reset(),
             ),
@@ -68,24 +70,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           orElse: () => const Center(child: CircularProgressIndicator()),
           data: (isAvailable) {
             if (!isAvailable) {
-              return const EmptyState(
+              return EmptyState(
                 icon: Icons.key_rounded,
-                title: 'Set up your AI coach',
-                message:
-                    'Add an AI provider and API key in Settings to start chatting about your tasks.',
+                title: l.setupCoachTitle,
+                message: l.setupCoachMessage,
               );
             }
             return Column(
               children: [
                 Expanded(
                   child: state.messages.isEmpty
-                      ? const EmptyState(
+                      ? EmptyState(
                           icon: Icons.auto_awesome_rounded,
-                          title: 'Ask me anything',
-                          message:
-                              'I can plan your day and manage tasks — e.g. '
-                              '"Add \'Buy milk\' to Do First, 5 points", '
-                              '"Move the report to Schedule", or "Delete the gym task".',
+                          title: l.askAnythingTitle,
+                          message: l.askAnythingMessage,
                         )
                       : ListView.builder(
                           controller: _scroll,
@@ -143,7 +141,9 @@ class _InputBar extends StatelessWidget {
               maxLines: 4,
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => sending ? null : onSend(),
-              decoration: const InputDecoration(hintText: 'Ask your coach…'),
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context).askCoachHint,
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),

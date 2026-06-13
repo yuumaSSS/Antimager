@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show ThemeMode;
+import 'package:flutter/material.dart' show Locale, ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
@@ -28,6 +28,12 @@ final themeModeProvider = Provider<ThemeMode>((ref) {
     AppThemeMode.dark => ThemeMode.dark,
     _ => ThemeMode.system,
   };
+});
+
+/// Current UI locale derived from the selected language (null → system).
+final localeProvider = Provider<Locale?>((ref) {
+  final lang = ref.watch(settingsProvider).valueOrNull?.language;
+  return lang == null ? null : Locale(lang.code);
 });
 
 /// Whether onboarding still needs to be shown (PRD §6.7).

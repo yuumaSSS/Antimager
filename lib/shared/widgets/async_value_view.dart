@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_spacing.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Renders an [AsyncValue] with consistent loading and error states so screens
 /// don't repeat the boilerplate.
@@ -31,7 +32,7 @@ class AsyncValueView<T> extends StatelessWidget {
               const Icon(Icons.error_outline, size: 48),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Something went wrong.\n$error',
+                '${AppLocalizations.of(context).somethingWrong}\n$error',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
@@ -39,7 +40,7 @@ class AsyncValueView<T> extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton.tonal(
                   onPressed: onRetry,
-                  child: const Text('Retry'),
+                  child: Text(AppLocalizations.of(context).retry),
                 ),
               ],
             ],

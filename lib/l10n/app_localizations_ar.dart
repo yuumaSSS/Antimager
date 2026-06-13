@@ -1,0 +1,391 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get navTasks => 'المهام';
+
+  @override
+  String get navRewards => 'المكافآت';
+
+  @override
+  String get navCoach => 'المدرّب';
+
+  @override
+  String get navStats => 'الإحصائيات';
+
+  @override
+  String get navSettings => 'الإعدادات';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get somethingWrong => 'حدث خطأ ما.';
+
+  @override
+  String get quadrantDoFirst => 'افعلها أولاً';
+
+  @override
+  String get quadrantSchedule => 'جدولة';
+
+  @override
+  String get quadrantDelegate => 'تفويض';
+
+  @override
+  String get quadrantEliminate => 'إلغاء';
+
+  @override
+  String get quadrantDoFirstSub => 'مهم وعاجل';
+
+  @override
+  String get quadrantScheduleSub => 'مهم · غير عاجل';
+
+  @override
+  String get quadrantDelegateSub => 'غير مهم · عاجل';
+
+  @override
+  String get quadrantEliminateSub => 'غير مهم · غير عاجل';
+
+  @override
+  String get myTasks => 'مهامي';
+
+  @override
+  String get newTask => 'مهمة جديدة';
+
+  @override
+  String get nothingHereTitle => 'لا شيء هنا بعد';
+
+  @override
+  String nothingHereMessage(String quadrant) {
+    return 'أضِف أول مهمة «$quadrant» وابدأ بكسب النقاط.';
+  }
+
+  @override
+  String pointsEarned(int points) {
+    return '🎉 +$points نقطة! أحسنت.';
+  }
+
+  @override
+  String get editTask => 'تعديل المهمة';
+
+  @override
+  String get titleLabel => 'العنوان';
+
+  @override
+  String get titleHint => 'ما الذي يجب إنجازه؟';
+
+  @override
+  String get descriptionOptional => 'الوصف (اختياري)';
+
+  @override
+  String get quadrantLabel => 'الرُّبع';
+
+  @override
+  String get pointsLabel => 'النقاط';
+
+  @override
+  String get titleRequired => 'العنوان مطلوب';
+
+  @override
+  String get addDeadline => 'إضافة موعد نهائي (اختياري)';
+
+  @override
+  String get clearDeadline => 'مسح الموعد النهائي';
+
+  @override
+  String get createTask => 'إنشاء مهمة';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get couldNotSaveTask => 'تعذّر حفظ المهمة';
+
+  @override
+  String get task => 'مهمة';
+
+  @override
+  String completeWithPoints(int points) {
+    return 'إكمال  ·  +$points';
+  }
+
+  @override
+  String get moveToQuadrant => 'نقل إلى رُبع';
+
+  @override
+  String get completed => 'مكتملة';
+
+  @override
+  String get noDeadline => 'بدون موعد نهائي';
+
+  @override
+  String get overdue => 'متأخرة';
+
+  @override
+  String get deleteTaskTitle => 'حذف المهمة؟';
+
+  @override
+  String get deleteTaskMessage => 'لا يمكن التراجع عن هذا. لن تتغيّر النقاط.';
+
+  @override
+  String get taskNoLongerExists => 'لم تعد هذه المهمة موجودة.';
+
+  @override
+  String pointsBang(int points) {
+    return '🎉 +$points نقطة!';
+  }
+
+  @override
+  String get rewards => 'المكافآت';
+
+  @override
+  String get newReward => 'مكافأة جديدة';
+
+  @override
+  String get redemptionHistory => 'سجل الاستبدال';
+
+  @override
+  String get yourBalance => 'رصيدك';
+
+  @override
+  String pointsValue(int points) {
+    return '$points نقطة';
+  }
+
+  @override
+  String get noRewardsTitle => 'لا مكافآت بعد';
+
+  @override
+  String get noRewardsMessage => 'أنشئ مكافآت لتدلّل نفسك عند جمع نقاط كافية.';
+
+  @override
+  String get redeem => 'استبدال';
+
+  @override
+  String needMore(int points) {
+    return 'تحتاج $points أكثر';
+  }
+
+  @override
+  String rewardRedeemed(String name) {
+    return 'استمتع! تم استبدال «$name».';
+  }
+
+  @override
+  String get deleteRewardTitle => 'حذف المكافأة؟';
+
+  @override
+  String deleteRewardMessage(String name) {
+    return 'سيؤدي هذا إلى حذف «$name».';
+  }
+
+  @override
+  String get editReward => 'تعديل المكافأة';
+
+  @override
+  String get rewardName => 'اسم المكافأة';
+
+  @override
+  String get rewardNameHint => 'مثال: ليلة أفلام';
+
+  @override
+  String get nameRequired => 'الاسم مطلوب';
+
+  @override
+  String get cost => 'التكلفة';
+
+  @override
+  String costValue(int cost) {
+    return '$cost نقطة';
+  }
+
+  @override
+  String get createReward => 'إنشاء مكافأة';
+
+  @override
+  String get couldNotSaveReward => 'تعذّر حفظ المكافأة';
+
+  @override
+  String get noRedemptionsTitle => 'لا عمليات استبدال بعد';
+
+  @override
+  String get noRedemptionsMessage => 'بعد استبدال مكافأة ستظهر هنا.';
+
+  @override
+  String get statistics => 'الإحصائيات';
+
+  @override
+  String get dayStreak => 'أيام متتالية';
+
+  @override
+  String get bestStreak => 'أفضل تتابع';
+
+  @override
+  String get doneThisWeek => 'المُنجز هذا الأسبوع';
+
+  @override
+  String get pointsThisWeekLabel => 'نقاط هذا الأسبوع';
+
+  @override
+  String get completedLast7Days => 'المُكتمل في آخر 7 أيام';
+
+  @override
+  String get quadrantDistribution => 'توزيع الأرباع';
+
+  @override
+  String get distributionEmpty => 'أكمل المهام لرؤية التوزيع.';
+
+  @override
+  String get aiCoach => 'مدرّب الذكاء الاصطناعي';
+
+  @override
+  String get newConversation => 'محادثة جديدة';
+
+  @override
+  String get setupCoachTitle => 'قم بإعداد مدرّبك الذكي';
+
+  @override
+  String get setupCoachMessage =>
+      'أضِف مزوّد ذكاء اصطناعي ومفتاح API في الإعدادات لبدء المحادثة حول مهامك.';
+
+  @override
+  String get askAnythingTitle => 'اسألني أي شيء';
+
+  @override
+  String get askAnythingMessage =>
+      'يمكنني تخطيط يومك وإدارة المهام — مثل: «أضِف ‹شراء الحليب› إلى افعلها أولاً، 5 نقاط»، «انقل التقرير إلى الجدولة»، أو «احذف مهمة النادي».';
+
+  @override
+  String get askCoachHint => 'اسأل مدرّبك…';
+
+  @override
+  String get appearance => 'المظهر';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get themeSystem => 'حسب النظام';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get apiKey => 'مفتاح API';
+
+  @override
+  String aiConfigured(String provider) {
+    return 'تم إعداد $provider';
+  }
+
+  @override
+  String get notConfigured => 'غير مُعدّ';
+
+  @override
+  String get help => 'المساعدة';
+
+  @override
+  String get replayTutorial => 'إعادة الشرح';
+
+  @override
+  String get aboutTagline => 'Antimager · Carpe Diem';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get langIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get langMandarin => '中文';
+
+  @override
+  String get langJapanese => '日本語';
+
+  @override
+  String get langArabic => 'العربية';
+
+  @override
+  String get provider => 'المزوّد';
+
+  @override
+  String get model => 'النموذج';
+
+  @override
+  String get apiKeyHint => 'الصق مفتاحك السري';
+
+  @override
+  String get apiKeyNote =>
+      'يُخزَّن مفتاحك مشفّرًا على هذا الجهاز ويُرسَل فقط إلى مزوّد الذكاء الاصطناعي الذي تختاره.';
+
+  @override
+  String get removeAiConfig => 'إزالة إعداد الذكاء الاصطناعي';
+
+  @override
+  String get enterApiKey => 'الرجاء إدخال مفتاح API';
+
+  @override
+  String get aiConfiguredToast => 'تم إعداد المدرّب الذكي';
+
+  @override
+  String get aiConfigRemoved => 'تمت إزالة إعداد الذكاء الاصطناعي';
+
+  @override
+  String get skip => 'تخطّي';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get letsGo => 'لنبدأ!';
+
+  @override
+  String get onboard1Title => 'رتّب الأولويات بمصفوفة آيزنهاور';
+
+  @override
+  String get onboard1Body =>
+      'صنّف المهام إلى أربعة أرباع — افعلها أولاً، جدولة، تفويض، إلغاء — لتعرف دائمًا الأهم.';
+
+  @override
+  String get onboard2Title => 'اكسب النقاط وتجنّب الخصم';
+
+  @override
+  String get onboard2Body =>
+      'أكمل المهمة لتكسب نقاطها. إذا فاتك الموعد النهائي تخسر نصفها — فالتزم بالخطة!';
+
+  @override
+  String get onboard3Title => 'كافئ نفسك';
+
+  @override
+  String get onboard3Body =>
+      'أنشئ مكافآت مخصّصة واستبدلها بالنقاط التي تجمعها. الإنتاجية يجب أن تكون ممتعة.';
+
+  @override
+  String get onboard4Title => 'تعرّف على مدرّبك الذكي';
+
+  @override
+  String get onboard4Body =>
+      'أضِف مفتاح API في الإعدادات واسأل المدرّب عمّا تفعله تاليًا بناءً على مهامك الحقيقية.';
+}
