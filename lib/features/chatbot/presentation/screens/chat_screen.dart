@@ -9,7 +9,7 @@ import '../providers/chat_controller.dart';
 import '../providers/chatbot_providers.dart';
 import '../widgets/chat_bubble.dart';
 
-/// The AI coach chat screen (PRD §6.5). Shows a setup prompt when no API key
+/// The AI assistant chat screen (PRD §6.5). Shows a setup prompt when no API key
 /// is configured, otherwise the conversation.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});

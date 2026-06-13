@@ -18,7 +18,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.anti_mager"
+        applicationId = "com.example.antimager"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // PRD §2: minimum Android 8.0 (API 26).
@@ -33,6 +33,27 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    applicationVariants.all {
+        val variant = this
+        variant.outputs.all {
+            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            val buildType = variant.buildType.name
+            
+            // Mengubah nama file hanya jika melakukan build MODE RELEASE
+            if (buildType == "release") {
+                val versionName = variant.versionName
+                val abi = output.getFilter(com.android.build.OutputFile.ABI)
+                
+                // Format Nama File: Antimager-v1.0.0.apk atau Antimager-v1.0.0-arm64-v8a.apk
+                if (abi != null) {
+                    output.outputFileName = "Antimager-v${versionName}-${abi}.apk"
+                } else {
+                    output.outputFileName = "Antimager-v${versionName}.apk"
+                }
+            }
         }
     }
 }

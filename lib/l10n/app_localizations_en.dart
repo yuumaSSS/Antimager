@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navRewards => 'Rewards';
 
   @override
-  String get navCoach => 'Coach';
+  String get navCoach => 'Assistant';
 
   @override
   String get navStats => 'Stats';
@@ -258,13 +258,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get distributionEmpty => 'Complete tasks to see your distribution.';
 
   @override
-  String get aiCoach => 'AI Coach';
+  String get aiCoach => 'AI Assistant';
 
   @override
   String get newConversation => 'New conversation';
 
   @override
-  String get setupCoachTitle => 'Set up your AI coach';
+  String get setupCoachTitle => 'Set up your AI assistant';
 
   @override
   String get setupCoachMessage =>
@@ -278,7 +278,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'I can plan your day and manage tasks — e.g. \"Add \'Buy milk\' to Do First, 5 points\", \"Move the report to Schedule\", or \"Delete the gym task\".';
 
   @override
-  String get askCoachHint => 'Ask your coach…';
+  String get askCoachHint => 'Ask your assistant…';
 
   @override
   String get appearance => 'Appearance';
@@ -350,7 +350,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterApiKey => 'Please enter an API key';
 
   @override
-  String get aiConfiguredToast => 'AI coach configured';
+  String get aiConfiguredToast => 'AI assistant configured';
 
   @override
   String get aiConfigRemoved => 'AI configuration removed';
@@ -386,9 +386,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create custom rewards and redeem them with the points you earn. Productivity should feel good.';
 
   @override
-  String get onboard4Title => 'Meet your AI coach';
+  String get onboard4Title => 'Meet your AI assistant';
 
   @override
   String get onboard4Body =>
-      'Add an API key in Settings and ask the coach what to work on next, based on your real tasks.';
+      'Add an API key in Settings and ask the assistant what to work on next, based on your real tasks.';
 }

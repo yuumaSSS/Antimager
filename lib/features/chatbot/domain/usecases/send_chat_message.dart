@@ -61,7 +61,7 @@ class SendChatMessage {
 
     // Gather active tasks for context (never includes deleted/archived tasks).
     final activeTasks = await _tasks.watchByStatus(TaskStatus.active).first;
-    final context = _ctxBuilder.build(activeTasks);
+    final context = _ctxBuilder.build(activeTasks, now: DateTime.now());
 
     try {
       final reply = await service.sendMessage(

@@ -15,7 +15,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navRewards => 'ごほうび';
 
   @override
-  String get navCoach => 'コーチ';
+  String get navCoach => 'アシスタント';
 
   @override
   String get navStats => '統計';
@@ -255,13 +255,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get distributionEmpty => 'タスクを完了すると分布が表示されます。';
 
   @override
-  String get aiCoach => 'AI コーチ';
+  String get aiCoach => 'AI アシスタント';
 
   @override
   String get newConversation => '新しい会話';
 
   @override
-  String get setupCoachTitle => 'AI コーチを設定';
+  String get setupCoachTitle => 'AI アシスタントを設定';
 
   @override
   String get setupCoachMessage => '設定でAIプロバイダーとAPIキーを追加すると、タスクについて話せます。';
@@ -274,7 +274,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '一日の計画やタスク管理ができます — 例：「『牛乳を買う』をすぐやるに5ポイントで追加」「レポートを予定するへ移動」「ジムのタスクを削除」。';
 
   @override
-  String get askCoachHint => 'コーチに質問…';
+  String get askCoachHint => 'アシスタントに質問…';
 
   @override
   String get appearance => '外観';
@@ -345,7 +345,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enterApiKey => 'API キーを入力してください';
 
   @override
-  String get aiConfiguredToast => 'AI コーチを設定しました';
+  String get aiConfiguredToast => 'AI アシスタントを設定しました';
 
   @override
   String get aiConfigRemoved => 'AI 設定を削除しました';
@@ -379,8 +379,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboard3Body => '好きなごほうびを作り、貯めたポイントで交換しましょう。生産性は楽しくあるべきです。';
 
   @override
-  String get onboard4Title => 'AI コーチに会おう';
+  String get onboard4Title => 'AI アシスタントに会おう';
 
   @override
-  String get onboard4Body => '設定でAPIキーを追加し、実際のタスクに基づいて次に何をすべきかコーチに聞きましょう。';
+  String get onboard4Body => '設定でAPIキーを追加し、実際のタスクに基づいて次に何をすべきかアシスタントに聞きましょう。';
 }
