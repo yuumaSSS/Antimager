@@ -145,8 +145,9 @@ Alur hidup task:
 - Provider & model: ditentukan API key yang diinput user — Google Gemini,
   OpenAI, dan Anthropic (Claude); model dipilih dari dropdown (termasuk varian
   lite/mini)
-- Konteks yang diberikan ke AI: seluruh daftar task aktif user (id, judul,
-  kuadran, deadline, poin)
+- Konteks yang diberikan ke AI: tanggal & waktu lokal saat ini (real-time, agar
+  model bisa menalar "hari ini/besok/minggu ini") + seluruh daftar task aktif
+  user (id, judul, kuadran, deadline, poin)
 - Contoh pertanyaan yang bisa dijawab:
   - "Tugas mana yang harus saya kerjakan sekarang?"
   - "Berikan rencana kerja saya hari ini"
@@ -160,7 +161,7 @@ Alur hidup task:
 
 ### 6.6 Input API Key
 
-- Tersedia di halaman Settings → AI Coach
+- Tersedia di halaman Settings → AI Assistant
 - User memasukkan: provider (dropdown), model (dropdown), API key (text field,
   karakter disembunyikan). Tidak ada input URL backend — semua on-device.
 - Validasi "Test & Save" sebelum simpan: **belum diimplementasikan** (Should
@@ -220,7 +221,7 @@ App Launch
         │     ├── Tombol tukar reward (disabled jika poin tidak cukup)
         │     ├── Riwayat penukaran (maks. 50 entri)
         │     └── FAB (+) → Buat Reward Baru
-        ├── Chatbot (AI Coach)
+        ├── Chatbot (AI Assistant)
         │     └── Chat interface (tanya jawab + tambah/edit/hapus task)
         ├── Statistics
         │     ├── Streak harian
@@ -229,7 +230,7 @@ App Launch
         └── Settings
               ├── Pilihan bahasa
               ├── Mode gelap / terang
-              ├── AI Coach (provider + model + API key)
+              ├── AI Assistant (provider + model + API key)
               ├── Ulangi Tutorial
               └── Tentang Aplikasi
 ```
