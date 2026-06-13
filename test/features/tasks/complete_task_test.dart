@@ -1,15 +1,15 @@
-import 'package:anti_mager/core/database/app_database.dart';
-import 'package:anti_mager/features/gamification/data/repositories/gamification_repository_impl.dart';
-import 'package:anti_mager/features/gamification/domain/services/streak_calculator.dart';
-import 'package:anti_mager/features/notifications/domain/notification_scheduler.dart';
-import 'package:anti_mager/features/tasks/data/repositories/task_repository_impl.dart';
-import 'package:anti_mager/features/tasks/domain/entities/quadrant.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task_draft.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task_reminder.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task_status.dart';
-import 'package:anti_mager/features/tasks/domain/usecases/complete_task.dart';
-import 'package:anti_mager/features/tasks/domain/usecases/process_overdue_tasks.dart';
+import 'package:antimager/core/database/app_database.dart';
+import 'package:antimager/features/gamification/data/repositories/gamification_repository_impl.dart';
+import 'package:antimager/features/gamification/domain/services/streak_calculator.dart';
+import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
+import 'package:antimager/features/tasks/data/repositories/task_repository_impl.dart';
+import 'package:antimager/features/tasks/domain/entities/quadrant.dart';
+import 'package:antimager/features/tasks/domain/entities/task.dart';
+import 'package:antimager/features/tasks/domain/entities/task_draft.dart';
+import 'package:antimager/features/tasks/domain/entities/task_reminder.dart';
+import 'package:antimager/features/tasks/domain/entities/task_status.dart';
+import 'package:antimager/features/tasks/domain/usecases/complete_task.dart';
+import 'package:antimager/features/tasks/domain/usecases/process_overdue_tasks.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
