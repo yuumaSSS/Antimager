@@ -1,0 +1,123 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+**Antimager** is a Flutter mobile app that helps users prioritize tasks using the Eisenhower Matrix (4 quadrants) with a gamification system (points, rewards, streaks). Target platforms: Android (min API 26) and iOS (min iOS 14). Full product spec is in `prd.txt`.
+
+## Commands
+
+```bash
+# Install dependencies
+flutter pub get
+
+# Run (development)
+flutter run -d linux       # native window on desktop
+flutter run -d chrome      # browser
+flutter run -d android     # connected device/emulator
+
+# Run headless (CI / agent)
+flutter run -d web-server --web-port 8080   # then screenshot via Chromium headless
+# OR: xvfb-run -a -s "-screen 0 390x844x24" flutter run -d linux
+
+# Tests
+flutter test
+flutter test test/features/gamification/streak_calculator_test.dart   # single test file
+
+# Lint & static analysis
+flutter analyze
+
+# Code generation (Drift). Re-run after editing any table/DAO under lib/core/database/.
+dart run build_runner build       # one-shot
+dart run build_runner watch       # continuous
+
+# Regenerate native splash (after changing logo or colors in pubspec.yaml)
+dart run flutter_native_splash:create
+```
+
+Flutter is installed at `/home/y3/flutter`.
+
+## Architecture
+
+Stack: **Drift (SQLite) + Riverpod + feature-first Clean Architecture**. Local-first — all data lives on-device, there is no server or cloud sync (PRD §6.10). Targets Android/iOS (and Linux desktop for dev); not configured for web (the native-SQLite opener uses `dart:ffi`).
+
+### Layering (per feature under `lib/features/<feature>/`)
+- **`domain/`** — pure Dart, no Flutter/Drift imports: `entities/` (immutable value objects), `repositories/` (abstract contracts), `services/` (pure logic e.g. `StreakCalculator`), `usecases/` (orchestration across repositories).
+- **`data/`** — `repositories/` (Drift-backed implementations of the domain contracts) and `mappers/` (Drift row ↔ entity). Maps thrown exceptions to `Failure`s.
+- **`presentation/`** — `providers/` (Riverpod wiring), `screens/` (full pages), `widgets/` (feature-scoped components). Screens are `ConsumerWidget`/`ConsumerStatefulWidget`; they call use cases/repos via `ref.read(...)` for mutations and watch `StreamProvider`s for reactive data.
+
+### App / UI structure
+- **`lib/app/`** — `AntimagerApp` (root `MaterialApp`, theme from settings) and `AppShell` (5-tab `NavigationBar`: Tasks, Rewards, Coach, Stats, Settings). `main.dart` builds a `ProviderContainer` with bootstrap overrides, runs the overdue sweep, then `runApp`. A root gate shows onboarding until `onboardingCompleted`.
+- **`lib/core/theme/`** — `AppColors` (clean-pastel palette + per-quadrant accents via `AppColors.forQuadrant`), `AppSpacing` (spacing/radius/`depth` scale), `AppTheme` (Material 3 light/dark).
+- **`lib/shared/widgets/`** — cross-feature presentational widgets: `DepthCard`/`DepthButton` (Duolingo-style layered "bottom border" + press-down), `EmptyState`, `PointsBadge`, `AsyncValueView<T>` (loading/error/data boilerplate), `showConfirmDialog`.
+- **Liquid-glass system**: `AmbientBackground` (gradient + blurred color blobs) is installed app-wide via `MaterialApp.builder` and shows through because scaffolds/app bars are transparent (`AppTheme`). Frosted surfaces use `GlassContainer` / `glassAppBar()` (`shared/widgets/glass.dart`) and the `_GlassNavBar` in `AppShell` — all `BackdropFilter` blur. Keep blur to a few chrome/hero surfaces; list cards (`DepthCard`) are blur-free translucent for performance. **Gotcha**: a `BoxDecoration` with `borderRadius` must use a *uniform* `Border` (or bottom-only) — non-uniform borders + radius throw at paint; use a gradient for edge sheen instead.
+- Quadrant UI metadata (label/subtitle/icon) is a presentation-layer extension `QuadrantUi` in `lib/features/tasks/presentation/quadrant_ui.dart` — keeps the domain `Quadrant` enum UI-free.
+- Navigation is plain `Navigator.push(MaterialPageRoute(...))` (no router package); tabs use `IndexedStack` to preserve state.
+- Charts use `fl_chart` (statistics bar chart + quadrant donut).
+
+> Not yet built (flagged follow-ups): full i18n (the EN/ID language toggle persists but UI strings are English-only — wire `flutter_localizations`/arb or a string provider keyed off `settingsProvider.language`); celebratory animations/sound (PRD §8 confetti, points fly-up, flame); custom-reminder editing UI on the task form (the create use case already supports up to 3).
+
+### Core conventions
+- **Result type**: repositories/use cases return `Result<T>` (`Success` | `FailureResult`) from `lib/core/utils/result.dart` for expected error paths; raw `Exception`s only for bugs. Pattern-match with `switch` or `.fold()`.
+- **Single database**: one `AppDatabase` (`lib/core/database/app_database.dart`) with tables + DAOs. Repositories talk to DAOs only. Singleton tables (`UserStats`, `app_settings`) use a fixed `id = 1` row created on first access.
+- **Cross-feature side effects** (award points, schedule notifications) live in **use cases**, never in repositories — e.g. `CompleteTask` coordinates task + gamification + notifications.
+- **Dependency injection**: everything flows through providers in `lib/core/providers/core_providers.dart` (`databaseProvider`, `secureStorageProvider`, `clockProvider`). Use `clockProvider` / `now:` params instead of `DateTime.now()` so time logic is testable.
+- **Business rules** (point ranges, history caps, penalty = `points ~/ 2`, reminder limits) are centralized in `lib/core/constants/app_constants.dart`.
+
+### Notable cross-feature flows
+- `CompleteTask` (tasks/usecases): mark complete → award points → advance streak → cancel reminders → prune history (cap 100).
+- `ProcessOverdueTasks` (tasks/usecases): run on app start (`AppBootstrap.onAppStart`); applies the deadline-miss penalty exactly once (guarded by `Tasks.penaltyApplied`), flooring total points at 0.
+- `RedeemReward` (rewards/usecases): checks affordability → deducts points → records redemption (cap 50).
+- Chatbot: `SendChatMessage` builds context from **active tasks only**, then calls the on-device `AiChatService` resolved for the selected provider (`GeminiChatService` / `OpenAiChatService` / `AnthropicChatService`) — direct HTTPS REST calls to the provider, no backend. Reads provider + model from settings and the API key from secure storage; returns `AiNotConfiguredFailure` when unset (PRD §6.5).
+
+**Secure storage**: `flutter_secure_storage` holds the AI API key only (key `ai_api_key`). The non-secret provider choice lives in the `app_settings` table — the key never travels in an `AppSettings` value object.
+
+**Chatbot (on-device, no backend)**: the AI coach calls the AI providers **directly from the device** over HTTPS — there is no server to run. One `AiChatService` impl per provider (`GeminiChatService`, `OpenAiChatService`, `AnthropicChatService`); `aiChatServiceProvider` resolves the right one from the selected `AiProvider`. The user's API key (secure storage) goes straight to the provider. Selectable models per provider live in `lib/features/settings/domain/ai_catalog.dart` — these are each provider's **own REST model ids** (Gemini `:generateContent`, OpenAI chat completions, Anthropic Messages API e.g. `claude-sonnet-4-6`). Settings → AI Coach asks only for provider + model + key. No server or backend is involved.
+
+**Chatbot tool calling**: the coach can create/edit/delete tasks via function calling. Tools are provider-agnostic `AiTool`s (`chatbot/domain/entities/ai_tool.dart`); `TaskChatTools` (`chatbot/domain/task_chat_tools.dart`) supplies the `create_task`/`update_task`/`delete_task` definitions and a `ToolExecutor` that runs them (create → `CreateTask` use case so reminders schedule; update/delete → `TaskRepository`). Each `AiChatService` runs its own bounded agentic loop translating `AiTool`s to the provider format (OpenAI `tools`/`tool_calls`, Anthropic `tool_use`/`tool_result`, Gemini `functionDeclarations`/`functionCall`/`functionResponse` with role `user`) and calls back `onToolCall` until the model returns final text. Task **ids are included in the system context** (`TaskContextBuilder`) so the model can target edit/delete. Executor logic is unit-tested in `test/features/chatbot/task_chat_tools_test.dart`; the provider wire formats can't be runtime-tested without keys.
+
+**Drift schema**: currently `schemaVersion = 3`. Bump it and add an `onUpgrade` step in `app_database.dart` whenever you change a table (v2 added `aiModel` to `app_settings`; v3 dropped the unused `aiBackendUrl` via `TableMigration`). Re-run `dart run build_runner build` after table edits.
+
+**Notifications**: `flutter_local_notifications` behind the `NotificationScheduler` port (`features/notifications/domain`) — local only, works offline. Initialized in `AppBootstrap.createOverrides` (timezone + plugin + runtime permission request). Default reminder 1 h before deadline; up to 3 custom reminders per task.
+
+### Android build config (required by notifications)
+- `android/app/build.gradle.kts`: **core library desugaring enabled** (`isCoreLibraryDesugaringEnabled = true` + `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")`) — `flutter_local_notifications` won't build without it. `minSdk` is floored at 26 (PRD §2).
+- `AndroidManifest.xml`: declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, plus the plugin's `ScheduledNotificationReceiver` / `ScheduledNotificationBootReceiver` / `ActionBroadcastReceiver`. `AppBootstrap` requests `POST_NOTIFICATIONS` at runtime (Android 13+) or reminders silently never fire.
+
+### Networking (AI)
+- `INTERNET` is declared in the **main** manifest (needed for release; debug/profile manifests add it for dev) — required for the on-device AI calls.
+- The AI coach calls providers directly over **HTTPS**, so no cleartext config is needed. A "Network request failed" message is a `SocketException`/`ClientException` mapped to `NetworkException` (no connectivity), distinct from `AiProviderFailure` (provider returned an error, e.g. a bad key or no model access).
+
+**Navigation / screens**:
+```
+Home (Dashboard)
+  ├── Task Board — Eisenhower Matrix (Q1 Do First, Q2 Schedule, Q3 Delegate, Q4 Eliminate)
+  ├── Reward Center — redeem points for custom rewards
+  ├── Chatbot — context-aware AI chat
+  ├── Statistics — weekly bar chart, quadrant distribution, streak
+  └── Settings — language, dark/light mode, API key input, repeat tutorial
+```
+
+**Data model highlights**:
+- Task: title, description, quadrant, deadline, points value (1–10), status (Active/Completed/Archived)
+- Points: earned on completion, penalty = floor(task_points / 2) when deadline missed (applied once), minimum 0
+- Reward: name, description, cost (1–1000 pts); redemption history capped at 50 entries
+- Completed task history capped at 100 entries (oldest auto-deleted)
+- Streak: increments when ≥1 task completed in a calendar day; resets if a full day passes with none
+
+**UI style**: Clean-pastel Duolingo-inspired — card depth with subtle layered shadows, "press down" button effect, confetti/checkmark animation on task completion, flame streak animation, empty states with illustrated guidance.
+
+## Asset References
+
+Assets in `lib/assets/` are referenced in Dart as `'lib/assets/Logo_light.png'` (include the `lib/` prefix).
+
+Do not manually edit generated files under `android/app/src/main/res/drawable*` — always modify via `pubspec.yaml` (`flutter_native_splash:` section) and re-run `dart run flutter_native_splash:create`.
+
+## Key Gotchas
+
+- `flutter run -d linux` crashes without a display — always wrap with `xvfb-run -a` in headless environments.
+- Web target does not support `flutter_native_splash`; the generate command skips `web/` automatically.
+- Hot reload: press `r` in terminal; send `r\n` to stdin when driving programmatically.
+- Total points can never go negative (floor at 0).
+- API keys are stored in encrypted local storage and sent only to the selected AI provider — never to any other server.

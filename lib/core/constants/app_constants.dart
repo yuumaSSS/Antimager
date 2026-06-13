@@ -1,0 +1,43 @@
+/// App-wide constants derived from the PRD business rules.
+///
+/// Keeping these in one place makes the gamification rules auditable and
+/// avoids magic numbers scattered across repositories.
+class AppConstants {
+  AppConstants._();
+
+  // ---- Task points (PRD §6.1, §6.2) ----
+  /// Minimum game-points value a task can be worth.
+  static const int minTaskPoints = 1;
+
+  /// Maximum game-points value a task can be worth.
+  static const int maxTaskPoints = 10;
+
+  // ---- Rewards (PRD §6.3) ----
+  /// Minimum point cost of a custom reward.
+  static const int minRewardCost = 1;
+
+  /// Maximum point cost of a custom reward.
+  static const int maxRewardCost = 1000;
+
+  // ---- History caps (PRD §6.9) ----
+  /// Maximum number of completed tasks retained in history.
+  static const int maxCompletedTaskHistory = 100;
+
+  /// Maximum number of reward redemptions retained in history.
+  static const int maxRewardRedemptionHistory = 50;
+
+  // ---- Points floor (PRD §6.2) ----
+  /// Total points can never drop below this value.
+  static const int minTotalPoints = 0;
+
+  // ---- Reminders (PRD §6.4) ----
+  /// Default reminder lead time before a deadline.
+  static const Duration defaultReminderLeadTime = Duration(hours: 1);
+
+  /// Maximum number of user-defined reminders per task.
+  static const int maxRemindersPerTask = 3;
+
+  // ---- Statistics (PRD §6.8) ----
+  /// Window (in days) for the weekly statistics view.
+  static const int weeklyStatsWindowDays = 7;
+}
