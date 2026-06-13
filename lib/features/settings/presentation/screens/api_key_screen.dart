@@ -3,6 +3,7 @@ import '../../../../shared/widgets/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_button.dart';
 import '../../domain/ai_catalog.dart';
 import '../../domain/entities/app_settings.dart';
@@ -57,17 +58,18 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final configured =
         ref.watch(settingsProvider).valueOrNull?.aiProvider != null;
     final models = AiCatalog.modelsFor(_provider);
 
     return Scaffold(
-      appBar: glassAppBar(title: const Text('AI Coach')),
+      appBar: glassAppBar(title: Text(l.aiCoach)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            Text('Provider', style: theme.textTheme.titleMedium),
+            Text(l.provider, style: theme.textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<AiProvider>(
               initialValue: _provider,
@@ -78,7 +80,7 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
               onChanged: (p) => p == null ? null : _onProviderChanged(p),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text('Model', style: theme.textTheme.titleMedium),
+            Text(l.model, style: theme.textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<String>(
               initialValue: models.contains(_model) ? _model : models.first,
@@ -89,7 +91,7 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
               onChanged: (m) => setState(() => _model = m ?? models.first),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text('API key', style: theme.textTheme.titleMedium),
+            Text(l.apiKey, style: theme.textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _key,
@@ -97,7 +99,7 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
               autocorrect: false,
               enableSuggestions: false,
               decoration: InputDecoration(
-                hintText: 'Paste your secret key',
+                hintText: l.apiKeyHint,
                 prefixIcon: const Icon(Icons.key_rounded),
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -109,15 +111,14 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Your key is stored encrypted on this device, sent to your backend '
-              'per request, and forwarded only to the provider you choose.',
+              l.apiKeyNote,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
             DepthButton(
-              label: 'Save',
+              label: l.save,
               onPressed: _saving ? null : _save,
             ),
             if (configured) ...[
@@ -125,7 +126,7 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
               TextButton.icon(
                 onPressed: _saving ? null : _clear,
                 icon: const Icon(Icons.delete_outline_rounded),
-                label: const Text('Remove AI configuration'),
+                label: Text(l.removeAiConfig),
               ),
             ],
           ],
@@ -135,9 +136,10 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
   }
 
   Future<void> _save() async {
+    final l = AppLocalizations.of(context);
     if (_key.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter an API key')),
+        SnackBar(content: Text(l.enterApiKey)),
       );
       return;
     }
@@ -155,7 +157,7 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
       ),
       (_) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('AI coach configured')),
+          SnackBar(content: Text(l.aiConfiguredToast)),
         );
         Navigator.of(context).pop();
       },
@@ -169,7 +171,7 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
     setState(() => _saving = false);
     _key.clear();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('AI configuration removed')),
+      SnackBar(content: Text(AppLocalizations.of(context).aiConfigRemoved)),
     );
   }
 }

@@ -24,7 +24,7 @@ menggunakan Matriks Eisenhower sambil memberikan dorongan motivasi melalui siste
 | Nama       | Antimager                                                     |
 | Deskripsi  | Membantumu gamifying strategi kerja yang rapi, adaptif, dan bebas pusing |
 | Motto      | Carpe Diem                                                    |
-| Bahasa     | English, Indonesia (dapat dipilih dari Settings)              |
+| Bahasa     | English, Indonesia, Mandarin, Jepang, Arab (dipilih dari Settings; Arab RTL) |
 | Platform   | Android (min. Android 8.0 / API 26), iOS (min. iOS 14)        |
 
 ---
@@ -310,9 +310,10 @@ App Launch
 - Batasan riwayat 100 task / 50 reward (§6.9)
 - Database lokal Drift/SQLite (§6.10)
 - Mode gelap/terang; UI Duolingo-style + efek liquid glass
+- Lokalisasi penuh 5 bahasa: English, Indonesia, Mandarin, Jepang, Arab
+  (Arab RTL), via flutter_localizations + gen-l10n (§2)
 
 **Belum / sebagian (lihat catatan di tiap bagian):**
-- Lokalisasi penuh EN/ID: toggle bahasa tersimpan, tetapi teks UI masih English
 - Validasi "Test & Save" API key (§6.6, Should Have) — belum
 - Micro-interaction §8 (confetti, poin "fly up", animasi flame) — belum;
   saat ini perayaan via snackbar + warna aksen

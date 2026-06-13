@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../tasks/domain/entities/quadrant.dart';
 import '../../../tasks/presentation/quadrant_ui.dart';
 
@@ -14,6 +15,7 @@ class QuadrantDonut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final total = distribution.values.fold<int>(0, (a, b) => a + b);
 
     if (total == 0) {
@@ -21,7 +23,7 @@ class QuadrantDonut extends StatelessWidget {
         height: 160,
         child: Center(
           child: Text(
-            'Complete tasks to see your distribution.',
+            l.distributionEmpty,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
@@ -76,7 +78,7 @@ class QuadrantDonut extends StatelessWidget {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
-                          q.label,
+                          q.label(l),
                           style: Theme.of(context).textTheme.bodyMedium,
                           overflow: TextOverflow.ellipsis,
                         ),

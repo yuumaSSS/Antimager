@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_button.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 
@@ -21,38 +22,36 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
 
-  static const _pages = <_OnboardPage>[
-    _OnboardPage(
-      icon: Icons.grid_view_rounded,
-      color: AppColors.primary,
-      title: 'Prioritise with the Eisenhower Matrix',
-      body:
-          'Sort tasks into four quadrants — Do First, Schedule, Delegate, Eliminate — so you always know what matters most.',
-    ),
-    _OnboardPage(
-      icon: Icons.star_rounded,
-      color: AppColors.accent,
-      title: 'Earn points, avoid penalties',
-      body:
-          'Finish a task to earn its points. Miss a deadline and you lose half of them — so stay on track!',
-    ),
-    _OnboardPage(
-      icon: Icons.card_giftcard_rounded,
-      color: AppColors.success,
-      title: 'Reward yourself',
-      body:
-          'Create custom rewards and redeem them with the points you earn. Productivity should feel good.',
-    ),
-    _OnboardPage(
-      icon: Icons.auto_awesome_rounded,
-      color: AppColors.streak,
-      title: 'Meet your AI coach',
-      body:
-          'Add an API key in Settings and ask the coach what to work on next, based on your real tasks.',
-    ),
-  ];
+  static const _pageCount = 4;
 
-  bool get _isLast => _page == _pages.length - 1;
+  List<_OnboardPage> _pages(AppLocalizations l) => [
+        _OnboardPage(
+          icon: Icons.grid_view_rounded,
+          color: AppColors.primary,
+          title: l.onboard1Title,
+          body: l.onboard1Body,
+        ),
+        _OnboardPage(
+          icon: Icons.star_rounded,
+          color: AppColors.accent,
+          title: l.onboard2Title,
+          body: l.onboard2Body,
+        ),
+        _OnboardPage(
+          icon: Icons.card_giftcard_rounded,
+          color: AppColors.success,
+          title: l.onboard3Title,
+          body: l.onboard3Body,
+        ),
+        _OnboardPage(
+          icon: Icons.auto_awesome_rounded,
+          color: AppColors.streak,
+          title: l.onboard4Title,
+          body: l.onboard4Body,
+        ),
+      ];
+
+  bool get _isLast => _page == _pageCount - 1;
 
   Future<void> _finish() async {
     await ref.read(settingsRepositoryProvider).setOnboardingCompleted(true);
@@ -80,6 +79,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final pages = _pages(l);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -88,21 +89,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: _finish,
-                child: const Text('Skip'),
+                child: Text(l.skip),
               ),
             ),
             Expanded(
               child: PageView.builder(
                 controller: _controller,
                 onPageChanged: (i) => setState(() => _page = i),
-                itemCount: _pages.length,
-                itemBuilder: (_, i) => _pages[i],
+                itemCount: pages.length,
+                itemBuilder: (_, i) => pages[i],
               ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                for (var i = 0; i < _pages.length; i++)
+                for (var i = 0; i < pages.length; i++)
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -120,7 +121,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: DepthButton(
-                label: _isLast ? "Let's go!" : 'Next',
+                label: _isLast ? l.letsGo : l.next,
                 onPressed: _next,
               ),
             ),

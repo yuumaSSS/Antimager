@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/depth_button.dart';
 import '../../../../shared/widgets/depth_card.dart';
@@ -29,9 +30,10 @@ class TaskDetailScreen extends ConsumerWidget {
           orElse: () => _missing,
         );
 
+    final l = AppLocalizations.of(context);
     if (task == null || identical(task, _missing)) {
-      return const Scaffold(
-        body: Center(child: Text('This task no longer exists.')),
+      return Scaffold(
+        body: Center(child: Text(l.taskNoLongerExists)),
       );
     }
 
@@ -42,7 +44,7 @@ class TaskDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: glassAppBar(
-        title: const Text('Task'),
+        title: Text(l.task),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_rounded),
@@ -71,7 +73,7 @@ class TaskDetailScreen extends ConsumerWidget {
                     children: [
                       Icon(task.quadrant.icon, color: accent),
                       const SizedBox(width: AppSpacing.sm),
-                      Text(task.quadrant.label,
+                      Text(task.quadrant.label(l),
                           style: theme.textTheme.titleMedium
                               ?.copyWith(color: accent)),
                       const Spacer(),
@@ -94,7 +96,7 @@ class TaskDetailScreen extends ConsumerWidget {
                         const Icon(Icons.check_circle_rounded,
                             size: 18, color: AppColors.success),
                         const SizedBox(width: AppSpacing.xs),
-                        Text('Completed', style: theme.textTheme.bodyMedium),
+                        Text(l.completed, style: theme.textTheme.bodyMedium),
                       ],
                     ),
                   ],
@@ -104,13 +106,13 @@ class TaskDetailScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xl),
             if (isActive) ...[
               DepthButton(
-                label: 'Complete  ·  +${task.points}',
+                label: l.completeWithPoints(task.points),
                 color: AppColors.success,
                 icon: Icons.check_rounded,
                 onPressed: () => _complete(context, ref, task),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text('Move to quadrant', style: theme.textTheme.titleMedium),
+              Text(l.moveToQuadrant, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
               Wrap(
                 spacing: AppSpacing.sm,
@@ -120,7 +122,7 @@ class TaskDetailScreen extends ConsumerWidget {
                       ActionChip(
                         avatar: Icon(q.icon,
                             size: 18, color: AppColors.forQuadrant(q)),
-                        label: Text(q.label),
+                        label: Text(q.label(l)),
                         onPressed: () => ref
                             .read(taskRepositoryProvider)
                             .moveToQuadrant(task.id, q),
@@ -137,6 +139,7 @@ class TaskDetailScreen extends ConsumerWidget {
   Future<void> _complete(BuildContext context, WidgetRef ref, Task task) async {
     final result = await ref.read(completeTaskProvider)(task.id);
     if (!context.mounted) return;
+    final l = AppLocalizations.of(context);
     result.fold(
       (failure) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(failure.message)),
@@ -145,7 +148,7 @@ class TaskDetailScreen extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: AppColors.success,
-            content: Text('🎉 +${task.points} points!'),
+            content: Text(l.pointsBang(task.points)),
           ),
         );
         Navigator.of(context).pop();
@@ -154,11 +157,12 @@ class TaskDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Delete task?',
-      message: 'This cannot be undone. No points will change.',
-      confirmLabel: 'Delete',
+      title: l.deleteTaskTitle,
+      message: l.deleteTaskMessage,
+      confirmLabel: l.delete,
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
@@ -186,8 +190,9 @@ class _DeadlineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     if (task.deadline == null) {
-      return Text('No deadline',
+      return Text(l.noDeadline,
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: theme.colorScheme.onSurfaceVariant));
     }
@@ -204,7 +209,7 @@ class _DeadlineRow extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.xs),
         Text(
-          overdue ? '$text · Overdue' : text,
+          overdue ? '$text · ${l.overdue}' : text,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: overdue ? AppColors.overdue : null,
             fontWeight: overdue ? FontWeight.w700 : null,

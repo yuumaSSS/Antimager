@@ -3,6 +3,7 @@ import '../../../../shared/widgets/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../onboarding/presentation/screens/onboarding_screen.dart';
 import '../../domain/entities/app_settings.dart';
@@ -17,15 +18,16 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settingsAsync = ref.watch(settingsProvider);
     final repo = ref.read(settingsRepositoryProvider);
+    final loc = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: glassAppBar(title: const Text('Settings')),
+      appBar: glassAppBar(title: Text(loc.navSettings)),
       body: AsyncValueView<AppSettings>(
         value: settingsAsync,
         data: (settings) => ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            _SectionLabel('Appearance'),
+            _SectionLabel(loc.appearance),
             Card(
               child: RadioGroup<AppThemeMode>(
                 groupValue: settings.themeMode,
@@ -35,39 +37,39 @@ class SettingsScreen extends ConsumerWidget {
                     for (final mode in AppThemeMode.values)
                       RadioListTile<AppThemeMode>(
                         value: mode,
-                        title: Text(_themeLabel(mode)),
+                        title: Text(_themeLabel(loc, mode)),
                       ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            _SectionLabel('Language'),
+            _SectionLabel(loc.language),
             Card(
               child: RadioGroup<AppLanguage>(
                 groupValue: settings.language,
-                onChanged: (l) => repo.setLanguage(l!),
+                onChanged: (lang) => repo.setLanguage(lang!),
                 child: Column(
                   children: [
                     for (final lang in AppLanguage.values)
                       RadioListTile<AppLanguage>(
                         value: lang,
-                        title: Text(_languageLabel(lang)),
+                        title: Text(_languageLabel(loc, lang)),
                       ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            _SectionLabel('AI Coach'),
+            _SectionLabel(loc.aiCoach),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.key_rounded),
-                title: const Text('API Key'),
+                title: Text(loc.apiKey),
                 subtitle: Text(
                   settings.aiProvider != null
-                      ? '${settings.aiProvider!.label} configured'
-                      : 'Not configured',
+                      ? loc.aiConfigured(settings.aiProvider!.label)
+                      : loc.notConfigured,
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.of(context).push(
@@ -76,11 +78,11 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            _SectionLabel('Help'),
+            _SectionLabel(loc.help),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.school_rounded),
-                title: const Text('Replay tutorial'),
+                title: Text(loc.replayTutorial),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () async {
                   await repo.setOnboardingCompleted(false);
@@ -96,7 +98,7 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xl),
             Center(
               child: Text(
-                'Antimager · Carpe Diem',
+                loc.aboutTagline,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
@@ -106,15 +108,18 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  String _themeLabel(AppThemeMode m) => switch (m) {
-        AppThemeMode.system => 'System default',
-        AppThemeMode.light => 'Light',
-        AppThemeMode.dark => 'Dark',
+  String _themeLabel(AppLocalizations loc, AppThemeMode m) => switch (m) {
+        AppThemeMode.system => loc.themeSystem,
+        AppThemeMode.light => loc.themeLight,
+        AppThemeMode.dark => loc.themeDark,
       };
 
-  String _languageLabel(AppLanguage l) => switch (l) {
-        AppLanguage.english => 'English',
-        AppLanguage.indonesian => 'Bahasa Indonesia',
+  String _languageLabel(AppLocalizations loc, AppLanguage lang) => switch (lang) {
+        AppLanguage.english => loc.langEnglish,
+        AppLanguage.indonesian => loc.langIndonesian,
+        AppLanguage.mandarin => loc.langMandarin,
+        AppLanguage.japanese => loc.langJapanese,
+        AppLanguage.arabic => loc.langArabic,
       };
 }
 

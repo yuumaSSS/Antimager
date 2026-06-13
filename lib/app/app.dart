@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_theme.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/settings/presentation/providers/settings_providers.dart';
+import '../l10n/app_localizations.dart';
 import '../shared/widgets/ambient_background.dart';
 import 'app_shell.dart';
 
@@ -15,6 +16,7 @@ class AntimagerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final locale = ref.watch(localeProvider);
 
     return MaterialApp(
       title: 'Antimager',
@@ -22,6 +24,9 @@ class AntimagerApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       // Paint the liquid-glass backdrop behind every route. Routes use
       // transparent scaffolds, so this shows through and the glass surfaces
       // (app bars, nav bar, hero cards) frost it.
