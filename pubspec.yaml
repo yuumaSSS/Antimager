@@ -32,6 +32,11 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.8
 
+  # Localization (EN, ID, ZH, JA, AR)
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+
   # State management
   flutter_riverpod: ^2.6.1
 
@@ -87,6 +92,9 @@ flutter_launcher_icons:
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  # Generate localization classes from lib/l10n/*.arb (see l10n.yaml).
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

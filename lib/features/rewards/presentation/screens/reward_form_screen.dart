@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_button.dart';
 import '../../domain/entities/reward.dart';
 import '../../domain/entities/reward_redemption.dart';
@@ -48,8 +49,9 @@ class _RewardFormScreenState extends ConsumerState<RewardFormScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: glassAppBar(title: Text(_isEditing ? 'Edit Reward' : 'New Reward')),
+      appBar: glassAppBar(title: Text(_isEditing ? l.editReward : l.newReward)),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -59,28 +61,28 @@ class _RewardFormScreenState extends ConsumerState<RewardFormScreen> {
               TextFormField(
                 controller: _name,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Reward name',
-                  hintText: 'e.g. Movie night',
+                decoration: InputDecoration(
+                  labelText: l.rewardName,
+                  hintText: l.rewardNameHint,
                 ),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                    (v == null || v.trim().isEmpty) ? l.nameRequired : null,
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _description,
                 textCapitalization: TextCapitalization.sentences,
                 maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Description (optional)',
+                decoration: InputDecoration(
+                  labelText: l.descriptionOptional,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
               Row(
                 children: [
-                  Text('Cost', style: theme.textTheme.titleMedium),
+                  Text(l.cost, style: theme.textTheme.titleMedium),
                   const Spacer(),
-                  Text('${_cost.round()} pts',
+                  Text(l.costValue(_cost.round()),
                       style: theme.textTheme.titleLarge
                           ?.copyWith(color: AppColors.accent)),
                 ],
@@ -95,7 +97,7 @@ class _RewardFormScreenState extends ConsumerState<RewardFormScreen> {
               ),
               const SizedBox(height: AppSpacing.xxl),
               DepthButton(
-                label: _isEditing ? 'Save Changes' : 'Create Reward',
+                label: _isEditing ? l.saveChanges : l.createReward,
                 color: AppColors.success,
                 onPressed: _saving ? null : _submit,
               ),
@@ -138,7 +140,9 @@ class _RewardFormScreenState extends ConsumerState<RewardFormScreen> {
       Navigator.of(context).pop();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save reward')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).couldNotSaveReward),
+        ),
       );
     }
   }

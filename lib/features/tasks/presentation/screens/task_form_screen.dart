@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_button.dart';
 import '../../domain/entities/quadrant.dart';
 import '../../domain/entities/task.dart';
@@ -56,8 +57,9 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: glassAppBar(title: Text(_isEditing ? 'Edit Task' : 'New Task')),
+      appBar: glassAppBar(title: Text(_isEditing ? l.editTask : l.newTask)),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -67,24 +69,24 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               TextFormField(
                 controller: _title,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Title',
-                  hintText: 'What needs to get done?',
+                decoration: InputDecoration(
+                  labelText: l.titleLabel,
+                  hintText: l.titleHint,
                 ),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Title is required' : null,
+                    (v == null || v.trim().isEmpty) ? l.titleRequired : null,
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _description,
                 textCapitalization: TextCapitalization.sentences,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Description (optional)',
+                decoration: InputDecoration(
+                  labelText: l.descriptionOptional,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              Text('Quadrant', style: theme.textTheme.titleMedium),
+              Text(l.quadrantLabel, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
               _QuadrantSelector(
                 selected: _quadrant,
@@ -93,7 +95,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               const SizedBox(height: AppSpacing.xl),
               Row(
                 children: [
-                  Text('Points', style: theme.textTheme.titleMedium),
+                  Text(l.pointsLabel, style: theme.textTheme.titleMedium),
                   const Spacer(),
                   Text(
                     '$_points',
@@ -118,7 +120,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               ),
               const SizedBox(height: AppSpacing.xxl),
               DepthButton(
-                label: _isEditing ? 'Save Changes' : 'Create Task',
+                label: _isEditing ? l.saveChanges : l.createTask,
                 onPressed: _saving ? null : _submit,
               ),
             ],
@@ -165,7 +167,9 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       Navigator.of(context).pop();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error ?? 'Could not save task')),
+        SnackBar(
+          content: Text(error ?? AppLocalizations.of(context).couldNotSaveTask),
+        ),
       );
     }
   }
@@ -179,6 +183,7 @@ class _QuadrantSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
@@ -188,7 +193,7 @@ class _QuadrantSelector extends StatelessWidget {
             selected: q == selected,
             onSelected: (_) => onChanged(q),
             avatar: Icon(q.icon, size: 18, color: AppColors.forQuadrant(q)),
-            label: Text(q.label),
+            label: Text(q.label(l)),
             selectedColor: AppColors.forQuadrant(q).withValues(alpha: 0.25),
           ),
       ],
@@ -209,8 +214,9 @@ class _DeadlinePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final label = deadline == null
-        ? 'Add deadline (optional)'
+        ? l.addDeadline
         : '${deadline!.day}/${deadline!.month}/${deadline!.year} '
             '${deadline!.hour.toString().padLeft(2, '0')}:'
             '${deadline!.minute.toString().padLeft(2, '0')}';
@@ -228,7 +234,7 @@ class _DeadlinePicker extends StatelessWidget {
           IconButton(
             onPressed: onClear,
             icon: const Icon(Icons.clear_rounded),
-            tooltip: 'Clear deadline',
+            tooltip: l.clearDeadline,
           ),
       ],
     );

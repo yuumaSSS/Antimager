@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../domain/entities/quadrant.dart';
@@ -23,12 +24,13 @@ class QuadrantTasksScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final tasksAsync = ref.watch(tasksInQuadrantProvider(quadrant));
     final accent = AppColors.forQuadrant(quadrant);
 
     return Scaffold(
       appBar: glassAppBar(
-        title: Text(quadrant.label),
+        title: Text(quadrant.label(l)),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(4),
           child: Container(height: 4, color: accent),
@@ -48,9 +50,8 @@ class QuadrantTasksScreen extends ConsumerWidget {
           if (tasks.isEmpty) {
             return EmptyState(
               icon: quadrant.icon,
-              title: 'Nothing here yet',
-              message:
-                  'Add your first "${quadrant.label}" task and start earning points.',
+              title: l.nothingHereTitle,
+              message: l.nothingHereMessage(quadrant.label(l)),
             );
           }
           return ListView.builder(
@@ -81,6 +82,7 @@ class QuadrantTasksScreen extends ConsumerWidget {
   ) async {
     final result = await ref.read(completeTaskProvider)(task.id);
     if (!context.mounted) return;
+    final l = AppLocalizations.of(context);
     result.fold(
       (failure) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(failure.message)),
@@ -88,7 +90,7 @@ class QuadrantTasksScreen extends ConsumerWidget {
       (_) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.success,
-          content: Text('🎉 +${task.points} points! Great job.'),
+          content: Text(l.pointsEarned(task.points)),
           duration: const Duration(seconds: 2),
         ),
       ),

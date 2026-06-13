@@ -56,7 +56,14 @@ Stack: **Drift (SQLite) + Riverpod + feature-first Clean Architecture**. Local-f
 - Navigation is plain `Navigator.push(MaterialPageRoute(...))` (no router package); tabs use `IndexedStack` to preserve state.
 - Charts use `fl_chart` (statistics bar chart + quadrant donut).
 
-> Not yet built (flagged follow-ups): full i18n (the EN/ID language toggle persists but UI strings are English-only — wire `flutter_localizations`/arb or a string provider keyed off `settingsProvider.language`); celebratory animations/sound (PRD §8 confetti, points fly-up, flame); custom-reminder editing UI on the task form (the create use case already supports up to 3).
+### Localization (i18n)
+- Full `flutter_localizations` + gen-l10n setup. ARB files in `lib/l10n/app_*.arb` (en, id, zh, ja, ar); `l10n.yaml` config; generated `AppLocalizations` in `lib/l10n/app_localizations.dart` (run `flutter gen-l10n` after editing ARBs, also runs on build). `en` is the template.
+- Access strings via `AppLocalizations.of(context)` (non-null — `nullable-getter: false`). Convention: `final l = AppLocalizations.of(context);` then `l.someKey` / `l.withPlaceholder(x)`.
+- Quadrant labels are localized through `QuadrantUi.label(l)` / `.subtitle(l)` (the `icon` getter stays plain) — pass the `AppLocalizations`.
+- Locale is driven by `settingsProvider.language` → `localeProvider` → `MaterialApp.locale`; `AppLanguage` (en/id/zh/ja/ar) persists its `code`. Arabic renders RTL automatically (MaterialApp Directionality).
+- Adding a string: add the key to **every** ARB (placeholders need `@key` metadata in `app_en.arb`), then use `l.key`. Any widget tree under test needs `AppLocalizations.localizationsDelegates` (see `test/app/app_smoke_test.dart`).
+
+> Not yet built (flagged follow-ups): celebratory animations/sound (PRD §8 confetti, points fly-up, flame); custom-reminder editing UI on the task form (the create use case already supports up to 3); API-key "Test & Save" validation.
 
 ### Core conventions
 - **Result type**: repositories/use cases return `Result<T>` (`Success` | `FailureResult`) from `lib/core/utils/result.dart` for expected error paths; raw `Exception`s only for bugs. Pattern-match with `switch` or `.fold()`.
