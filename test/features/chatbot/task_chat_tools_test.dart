@@ -1,13 +1,13 @@
-import 'package:anti_mager/core/database/app_database.dart';
-import 'package:anti_mager/features/chatbot/domain/task_chat_tools.dart';
-import 'package:anti_mager/features/notifications/domain/notification_scheduler.dart';
-import 'package:anti_mager/features/tasks/data/repositories/task_repository_impl.dart';
-import 'package:anti_mager/features/tasks/domain/entities/quadrant.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task_reminder.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task_status.dart';
-import 'package:anti_mager/features/tasks/domain/repositories/task_repository.dart';
-import 'package:anti_mager/features/tasks/domain/usecases/create_task.dart';
+import 'package:antimager/core/database/app_database.dart';
+import 'package:antimager/features/chatbot/domain/task_chat_tools.dart';
+import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
+import 'package:antimager/features/tasks/data/repositories/task_repository_impl.dart';
+import 'package:antimager/features/tasks/domain/entities/quadrant.dart';
+import 'package:antimager/features/tasks/domain/entities/task.dart';
+import 'package:antimager/features/tasks/domain/entities/task_reminder.dart';
+import 'package:antimager/features/tasks/domain/entities/task_status.dart';
+import 'package:antimager/features/tasks/domain/repositories/task_repository.dart';
+import 'package:antimager/features/tasks/domain/usecases/create_task.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
