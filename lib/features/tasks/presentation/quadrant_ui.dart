@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../domain/entities/quadrant.dart';
 
-/// Presentation metadata for the Eisenhower quadrants (labels, icons).
+/// Presentation metadata for the Eisenhower quadrants.
 ///
-/// Lives in the presentation layer so the domain [Quadrant] enum stays free of
-/// UI concerns. Colors come from `AppColors.forQuadrant`.
+/// Labels/subtitles are localized (take an [AppLocalizations]); the icon is
+/// language-independent. Colors come from `AppColors.forQuadrant`.
 extension QuadrantUi on Quadrant {
-  String get label => switch (this) {
-        Quadrant.doFirst => 'Do First',
-        Quadrant.schedule => 'Schedule',
-        Quadrant.delegate => 'Delegate',
-        Quadrant.eliminate => 'Eliminate',
+  String label(AppLocalizations l) => switch (this) {
+        Quadrant.doFirst => l.quadrantDoFirst,
+        Quadrant.schedule => l.quadrantSchedule,
+        Quadrant.delegate => l.quadrantDelegate,
+        Quadrant.eliminate => l.quadrantEliminate,
       };
 
-  String get subtitle => switch (this) {
-        Quadrant.doFirst => 'Important & Urgent',
-        Quadrant.schedule => 'Important · Not Urgent',
-        Quadrant.delegate => 'Not Important · Urgent',
-        Quadrant.eliminate => 'Not Important · Not Urgent',
+  String subtitle(AppLocalizations l) => switch (this) {
+        Quadrant.doFirst => l.quadrantDoFirstSub,
+        Quadrant.schedule => l.quadrantScheduleSub,
+        Quadrant.delegate => l.quadrantDelegateSub,
+        Quadrant.eliminate => l.quadrantEliminateSub,
       };
 
   IconData get icon => switch (this) {

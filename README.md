@@ -127,12 +127,20 @@ Android and iOS are the product targets (Android min API 26). Linux desktop is
 configured for quick local dev. **Web is intentionally not supported** — the
 native SQLite engine uses `dart:ffi`.
 
+## Localization
+
+Fully localized into **English, Indonesian, Mandarin (中文), Japanese (日本語),
+and Arabic (العربية)** via `flutter_localizations` + gen-l10n (ARB files in
+`lib/l10n/`). Pick the language in **Settings → Language**; Arabic renders
+right-to-left. To add/adjust strings, edit `lib/l10n/app_*.arb` and run
+`flutter gen-l10n`.
+
 ## Status
 
 Implemented: full task/reward/gamification/stats backend + UI, on-device AI
-coach with task tools, notifications, onboarding, liquid-glass theming.
+coach with task tools, notifications, onboarding, liquid-glass theming, and
+5-language localization.
 
-Not yet done (see `prd.txt` §12): full EN/ID localisation (the language toggle
-persists but UI strings are English-only), celebratory animations
+Not yet done (see `prd.txt` §12): celebratory animations
 (confetti / points fly-up / flame), API-key "Test & Save" validation, and the
 nice-to-haves (JSON/CSV export, levels/ranks).

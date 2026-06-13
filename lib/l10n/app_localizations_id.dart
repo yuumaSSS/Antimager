@@ -1,0 +1,395 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppLocalizationsId extends AppLocalizations {
+  AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get navTasks => 'Tugas';
+
+  @override
+  String get navRewards => 'Hadiah';
+
+  @override
+  String get navCoach => 'Coach';
+
+  @override
+  String get navStats => 'Statistik';
+
+  @override
+  String get navSettings => 'Pengaturan';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get delete => 'Hapus';
+
+  @override
+  String get edit => 'Ubah';
+
+  @override
+  String get retry => 'Coba lagi';
+
+  @override
+  String get somethingWrong => 'Terjadi kesalahan.';
+
+  @override
+  String get quadrantDoFirst => 'Kerjakan Dulu';
+
+  @override
+  String get quadrantSchedule => 'Jadwalkan';
+
+  @override
+  String get quadrantDelegate => 'Delegasikan';
+
+  @override
+  String get quadrantEliminate => 'Hapuskan';
+
+  @override
+  String get quadrantDoFirstSub => 'Penting & Mendesak';
+
+  @override
+  String get quadrantScheduleSub => 'Penting · Tidak Mendesak';
+
+  @override
+  String get quadrantDelegateSub => 'Tidak Penting · Mendesak';
+
+  @override
+  String get quadrantEliminateSub => 'Tidak Penting · Tidak Mendesak';
+
+  @override
+  String get myTasks => 'Tugas Saya';
+
+  @override
+  String get newTask => 'Tugas Baru';
+
+  @override
+  String get nothingHereTitle => 'Belum ada apa-apa';
+
+  @override
+  String nothingHereMessage(String quadrant) {
+    return 'Tambahkan tugas \"$quadrant\" pertamamu dan mulai kumpulkan poin.';
+  }
+
+  @override
+  String pointsEarned(int points) {
+    return '🎉 +$points poin! Kerja bagus.';
+  }
+
+  @override
+  String get editTask => 'Ubah Tugas';
+
+  @override
+  String get titleLabel => 'Judul';
+
+  @override
+  String get titleHint => 'Apa yang perlu diselesaikan?';
+
+  @override
+  String get descriptionOptional => 'Deskripsi (opsional)';
+
+  @override
+  String get quadrantLabel => 'Kuadran';
+
+  @override
+  String get pointsLabel => 'Poin';
+
+  @override
+  String get titleRequired => 'Judul wajib diisi';
+
+  @override
+  String get addDeadline => 'Tambah deadline (opsional)';
+
+  @override
+  String get clearDeadline => 'Hapus deadline';
+
+  @override
+  String get createTask => 'Buat Tugas';
+
+  @override
+  String get saveChanges => 'Simpan Perubahan';
+
+  @override
+  String get couldNotSaveTask => 'Gagal menyimpan tugas';
+
+  @override
+  String get task => 'Tugas';
+
+  @override
+  String completeWithPoints(int points) {
+    return 'Selesaikan  ·  +$points';
+  }
+
+  @override
+  String get moveToQuadrant => 'Pindahkan ke kuadran';
+
+  @override
+  String get completed => 'Selesai';
+
+  @override
+  String get noDeadline => 'Tanpa deadline';
+
+  @override
+  String get overdue => 'Terlambat';
+
+  @override
+  String get deleteTaskTitle => 'Hapus tugas?';
+
+  @override
+  String get deleteTaskMessage =>
+      'Tindakan ini tidak bisa dibatalkan. Poin tidak berubah.';
+
+  @override
+  String get taskNoLongerExists => 'Tugas ini sudah tidak ada.';
+
+  @override
+  String pointsBang(int points) {
+    return '🎉 +$points poin!';
+  }
+
+  @override
+  String get rewards => 'Hadiah';
+
+  @override
+  String get newReward => 'Hadiah Baru';
+
+  @override
+  String get redemptionHistory => 'Riwayat Penukaran';
+
+  @override
+  String get yourBalance => 'Saldo poinmu';
+
+  @override
+  String pointsValue(int points) {
+    return '$points poin';
+  }
+
+  @override
+  String get noRewardsTitle => 'Belum ada hadiah';
+
+  @override
+  String get noRewardsMessage =>
+      'Buat hadiah untuk memanjakan diri saat poinmu cukup.';
+
+  @override
+  String get redeem => 'Tukar';
+
+  @override
+  String needMore(int points) {
+    return 'Kurang $points lagi';
+  }
+
+  @override
+  String rewardRedeemed(String name) {
+    return 'Selamat menikmati! \"$name\" ditukar.';
+  }
+
+  @override
+  String get deleteRewardTitle => 'Hapus hadiah?';
+
+  @override
+  String deleteRewardMessage(String name) {
+    return 'Ini menghapus \"$name\".';
+  }
+
+  @override
+  String get editReward => 'Ubah Hadiah';
+
+  @override
+  String get rewardName => 'Nama hadiah';
+
+  @override
+  String get rewardNameHint => 'mis. Nonton film';
+
+  @override
+  String get nameRequired => 'Nama wajib diisi';
+
+  @override
+  String get cost => 'Biaya';
+
+  @override
+  String costValue(int cost) {
+    return '$cost poin';
+  }
+
+  @override
+  String get createReward => 'Buat Hadiah';
+
+  @override
+  String get couldNotSaveReward => 'Gagal menyimpan hadiah';
+
+  @override
+  String get noRedemptionsTitle => 'Belum ada penukaran';
+
+  @override
+  String get noRedemptionsMessage =>
+      'Setelah kamu menukar hadiah, akan muncul di sini.';
+
+  @override
+  String get statistics => 'Statistik';
+
+  @override
+  String get dayStreak => 'Streak harian';
+
+  @override
+  String get bestStreak => 'Streak terbaik';
+
+  @override
+  String get doneThisWeek => 'Selesai minggu ini';
+
+  @override
+  String get pointsThisWeekLabel => 'Poin minggu ini';
+
+  @override
+  String get completedLast7Days => 'Selesai dalam 7 hari terakhir';
+
+  @override
+  String get quadrantDistribution => 'Distribusi kuadran';
+
+  @override
+  String get distributionEmpty =>
+      'Selesaikan tugas untuk melihat distribusimu.';
+
+  @override
+  String get aiCoach => 'AI Coach';
+
+  @override
+  String get newConversation => 'Percakapan baru';
+
+  @override
+  String get setupCoachTitle => 'Siapkan AI coach-mu';
+
+  @override
+  String get setupCoachMessage =>
+      'Tambahkan provider AI dan API key di Pengaturan untuk mulai mengobrol soal tugasmu.';
+
+  @override
+  String get askAnythingTitle => 'Tanya apa saja';
+
+  @override
+  String get askAnythingMessage =>
+      'Aku bisa merencanakan harimu dan mengatur tugas — mis. \"Tambah \'Beli susu\' ke Kerjakan Dulu, 5 poin\", \"Pindahkan laporan ke Jadwalkan\", atau \"Hapus tugas gym\".';
+
+  @override
+  String get askCoachHint => 'Tanya coach-mu…';
+
+  @override
+  String get appearance => 'Tampilan';
+
+  @override
+  String get language => 'Bahasa';
+
+  @override
+  String get themeSystem => 'Ikuti sistem';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
+
+  @override
+  String get apiKey => 'API Key';
+
+  @override
+  String aiConfigured(String provider) {
+    return '$provider terkonfigurasi';
+  }
+
+  @override
+  String get notConfigured => 'Belum dikonfigurasi';
+
+  @override
+  String get help => 'Bantuan';
+
+  @override
+  String get replayTutorial => 'Ulangi tutorial';
+
+  @override
+  String get aboutTagline => 'Antimager · Carpe Diem';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get langIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get langMandarin => '中文';
+
+  @override
+  String get langJapanese => '日本語';
+
+  @override
+  String get langArabic => 'العربية';
+
+  @override
+  String get provider => 'Provider';
+
+  @override
+  String get model => 'Model';
+
+  @override
+  String get apiKeyHint => 'Tempel kunci rahasiamu';
+
+  @override
+  String get apiKeyNote =>
+      'Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke provider AI yang kamu pilih.';
+
+  @override
+  String get removeAiConfig => 'Hapus konfigurasi AI';
+
+  @override
+  String get enterApiKey => 'Silakan masukkan API key';
+
+  @override
+  String get aiConfiguredToast => 'AI coach dikonfigurasi';
+
+  @override
+  String get aiConfigRemoved => 'Konfigurasi AI dihapus';
+
+  @override
+  String get skip => 'Lewati';
+
+  @override
+  String get next => 'Lanjut';
+
+  @override
+  String get letsGo => 'Ayo mulai!';
+
+  @override
+  String get onboard1Title => 'Prioritaskan dengan Matriks Eisenhower';
+
+  @override
+  String get onboard1Body =>
+      'Pilah tugas ke empat kuadran — Kerjakan Dulu, Jadwalkan, Delegasikan, Hapuskan — agar kamu selalu tahu mana yang paling penting.';
+
+  @override
+  String get onboard2Title => 'Kumpulkan poin, hindari penalti';
+
+  @override
+  String get onboard2Body =>
+      'Selesaikan tugas untuk dapat poinnya. Lewat deadline, kamu kehilangan separuhnya — jadi tetap on track!';
+
+  @override
+  String get onboard3Title => 'Beri hadiah untuk dirimu';
+
+  @override
+  String get onboard3Body =>
+      'Buat hadiah kustom dan tukarkan dengan poin yang kamu kumpulkan. Produktivitas harus terasa menyenangkan.';
+
+  @override
+  String get onboard4Title => 'Kenalan dengan AI coach-mu';
+
+  @override
+  String get onboard4Body =>
+      'Tambahkan API key di Pengaturan dan tanyakan ke coach apa yang harus dikerjakan berikutnya, berdasarkan tugas nyatamu.';
+}

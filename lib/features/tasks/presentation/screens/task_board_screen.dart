@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/points_badge.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
 import '../../domain/entities/quadrant.dart';
@@ -19,18 +20,19 @@ class TaskBoardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final counts = ref.watch(quadrantCountsProvider);
     final points = ref.watch(totalPointsProvider);
     final streak = ref.watch(effectiveStreakProvider);
 
     return Scaffold(
-      appBar: glassAppBar(title: const Text('My Tasks')),
+      appBar: glassAppBar(title: Text(l.myTasks)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const TaskFormScreen()),
         ),
         icon: const Icon(Icons.add),
-        label: const Text('New Task'),
+        label: Text(l.newTask),
       ),
       body: SafeArea(
         child: Padding(

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -21,16 +22,17 @@ class RewardCenterScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final rewardsAsync = ref.watch(rewardsProvider);
     final points = ref.watch(totalPointsProvider);
 
     return Scaffold(
       appBar: glassAppBar(
-        title: const Text('Rewards'),
+        title: Text(l.rewards),
         actions: [
           IconButton(
             icon: const Icon(Icons.history_rounded),
-            tooltip: 'Redemption history',
+            tooltip: l.redemptionHistory,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => const RedemptionHistoryScreen(),
@@ -44,7 +46,7 @@ class RewardCenterScreen extends ConsumerWidget {
           MaterialPageRoute(builder: (_) => const RewardFormScreen()),
         ),
         icon: const Icon(Icons.add),
-        label: const Text('New Reward'),
+        label: Text(l.newReward),
       ),
       body: SafeArea(
         child: Column(
@@ -61,9 +63,9 @@ class RewardCenterScreen extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Your balance',
+                        Text(l.yourBalance,
                             style: theme.textTheme.bodyMedium),
-                        Text('$points points',
+                        Text(l.pointsValue(points),
                             style: theme.textTheme.headlineSmall),
                       ],
                     ),
@@ -76,11 +78,10 @@ class RewardCenterScreen extends ConsumerWidget {
                 value: rewardsAsync,
                 data: (rewards) {
                   if (rewards.isEmpty) {
-                    return const EmptyState(
+                    return EmptyState(
                       icon: Icons.card_giftcard_rounded,
-                      title: 'No rewards yet',
-                      message:
-                          'Create rewards to treat yourself when you earn enough points.',
+                      title: l.noRewardsTitle,
+                      message: l.noRewardsMessage,
                     );
                   }
                   return ListView(
@@ -111,6 +112,7 @@ class RewardCenterScreen extends ConsumerWidget {
       BuildContext context, WidgetRef ref, Reward reward) async {
     final result = await ref.read(redeemRewardProvider)(reward.id);
     if (!context.mounted) return;
+    final l = AppLocalizations.of(context);
     result.fold(
       (failure) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(failure.message)),
@@ -118,7 +120,7 @@ class RewardCenterScreen extends ConsumerWidget {
       (_) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.success,
-          content: Text('Enjoy! "${reward.name}" redeemed.'),
+          content: Text(l.rewardRedeemed(reward.name)),
         ),
       ),
     );
@@ -126,6 +128,7 @@ class RewardCenterScreen extends ConsumerWidget {
 
   Future<void> _rewardMenu(
       BuildContext context, WidgetRef ref, Reward reward) async {
+    final l = AppLocalizations.of(context);
     final action = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
@@ -134,12 +137,12 @@ class RewardCenterScreen extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.edit_rounded),
-              title: const Text('Edit'),
+              title: Text(l.edit),
               onTap: () => Navigator.pop(context, 'edit'),
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded),
-              title: const Text('Delete'),
+              title: Text(l.delete),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
           ],
@@ -157,9 +160,9 @@ class RewardCenterScreen extends ConsumerWidget {
     } else if (action == 'delete') {
       final confirmed = await showConfirmDialog(
         context,
-        title: 'Delete reward?',
-        message: 'This removes "${reward.name}".',
-        confirmLabel: 'Delete',
+        title: l.deleteRewardTitle,
+        message: l.deleteRewardMessage(reward.name),
+        confirmLabel: l.delete,
         destructive: true,
       );
       if (confirmed) {

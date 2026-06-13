@@ -1,4 +1,5 @@
 import 'package:anti_mager/core/theme/app_theme.dart';
+import 'package:anti_mager/l10n/app_localizations.dart';
 import 'package:anti_mager/features/gamification/domain/entities/user_stats.dart';
 import 'package:anti_mager/features/gamification/presentation/providers/gamification_providers.dart';
 import 'package:anti_mager/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -20,7 +21,13 @@ void main() {
   Widget host(Widget child, {List<Override> overrides = const []}) {
     return ProviderScope(
       overrides: overrides,
-      child: MaterialApp(theme: AppTheme.light(), home: child),
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: child,
+      ),
     );
   }
 

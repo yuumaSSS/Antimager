@@ -1,0 +1,394 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get navTasks => 'Tasks';
+
+  @override
+  String get navRewards => 'Rewards';
+
+  @override
+  String get navCoach => 'Coach';
+
+  @override
+  String get navStats => 'Stats';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get somethingWrong => 'Something went wrong.';
+
+  @override
+  String get quadrantDoFirst => 'Do First';
+
+  @override
+  String get quadrantSchedule => 'Schedule';
+
+  @override
+  String get quadrantDelegate => 'Delegate';
+
+  @override
+  String get quadrantEliminate => 'Eliminate';
+
+  @override
+  String get quadrantDoFirstSub => 'Important & Urgent';
+
+  @override
+  String get quadrantScheduleSub => 'Important · Not Urgent';
+
+  @override
+  String get quadrantDelegateSub => 'Not Important · Urgent';
+
+  @override
+  String get quadrantEliminateSub => 'Not Important · Not Urgent';
+
+  @override
+  String get myTasks => 'My Tasks';
+
+  @override
+  String get newTask => 'New Task';
+
+  @override
+  String get nothingHereTitle => 'Nothing here yet';
+
+  @override
+  String nothingHereMessage(String quadrant) {
+    return 'Add your first \"$quadrant\" task and start earning points.';
+  }
+
+  @override
+  String pointsEarned(int points) {
+    return '🎉 +$points points! Great job.';
+  }
+
+  @override
+  String get editTask => 'Edit Task';
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String get titleHint => 'What needs to get done?';
+
+  @override
+  String get descriptionOptional => 'Description (optional)';
+
+  @override
+  String get quadrantLabel => 'Quadrant';
+
+  @override
+  String get pointsLabel => 'Points';
+
+  @override
+  String get titleRequired => 'Title is required';
+
+  @override
+  String get addDeadline => 'Add deadline (optional)';
+
+  @override
+  String get clearDeadline => 'Clear deadline';
+
+  @override
+  String get createTask => 'Create Task';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get couldNotSaveTask => 'Could not save task';
+
+  @override
+  String get task => 'Task';
+
+  @override
+  String completeWithPoints(int points) {
+    return 'Complete  ·  +$points';
+  }
+
+  @override
+  String get moveToQuadrant => 'Move to quadrant';
+
+  @override
+  String get completed => 'Completed';
+
+  @override
+  String get noDeadline => 'No deadline';
+
+  @override
+  String get overdue => 'Overdue';
+
+  @override
+  String get deleteTaskTitle => 'Delete task?';
+
+  @override
+  String get deleteTaskMessage =>
+      'This cannot be undone. No points will change.';
+
+  @override
+  String get taskNoLongerExists => 'This task no longer exists.';
+
+  @override
+  String pointsBang(int points) {
+    return '🎉 +$points points!';
+  }
+
+  @override
+  String get rewards => 'Rewards';
+
+  @override
+  String get newReward => 'New Reward';
+
+  @override
+  String get redemptionHistory => 'Redemption History';
+
+  @override
+  String get yourBalance => 'Your balance';
+
+  @override
+  String pointsValue(int points) {
+    return '$points points';
+  }
+
+  @override
+  String get noRewardsTitle => 'No rewards yet';
+
+  @override
+  String get noRewardsMessage =>
+      'Create rewards to treat yourself when you earn enough points.';
+
+  @override
+  String get redeem => 'Redeem';
+
+  @override
+  String needMore(int points) {
+    return 'Need $points more';
+  }
+
+  @override
+  String rewardRedeemed(String name) {
+    return 'Enjoy! \"$name\" redeemed.';
+  }
+
+  @override
+  String get deleteRewardTitle => 'Delete reward?';
+
+  @override
+  String deleteRewardMessage(String name) {
+    return 'This removes \"$name\".';
+  }
+
+  @override
+  String get editReward => 'Edit Reward';
+
+  @override
+  String get rewardName => 'Reward name';
+
+  @override
+  String get rewardNameHint => 'e.g. Movie night';
+
+  @override
+  String get nameRequired => 'Name is required';
+
+  @override
+  String get cost => 'Cost';
+
+  @override
+  String costValue(int cost) {
+    return '$cost pts';
+  }
+
+  @override
+  String get createReward => 'Create Reward';
+
+  @override
+  String get couldNotSaveReward => 'Could not save reward';
+
+  @override
+  String get noRedemptionsTitle => 'No redemptions yet';
+
+  @override
+  String get noRedemptionsMessage =>
+      'Once you redeem a reward, it will show up here.';
+
+  @override
+  String get statistics => 'Statistics';
+
+  @override
+  String get dayStreak => 'Day streak';
+
+  @override
+  String get bestStreak => 'Best streak';
+
+  @override
+  String get doneThisWeek => 'Done this week';
+
+  @override
+  String get pointsThisWeekLabel => 'Points this week';
+
+  @override
+  String get completedLast7Days => 'Completed in last 7 days';
+
+  @override
+  String get quadrantDistribution => 'Quadrant distribution';
+
+  @override
+  String get distributionEmpty => 'Complete tasks to see your distribution.';
+
+  @override
+  String get aiCoach => 'AI Coach';
+
+  @override
+  String get newConversation => 'New conversation';
+
+  @override
+  String get setupCoachTitle => 'Set up your AI coach';
+
+  @override
+  String get setupCoachMessage =>
+      'Add an AI provider and API key in Settings to start chatting about your tasks.';
+
+  @override
+  String get askAnythingTitle => 'Ask me anything';
+
+  @override
+  String get askAnythingMessage =>
+      'I can plan your day and manage tasks — e.g. \"Add \'Buy milk\' to Do First, 5 points\", \"Move the report to Schedule\", or \"Delete the gym task\".';
+
+  @override
+  String get askCoachHint => 'Ask your coach…';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get themeSystem => 'System default';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get apiKey => 'API Key';
+
+  @override
+  String aiConfigured(String provider) {
+    return '$provider configured';
+  }
+
+  @override
+  String get notConfigured => 'Not configured';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get replayTutorial => 'Replay tutorial';
+
+  @override
+  String get aboutTagline => 'Antimager · Carpe Diem';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get langIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get langMandarin => '中文';
+
+  @override
+  String get langJapanese => '日本語';
+
+  @override
+  String get langArabic => 'العربية';
+
+  @override
+  String get provider => 'Provider';
+
+  @override
+  String get model => 'Model';
+
+  @override
+  String get apiKeyHint => 'Paste your secret key';
+
+  @override
+  String get apiKeyNote =>
+      'Your key is stored encrypted on this device and sent only to the AI provider you choose.';
+
+  @override
+  String get removeAiConfig => 'Remove AI configuration';
+
+  @override
+  String get enterApiKey => 'Please enter an API key';
+
+  @override
+  String get aiConfiguredToast => 'AI coach configured';
+
+  @override
+  String get aiConfigRemoved => 'AI configuration removed';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get letsGo => 'Let\'s go!';
+
+  @override
+  String get onboard1Title => 'Prioritise with the Eisenhower Matrix';
+
+  @override
+  String get onboard1Body =>
+      'Sort tasks into four quadrants — Do First, Schedule, Delegate, Eliminate — so you always know what matters most.';
+
+  @override
+  String get onboard2Title => 'Earn points, avoid penalties';
+
+  @override
+  String get onboard2Body =>
+      'Finish a task to earn its points. Miss a deadline and you lose half of them — so stay on track!';
+
+  @override
+  String get onboard3Title => 'Reward yourself';
+
+  @override
+  String get onboard3Body =>
+      'Create custom rewards and redeem them with the points you earn. Productivity should feel good.';
+
+  @override
+  String get onboard4Title => 'Meet your AI coach';
+
+  @override
+  String get onboard4Body =>
+      'Add an API key in Settings and ask the coach what to work on next, based on your real tasks.';
+}

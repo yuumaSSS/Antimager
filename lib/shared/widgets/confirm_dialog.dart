@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Shows a simple confirm/cancel dialog. Returns true if confirmed.
+///
+/// [confirmLabel]/[cancelLabel] default to the localized "OK"/"Cancel" labels
+/// when omitted.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Confirm',
-  String cancelLabel = 'Cancel',
+  String? confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
 }) async {
+  final l = AppLocalizations.of(context);
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
@@ -17,7 +23,7 @@ Future<bool> showConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text(cancelLabel),
+          child: Text(cancelLabel ?? l.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
@@ -26,7 +32,7 @@ Future<bool> showConfirmDialog(
                   backgroundColor: Theme.of(context).colorScheme.error,
                 )
               : null,
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? l.save),
         ),
       ],
     ),
