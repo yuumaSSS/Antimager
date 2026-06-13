@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../shared/widgets/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -141,6 +142,10 @@ class _InputBar extends StatelessWidget {
               maxLines: 4,
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => sending ? null : onSend(),
+              // Match the assistant reply face (ChatBubble): Claude-style serif.
+              style: GoogleFonts.notoSerif(
+                textStyle: Theme.of(context).textTheme.bodyLarge,
+              ).copyWith(height: 1.5, fontSize: 15.5),
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context).askCoachHint,
               ),
