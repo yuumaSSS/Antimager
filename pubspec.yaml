@@ -64,6 +64,10 @@ dependencies:
   # Charts (statistics)
   fl_chart: ^0.69.0
 
+  # Chatbot UI: Markdown rendering for assistant replies + Claude-like fonts
+  gpt_markdown: ^1.1.7
+  google_fonts: ^8.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
