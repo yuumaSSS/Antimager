@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// No description provided for @navCoach.
   ///
   /// In en, this message translates to:
-  /// **'Coach'**
+  /// **'Assistant'**
   String get navCoach;
 
   /// No description provided for @navStats.
@@ -563,7 +563,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiCoach.
   ///
   /// In en, this message translates to:
-  /// **'AI Coach'**
+  /// **'AI Assistant'**
   String get aiCoach;
 
   /// No description provided for @newConversation.
@@ -575,7 +575,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupCoachTitle.
   ///
   /// In en, this message translates to:
-  /// **'Set up your AI coach'**
+  /// **'Set up your AI assistant'**
   String get setupCoachTitle;
 
   /// No description provided for @setupCoachMessage.
@@ -599,7 +599,7 @@ abstract class AppLocalizations {
   /// No description provided for @askCoachHint.
   ///
   /// In en, this message translates to:
-  /// **'Ask your coach…'**
+  /// **'Ask your assistant…'**
   String get askCoachHint;
 
   /// No description provided for @appearance.
@@ -737,7 +737,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiConfiguredToast.
   ///
   /// In en, this message translates to:
-  /// **'AI coach configured'**
+  /// **'AI assistant configured'**
   String get aiConfiguredToast;
 
   /// No description provided for @aiConfigRemoved.
@@ -803,13 +803,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboard4Title.
   ///
   /// In en, this message translates to:
-  /// **'Meet your AI coach'**
+  /// **'Meet your AI assistant'**
   String get onboard4Title;
 
   /// No description provided for @onboard4Body.
   ///
   /// In en, this message translates to:
-  /// **'Add an API key in Settings and ask the coach what to work on next, based on your real tasks.'**
+  /// **'Add an API key in Settings and ask the assistant what to work on next, based on your real tasks.'**
   String get onboard4Body;
 }
 

@@ -13,12 +13,33 @@ class TaskContextBuilder {
     Quadrant.eliminate: 'Eliminate (Not Important & Not Urgent)',
   };
 
-  String build(List<Task> activeTasks) {
+  static const _weekdays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  /// [now] is the device's current local time, injected so the model can
+  /// resolve relative dates and set deadlines correctly (its training data has
+  /// a stale notion of "today").
+  String build(List<Task> activeTasks, {required DateTime now}) {
     final buffer = StringBuffer()
       ..writeln(
         'You are Antimager, a friendly productivity assistant that helps the '
         'user prioritise work using the Eisenhower Matrix. Be concise, '
         'encouraging, and action-oriented.',
+      )
+      ..writeln()
+      ..writeln(
+        'The current date and time, in the user\'s local timezone, is '
+        '${now.toIso8601String()} (${_weekdays[now.weekday - 1]}). Treat this '
+        'as "now" — use it for relative dates like today, tomorrow, or this '
+        'week, and when choosing deadlines. Do not rely on your own notion of '
+        'the current date.',
       )
       ..writeln()
       ..writeln(

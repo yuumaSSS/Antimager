@@ -4,7 +4,7 @@
 
 Antimager helps you decide **what to do first** by sorting tasks into the four
 Eisenhower quadrants, then keeps you motivated with a light gamification layer
-(points, rewards, streaks) and an on-device AI coach. It's **local-first**: all
+(points, rewards, streaks) and an on-device AI assistant. It's **local-first**: all
 your data stays on the device, with no account, no login, and no cloud sync.
 
 Full product spec: [`prd.txt`](prd.txt). Architecture & contributor guide for
@@ -23,7 +23,7 @@ AI assistants: [`CLAUDE.md`](CLAUDE.md).
   custom per task) plus deadline-miss penalty alerts. Works offline.
 - **Streaks & weekly stats** — daily streak, 7-day completion bar chart, and
   per-quadrant distribution donut.
-- **AI coach** — chat with Gemini / OpenAI / Anthropic (your own API key,
+- **AI assistant** — chat with Gemini / OpenAI / Anthropic (your own API key,
   on-device). It sees your active tasks and can **create, edit, and delete
   tasks** for you via tool calling.
 - **Polished UI** — Duolingo-inspired depth cards + a "liquid glass" frosted
@@ -62,7 +62,7 @@ lib/
     ├── gamification/    # points + streak
     ├── rewards/         # custom rewards + redemption
     ├── statistics/      # weekly charts
-    ├── chatbot/         # on-device AI coach + task tools
+    ├── chatbot/         # on-device AI assistant + task tools
     ├── settings/        # theme, language, AI provider/model/key
     └── notifications/   # local notification scheduler
 ```
@@ -85,10 +85,10 @@ flutter analyze
 dart run flutter_native_splash:create
 ```
 
-## AI coach setup
+## AI assistant setup
 
 The coach calls AI providers **directly from the device** — there is no server
-to run. In the app: **Settings → AI Coach**, pick a provider and model, and
+to run. In the app: **Settings → AI Assistant**, pick a provider and model, and
 paste your own API key (stored encrypted via `flutter_secure_storage`, sent only
 to the chosen provider).
 

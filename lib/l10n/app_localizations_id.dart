@@ -15,7 +15,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get navRewards => 'Hadiah';
 
   @override
-  String get navCoach => 'Coach';
+  String get navCoach => 'Asisten';
 
   @override
   String get navStats => 'Statistik';
@@ -259,13 +259,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Selesaikan tugas untuk melihat distribusimu.';
 
   @override
-  String get aiCoach => 'AI Coach';
+  String get aiCoach => 'Asisten AI';
 
   @override
   String get newConversation => 'Percakapan baru';
 
   @override
-  String get setupCoachTitle => 'Siapkan AI coach-mu';
+  String get setupCoachTitle => 'Siapkan asisten AI-mu';
 
   @override
   String get setupCoachMessage =>
@@ -279,7 +279,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Aku bisa merencanakan harimu dan mengatur tugas — mis. \"Tambah \'Beli susu\' ke Kerjakan Dulu, 5 poin\", \"Pindahkan laporan ke Jadwalkan\", atau \"Hapus tugas gym\".';
 
   @override
-  String get askCoachHint => 'Tanya coach-mu…';
+  String get askCoachHint => 'Tanya asisten-mu…';
 
   @override
   String get appearance => 'Tampilan';
@@ -351,7 +351,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get enterApiKey => 'Silakan masukkan API key';
 
   @override
-  String get aiConfiguredToast => 'AI coach dikonfigurasi';
+  String get aiConfiguredToast => 'Asisten AI dikonfigurasi';
 
   @override
   String get aiConfigRemoved => 'Konfigurasi AI dihapus';
@@ -387,9 +387,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Buat hadiah kustom dan tukarkan dengan poin yang kamu kumpulkan. Produktivitas harus terasa menyenangkan.';
 
   @override
-  String get onboard4Title => 'Kenalan dengan AI coach-mu';
+  String get onboard4Title => 'Kenalan dengan asisten AI-mu';
 
   @override
   String get onboard4Body =>
-      'Tambahkan API key di Pengaturan dan tanyakan ke coach apa yang harus dikerjakan berikutnya, berdasarkan tugas nyatamu.';
+      'Tambahkan API key di Pengaturan dan tanyakan ke asisten apa yang harus dikerjakan berikutnya, berdasarkan tugas nyatamu.';
 }
