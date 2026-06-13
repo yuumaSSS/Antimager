@@ -1,0 +1,37 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/providers/core_providers.dart';
+import '../../data/repositories/gamification_repository_impl.dart';
+import '../../domain/entities/user_stats.dart';
+import '../../domain/repositories/gamification_repository.dart';
+import '../../domain/services/streak_calculator.dart';
+
+/// Pure streak math, exposed for reuse and testing.
+final streakCalculatorProvider =
+    Provider<StreakCalculator>((ref) => const StreakCalculator());
+
+/// The gamification repository, wired to the shared database.
+final gamificationRepositoryProvider =
+    Provider<GamificationRepository>((ref) {
+  final db = ref.watch(databaseProvider);
+  return GamificationRepositoryImpl(db.userStatsDao);
+});
+
+/// Live stream of the user's points/streak stats.
+final userStatsProvider = StreamProvider<UserStats>((ref) {
+  return ref.watch(gamificationRepositoryProvider).watchStats();
+});
+
+/// The effective current streak as of now (0 if broken), derived from
+/// [userStatsProvider] and the [clockProvider].
+final effectiveStreakProvider = Provider<int>((ref) {
+  final stats = ref.watch(userStatsProvider).valueOrNull;
+  if (stats == null) return 0;
+  final now = ref.watch(clockProvider)();
+  return ref.watch(streakCalculatorProvider).effectiveStreak(stats, now);
+});
+
+/// Convenience: the current total points (0 while loading).
+final totalPointsProvider = Provider<int>((ref) {
+  return ref.watch(userStatsProvider).valueOrNull?.totalPoints ?? 0;
+});

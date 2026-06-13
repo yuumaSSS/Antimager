@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/theme/app_theme.dart';
+import '../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../features/settings/presentation/providers/settings_providers.dart';
+import '../shared/widgets/ambient_background.dart';
+import 'app_shell.dart';
+
+/// Root application widget. Picks the theme from settings and decides between
+/// the onboarding flow and the main shell (PRD §6.7).
+class AntimagerApp extends ConsumerWidget {
+  const AntimagerApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+
+    return MaterialApp(
+      title: 'Antimager',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: themeMode,
+      // Paint the liquid-glass backdrop behind every route. Routes use
+      // transparent scaffolds, so this shows through and the glass surfaces
+      // (app bars, nav bar, hero cards) frost it.
+      builder: (context, child) =>
+          AmbientBackground(child: child ?? const SizedBox.shrink()),
+      home: const _RootGate(),
+    );
+  }
+}
+
+/// Shows onboarding until it has been completed, then the app shell.
+class _RootGate extends ConsumerWidget {
+  const _RootGate();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    return settings.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (_, _) => const AppShell(),
+      data: (value) =>
+          value.onboardingCompleted ? const AppShell() : const OnboardingScreen(),
+    );
+  }
+}

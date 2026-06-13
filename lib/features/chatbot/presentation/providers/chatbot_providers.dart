@@ -1,0 +1,62 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+
+import '../../../settings/domain/entities/app_settings.dart';
+import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../../tasks/presentation/providers/task_providers.dart';
+import '../../data/anthropic_chat_service.dart';
+import '../../data/gemini_chat_service.dart';
+import '../../data/openai_chat_service.dart';
+import '../../domain/services/ai_chat_service.dart';
+import '../../domain/task_chat_tools.dart';
+import '../../domain/usecases/send_chat_message.dart';
+
+/// Shared HTTP client for AI calls; closed when the provider is disposed.
+final httpClientProvider = Provider<http.Client>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return client;
+});
+
+/// Resolves the on-device [AiChatService] for the currently selected provider,
+/// or null when no provider is configured (PRD §6.5).
+final aiChatServiceProvider = Provider<AiChatService?>((ref) {
+  final provider = ref.watch(settingsProvider).valueOrNull?.aiProvider;
+  final client = ref.watch(httpClientProvider);
+  return switch (provider) {
+    AiProvider.gemini => GeminiChatService(client),
+    AiProvider.openai => OpenAiChatService(client),
+    AiProvider.anthropic => AnthropicChatService(client),
+    null => null,
+  };
+});
+
+/// Task create/edit/delete tools the chatbot can call.
+final taskChatToolsProvider = Provider<TaskChatTools>((ref) {
+  return TaskChatTools(
+    createTask: ref.watch(createTaskProvider),
+    taskRepository: ref.watch(taskRepositoryProvider),
+  );
+});
+
+/// Use case provider for sending a chatbot message.
+final sendChatMessageProvider = Provider<SendChatMessage>((ref) {
+  return SendChatMessage(
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+    taskRepository: ref.watch(taskRepositoryProvider),
+    resolveService: () => ref.read(aiChatServiceProvider),
+    taskTools: ref.watch(taskChatToolsProvider),
+  );
+});
+
+/// Whether the chatbot is usable right now: provider + model + API key are set.
+final chatbotAvailableProvider = FutureProvider<bool>((ref) async {
+  final settings = ref.watch(settingsProvider).valueOrNull;
+  if (settings == null) return false;
+  final configured = settings.aiProvider != null &&
+      (settings.aiModel?.isNotEmpty ?? false);
+  if (!configured) return false;
+
+  final hasKey = await ref.watch(settingsRepositoryProvider).hasApiKey();
+  return hasKey.valueOrNull ?? false;
+});
