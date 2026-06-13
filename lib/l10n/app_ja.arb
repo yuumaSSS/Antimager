@@ -3,7 +3,7 @@
 
   "navTasks": "タスク",
   "navRewards": "ごほうび",
-  "navCoach": "コーチ",
+  "navCoach": "アシスタント",
   "navStats": "統計",
   "navSettings": "設定",
 
@@ -87,13 +87,13 @@
   "quadrantDistribution": "象限の分布",
   "distributionEmpty": "タスクを完了すると分布が表示されます。",
 
-  "aiCoach": "AI コーチ",
+  "aiCoach": "AI アシスタント",
   "newConversation": "新しい会話",
-  "setupCoachTitle": "AI コーチを設定",
+  "setupCoachTitle": "AI アシスタントを設定",
   "setupCoachMessage": "設定でAIプロバイダーとAPIキーを追加すると、タスクについて話せます。",
   "askAnythingTitle": "なんでも聞いて",
   "askAnythingMessage": "一日の計画やタスク管理ができます — 例：「『牛乳を買う』をすぐやるに5ポイントで追加」「レポートを予定するへ移動」「ジムのタスクを削除」。",
-  "askCoachHint": "コーチに質問…",
+  "askCoachHint": "アシスタントに質問…",
 
   "appearance": "外観",
   "language": "言語",
@@ -119,7 +119,7 @@
   "apiKeyNote": "キーはこの端末に暗号化して保存され、選択したAIプロバイダーにのみ送信されます。",
   "removeAiConfig": "AI 設定を削除",
   "enterApiKey": "API キーを入力してください",
-  "aiConfiguredToast": "AI コーチを設定しました",
+  "aiConfiguredToast": "AI アシスタントを設定しました",
   "aiConfigRemoved": "AI 設定を削除しました",
 
   "skip": "スキップ",
@@ -131,6 +131,6 @@
   "onboard2Body": "タスクを完了するとポイント獲得。締め切りを過ぎると半分失います — だから計画的に！",
   "onboard3Title": "自分にごほうびを",
   "onboard3Body": "好きなごほうびを作り、貯めたポイントで交換しましょう。生産性は楽しくあるべきです。",
-  "onboard4Title": "AI コーチに会おう",
-  "onboard4Body": "設定でAPIキーを追加し、実際のタスクに基づいて次に何をすべきかコーチに聞きましょう。"
+  "onboard4Title": "AI アシスタントに会おう",
+  "onboard4Body": "設定でAPIキーを追加し、実際のタスクに基づいて次に何をすべきかアシスタントに聞きましょう。"
 }

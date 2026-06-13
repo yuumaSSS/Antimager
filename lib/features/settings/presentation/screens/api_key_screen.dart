@@ -9,7 +9,7 @@ import '../../domain/ai_catalog.dart';
 import '../../domain/entities/app_settings.dart';
 import '../providers/settings_providers.dart';
 
-/// Configure the AI coach: provider, model, and API key (PRD §6.5, §6.6).
+/// Configure the AI assistant: provider, model, and API key (PRD §6.5, §6.6).
 ///
 /// Provider and model are persisted in the database; the API key goes to secure
 /// storage and is never pre-filled. Providers are called directly on-device.

@@ -15,7 +15,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navRewards => 'المكافآت';
 
   @override
-  String get navCoach => 'المدرّب';
+  String get navCoach => 'المساعد';
 
   @override
   String get navStats => 'الإحصائيات';
@@ -255,13 +255,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get distributionEmpty => 'أكمل المهام لرؤية التوزيع.';
 
   @override
-  String get aiCoach => 'مدرّب الذكاء الاصطناعي';
+  String get aiCoach => 'مساعد الذكاء الاصطناعي';
 
   @override
   String get newConversation => 'محادثة جديدة';
 
   @override
-  String get setupCoachTitle => 'قم بإعداد مدرّبك الذكي';
+  String get setupCoachTitle => 'قم بإعداد مساعدك الذكي';
 
   @override
   String get setupCoachMessage =>
@@ -275,7 +275,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكنني تخطيط يومك وإدارة المهام — مثل: «أضِف ‹شراء الحليب› إلى افعلها أولاً، 5 نقاط»، «انقل التقرير إلى الجدولة»، أو «احذف مهمة النادي».';
 
   @override
-  String get askCoachHint => 'اسأل مدرّبك…';
+  String get askCoachHint => 'اسأل مساعدك…';
 
   @override
   String get appearance => 'المظهر';
@@ -347,7 +347,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterApiKey => 'الرجاء إدخال مفتاح API';
 
   @override
-  String get aiConfiguredToast => 'تم إعداد المدرّب الذكي';
+  String get aiConfiguredToast => 'تم إعداد المساعد الذكي';
 
   @override
   String get aiConfigRemoved => 'تمت إزالة إعداد الذكاء الاصطناعي';
@@ -383,9 +383,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'أنشئ مكافآت مخصّصة واستبدلها بالنقاط التي تجمعها. الإنتاجية يجب أن تكون ممتعة.';
 
   @override
-  String get onboard4Title => 'تعرّف على مدرّبك الذكي';
+  String get onboard4Title => 'تعرّف على مساعدك الذكي';
 
   @override
   String get onboard4Body =>
-      'أضِف مفتاح API في الإعدادات واسأل المدرّب عمّا تفعله تاليًا بناءً على مهامك الحقيقية.';
+      'أضِف مفتاح API في الإعدادات واسأل المساعد عمّا تفعله تاليًا بناءً على مهامك الحقيقية.';
 }
