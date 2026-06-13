@@ -1,5 +1,5 @@
-import 'package:anti_mager/features/gamification/domain/entities/user_stats.dart';
-import 'package:anti_mager/features/gamification/domain/services/streak_calculator.dart';
+import 'package:antimager/features/gamification/domain/entities/user_stats.dart';
+import 'package:antimager/features/gamification/domain/services/streak_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
