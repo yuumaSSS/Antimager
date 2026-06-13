@@ -11,9 +11,15 @@ enum AppThemeMode {
 }
 
 /// Supported UI languages (PRD §2).
+///
+/// [code] is the locale/language code, persisted in the database and used to
+/// pick the matching `AppLocalizations`.
 enum AppLanguage {
   english('en'),
-  indonesian('id');
+  indonesian('id'),
+  mandarin('zh'),
+  japanese('ja'),
+  arabic('ar');
 
   const AppLanguage(this.code);
 

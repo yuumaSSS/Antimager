@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/depth_card.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
@@ -23,9 +24,10 @@ class StatisticsScreen extends ConsumerWidget {
     final streak = ref.watch(effectiveStreakProvider);
     final userStats = ref.watch(userStatsProvider).valueOrNull;
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: glassAppBar(title: const Text('Statistics')),
+      appBar: glassAppBar(title: Text(l.statistics)),
       body: SafeArea(
         child: AsyncValueView<WeeklyStatistics>(
           value: statsAsync,
@@ -39,7 +41,7 @@ class StatisticsScreen extends ConsumerWidget {
                       icon: Icons.local_fire_department_rounded,
                       color: AppColors.streak,
                       value: '$streak',
-                      label: 'Day streak',
+                      label: l.dayStreak,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -48,7 +50,7 @@ class StatisticsScreen extends ConsumerWidget {
                       icon: Icons.emoji_events_rounded,
                       color: AppColors.accent,
                       value: '${userStats?.longestStreak ?? 0}',
-                      label: 'Best streak',
+                      label: l.bestStreak,
                     ),
                   ),
                 ],
@@ -61,7 +63,7 @@ class StatisticsScreen extends ConsumerWidget {
                       icon: Icons.check_circle_rounded,
                       color: AppColors.success,
                       value: '${stats.tasksCompletedThisWeek}',
-                      label: 'Done this week',
+                      label: l.doneThisWeek,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -70,18 +72,18 @@ class StatisticsScreen extends ConsumerWidget {
                       icon: Icons.star_rounded,
                       color: AppColors.primary,
                       value: '${stats.pointsThisWeek}',
-                      label: 'Points this week',
+                      label: l.pointsThisWeekLabel,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
-              Text('Completed in last 7 days',
+              Text(l.completedLast7Days,
                   style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.md),
               DepthCard(child: WeeklyBarChart(data: stats.dailyCompletions)),
               const SizedBox(height: AppSpacing.xl),
-              Text('Quadrant distribution', style: theme.textTheme.titleMedium),
+              Text(l.quadrantDistribution, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.md),
               DepthCard(
                 child: QuadrantDonut(distribution: stats.quadrantDistribution),
