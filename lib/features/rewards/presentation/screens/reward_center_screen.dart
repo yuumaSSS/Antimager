@@ -9,6 +9,7 @@ import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
+import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/reward.dart';
 import '../providers/reward_providers.dart';
 import '../widgets/reward_tile.dart';
@@ -43,9 +44,9 @@ class RewardCenterScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab_reward_center',
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const RewardFormScreen()),
-        ),
+        onPressed: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const RewardFormScreen())),
         icon: const Icon(Icons.add),
         label: Text(l.newReward),
       ),
@@ -54,23 +55,37 @@ class RewardCenterScreen extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              child: GlassContainer(
-                tint: AppColors.accent,
-                child: Row(
-                  children: [
-                    const Icon(Icons.account_balance_wallet_rounded,
-                        color: AppColors.accent, size: 32),
-                    const SizedBox(width: AppSpacing.md),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l.yourBalance,
-                            style: theme.textTheme.bodyMedium),
-                        Text(l.pointsValue(points),
-                            style: theme.textTheme.headlineSmall),
-                      ],
-                    ),
-                  ],
+              child: tourStep(
+                context,
+                key: TourKeys.rewards,
+                title: l.tourRewardsTitle,
+                description: l.tourRewardsBody,
+                tooltipPosition: TooltipPosition.bottom,
+                child: GlassContainer(
+                  tint: AppColors.accent,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.account_balance_wallet_rounded,
+                        color: AppColors.accent,
+                        size: 32,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.yourBalance,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          Text(
+                            l.pointsValue(points),
+                            style: theme.textTheme.headlineSmall,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -87,15 +102,15 @@ class RewardCenterScreen extends ConsumerWidget {
                   }
                   return ListView(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg),
+                      horizontal: AppSpacing.lg,
+                    ),
                     children: [
                       for (final reward in rewards)
                         RewardTile(
                           reward: reward,
                           totalPoints: points,
                           onRedeem: () => _redeem(context, ref, reward),
-                          onLongPress: () =>
-                              _rewardMenu(context, ref, reward),
+                          onLongPress: () => _rewardMenu(context, ref, reward),
                         ),
                       const SizedBox(height: 80),
                     ],
@@ -110,13 +125,19 @@ class RewardCenterScreen extends ConsumerWidget {
   }
 
   Future<void> _redeem(
-      BuildContext context, WidgetRef ref, Reward reward) async {
+    BuildContext context,
+    WidgetRef ref,
+    Reward reward,
+  ) async {
     final result = await ref.read(redeemRewardProvider)(reward.id);
     if (!context.mounted) return;
     final l = AppLocalizations.of(context);
     result.fold(
-      (failure) =>
-          showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error),
+      (failure) => showGlassSnackBar(
+        context,
+        failure.message,
+        kind: GlassSnackKind.error,
+      ),
       (_) => showGlassSnackBar(
         context,
         l.rewardRedeemed(reward.name),
@@ -126,7 +147,10 @@ class RewardCenterScreen extends ConsumerWidget {
   }
 
   Future<void> _rewardMenu(
-      BuildContext context, WidgetRef ref, Reward reward) async {
+    BuildContext context,
+    WidgetRef ref,
+    Reward reward,
+  ) async {
     final l = AppLocalizations.of(context);
     final action = await showModalBottomSheet<String>(
       context: context,
@@ -152,9 +176,7 @@ class RewardCenterScreen extends ConsumerWidget {
 
     if (action == 'edit') {
       Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => RewardFormScreen(existing: reward),
-        ),
+        MaterialPageRoute(builder: (_) => RewardFormScreen(existing: reward)),
       );
     } else if (action == 'delete') {
       final confirmed = await showConfirmDialog(
