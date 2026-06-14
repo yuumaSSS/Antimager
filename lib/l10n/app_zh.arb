@@ -49,6 +49,7 @@
   "removeReminder": "移除提醒",
   "maxRemindersReached": "最多只能添加 3 个自定义提醒。",
   "reminderOutOfRange": "请选择未来且早于截止时间的时间。",
+  "deadlineInPast": "截止时间必须在未来。",
 
   "task": "任务",
   "completeWithPoints": "完成  ·  +{points}",

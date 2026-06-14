@@ -145,6 +145,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminderOutOfRange => '请选择未来且早于截止时间的时间。';
 
   @override
+  String get deadlineInPast => '截止时间必须在未来。';
+
+  @override
   String get task => '任务';
 
   @override
