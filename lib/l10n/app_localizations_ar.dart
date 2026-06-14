@@ -353,6 +353,84 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiConfigRemoved => 'تمت إزالة إعداد الذكاء الاصطناعي';
 
   @override
+  String get addApiKey => 'إضافة مفتاح API';
+
+  @override
+  String get editApiKey => 'تعديل مفتاح API';
+
+  @override
+  String get apiKeyLabel => 'التسمية';
+
+  @override
+  String get apiKeyLabelHint => 'مثال: OpenAI الشخصي';
+
+  @override
+  String get apiKeySaved => 'تم حفظ مفتاح API';
+
+  @override
+  String get apiKeyDeleted => 'تم حذف مفتاح API';
+
+  @override
+  String get savedApiKeys => 'مفاتيح API المحفوظة';
+
+  @override
+  String get noApiKeysTitle => 'لا توجد مفاتيح API بعد';
+
+  @override
+  String get noApiKeysMessage => 'أضف مفتاح API لبدء استخدام المساعد الذكي.';
+
+  @override
+  String get activeConfiguration => 'الإعداد النشط';
+
+  @override
+  String get activeKey => 'نشط';
+
+  @override
+  String keySelected(String name) {
+    return 'يتم الآن استخدام $name';
+  }
+
+  @override
+  String get deleteApiKeyTitle => 'حذف مفتاح API';
+
+  @override
+  String deleteApiKeyMessage(String name) {
+    return 'حذف \"$name\"؟ لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get removeAllKeysMessage =>
+      'سيؤدي هذا إلى إزالة جميع مفاتيح API المحفوظة من هذا الجهاز.';
+
+  @override
+  String get tourSummaryTitle => 'النقاط والتتابع';
+
+  @override
+  String get tourSummaryBody =>
+      'اكسب النقاط بإكمال المهام وحافظ على تتابعك اليومي.';
+
+  @override
+  String get tourQuadrantsTitle => 'مصفوفة أيزنهاور';
+
+  @override
+  String get tourQuadrantsBody =>
+      'صنّف المهام في أربعة أرباع لتعرف دائمًا ما يجب فعله أولًا.';
+
+  @override
+  String get tourAddTitle => 'إضافة مهمة';
+
+  @override
+  String get tourAddBody =>
+      'اضغط هنا لإنشاء مهمة وتحديد ربعها ونقاطها وموعدها النهائي.';
+
+  @override
+  String get tourNavTitle => 'استكشف كل شيء';
+
+  @override
+  String get tourNavBody =>
+      'بدّل بين المهام والمكافآت والمساعد الذكي والإحصاءات والإعدادات.';
+
+  @override
   String get skip => 'تخطّي';
 
   @override

@@ -357,6 +357,85 @@ class AppLocalizationsId extends AppLocalizations {
   String get aiConfigRemoved => 'Konfigurasi AI dihapus';
 
   @override
+  String get addApiKey => 'Tambah API key';
+
+  @override
+  String get editApiKey => 'Edit API key';
+
+  @override
+  String get apiKeyLabel => 'Label';
+
+  @override
+  String get apiKeyLabelHint => 'mis. OpenAI Pribadi';
+
+  @override
+  String get apiKeySaved => 'API key disimpan';
+
+  @override
+  String get apiKeyDeleted => 'API key dihapus';
+
+  @override
+  String get savedApiKeys => 'API key tersimpan';
+
+  @override
+  String get noApiKeysTitle => 'Belum ada API key';
+
+  @override
+  String get noApiKeysMessage =>
+      'Tambahkan API key untuk mulai memakai asisten AI.';
+
+  @override
+  String get activeConfiguration => 'Konfigurasi aktif';
+
+  @override
+  String get activeKey => 'Aktif';
+
+  @override
+  String keySelected(String name) {
+    return 'Sekarang memakai $name';
+  }
+
+  @override
+  String get deleteApiKeyTitle => 'Hapus API key';
+
+  @override
+  String deleteApiKeyMessage(String name) {
+    return 'Hapus \"$name\"? Tindakan ini tidak bisa dibatalkan.';
+  }
+
+  @override
+  String get removeAllKeysMessage =>
+      'Ini menghapus semua API key tersimpan dari perangkat ini.';
+
+  @override
+  String get tourSummaryTitle => 'Poin & streak';
+
+  @override
+  String get tourSummaryBody =>
+      'Dapatkan poin dengan menyelesaikan tugas dan jaga streak harianmu.';
+
+  @override
+  String get tourQuadrantsTitle => 'Matriks Eisenhower';
+
+  @override
+  String get tourQuadrantsBody =>
+      'Pilah tugas ke empat kuadran agar kamu selalu tahu mana yang dikerjakan dulu.';
+
+  @override
+  String get tourAddTitle => 'Tambah tugas';
+
+  @override
+  String get tourAddBody =>
+      'Ketuk di sini untuk membuat tugas, atur kuadran, poin, dan tenggatnya.';
+
+  @override
+  String get tourNavTitle => 'Jelajahi semuanya';
+
+  @override
+  String get tourNavBody =>
+      'Berpindah antara tugas, hadiah, asisten AI, statistik, dan pengaturan.';
+
+  @override
   String get skip => 'Lewati';
 
   @override

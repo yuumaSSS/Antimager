@@ -166,10 +166,10 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     if (success) {
       Navigator.of(context).pop();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error ?? AppLocalizations.of(context).couldNotSaveTask),
-        ),
+      showGlassSnackBar(
+        context,
+        error ?? AppLocalizations.of(context).couldNotSaveTask,
+        kind: GlassSnackKind.error,
       );
     }
   }
