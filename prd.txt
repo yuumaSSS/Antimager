@@ -1,5 +1,5 @@
 # PRD — Antimager
-Versi: 0.3 | Terakhir diperbarui: 2026-06-13
+Versi: 0.4 | Terakhir diperbarui: 2026-06-14
 
 > Catatan: dokumen ini sudah disinkronkan dengan implementasi aktual.
 > Bagian §6.5, §6.6, §6.10, dan §11 mencerminkan keputusan teknis final
@@ -163,25 +163,37 @@ Alur hidup task:
   teks polos. Gaya huruf meniru Claude — serif untuk teks asisten, sans-serif untuk
   teks user — agar nyaman dibaca
 
-### 6.6 Input API Key
+### 6.6 Input & Manajemen API Key
 
 - Tersedia di halaman Settings → AI Assistant
-- User memasukkan: provider (dropdown), model (dropdown), API key (text field,
-  karakter disembunyikan). Tidak ada input URL backend — semua on-device.
+- **Banyak API key tersimpan**: user dapat menyimpan beberapa API key sekaligus,
+  lalu **memilih (set aktif), mengedit, dan menghapus** key yang sudah tersimpan.
+  Tiap key punya label, provider, dan model-nya sendiri (mengganti model di satu
+  key tidak memengaruhi key lain). Memilih sebuah key otomatis mengganti provider
+  & model aktif sesuai key tersebut.
+- Form tambah/edit key: label, provider (dropdown), API key (text field, karakter
+  disembunyikan). Model dipilih di kartu "konfigurasi aktif". Tidak ada input URL
+  backend — semua on-device.
 - Validasi "Test & Save" sebelum simpan: **belum diimplementasikan** (Should
   Have) — saat ini key langsung disimpan
-- API key disimpan di local encrypted storage (flutter_secure_storage) — dikirim
-  hanya ke provider AI yang dipilih
+- API key disimpan di local encrypted storage (flutter_secure_storage) sebagai
+  koleksi terenkripsi — dikirim hanya ke provider AI yang dipilih. Key dari versi
+  lama (satu key tunggal) dimigrasikan otomatis menjadi satu entri aktif.
 - Provider yang didukung: Google Gemini, OpenAI, Anthropic (Claude)
 
-### 6.7 Tutorial Onboarding
+### 6.7 Tutorial Onboarding (Guided Tour)
 
 - Muncul otomatis saat pertama kali aplikasi dibuka
-- Terdiri dari beberapa langkah: pengenalan kuadran, sistem poin & penalty, reward, dan chatbot
-- Bisa dilewati (skip) kapan saja
-- Tersedia tombol "Ulangi Tutorial" di halaman Settings
-- Implementasi: rangkaian halaman intro (PageView) ber-swipe, bukan overlay
-  interaktif yang menyorot elemen UI (penyederhanaan dari rencana awal)
+- Implementasi: **guided tour interaktif in-app** (package `showcaseview`) yang
+  menyorot elemen UI nyata satu per satu — bukan halaman intro terpisah. Tur
+  berpindah antar tab secara otomatis sesuai langkah.
+- Langkah tur: ringkasan poin & streak → matriks Eisenhower (kuadran) → tombol
+  tambah task → bar navigasi → Reward Center → AI Assistant → Statistik
+- Bisa dilewati (skip) kapan saja lewat tombol **Skip** di tiap langkah
+- Tersedia tombol "Ulangi Tutorial" di halaman Settings yang menjalankan ulang
+  tur (berpindah ke tab Tasks lalu memulai dari awal)
+- Status onboarding ditandai selesai saat tur dimulai, sehingga skip pun tidak
+  membuat tur muncul lagi di pembukaan berikutnya
 
 ### 6.8 Streak & Statistik
 
@@ -212,7 +224,7 @@ Untuk menjaga aplikasi tetap ringan:
 
 ```
 App Launch
-  ├── (first time) → Tutorial Onboarding
+  ├── (first time) → Guided tour interaktif (overlay menyorot UI nyata, bisa di-skip)
   └── Home / Dashboard
         ├── Task Board (Eisenhower Matrix — 4 kuadran)
         │     ├── Tap kuadran → List task di kuadran tersebut
@@ -234,8 +246,8 @@ App Launch
         └── Settings
               ├── Pilihan bahasa
               ├── Mode gelap / terang
-              ├── AI Assistant (provider + model + API key)
-              ├── Ulangi Tutorial
+              ├── AI Assistant (kelola banyak API key: pilih / edit / hapus; provider + model)
+              ├── Ulangi Tutorial (jalankan ulang guided tour)
               └── Tentang Aplikasi
 ```
 
@@ -258,6 +270,9 @@ App Launch
   - Animasi streak (api/flame yang membesar saat streak naik, seperti Duolingo)
 - **Empty states**: Setiap halaman yang bisa kosong memiliki ilustrasi kecil dan teks panduan
   yang encouraging (bukan hanya teks "Belum ada data")
+- **Liquid glass**: latar ambient (gradient + blob warna blur) tampil di belakang seluruh app;
+  app bar, bottom nav, kartu hero, **snackbar, dan dialog** memakai permukaan frosted (backdrop blur).
+  Warna primer brand: periwinkle `#8F9AFE`.
 - **Typography**: Bersih, konsisten, readable — heading bold, body regular, spacing lega
 
 ---
@@ -295,8 +310,10 @@ App Launch
 | Database       | SQLite via Drift                                       |
 | Notifikasi     | flutter_local_notifications + timezone                 |
 | Chatbot AI     | REST langsung on-device ke Gemini / OpenAI / Anthropic |
+| Render balasan | gpt_markdown + google_fonts (Markdown, gaya Claude)    |
 | Secure Storage | flutter_secure_storage                                 |
 | Grafik         | fl_chart                                               |
+| Guided tour    | showcaseview (onboarding interaktif)                   |
 | Ikon / Splash  | flutter_launcher_icons, flutter_native_splash          |
 
 ---
@@ -309,21 +326,23 @@ App Launch
 - Reward kustom + penukaran, riwayat cap 50 (§6.3)
 - Notifikasi reminder lokal + default 1 jam + hingga 3 reminder + notifikasi penalty (§6.4)
 - Chatbot AI on-device (Gemini/OpenAI/Anthropic) + **bisa tambah/edit/hapus task** (§6.5)
-- Input provider + model + API key di Settings, tersimpan terenkripsi (§6.6)
-- Onboarding (intro pages) + tombol ulangi (§6.7)
+- **Manajemen banyak API key** di Settings (pilih/edit/hapus, model per key),
+  tersimpan terenkripsi (§6.6)
+- Onboarding sebagai **guided tour interaktif (showcaseview)** dengan tombol skip
+  + tombol ulangi di Settings (§6.7)
 - Streak harian + statistik mingguan (bar chart + donut kuadran) (§6.8)
 - Batasan riwayat 100 task / 50 reward (§6.9)
 - Database lokal Drift/SQLite (§6.10)
-- Mode gelap/terang; UI Duolingo-style + efek liquid glass
+- Mode gelap/terang; UI Duolingo-style + efek liquid glass (termasuk snackbar &
+  dialog frosted); warna primer periwinkle #8F9AFE
 - Lokalisasi penuh 5 bahasa: English, Indonesia, Mandarin, Jepang, Arab
   (Arab RTL), via flutter_localizations + gen-l10n (§2)
 
 **Belum / sebagian (lihat catatan di tiap bagian):**
 - Validasi "Test & Save" API key (§6.6, Should Have) — belum
 - Micro-interaction §8 (confetti, poin "fly up", animasi flame) — belum;
-  saat ini perayaan via snackbar + warna aksen
-- Onboarding overlay interaktif (§6.7) — disederhanakan jadi halaman intro
+  saat ini perayaan via snackbar (glass) + warna aksen
 - Nice to Have (§5): export JSON/CSV, level/rank — belum
 
-**Platform:** Android & iOS target produk (Android min API 26); Linux desktop
-untuk dev. Web tidak didukung (SQLite native memakai dart:ffi).
+**Platform:** Android & iOS (Android min API 26, iOS min 14). Web tidak
+didukung (SQLite native memakai dart:ffi).

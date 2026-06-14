@@ -121,6 +121,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotSaveTask => 'Could not save task';
 
   @override
+  String get remindersLabel => 'Reminders';
+
+  @override
+  String get reminderDefaultNote =>
+      'You\'ll always be reminded 1 hour before the deadline. Add up to 3 more.';
+
+  @override
+  String get reminderNeedsDeadline => 'Set a deadline to add reminders.';
+
+  @override
+  String get addReminder => 'Add reminder';
+
+  @override
+  String get removeReminder => 'Remove reminder';
+
+  @override
+  String get maxRemindersReached => 'You can add at most 3 custom reminders.';
+
+  @override
+  String get reminderOutOfRange =>
+      'Pick a time in the future and before the deadline.';
+
+  @override
   String get task => 'Task';
 
   @override
@@ -354,6 +377,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiConfigRemoved => 'AI configuration removed';
+
+  @override
+  String get addApiKey => 'Add API key';
+
+  @override
+  String get editApiKey => 'Edit API key';
+
+  @override
+  String get apiKeyLabel => 'Label';
+
+  @override
+  String get apiKeyLabelHint => 'e.g. Personal OpenAI';
+
+  @override
+  String get apiKeySaved => 'API key saved';
+
+  @override
+  String get apiKeyDeleted => 'API key deleted';
+
+  @override
+  String get savedApiKeys => 'Saved API keys';
+
+  @override
+  String get noApiKeysTitle => 'No API keys yet';
+
+  @override
+  String get noApiKeysMessage =>
+      'Add an API key to start using the AI assistant.';
+
+  @override
+  String get activeConfiguration => 'Active configuration';
+
+  @override
+  String get activeKey => 'Active';
+
+  @override
+  String keySelected(String name) {
+    return 'Now using $name';
+  }
+
+  @override
+  String get deleteApiKeyTitle => 'Delete API key';
+
+  @override
+  String deleteApiKeyMessage(String name) {
+    return 'Delete \"$name\"? This can\'t be undone.';
+  }
+
+  @override
+  String get removeAllKeysMessage =>
+      'This removes every saved API key from this device.';
+
+  @override
+  String get tourSummaryTitle => 'Points & streak';
+
+  @override
+  String get tourSummaryBody =>
+      'Earn points by completing tasks and keep your daily streak alive.';
+
+  @override
+  String get tourQuadrantsTitle => 'The Eisenhower Matrix';
+
+  @override
+  String get tourQuadrantsBody =>
+      'Sort tasks into four quadrants so you always know what to do first.';
+
+  @override
+  String get tourAddTitle => 'Add a task';
+
+  @override
+  String get tourAddBody =>
+      'Tap here to create a task, set its quadrant, points and deadline.';
+
+  @override
+  String get tourNavTitle => 'Explore everything';
+
+  @override
+  String get tourNavBody =>
+      'Switch between tasks, rewards, the AI coach, statistics and settings.';
+
+  @override
+  String get tourRewardsTitle => 'Reward yourself';
+
+  @override
+  String get tourRewardsBody =>
+      'Spend the points you earn on custom rewards you create here.';
+
+  @override
+  String get tourAssistantTitle => 'Your AI assistant';
+
+  @override
+  String get tourAssistantBody =>
+      'Chat to plan your day and create, edit or delete tasks hands-free.';
+
+  @override
+  String get tourStatsTitle => 'Track your progress';
+
+  @override
+  String get tourStatsBody =>
+      'See your streaks, weekly completions and how your tasks are distributed.';
 
   @override
   String get skip => 'Skip';

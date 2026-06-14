@@ -1,6 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -18,7 +19,7 @@ class AppBootstrap {
   /// Initialises platform services and returns provider overrides.
   static Future<List<Override>> createOverrides() async {
     tz_data.initializeTimeZones();
-    tz.setLocalLocation(tz.getLocation(tz.local.name));
+    await _configureLocalTimezone();
 
     final plugin = FlutterLocalNotificationsPlugin();
     await plugin.initialize(
@@ -33,6 +34,21 @@ class AppBootstrap {
     return [
       notificationPluginProvider.overrideWithValue(plugin),
     ];
+  }
+
+  /// Points the `timezone` package at the device's actual local zone, so
+  /// reminders scheduled at a wall-clock time fire at that local time.
+  ///
+  /// Without this, `tz.local` stays UTC and `zonedSchedule` is off by the
+  /// device's UTC offset (e.g. reminders fire 7 hours late in WIB/UTC+7).
+  static Future<void> _configureLocalTimezone() async {
+    try {
+      final timezone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(timezone.identifier));
+    } catch (_) {
+      // Best-effort: if the platform can't report a zone, leave the default
+      // (UTC) rather than crash startup.
+    }
   }
 
   /// Forces the (slow, Keystore-backed) secure-storage cipher to initialise
@@ -62,6 +78,10 @@ class AppBootstrap {
     final android = plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     await android?.requestNotificationsPermission();
+    // Exact alarms back the `exactAllowWhileIdle` reminders. The app declares
+    // USE_EXACT_ALARM (auto-granted), but request defensively so scheduling
+    // isn't silently downgraded/dropped on stricter OEM builds (Android 12+).
+    await android?.requestExactAlarmsPermission();
 
     final ios = plugin.resolvePlatformSpecificImplementation<
         IOSFlutterLocalNotificationsPlugin>();

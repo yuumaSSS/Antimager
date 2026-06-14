@@ -24,11 +24,9 @@ class ChatBubble extends StatelessWidget {
     final fg =
         isUser ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface;
 
-    // Claude-like reading face: a transitional serif for the assistant's
-    // answers, a clean sans for the user's own short messages.
-    final baseStyle = (isUser
-            ? GoogleFonts.inter(textStyle: theme.textTheme.bodyLarge)
-            : GoogleFonts.notoSerif(textStyle: theme.textTheme.bodyLarge))
+    // Claude-like reading face: the same transitional serif for both the
+    // assistant's answers and the user's own messages (matching the composer).
+    final baseStyle = GoogleFonts.notoSerif(textStyle: theme.textTheme.bodyLarge)
         .copyWith(color: fg, height: 1.5, fontSize: 15.5);
 
     return Align(

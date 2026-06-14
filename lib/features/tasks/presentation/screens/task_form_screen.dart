@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/widgets/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -34,6 +35,10 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   late int _points;
   bool _saving = false;
 
+  /// User-defined custom reminder times (the default 1-hour-before reminder is
+  /// managed automatically and not listed here).
+  final List<DateTime> _reminders = [];
+
   bool get _isEditing => widget.existing != null;
 
   @override
@@ -45,6 +50,22 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     _quadrant = t?.quadrant ?? widget.initialQuadrant ?? Quadrant.doFirst;
     _deadline = t?.deadline;
     _points = t?.points ?? 5;
+    if (t != null) _loadExistingReminders(t.id);
+  }
+
+  /// Loads the task's saved custom reminders into the editor (edit mode).
+  Future<void> _loadExistingReminders(String taskId) async {
+    final result = await ref.read(taskRepositoryProvider).getReminders(taskId);
+    final reminders = result.valueOrNull;
+    if (reminders == null || !mounted) return;
+    setState(() {
+      _reminders
+        ..clear()
+        ..addAll(
+          reminders.where((r) => !r.isDefault).map((r) => r.remindAt),
+        )
+        ..sort();
+    });
   }
 
   @override
@@ -118,6 +139,13 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                 onPick: (d) => setState(() => _deadline = d),
                 onClear: () => setState(() => _deadline = null),
               ),
+              const SizedBox(height: AppSpacing.xl),
+              _RemindersEditor(
+                hasDeadline: _deadline != null,
+                reminders: _reminders,
+                onAdd: _addReminder,
+                onRemove: (d) => setState(() => _reminders.remove(d)),
+              ),
               const SizedBox(height: AppSpacing.xxl),
               DepthButton(
                 label: _isEditing ? l.saveChanges : l.createTask,
@@ -130,12 +158,53 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     );
   }
 
+  /// Picks a custom reminder date+time (must be in the future, before the
+  /// deadline, and under the per-task cap).
+  Future<void> _addReminder() async {
+    final l = AppLocalizations.of(context);
+    final deadline = _deadline;
+    if (deadline == null) return;
+    if (_reminders.length >= AppConstants.maxRemindersPerTask) {
+      showGlassSnackBar(context, l.maxRemindersReached, kind: GlassSnackKind.error);
+      return;
+    }
+
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: now,
+      lastDate: deadline,
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(now),
+    );
+    if (time == null || !mounted) return;
+
+    final picked =
+        DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (!picked.isAfter(now) || !picked.isBefore(deadline)) {
+      showGlassSnackBar(context, l.reminderOutOfRange, kind: GlassSnackKind.error);
+      return;
+    }
+    if (_reminders.contains(picked)) return;
+    setState(() {
+      _reminders
+        ..add(picked)
+        ..sort();
+    });
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
 
     final description =
         _description.text.trim().isEmpty ? null : _description.text.trim();
+    // Reminders only make sense with a deadline; drop them otherwise.
+    final reminderTimes = _deadline == null ? <DateTime>[] : _reminders;
 
     if (_isEditing) {
       final updated = widget.existing!.copyWith(
@@ -145,7 +214,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
         deadline: () => _deadline,
         points: _points,
       );
-      final result = await ref.read(taskRepositoryProvider).updateTask(updated);
+      final result = await ref
+          .read(updateTaskProvider)(updated, reminderTimes: reminderTimes);
       _afterSave(result.isSuccess, result.failureOrNull?.message);
     } else {
       final draft = TaskDraft(
@@ -154,6 +224,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
         quadrant: _quadrant,
         deadline: _deadline,
         points: _points,
+        reminderTimes: reminderTimes,
       );
       final result = await ref.read(createTaskProvider)(draft);
       _afterSave(result.isSuccess, result.failureOrNull?.message);
@@ -166,10 +237,10 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     if (success) {
       Navigator.of(context).pop();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error ?? AppLocalizations.of(context).couldNotSaveTask),
-        ),
+      showGlassSnackBar(
+        context,
+        error ?? AppLocalizations.of(context).couldNotSaveTask,
+        kind: GlassSnackKind.error,
       );
     }
   }
@@ -256,4 +327,79 @@ class _DeadlinePicker extends StatelessWidget {
     if (time == null) return;
     onPick(DateTime(date.year, date.month, date.day, time.hour, time.minute));
   }
+}
+
+/// Lists custom reminders for a task and lets the user add/remove them. The
+/// automatic 1-hour-before reminder is always present and not shown here.
+class _RemindersEditor extends StatelessWidget {
+  const _RemindersEditor({
+    required this.hasDeadline,
+    required this.reminders,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final bool hasDeadline;
+  final List<DateTime> reminders;
+  final VoidCallback onAdd;
+  final ValueChanged<DateTime> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
+    final atCap = reminders.length >= AppConstants.maxRemindersPerTask;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(l.remindersLabel, style: theme.textTheme.titleMedium),
+            const Spacer(),
+            if (hasDeadline)
+              Text(
+                '${reminders.length}/${AppConstants.maxRemindersPerTask}',
+                style: theme.textTheme.bodySmall,
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          hasDeadline ? l.reminderDefaultNote : l.reminderNeedsDeadline,
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        if (hasDeadline) ...[
+          for (final r in reminders)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Row(
+                children: [
+                  const Icon(Icons.notifications_active_rounded, size: 18),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: Text(_format(r))),
+                  IconButton(
+                    onPressed: () => onRemove(r),
+                    icon: const Icon(Icons.clear_rounded),
+                    tooltip: l.removeReminder,
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: atCap ? null : onAdd,
+            icon: const Icon(Icons.add_alarm_rounded),
+            label: Text(l.addReminder),
+          ),
+        ],
+      ],
+    );
+  }
+
+  String _format(DateTime d) =>
+      '${d.day}/${d.month}/${d.year} '
+      '${d.hour.toString().padLeft(2, '0')}:'
+      '${d.minute.toString().padLeft(2, '0')}';
 }

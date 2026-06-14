@@ -13,13 +13,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 flutter pub get
 
 # Run (development)
-flutter run -d linux       # native window on desktop
-flutter run -d chrome      # browser
-flutter run -d android     # connected device/emulator
+flutter run -d android     # connected device/emulator (primary target)
+flutter run -d chrome      # browser (UI only; native SQLite won't work on web)
 
 # Run headless (CI / agent)
 flutter run -d web-server --web-port 8080   # then screenshot via Chromium headless
-# OR: xvfb-run -a -s "-screen 0 390x844x24" flutter run -d linux
 
 # Tests
 flutter test
@@ -40,7 +38,7 @@ Flutter is installed at `/home/y3/flutter`.
 
 ## Architecture
 
-Stack: **Drift (SQLite) + Riverpod + feature-first Clean Architecture**. Local-first — all data lives on-device, there is no server or cloud sync (PRD §6.10). Targets Android/iOS (and Linux desktop for dev); not configured for web (the native-SQLite opener uses `dart:ffi`).
+Stack: **Drift (SQLite) + Riverpod + feature-first Clean Architecture**. Local-first — all data lives on-device, there is no server or cloud sync (PRD §6.10). Targets Android/iOS; not configured for web (the native-SQLite opener uses `dart:ffi`).
 
 ### Layering (per feature under `lib/features/<feature>/`)
 - **`domain/`** — pure Dart, no Flutter/Drift imports: `entities/` (immutable value objects), `repositories/` (abstract contracts), `services/` (pure logic e.g. `StreakCalculator`), `usecases/` (orchestration across repositories).
@@ -48,7 +46,7 @@ Stack: **Drift (SQLite) + Riverpod + feature-first Clean Architecture**. Local-f
 - **`presentation/`** — `providers/` (Riverpod wiring), `screens/` (full pages), `widgets/` (feature-scoped components). Screens are `ConsumerWidget`/`ConsumerStatefulWidget`; they call use cases/repos via `ref.read(...)` for mutations and watch `StreamProvider`s for reactive data.
 
 ### App / UI structure
-- **`lib/app/`** — `AntimagerApp` (root `MaterialApp`, theme from settings) and `AppShell` (5-tab `NavigationBar`: Tasks, Rewards, Coach, Stats, Settings). `main.dart` builds a `ProviderContainer` with bootstrap overrides, runs the overdue sweep, then `runApp`. A root gate shows onboarding until `onboardingCompleted`.
+- **`lib/app/`** — `AntimagerApp` (root `MaterialApp`, theme from settings) and `AppShell` (5-tab `NavigationBar`: Tasks, Rewards, Coach, Stats, Settings). `main.dart` builds a `ProviderContainer` with bootstrap overrides, runs the overdue sweep, then `runApp`. The first-run tutorial is an **in-app guided tour** (`showcaseview`) hosted by `AppShell`: it wraps the shell in a `ShowCaseWidget` and, when `onboardingCompleted` is false, auto-highlights real UI (summary, quadrants, add button, nav bar) instead of a separate screen. Tour keys + the `replayTourProvider` (Settings → Replay tutorial bumps it) live in `lib/features/onboarding/presentation/tour.dart`; finishing the tour sets `onboardingCompleted = true`. There is no `OnboardingScreen`.
 - **`lib/core/theme/`** — `AppColors` (clean-pastel palette + per-quadrant accents via `AppColors.forQuadrant`), `AppSpacing` (spacing/radius/`depth` scale), `AppTheme` (Material 3 light/dark).
 - **`lib/shared/widgets/`** — cross-feature presentational widgets: `DepthCard`/`DepthButton` (Duolingo-style layered "bottom border" + press-down), `EmptyState`, `PointsBadge`, `AsyncValueView<T>` (loading/error/data boilerplate), `showConfirmDialog`.
 - **Liquid-glass system**: `AmbientBackground` (gradient + blurred color blobs) is installed app-wide via `MaterialApp.builder` and shows through because scaffolds/app bars are transparent (`AppTheme`). Frosted surfaces use `GlassContainer` / `glassAppBar()` (`shared/widgets/glass.dart`) and the `_GlassNavBar` in `AppShell` — all `BackdropFilter` blur. Keep blur to a few chrome/hero surfaces; list cards (`DepthCard`) are blur-free translucent for performance. **Gotcha**: a `BoxDecoration` with `borderRadius` must use a *uniform* `Border` (or bottom-only) — non-uniform borders + radius throw at paint; use a gradient for edge sheen instead.
@@ -84,11 +82,11 @@ Stack: **Drift (SQLite) + Riverpod + feature-first Clean Architecture**. Local-f
 
 **Chatbot tool calling**: the assistant can create/edit/delete tasks via function calling. Tools are provider-agnostic `AiTool`s (`chatbot/domain/entities/ai_tool.dart`); `TaskChatTools` (`chatbot/domain/task_chat_tools.dart`) supplies the `create_task`/`update_task`/`delete_task` definitions and a `ToolExecutor` that runs them (create → `CreateTask` use case so reminders schedule; update/delete → `TaskRepository`). Each `AiChatService` runs its own bounded agentic loop translating `AiTool`s to the provider format (OpenAI `tools`/`tool_calls`, Anthropic `tool_use`/`tool_result`, Gemini `functionDeclarations`/`functionCall`/`functionResponse` with role `user`) and calls back `onToolCall` until the model returns final text. Task **ids and the current local date/time are included in the system context** (`TaskContextBuilder`, which takes `now`) so the model can target edit/delete and resolve relative dates (its training data has a stale "today"). Executor logic is unit-tested in `test/features/chatbot/task_chat_tools_test.dart`; the provider wire formats can't be runtime-tested without keys.
 
-**Chatbot message rendering**: `ChatBubble` (`chatbot/presentation/widgets/chat_bubble.dart`) renders **assistant** replies as Markdown via `gpt_markdown` (so `**bold**`, italics, lists, headings, code, tables display formatted), while the **user's** own messages stay plain `Text`. The reading face mimics Claude — a serif (`GoogleFonts.notoSerif`) for assistant text, sans (`GoogleFonts.inter`) for user text, both at `height: 1.5`. `google_fonts` fetches faces on first use and caches them (no extra cost — the chat already needs the network); to go fully offline, bundle the fonts as assets in `pubspec.yaml` instead.
+**Chatbot message rendering**: `ChatBubble` (`chatbot/presentation/widgets/chat_bubble.dart`) renders **assistant** replies as Markdown via `gpt_markdown` (so `**bold**`, italics, lists, headings, code, tables display formatted), while the **user's** own messages stay plain `Text`. The reading face mimics Claude — the same serif (`GoogleFonts.notoSerif`, `height: 1.5`) for both assistant replies and user messages, matching the composer `TextField` in `chat_screen.dart`. `google_fonts` fetches faces on first use and caches them (no extra cost — the chat already needs the network); to go fully offline, bundle the fonts as assets in `pubspec.yaml` instead.
 
 **Drift schema**: currently `schemaVersion = 3`. Bump it and add an `onUpgrade` step in `app_database.dart` whenever you change a table (v2 added `aiModel` to `app_settings`; v3 dropped the unused `aiBackendUrl` via `TableMigration`). Re-run `dart run build_runner build` after table edits.
 
-**Notifications**: `flutter_local_notifications` behind the `NotificationScheduler` port (`features/notifications/domain`) — local only, works offline. Initialized in `AppBootstrap.createOverrides` (timezone + plugin + runtime permission request). Default reminder 1 h before deadline; up to 3 custom reminders per task.
+**Notifications**: `flutter_local_notifications` behind the `NotificationScheduler` port (`features/notifications/domain`) — local only, works offline. Initialized in `AppBootstrap.createOverrides` (timezone + plugin + runtime permission request). Default reminder 1 h before deadline; up to 3 custom reminders per task — editable on the task form (`_RemindersEditor`) and via the chatbot's `reminders` tool arg. Create goes through `CreateTask`, edits through `UpdateTask`; both delegate reminder build+schedule to `TaskReminderService` (the one place that owns the default-1h + custom set and keeps DB rows ↔ OS notifications in sync). **Timezone gotcha**: `tz.local` defaults to UTC — `AppBootstrap._configureLocalTimezone` resolves the device zone via `flutter_timezone` and calls `tz.setLocalLocation`, otherwise `zonedSchedule` fires off by the UTC offset (e.g. 7 h late in WIB). Bootstrap also requests `requestExactAlarmsPermission()` so `exactAllowWhileIdle` reminders aren't dropped.
 
 ### Android build config (required by notifications)
 - `android/app/build.gradle.kts`: **core library desugaring enabled** (`isCoreLibraryDesugaringEnabled = true` + `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")`) — `flutter_local_notifications` won't build without it. `minSdk` is floored at 26 (PRD §2).
@@ -125,7 +123,7 @@ Do not manually edit generated files under `android/app/src/main/res/drawable*` 
 
 ## Key Gotchas
 
-- `flutter run -d linux` crashes without a display — always wrap with `xvfb-run -a` in headless environments.
+- No Linux desktop target — for a headless run use `flutter run -d web-server` (UI only; the `dart:ffi` SQLite layer won't run on web).
 - Web target does not support `flutter_native_splash`; the generate command skips `web/` automatically.
 - Hot reload: press `r` in terminal; send `r\n` to stdin when driving programmatically.
 - Total points can never go negative (floor at 0).

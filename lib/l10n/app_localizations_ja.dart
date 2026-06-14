@@ -121,6 +121,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get couldNotSaveTask => 'タスクを保存できませんでした';
 
   @override
+  String get remindersLabel => 'リマインダー';
+
+  @override
+  String get reminderDefaultNote => '締め切りの1時間前に必ず通知します。さらに最大3件追加できます。';
+
+  @override
+  String get reminderNeedsDeadline => 'リマインダーを追加するには締め切りを設定してください。';
+
+  @override
+  String get addReminder => 'リマインダーを追加';
+
+  @override
+  String get removeReminder => 'リマインダーを削除';
+
+  @override
+  String get maxRemindersReached => 'カスタムリマインダーは最大3件までです。';
+
+  @override
+  String get reminderOutOfRange => '未来かつ締め切りより前の時刻を選んでください。';
+
+  @override
   String get task => 'タスク';
 
   @override
@@ -349,6 +370,97 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiConfigRemoved => 'AI 設定を削除しました';
+
+  @override
+  String get addApiKey => 'API キーを追加';
+
+  @override
+  String get editApiKey => 'API キーを編集';
+
+  @override
+  String get apiKeyLabel => 'ラベル';
+
+  @override
+  String get apiKeyLabelHint => '例：個人用 OpenAI';
+
+  @override
+  String get apiKeySaved => 'API キーを保存しました';
+
+  @override
+  String get apiKeyDeleted => 'API キーを削除しました';
+
+  @override
+  String get savedApiKeys => '保存済みの API キー';
+
+  @override
+  String get noApiKeysTitle => 'API キーがまだありません';
+
+  @override
+  String get noApiKeysMessage => 'API キーを追加して AI アシスタントを使い始めましょう。';
+
+  @override
+  String get activeConfiguration => '現在の設定';
+
+  @override
+  String get activeKey => '使用中';
+
+  @override
+  String keySelected(String name) {
+    return '$name を使用します';
+  }
+
+  @override
+  String get deleteApiKeyTitle => 'API キーを削除';
+
+  @override
+  String deleteApiKeyMessage(String name) {
+    return '「$name」を削除しますか？この操作は元に戻せません。';
+  }
+
+  @override
+  String get removeAllKeysMessage => 'この端末に保存されたすべての API キーを削除します。';
+
+  @override
+  String get tourSummaryTitle => 'ポイントと連続記録';
+
+  @override
+  String get tourSummaryBody => 'タスクを完了してポイントを獲得し、毎日の連続記録を維持しましょう。';
+
+  @override
+  String get tourQuadrantsTitle => 'アイゼンハワー・マトリクス';
+
+  @override
+  String get tourQuadrantsBody => 'タスクを4つの象限に分けて、何を最初にすべきか常に把握できます。';
+
+  @override
+  String get tourAddTitle => 'タスクを追加';
+
+  @override
+  String get tourAddBody => 'ここをタップしてタスクを作成し、象限・ポイント・期限を設定します。';
+
+  @override
+  String get tourNavTitle => 'すべてを見る';
+
+  @override
+  String get tourNavBody => 'タスク、報酬、AI コーチ、統計、設定を切り替えられます。';
+
+  @override
+  String get tourRewardsTitle => '自分にご褒美を';
+
+  @override
+  String get tourRewardsBody => '獲得したポイントを、ここで作る自分だけの報酬に使えます。';
+
+  @override
+  String get tourAssistantTitle => 'あなたの AI アシスタント';
+
+  @override
+  String get tourAssistantBody => 'チャットで一日を計画し、タスクの作成・編集・削除ができます。';
+
+  @override
+  String get tourStatsTitle => '進捗を確認';
+
+  @override
+  String get tourStatsBody => '連続記録、週ごとの完了数、タスクの内訳を確認できます。';
 
   @override
   String get skip => 'スキップ';

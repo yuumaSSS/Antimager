@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../onboarding/presentation/tour.dart';
 import '../providers/chat_controller.dart';
 import '../providers/chatbot_providers.dart';
 import '../widgets/chat_bubble.dart';
@@ -55,7 +56,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     return Scaffold(
       appBar: glassAppBar(
-        title: Text(l.aiCoach),
+        // Showcase the (always-present, top-anchored) title so the tour tooltip
+        // stays inside the safe area instead of wrapping the whole body.
+        title: tourStep(
+          context,
+          key: TourKeys.assistant,
+          title: l.tourAssistantTitle,
+          description: l.tourAssistantBody,
+          tooltipPosition: TooltipPosition.bottom,
+          child: Text(l.aiCoach),
+        ),
         actions: [
           if (state.messages.isNotEmpty)
             IconButton(
@@ -97,11 +107,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 if (state.error != null)
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.xs,
+                    ),
                     child: Text(
                       state.error!,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.error),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
                     ),
                   ),
                 _InputBar(

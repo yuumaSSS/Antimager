@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'glass.dart';
 
 /// Shows a simple confirm/cancel dialog. Returns true if confirmed.
 ///
@@ -17,8 +18,8 @@ Future<bool> showConfirmDialog(
   final l = AppLocalizations.of(context);
   final result = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
+    builder: (context) => GlassDialog(
+      title: title,
       content: Text(message),
       actions: [
         TextButton(

@@ -59,9 +59,23 @@ class SendChatMessage {
       return const FailureResult(AiNotConfiguredFailure());
     }
 
-    // Gather active tasks for context (never includes deleted/archived tasks).
+    // Gather active tasks for context (never includes deleted/archived tasks),
+    // plus each task's custom reminders so the model can see/manage them.
     final activeTasks = await _tasks.watchByStatus(TaskStatus.active).first;
-    final context = _ctxBuilder.build(activeTasks, now: DateTime.now());
+    final customReminders = <String, List<DateTime>>{};
+    for (final task in activeTasks) {
+      final reminders = await _tasks.getReminders(task.id);
+      final custom = (reminders.valueOrNull ?? const [])
+          .where((r) => !r.isDefault)
+          .map((r) => r.remindAt)
+          .toList();
+      if (custom.isNotEmpty) customReminders[task.id] = custom;
+    }
+    final context = _ctxBuilder.build(
+      activeTasks,
+      now: DateTime.now(),
+      customReminders: customReminders,
+    );
 
     try {
       final reply = await service.sendMessage(

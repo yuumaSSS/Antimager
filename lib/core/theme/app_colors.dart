@@ -8,8 +8,8 @@ class AppColors {
   AppColors._();
 
   // Brand
-  static const Color primary = Color(0xFF7C6CF0); // soft indigo
-  static const Color primaryDark = Color(0xFF9B8DF5);
+  static const Color primary = Color(0xFF8F9AFE); // soft periwinkle
+  static const Color primaryDark = Color(0xFFAAB2FE);
   static const Color accent = Color(0xFFFFC93C); // warm amber (points/streak)
   static const Color streak = Color(0xFFFF8A3D); // flame orange
 
