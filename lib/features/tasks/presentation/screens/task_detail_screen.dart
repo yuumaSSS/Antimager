@@ -141,15 +141,13 @@ class TaskDetailScreen extends ConsumerWidget {
     if (!context.mounted) return;
     final l = AppLocalizations.of(context);
     result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      ),
+      (failure) =>
+          showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error),
       (_) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: AppColors.success,
-            content: Text(l.pointsBang(task.points)),
-          ),
+        showGlassSnackBar(
+          context,
+          l.pointsBang(task.points),
+          kind: GlassSnackKind.success,
         );
         Navigator.of(context).pop();
       },

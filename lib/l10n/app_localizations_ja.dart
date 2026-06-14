@@ -351,6 +351,79 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiConfigRemoved => 'AI 設定を削除しました';
 
   @override
+  String get addApiKey => 'API キーを追加';
+
+  @override
+  String get editApiKey => 'API キーを編集';
+
+  @override
+  String get apiKeyLabel => 'ラベル';
+
+  @override
+  String get apiKeyLabelHint => '例：個人用 OpenAI';
+
+  @override
+  String get apiKeySaved => 'API キーを保存しました';
+
+  @override
+  String get apiKeyDeleted => 'API キーを削除しました';
+
+  @override
+  String get savedApiKeys => '保存済みの API キー';
+
+  @override
+  String get noApiKeysTitle => 'API キーがまだありません';
+
+  @override
+  String get noApiKeysMessage => 'API キーを追加して AI アシスタントを使い始めましょう。';
+
+  @override
+  String get activeConfiguration => '現在の設定';
+
+  @override
+  String get activeKey => '使用中';
+
+  @override
+  String keySelected(String name) {
+    return '$name を使用します';
+  }
+
+  @override
+  String get deleteApiKeyTitle => 'API キーを削除';
+
+  @override
+  String deleteApiKeyMessage(String name) {
+    return '「$name」を削除しますか？この操作は元に戻せません。';
+  }
+
+  @override
+  String get removeAllKeysMessage => 'この端末に保存されたすべての API キーを削除します。';
+
+  @override
+  String get tourSummaryTitle => 'ポイントと連続記録';
+
+  @override
+  String get tourSummaryBody => 'タスクを完了してポイントを獲得し、毎日の連続記録を維持しましょう。';
+
+  @override
+  String get tourQuadrantsTitle => 'アイゼンハワー・マトリクス';
+
+  @override
+  String get tourQuadrantsBody => 'タスクを4つの象限に分けて、何を最初にすべきか常に把握できます。';
+
+  @override
+  String get tourAddTitle => 'タスクを追加';
+
+  @override
+  String get tourAddBody => 'ここをタップしてタスクを作成し、象限・ポイント・期限を設定します。';
+
+  @override
+  String get tourNavTitle => 'すべてを見る';
+
+  @override
+  String get tourNavBody => 'タスク、報酬、AI コーチ、統計、設定を切り替えられます。';
+
+  @override
   String get skip => 'スキップ';
 
   @override
