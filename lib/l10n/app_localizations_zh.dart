@@ -121,6 +121,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get couldNotSaveTask => '无法保存任务';
 
   @override
+  String get remindersLabel => '提醒';
+
+  @override
+  String get reminderDefaultNote => '系统始终会在截止时间前 1 小时提醒你。最多可再添加 3 个。';
+
+  @override
+  String get reminderNeedsDeadline => '请先设置截止时间再添加提醒。';
+
+  @override
+  String get addReminder => '添加提醒';
+
+  @override
+  String get removeReminder => '移除提醒';
+
+  @override
+  String get maxRemindersReached => '最多只能添加 3 个自定义提醒。';
+
+  @override
+  String get reminderOutOfRange => '请选择未来且早于截止时间的时间。';
+
+  @override
   String get task => '任务';
 
   @override
@@ -349,6 +370,97 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiConfigRemoved => '已移除 AI 配置';
+
+  @override
+  String get addApiKey => '添加 API 密钥';
+
+  @override
+  String get editApiKey => '编辑 API 密钥';
+
+  @override
+  String get apiKeyLabel => '标签';
+
+  @override
+  String get apiKeyLabelHint => '例如：个人 OpenAI';
+
+  @override
+  String get apiKeySaved => 'API 密钥已保存';
+
+  @override
+  String get apiKeyDeleted => 'API 密钥已删除';
+
+  @override
+  String get savedApiKeys => '已保存的 API 密钥';
+
+  @override
+  String get noApiKeysTitle => '尚无 API 密钥';
+
+  @override
+  String get noApiKeysMessage => '添加 API 密钥以开始使用 AI 助手。';
+
+  @override
+  String get activeConfiguration => '当前配置';
+
+  @override
+  String get activeKey => '使用中';
+
+  @override
+  String keySelected(String name) {
+    return '正在使用 $name';
+  }
+
+  @override
+  String get deleteApiKeyTitle => '删除 API 密钥';
+
+  @override
+  String deleteApiKeyMessage(String name) {
+    return '删除“$name”？此操作无法撤销。';
+  }
+
+  @override
+  String get removeAllKeysMessage => '这将从本设备移除所有已保存的 API 密钥。';
+
+  @override
+  String get tourSummaryTitle => '积分与连胜';
+
+  @override
+  String get tourSummaryBody => '完成任务即可获得积分，并保持每日连胜。';
+
+  @override
+  String get tourQuadrantsTitle => '艾森豪威尔矩阵';
+
+  @override
+  String get tourQuadrantsBody => '将任务分入四个象限，让你始终知道先做什么。';
+
+  @override
+  String get tourAddTitle => '添加任务';
+
+  @override
+  String get tourAddBody => '点击这里创建任务，并设置象限、积分和截止时间。';
+
+  @override
+  String get tourNavTitle => '探索全部功能';
+
+  @override
+  String get tourNavBody => '在任务、奖励、AI 助手、统计和设置之间切换。';
+
+  @override
+  String get tourRewardsTitle => '奖励自己';
+
+  @override
+  String get tourRewardsBody => '用你赚取的积分兑换在这里创建的自定义奖励。';
+
+  @override
+  String get tourAssistantTitle => '你的 AI 助手';
+
+  @override
+  String get tourAssistantBody => '通过聊天规划你的一天，并创建、编辑或删除任务。';
+
+  @override
+  String get tourStatsTitle => '追踪你的进度';
+
+  @override
+  String get tourStatsBody => '查看连胜、每周完成情况以及任务分布。';
 
   @override
   String get skip => '跳过';

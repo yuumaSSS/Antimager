@@ -121,6 +121,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get couldNotSaveTask => 'تعذّر حفظ المهمة';
 
   @override
+  String get remindersLabel => 'التذكيرات';
+
+  @override
+  String get reminderDefaultNote =>
+      'سيتم تذكيرك دائمًا قبل الموعد النهائي بساعة. أضف حتى 3 تذكيرات أخرى.';
+
+  @override
+  String get reminderNeedsDeadline => 'حدّد موعدًا نهائيًا لإضافة التذكيرات.';
+
+  @override
+  String get addReminder => 'إضافة تذكير';
+
+  @override
+  String get removeReminder => 'إزالة التذكير';
+
+  @override
+  String get maxRemindersReached => 'يمكنك إضافة 3 تذكيرات مخصّصة كحد أقصى.';
+
+  @override
+  String get reminderOutOfRange =>
+      'اختر وقتًا في المستقبل وقبل الموعد النهائي.';
+
+  @override
   String get task => 'مهمة';
 
   @override
@@ -351,6 +374,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiConfigRemoved => 'تمت إزالة إعداد الذكاء الاصطناعي';
+
+  @override
+  String get addApiKey => 'إضافة مفتاح API';
+
+  @override
+  String get editApiKey => 'تعديل مفتاح API';
+
+  @override
+  String get apiKeyLabel => 'التسمية';
+
+  @override
+  String get apiKeyLabelHint => 'مثال: OpenAI الشخصي';
+
+  @override
+  String get apiKeySaved => 'تم حفظ مفتاح API';
+
+  @override
+  String get apiKeyDeleted => 'تم حذف مفتاح API';
+
+  @override
+  String get savedApiKeys => 'مفاتيح API المحفوظة';
+
+  @override
+  String get noApiKeysTitle => 'لا توجد مفاتيح API بعد';
+
+  @override
+  String get noApiKeysMessage => 'أضف مفتاح API لبدء استخدام المساعد الذكي.';
+
+  @override
+  String get activeConfiguration => 'الإعداد النشط';
+
+  @override
+  String get activeKey => 'نشط';
+
+  @override
+  String keySelected(String name) {
+    return 'يتم الآن استخدام $name';
+  }
+
+  @override
+  String get deleteApiKeyTitle => 'حذف مفتاح API';
+
+  @override
+  String deleteApiKeyMessage(String name) {
+    return 'حذف \"$name\"؟ لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get removeAllKeysMessage =>
+      'سيؤدي هذا إلى إزالة جميع مفاتيح API المحفوظة من هذا الجهاز.';
+
+  @override
+  String get tourSummaryTitle => 'النقاط والتتابع';
+
+  @override
+  String get tourSummaryBody =>
+      'اكسب النقاط بإكمال المهام وحافظ على تتابعك اليومي.';
+
+  @override
+  String get tourQuadrantsTitle => 'مصفوفة أيزنهاور';
+
+  @override
+  String get tourQuadrantsBody =>
+      'صنّف المهام في أربعة أرباع لتعرف دائمًا ما يجب فعله أولًا.';
+
+  @override
+  String get tourAddTitle => 'إضافة مهمة';
+
+  @override
+  String get tourAddBody =>
+      'اضغط هنا لإنشاء مهمة وتحديد ربعها ونقاطها وموعدها النهائي.';
+
+  @override
+  String get tourNavTitle => 'استكشف كل شيء';
+
+  @override
+  String get tourNavBody =>
+      'بدّل بين المهام والمكافآت والمساعد الذكي والإحصاءات والإعدادات.';
+
+  @override
+  String get tourRewardsTitle => 'كافئ نفسك';
+
+  @override
+  String get tourRewardsBody =>
+      'أنفق النقاط التي تكسبها على مكافآت مخصّصة تنشئها هنا.';
+
+  @override
+  String get tourAssistantTitle => 'مساعدك الذكي';
+
+  @override
+  String get tourAssistantBody =>
+      'تحدّث لتخطيط يومك وإنشاء المهام وتعديلها أو حذفها.';
+
+  @override
+  String get tourStatsTitle => 'تابع تقدّمك';
+
+  @override
+  String get tourStatsBody =>
+      'اطّلع على سلاسل إنجازك وإكمالك الأسبوعي وتوزيع مهامك.';
 
   @override
   String get skip => 'تخطّي';

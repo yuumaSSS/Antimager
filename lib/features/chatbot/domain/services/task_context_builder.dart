@@ -26,7 +26,15 @@ class TaskContextBuilder {
   /// [now] is the device's current local time, injected so the model can
   /// resolve relative dates and set deadlines correctly (its training data has
   /// a stale notion of "today").
-  String build(List<Task> activeTasks, {required DateTime now}) {
+  ///
+  /// [customReminders] maps a task id to its user-defined reminder times (the
+  /// automatic 1-hour-before reminder is implied and not listed), so the model
+  /// can see, change, or clear them.
+  String build(
+    List<Task> activeTasks, {
+    required DateTime now,
+    Map<String, List<DateTime>> customReminders = const {},
+  }) {
     final buffer = StringBuffer()
       ..writeln(
         'You are Antimager, a friendly productivity assistant that helps the '
@@ -48,8 +56,12 @@ class TaskContextBuilder {
         'task, call the matching tool — do not just describe the change. To '
         'edit or delete a task, use its exact id from the list below. '
         'Quadrant values: do_first, schedule, delegate, eliminate. Points are '
-        '1–10. Deadlines are ISO-8601. After acting, briefly confirm what you '
-        'did.',
+        '1–10. Deadlines are ISO-8601. Every task with a deadline is '
+        'automatically reminded 1 hour before it; you can add up to 3 extra '
+        'custom reminders via the "reminders" field (ISO-8601 times before the '
+        'deadline). On update_task, "reminders" replaces the custom reminders '
+        'shown below — pass an empty array to clear them, or omit it to keep '
+        'them. After acting, briefly confirm what you did.',
       )
       ..writeln();
 
@@ -63,9 +75,14 @@ class TaskContextBuilder {
       final deadline = task.deadline != null
           ? task.deadline!.toIso8601String()
           : 'no deadline';
+      final reminders = customReminders[task.id] ?? const [];
+      final reminderText = reminders.isEmpty
+          ? ''
+          : ' | custom reminders: '
+              '${reminders.map((r) => r.toIso8601String()).join(', ')}';
       buffer.writeln(
         '- id: ${task.id} | "${task.title}" | ${_quadrantLabels[task.quadrant]} '
-        '| deadline: $deadline | worth ${task.points} points',
+        '| deadline: $deadline | worth ${task.points} points$reminderText',
       );
     }
     return buffer.toString();

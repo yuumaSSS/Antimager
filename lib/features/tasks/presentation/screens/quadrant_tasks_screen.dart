@@ -37,6 +37,7 @@ class QuadrantTasksScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab_quadrant_tasks',
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => TaskFormScreen(initialQuadrant: quadrant),
@@ -84,15 +85,13 @@ class QuadrantTasksScreen extends ConsumerWidget {
     if (!context.mounted) return;
     final l = AppLocalizations.of(context);
     result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      ),
-      (_) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: AppColors.success,
-          content: Text(l.pointsEarned(task.points)),
-          duration: const Duration(seconds: 2),
-        ),
+      (failure) =>
+          showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error),
+      (_) => showGlassSnackBar(
+        context,
+        l.pointsEarned(task.points),
+        kind: GlassSnackKind.success,
+        duration: const Duration(seconds: 2),
       ),
     );
   }

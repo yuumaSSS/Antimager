@@ -139,10 +139,10 @@ class _RewardFormScreenState extends ConsumerState<RewardFormScreen> {
     if (success) {
       Navigator.of(context).pop();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).couldNotSaveReward),
-        ),
+      showGlassSnackBar(
+        context,
+        AppLocalizations.of(context).couldNotSaveReward,
+        kind: GlassSnackKind.error,
       );
     }
   }

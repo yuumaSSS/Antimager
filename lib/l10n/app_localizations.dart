@@ -320,6 +320,48 @@ abstract class AppLocalizations {
   /// **'Could not save task'**
   String get couldNotSaveTask;
 
+  /// No description provided for @remindersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersLabel;
+
+  /// No description provided for @reminderDefaultNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll always be reminded 1 hour before the deadline. Add up to 3 more.'**
+  String get reminderDefaultNote;
+
+  /// No description provided for @reminderNeedsDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a deadline to add reminders.'**
+  String get reminderNeedsDeadline;
+
+  /// No description provided for @addReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get addReminder;
+
+  /// No description provided for @removeReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reminder'**
+  String get removeReminder;
+
+  /// No description provided for @maxRemindersReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add at most 3 custom reminders.'**
+  String get maxRemindersReached;
+
+  /// No description provided for @reminderOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time in the future and before the deadline.'**
+  String get reminderOutOfRange;
+
   /// No description provided for @task.
   ///
   /// In en, this message translates to:
@@ -745,6 +787,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI configuration removed'**
   String get aiConfigRemoved;
+
+  /// No description provided for @addApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add API key'**
+  String get addApiKey;
+
+  /// No description provided for @editApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit API key'**
+  String get editApiKey;
+
+  /// No description provided for @apiKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get apiKeyLabel;
+
+  /// No description provided for @apiKeyLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Personal OpenAI'**
+  String get apiKeyLabelHint;
+
+  /// No description provided for @apiKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'API key saved'**
+  String get apiKeySaved;
+
+  /// No description provided for @apiKeyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'API key deleted'**
+  String get apiKeyDeleted;
+
+  /// No description provided for @savedApiKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved API keys'**
+  String get savedApiKeys;
+
+  /// No description provided for @noApiKeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No API keys yet'**
+  String get noApiKeysTitle;
+
+  /// No description provided for @noApiKeysMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an API key to start using the AI assistant.'**
+  String get noApiKeysMessage;
+
+  /// No description provided for @activeConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'Active configuration'**
+  String get activeConfiguration;
+
+  /// No description provided for @activeKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeKey;
+
+  /// No description provided for @keySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Now using {name}'**
+  String keySelected(String name);
+
+  /// No description provided for @deleteApiKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete API key'**
+  String get deleteApiKeyTitle;
+
+  /// No description provided for @deleteApiKeyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This can\'t be undone.'**
+  String deleteApiKeyMessage(String name);
+
+  /// No description provided for @removeAllKeysMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes every saved API key from this device.'**
+  String get removeAllKeysMessage;
+
+  /// No description provided for @tourSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points & streak'**
+  String get tourSummaryTitle;
+
+  /// No description provided for @tourSummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn points by completing tasks and keep your daily streak alive.'**
+  String get tourSummaryBody;
+
+  /// No description provided for @tourQuadrantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Eisenhower Matrix'**
+  String get tourQuadrantsTitle;
+
+  /// No description provided for @tourQuadrantsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort tasks into four quadrants so you always know what to do first.'**
+  String get tourQuadrantsBody;
+
+  /// No description provided for @tourAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task'**
+  String get tourAddTitle;
+
+  /// No description provided for @tourAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here to create a task, set its quadrant, points and deadline.'**
+  String get tourAddBody;
+
+  /// No description provided for @tourNavTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore everything'**
+  String get tourNavTitle;
+
+  /// No description provided for @tourNavBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between tasks, rewards, the AI coach, statistics and settings.'**
+  String get tourNavBody;
+
+  /// No description provided for @tourRewardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward yourself'**
+  String get tourRewardsTitle;
+
+  /// No description provided for @tourRewardsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend the points you earn on custom rewards you create here.'**
+  String get tourRewardsBody;
+
+  /// No description provided for @tourAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI assistant'**
+  String get tourAssistantTitle;
+
+  /// No description provided for @tourAssistantBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat to plan your day and create, edit or delete tasks hands-free.'**
+  String get tourAssistantBody;
+
+  /// No description provided for @tourStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your progress'**
+  String get tourStatsTitle;
+
+  /// No description provided for @tourStatsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See your streaks, weekly completions and how your tasks are distributed.'**
+  String get tourStatsBody;
 
   /// No description provided for @skip.
   ///
