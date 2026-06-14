@@ -424,6 +424,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourNavBody => 'タスク、報酬、AI コーチ、統計、設定を切り替えられます。';
 
   @override
+  String get tourRewardsTitle => '自分にご褒美を';
+
+  @override
+  String get tourRewardsBody => '獲得したポイントを、ここで作る自分だけの報酬に使えます。';
+
+  @override
+  String get tourAssistantTitle => 'あなたの AI アシスタント';
+
+  @override
+  String get tourAssistantBody => 'チャットで一日を計画し、タスクの作成・編集・削除ができます。';
+
+  @override
+  String get tourStatsTitle => '進捗を確認';
+
+  @override
+  String get tourStatsBody => '連続記録、週ごとの完了数、タスクの内訳を確認できます。';
+
+  @override
   String get skip => 'スキップ';
 
   @override

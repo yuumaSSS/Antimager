@@ -884,6 +884,42 @@ abstract class AppLocalizations {
   /// **'Switch between tasks, rewards, the AI coach, statistics and settings.'**
   String get tourNavBody;
 
+  /// No description provided for @tourRewardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward yourself'**
+  String get tourRewardsTitle;
+
+  /// No description provided for @tourRewardsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend the points you earn on custom rewards you create here.'**
+  String get tourRewardsBody;
+
+  /// No description provided for @tourAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI assistant'**
+  String get tourAssistantTitle;
+
+  /// No description provided for @tourAssistantBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat to plan your day and create, edit or delete tasks hands-free.'**
+  String get tourAssistantBody;
+
+  /// No description provided for @tourStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your progress'**
+  String get tourStatsTitle;
+
+  /// No description provided for @tourStatsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See your streaks, weekly completions and how your tasks are distributed.'**
+  String get tourStatsBody;
+
   /// No description provided for @skip.
   ///
   /// In en, this message translates to:
