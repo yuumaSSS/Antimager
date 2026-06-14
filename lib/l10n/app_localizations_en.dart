@@ -435,6 +435,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Switch between tasks, rewards, the AI coach, statistics and settings.';
 
   @override
+  String get tourRewardsTitle => 'Reward yourself';
+
+  @override
+  String get tourRewardsBody =>
+      'Spend the points you earn on custom rewards you create here.';
+
+  @override
+  String get tourAssistantTitle => 'Your AI assistant';
+
+  @override
+  String get tourAssistantBody =>
+      'Chat to plan your day and create, edit or delete tasks hands-free.';
+
+  @override
+  String get tourStatsTitle => 'Track your progress';
+
+  @override
+  String get tourStatsBody =>
+      'See your streaks, weekly completions and how your tasks are distributed.';
+
+  @override
   String get skip => 'Skip';
 
   @override

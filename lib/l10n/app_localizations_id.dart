@@ -436,6 +436,27 @@ class AppLocalizationsId extends AppLocalizations {
       'Berpindah antara tugas, hadiah, asisten AI, statistik, dan pengaturan.';
 
   @override
+  String get tourRewardsTitle => 'Beri dirimu hadiah';
+
+  @override
+  String get tourRewardsBody =>
+      'Gunakan poin yang kamu kumpulkan untuk hadiah kustom yang kamu buat di sini.';
+
+  @override
+  String get tourAssistantTitle => 'Asisten AI-mu';
+
+  @override
+  String get tourAssistantBody =>
+      'Mengobrol untuk merencanakan hari dan membuat, mengedit, atau menghapus tugas.';
+
+  @override
+  String get tourStatsTitle => 'Pantau kemajuanmu';
+
+  @override
+  String get tourStatsBody =>
+      'Lihat streak, penyelesaian mingguan, dan distribusi tugasmu.';
+
+  @override
   String get skip => 'Lewati';
 
   @override

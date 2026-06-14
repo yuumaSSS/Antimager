@@ -424,6 +424,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourNavBody => '在任务、奖励、AI 助手、统计和设置之间切换。';
 
   @override
+  String get tourRewardsTitle => '奖励自己';
+
+  @override
+  String get tourRewardsBody => '用你赚取的积分兑换在这里创建的自定义奖励。';
+
+  @override
+  String get tourAssistantTitle => '你的 AI 助手';
+
+  @override
+  String get tourAssistantBody => '通过聊天规划你的一天，并创建、编辑或删除任务。';
+
+  @override
+  String get tourStatsTitle => '追踪你的进度';
+
+  @override
+  String get tourStatsBody => '查看连胜、每周完成情况以及任务分布。';
+
+  @override
   String get skip => '跳过';
 
   @override

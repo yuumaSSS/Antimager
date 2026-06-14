@@ -431,6 +431,27 @@ class AppLocalizationsAr extends AppLocalizations {
       'بدّل بين المهام والمكافآت والمساعد الذكي والإحصاءات والإعدادات.';
 
   @override
+  String get tourRewardsTitle => 'كافئ نفسك';
+
+  @override
+  String get tourRewardsBody =>
+      'أنفق النقاط التي تكسبها على مكافآت مخصّصة تنشئها هنا.';
+
+  @override
+  String get tourAssistantTitle => 'مساعدك الذكي';
+
+  @override
+  String get tourAssistantBody =>
+      'تحدّث لتخطيط يومك وإنشاء المهام وتعديلها أو حذفها.';
+
+  @override
+  String get tourStatsTitle => 'تابع تقدّمك';
+
+  @override
+  String get tourStatsBody =>
+      'اطّلع على سلاسل إنجازك وإكمالك الأسبوعي وتوزيع مهامك.';
+
+  @override
   String get skip => 'تخطّي';
 
   @override
