@@ -121,6 +121,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get couldNotSaveTask => 'Gagal menyimpan tugas';
 
   @override
+  String get copiedToClipboard => 'Disalin ke clipboard';
+
+  @override
   String get remindersLabel => 'Pengingat';
 
   @override

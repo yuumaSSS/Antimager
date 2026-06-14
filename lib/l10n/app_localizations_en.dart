@@ -121,6 +121,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotSaveTask => 'Could not save task';
 
   @override
+  String get copiedToClipboard => 'Copied to clipboard';
+
+  @override
   String get remindersLabel => 'Reminders';
 
   @override
