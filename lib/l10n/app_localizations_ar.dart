@@ -121,6 +121,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get couldNotSaveTask => 'تعذّر حفظ المهمة';
 
   @override
+  String get copiedToClipboard => 'تم النسخ إلى الحافظة';
+
+  @override
   String get remindersLabel => 'التذكيرات';
 
   @override
