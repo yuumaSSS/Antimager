@@ -8,6 +8,7 @@ import 'package:antimager/features/tasks/domain/entities/task_reminder.dart';
 import 'package:antimager/features/tasks/domain/entities/task_status.dart';
 import 'package:antimager/features/tasks/domain/repositories/task_repository.dart';
 import 'package:antimager/features/tasks/domain/usecases/create_task.dart';
+import 'package:antimager/features/tasks/domain/usecases/update_task.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,6 +35,10 @@ void main() {
     tasks = TaskRepositoryImpl(db.taskDao);
     tools = TaskChatTools(
       createTask: CreateTask(
+        taskRepository: tasks,
+        notifications: _NoopScheduler(),
+      ),
+      updateTask: UpdateTask(
         taskRepository: tasks,
         notifications: _NoopScheduler(),
       ),
@@ -119,5 +124,62 @@ void main() {
     final msg = await tools.execute('delete_task', {'id': id});
     expect(msg, contains('Deleted task'));
     expect(await activeTasks(), isEmpty);
+  });
+
+  Future<List<DateTime>> customReminderTimes(String taskId) async {
+    final reminders = (await tasks.getReminders(taskId)).valueOrNull ?? const [];
+    return reminders.where((r) => !r.isDefault).map((r) => r.remindAt).toList();
+  }
+
+  // Reminders persist at second precision, so build test times without
+  // sub-second components to keep round-trip comparisons exact.
+  DateTime atSecond(Duration fromNow) {
+    final t = DateTime.now().add(fromNow);
+    return DateTime(t.year, t.month, t.day, t.hour, t.minute, t.second);
+  }
+
+  test('create_task stores the default plus custom reminders', () async {
+    final deadline = atSecond(const Duration(days: 10));
+    final custom = deadline.subtract(const Duration(days: 1));
+
+    await tools.execute('create_task', {
+      'title': 'Ship it',
+      'quadrant': 'do_first',
+      'points': 5,
+      'deadline': deadline.toIso8601String(),
+      'reminders': [custom.toIso8601String()],
+    });
+    final id = (await activeTasks()).single.id;
+
+    final all = (await tasks.getReminders(id)).valueOrNull ?? const [];
+    expect(all.where((r) => r.isDefault), hasLength(1)); // automatic 1h-before
+    expect(await customReminderTimes(id), [custom]);
+  });
+
+  test('update_task replaces custom reminders and clears with []', () async {
+    final deadline = atSecond(const Duration(days: 10));
+    await tools.execute('create_task', {
+      'title': 'Plan',
+      'quadrant': 'schedule',
+      'points': 3,
+      'deadline': deadline.toIso8601String(),
+      'reminders': [deadline.subtract(const Duration(days: 2)).toIso8601String()],
+    });
+    final id = (await activeTasks()).single.id;
+
+    final replacement = deadline.subtract(const Duration(days: 3));
+    await tools.execute('update_task', {
+      'id': id,
+      'reminders': [replacement.toIso8601String()],
+    });
+    expect(await customReminderTimes(id), [replacement]);
+
+    // Omitting reminders preserves them.
+    await tools.execute('update_task', {'id': id, 'points': 7});
+    expect(await customReminderTimes(id), [replacement]);
+
+    // Empty array clears them.
+    await tools.execute('update_task', {'id': id, 'reminders': <String>[]});
+    expect(await customReminderTimes(id), isEmpty);
   });
 }
