@@ -42,17 +42,23 @@ below).
   down) when a deadline is missed (applied once); points never go below 0.
 - **Rewards** — define custom rewards (1–1000 pts) and redeem them; redemption
   history capped at 50.
-- **Reminders** — local notifications (default 1 h before deadline, up to 3
-  custom per task) plus deadline-miss penalty alerts. Works offline.
+- **Reminders** — local notifications: a default 1 h before the deadline plus
+  up to 3 **custom reminders you set on the task form**, alongside deadline-miss
+  penalty alerts. A lightweight background service keeps reminders firing **even
+  when the app is closed**. Works offline.
 - **Streaks & weekly stats** — daily streak, 7-day completion bar chart, and
   per-quadrant distribution donut.
 - **AI assistant** — chat with Gemini / OpenAI / Anthropic using your own API
-  key, on-device. It sees your active tasks and can **create, edit, and delete
-  tasks** for you. Save **multiple API keys** (each with its own provider +
-  model) and select / edit / delete them.
+  key, on-device. It sees your active tasks (with reminders), progress and
+  rewards, and can **create, edit and delete tasks and rewards, set reminders,
+  and redeem rewards** for you — and answer questions about your points, streak
+  and stats. Replies render as Markdown; long-press any message to copy it. Save
+  **multiple API keys** (each with its own provider + model) and select / edit /
+  delete them.
 - **Polished UI** — Duolingo-inspired depth cards + a "liquid glass" frosted
-  aesthetic (including frosted snackbars & dialogs), light/dark themes, and an
-  **interactive first-run guided tour** you can skip or replay.
+  aesthetic (including frosted snackbars & dialogs) over a softly **animated
+  ambient background**, light/dark themes, and an **interactive first-run guided
+  tour** you can skip or replay.
 - **5 languages** — English, Indonesian, 中文, 日本語, العربية (Arabic renders
   right-to-left). Pick yours in **Settings → Language**.
 
@@ -77,9 +83,13 @@ key; Antimager only sends it to that provider.
 - **Providers** — Google Gemini, OpenAI, Anthropic (Claude).
 - **Models** — selectable per provider (incl. lite/mini variants). A model only
   works if your key has access to it.
-- **What it can do** — answer questions about your tasks and **manage them via
-  chat**, e.g. *"Add 'Pay electricity' to Do First, 6 points, due tomorrow
-  5pm"*, *"Move the report to Schedule"*, *"Delete the gym task"*.
+- **What it can do** — answer questions about your tasks, progress and rewards,
+  and **act via chat**: manage tasks (e.g. *"Add 'Pay electricity' to Do First,
+  6 points, due tomorrow 5pm, remind me at noon"*, *"Move the report to
+  Schedule"*, *"Delete the gym task"*) and rewards (*"Create a 'Movie night'
+  reward for 200 points"*, *"Redeem my coffee reward"*), or ask *"How's my streak
+  this week?"*. It reads your stats but can't change points directly — those come
+  from completing tasks.
 - **Where to get a key** — from your chosen provider's own console (Google AI
   Studio, OpenAI, or Anthropic). Usage is billed by that provider, not by
   Antimager.
@@ -150,7 +160,7 @@ calls); all AI calls use HTTPS, so no cleartext config is required.
 | State management | Riverpod                                          |
 | Local database   | Drift (SQLite)                                     |
 | Secure storage   | flutter_secure_storage (AI API keys)              |
-| Notifications    | flutter_local_notifications + timezone            |
+| Notifications    | flutter_local_notifications + timezone; flutter_foreground_task (closed-app reminders) |
 | Charts           | fl_chart                                           |
 | AI               | Direct REST to Gemini / OpenAI / Anthropic (no backend) |
 | Onboarding tour  | showcaseview (interactive guided tour)            |
@@ -177,7 +187,7 @@ lib/
     ├── gamification/    # points + streak
     ├── rewards/         # custom rewards + redemption
     ├── statistics/      # weekly charts
-    ├── chatbot/         # on-device AI assistant + task tools
+    ├── chatbot/         # on-device AI assistant + task & reward tools
     ├── settings/        # theme, language, AI keys/provider/model
     ├── onboarding/      # first-run guided tour
     └── notifications/   # local notification scheduler
@@ -208,10 +218,11 @@ Android and iOS are the product targets (Android min API 26, iOS min 14).
 
 ## Status
 
-Implemented: full task / reward / gamification / stats backend + UI, on-device
-AI assistant with task tools and multi-key management, local notifications, an
-interactive guided-tour onboarding, liquid-glass theming, and 5-language
-localization.
+Implemented: full task / reward / gamification / stats backend + UI, custom
+reminders with closed-app delivery (foreground service), on-device AI assistant
+with task **and** reward tools (incl. redeem) plus progress/stats reading and
+multi-key management, an interactive guided-tour onboarding, liquid-glass theming
+over an animated background, and 5-language localization.
 
 Not yet done (see [`prd.txt`](prd.txt) §12): celebratory animations
 (confetti / points fly-up / flame), API-key "Test & Save" validation, and the

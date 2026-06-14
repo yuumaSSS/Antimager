@@ -442,7 +442,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourAddTitle => 'タスクを追加';
 
   @override
-  String get tourAddBody => 'ここをタップしてタスクを作成し、象限・ポイント・期限を設定します。';
+  String get tourAddBody => 'ここをタップしてタスクを作成し、象限・ポイント・期限・カスタムリマインダーを設定します。';
 
   @override
   String get tourNavTitle => 'すべてを見る';
@@ -460,7 +460,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourAssistantTitle => 'あなたの AI アシスタント';
 
   @override
-  String get tourAssistantBody => 'チャットで一日を計画し、タスクの作成・編集・削除ができます。';
+  String get tourAssistantBody =>
+      'チャットで一日を計画し、タスクや報酬の作成・編集・削除、ポイント・連続記録・統計の確認ができます。';
 
   @override
   String get tourStatsTitle => '進捗を確認';

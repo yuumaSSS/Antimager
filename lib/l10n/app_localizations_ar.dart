@@ -450,7 +450,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'اضغط هنا لإنشاء مهمة وتحديد ربعها ونقاطها وموعدها النهائي.';
+      'اضغط هنا لإنشاء مهمة وتحديد ربعها ونقاطها وموعدها النهائي وتذكيراتها المخصّصة.';
 
   @override
   String get tourNavTitle => 'استكشف كل شيء';
@@ -471,7 +471,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourAssistantBody =>
-      'تحدّث لتخطيط يومك وإنشاء المهام وتعديلها أو حذفها.';
+      'تحدّث لتخطيط يومك: إنشاء المهام والمكافآت وتعديلها وحذفها، والسؤال عن نقاطك وسلسلتك وإحصاءاتك.';
 
   @override
   String get tourStatsTitle => 'تابع تقدّمك';
