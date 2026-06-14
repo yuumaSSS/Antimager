@@ -1,6 +1,8 @@
 # Antimager
 
-![Antimager Icon](lib/assets/Logo_icons.png "Antimager")
+<p align="center">
+  <img src="lib/assets/Logo_icons.png" width="120" alt="Antimager Icon">
+</p>
 
 > Carpe Diem — gamified task prioritisation with the Eisenhower Matrix.
 
