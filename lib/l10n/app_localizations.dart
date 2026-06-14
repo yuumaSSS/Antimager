@@ -923,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourAddBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap here to create a task, set its quadrant, points and deadline.'**
+  /// **'Tap here to create a task — set its quadrant, points, deadline and custom reminders.'**
   String get tourAddBody;
 
   /// No description provided for @tourNavTitle.
@@ -959,7 +959,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourAssistantBody.
   ///
   /// In en, this message translates to:
-  /// **'Chat to plan your day and create, edit or delete tasks hands-free.'**
+  /// **'Chat to plan your day: create, edit and delete tasks and rewards, and ask about your points, streak and stats.'**
   String get tourAssistantBody;
 
   /// No description provided for @tourStatsTitle.

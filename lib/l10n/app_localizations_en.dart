@@ -454,7 +454,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'Tap here to create a task, set its quadrant, points and deadline.';
+      'Tap here to create a task — set its quadrant, points, deadline and custom reminders.';
 
   @override
   String get tourNavTitle => 'Explore everything';
@@ -475,7 +475,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourAssistantBody =>
-      'Chat to plan your day and create, edit or delete tasks hands-free.';
+      'Chat to plan your day: create, edit and delete tasks and rewards, and ask about your points, streak and stats.';
 
   @override
   String get tourStatsTitle => 'Track your progress';
