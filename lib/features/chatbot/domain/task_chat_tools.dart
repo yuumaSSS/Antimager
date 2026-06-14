@@ -1,20 +1,25 @@
+import '../../../core/constants/app_constants.dart';
 import '../../tasks/domain/entities/quadrant.dart';
 import '../../tasks/domain/entities/task_draft.dart';
 import '../../tasks/domain/repositories/task_repository.dart';
 import '../../tasks/domain/usecases/create_task.dart';
+import '../../tasks/domain/usecases/update_task.dart';
 import 'entities/ai_tool.dart';
 
 /// Exposes task create/update/delete as AI tools and executes them against the
-/// task layer (PRD §6.5). Create goes through [CreateTask] so reminders are
-/// scheduled; update/delete go through the repository.
+/// task layer (PRD §6.5). Create/update go through their use cases so reminders
+/// are scheduled and rescheduled; delete goes through the repository.
 class TaskChatTools {
   TaskChatTools({
     required CreateTask createTask,
+    required UpdateTask updateTask,
     required TaskRepository taskRepository,
   })  : _creator = createTask,
+        _updater = updateTask,
         _tasks = taskRepository;
 
   final CreateTask _creator;
+  final UpdateTask _updater;
   final TaskRepository _tasks;
 
   static const _quadrantValues = 'do_first, schedule, delegate, eliminate';
@@ -45,6 +50,14 @@ class TaskChatTools {
                 'type': 'string',
                 'description': 'Optional ISO-8601 deadline, e.g. 2026-06-20T17:00:00',
               },
+              'reminders': {
+                'type': 'array',
+                'items': {'type': 'string'},
+                'description':
+                    'Optional custom reminder times (ISO-8601), up to 3, all '
+                    'before the deadline. A default reminder 1 hour before the '
+                    'deadline is always added automatically.',
+              },
             },
             'required': ['title', 'quadrant', 'points'],
           },
@@ -67,6 +80,15 @@ class TaskChatTools {
               'deadline': {
                 'type': 'string',
                 'description': 'ISO-8601, or empty string to clear',
+              },
+              'reminders': {
+                'type': 'array',
+                'items': {'type': 'string'},
+                'description':
+                    'Full list of custom reminder times (ISO-8601) to keep, '
+                    'replacing the existing ones. Empty array clears all custom '
+                    'reminders. Omit to leave reminders unchanged. The '
+                    '1-hour-before default is always managed automatically.',
               },
             },
             'required': ['id'],
@@ -119,6 +141,7 @@ class TaskChatTools {
       quadrant: quadrant,
       points: points,
       deadline: _parseDate(args['deadline']),
+      reminderTimes: _parseDateList(args['reminders']),
     );
 
     final result = await _creator(draft);
@@ -163,7 +186,16 @@ class TaskChatTools {
           : null,
     );
 
-    final result = await _tasks.updateTask(updated);
+    // Only touch reminders when the model passed them; otherwise preserve.
+    final reminderTimes =
+        args.containsKey('reminders') ? _parseDateList(args['reminders']) : null;
+    if (reminderTimes != null &&
+        reminderTimes.length > AppConstants.maxRemindersPerTask) {
+      return 'Cannot update: at most ${AppConstants.maxRemindersPerTask} '
+          'custom reminders are allowed.';
+    }
+
+    final result = await _updater(updated, reminderTimes: reminderTimes);
     return result.fold(
       (f) => 'Could not update task: ${f.message}',
       (t) => 'Updated task "${t.title}" (id: ${t.id}).',
@@ -212,5 +244,14 @@ class TaskChatTools {
     final s = (value as String?)?.trim();
     if (s == null || s.isEmpty) return null;
     return DateTime.tryParse(s);
+  }
+
+  /// Parses an array of ISO-8601 strings into dates, skipping unparseable ones.
+  List<DateTime> _parseDateList(Object? value) {
+    if (value is! List) return const [];
+    return value
+        .map(_parseDate)
+        .whereType<DateTime>()
+        .toList();
   }
 }
