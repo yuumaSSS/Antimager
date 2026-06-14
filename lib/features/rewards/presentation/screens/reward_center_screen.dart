@@ -42,6 +42,7 @@ class RewardCenterScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_reward_center',
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const RewardFormScreen()),
         ),
@@ -114,14 +115,12 @@ class RewardCenterScreen extends ConsumerWidget {
     if (!context.mounted) return;
     final l = AppLocalizations.of(context);
     result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      ),
-      (_) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: AppColors.success,
-          content: Text(l.rewardRedeemed(reward.name)),
-        ),
+      (failure) =>
+          showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error),
+      (_) => showGlassSnackBar(
+        context,
+        l.rewardRedeemed(reward.name),
+        kind: GlassSnackKind.success,
       ),
     );
   }

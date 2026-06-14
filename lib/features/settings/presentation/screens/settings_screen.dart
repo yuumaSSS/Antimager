@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
-import '../../../onboarding/presentation/screens/onboarding_screen.dart';
+import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/app_settings.dart';
 import '../providers/settings_providers.dart';
 import 'api_key_screen.dart';
@@ -84,14 +84,10 @@ class SettingsScreen extends ConsumerWidget {
                 leading: const Icon(Icons.school_rounded),
                 title: Text(loc.replayTutorial),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () async {
-                  await repo.setOnboardingCompleted(false);
-                  if (!context.mounted) return;
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const OnboardingScreen(),
-                    ),
-                  );
+                onTap: () {
+                  // Switch to the Tasks tab (where the tour targets live) and
+                  // ask AppShell to start the guided tour.
+                  ref.read(replayTourProvider.notifier).state++;
                 },
               ),
             ),

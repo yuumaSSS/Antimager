@@ -1,5 +1,7 @@
 # Antimager
 
+![Antimager Icon](lib/assets/Logo_icons.png "Antimager")
+
 > Carpe Diem — gamified task prioritisation with the Eisenhower Matrix.
 
 Antimager helps you decide **what to do first** by sorting tasks into the four

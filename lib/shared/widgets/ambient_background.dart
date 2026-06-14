@@ -23,7 +23,7 @@ class AmbientBackground extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: dark
               ? const [Color(0xFF131120), Color(0xFF0B0B11)]
-              : const [Color(0xFFEDEBFB), Color(0xFFF7F3FB)],
+              : const [Color(0xFFEBEDFE), Color(0xFFF5F6FF)],
         ),
       ),
       child: Stack(

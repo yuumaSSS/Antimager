@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../data/repositories/settings_repository_impl.dart';
+import '../../domain/entities/api_key_entry.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/repositories/settings_repository.dart';
 
@@ -18,6 +19,13 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
 /// Live stream of app settings.
 final settingsProvider = StreamProvider<AppSettings>((ref) {
   return ref.watch(settingsRepositoryProvider).watchSettings();
+});
+
+/// Saved API keys and the active selection. Secure storage isn't reactive, so
+/// invalidate this provider after mutating keys to refresh the UI.
+final apiKeyStoreProvider = FutureProvider.autoDispose<ApiKeyStore>((ref) async {
+  final result = await ref.watch(settingsRepositoryProvider).getApiKeyStore();
+  return result.valueOrNull ?? const ApiKeyStore();
 });
 
 /// Current theme mode mapped to Flutter's [ThemeMode] for `MaterialApp`.

@@ -68,6 +68,9 @@ dependencies:
   gpt_markdown: ^1.1.7
   google_fonts: ^8.1.0
 
+  # In-app guided tour / feature walkthrough (first-run tutorial)
+  showcaseview: ^4.0.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
