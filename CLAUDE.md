@@ -13,13 +13,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 flutter pub get
 
 # Run (development)
-flutter run -d linux       # native window on desktop
-flutter run -d chrome      # browser
-flutter run -d android     # connected device/emulator
+flutter run -d android     # connected device/emulator (primary target)
+flutter run -d chrome      # browser (UI only; native SQLite won't work on web)
 
 # Run headless (CI / agent)
 flutter run -d web-server --web-port 8080   # then screenshot via Chromium headless
-# OR: xvfb-run -a -s "-screen 0 390x844x24" flutter run -d linux
 
 # Tests
 flutter test
@@ -40,7 +38,7 @@ Flutter is installed at `/home/y3/flutter`.
 
 ## Architecture
 
-Stack: **Drift (SQLite) + Riverpod + feature-first Clean Architecture**. Local-first — all data lives on-device, there is no server or cloud sync (PRD §6.10). Targets Android/iOS (and Linux desktop for dev); not configured for web (the native-SQLite opener uses `dart:ffi`).
+Stack: **Drift (SQLite) + Riverpod + feature-first Clean Architecture**. Local-first — all data lives on-device, there is no server or cloud sync (PRD §6.10). Targets Android/iOS; not configured for web (the native-SQLite opener uses `dart:ffi`).
 
 ### Layering (per feature under `lib/features/<feature>/`)
 - **`domain/`** — pure Dart, no Flutter/Drift imports: `entities/` (immutable value objects), `repositories/` (abstract contracts), `services/` (pure logic e.g. `StreakCalculator`), `usecases/` (orchestration across repositories).
@@ -125,7 +123,7 @@ Do not manually edit generated files under `android/app/src/main/res/drawable*` 
 
 ## Key Gotchas
 
-- `flutter run -d linux` crashes without a display — always wrap with `xvfb-run -a` in headless environments.
+- No Linux desktop target — for a headless run use `flutter run -d web-server` (UI only; the `dart:ffi` SQLite layer won't run on web).
 - Web target does not support `flutter_native_splash`; the generate command skips `web/` automatically.
 - Hot reload: press `r` in terminal; send `r\n` to stdin when driving programmatically.
 - Total points can never go negative (floor at 0).
