@@ -442,7 +442,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourAddTitle => '添加任务';
 
   @override
-  String get tourAddBody => '点击这里创建任务，并设置象限、积分和截止时间。';
+  String get tourAddBody => '点击这里创建任务，并设置象限、积分、截止时间和自定义提醒。';
 
   @override
   String get tourNavTitle => '探索全部功能';
@@ -460,7 +460,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourAssistantTitle => '你的 AI 助手';
 
   @override
-  String get tourAssistantBody => '通过聊天规划你的一天，并创建、编辑或删除任务。';
+  String get tourAssistantBody => '通过聊天规划你的一天：创建、编辑和删除任务与奖励，并查询你的积分、连续天数和统计。';
 
   @override
   String get tourStatsTitle => '追踪你的进度';
