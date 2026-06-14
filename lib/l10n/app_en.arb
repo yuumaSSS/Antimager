@@ -43,6 +43,13 @@
   "createTask": "Create Task",
   "saveChanges": "Save Changes",
   "couldNotSaveTask": "Could not save task",
+  "remindersLabel": "Reminders",
+  "reminderDefaultNote": "You'll always be reminded 1 hour before the deadline. Add up to 3 more.",
+  "reminderNeedsDeadline": "Set a deadline to add reminders.",
+  "addReminder": "Add reminder",
+  "removeReminder": "Remove reminder",
+  "maxRemindersReached": "You can add at most 3 custom reminders.",
+  "reminderOutOfRange": "Pick a time in the future and before the deadline.",
 
   "task": "Task",
   "completeWithPoints": "Complete  ·  +{points}",

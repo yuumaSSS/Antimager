@@ -121,6 +121,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotSaveTask => 'Could not save task';
 
   @override
+  String get remindersLabel => 'Reminders';
+
+  @override
+  String get reminderDefaultNote =>
+      'You\'ll always be reminded 1 hour before the deadline. Add up to 3 more.';
+
+  @override
+  String get reminderNeedsDeadline => 'Set a deadline to add reminders.';
+
+  @override
+  String get addReminder => 'Add reminder';
+
+  @override
+  String get removeReminder => 'Remove reminder';
+
+  @override
+  String get maxRemindersReached => 'You can add at most 3 custom reminders.';
+
+  @override
+  String get reminderOutOfRange =>
+      'Pick a time in the future and before the deadline.';
+
+  @override
   String get task => 'Task';
 
   @override
