@@ -18,15 +18,21 @@ class AiCatalog {
   // on purpose (e.g. Gemini `*-image`, OpenAI `gpt-image-*`/`dall-e-*`).
   static const Map<AiProvider, List<String>> models = {
     // Google Gemini — generativelanguage `:generateContent`. 2.5 Flash leads as
-    // the cheap, fast default; Gemini 3 Pro is the newest/most capable.
+    // the cheap, fast, widely-available default; 3.5 Flash is the newest fast
+    // model and 3.1 Pro the top reasoning tier.
     AiProvider.gemini: [
       'gemini-2.5-flash',
-      'gemini-3-pro-preview',
+      'gemini-3.5-flash',
+      'gemini-3.1-pro',
       'gemini-3.1-flash-lite',
+      'gemini-3-flash',
+      'gemini-3-pro-preview',
       'gemini-2.5-pro',
       'gemini-2.5-flash-lite',
       'gemini-2.0-flash',
       'gemini-2.0-flash-lite',
+      'gemini-1.5-pro',
+      'gemini-1.5-flash',
     ],
     // OpenAI — chat completions. gpt-4o-mini leads as a cheap, widely available
     // default; gpt-5.x / o-series require access on the user's key.
@@ -36,23 +42,30 @@ class AiCatalog {
       'gpt-5',
       'gpt-5-mini',
       'gpt-5-nano',
+      'o3',
+      'o3-mini',
       'gpt-4.1',
       'gpt-4.1-mini',
       'gpt-4o',
-      'o3',
+      'chatgpt-4o-latest',
       'o4-mini',
+      'o1',
+      'o1-mini',
     ],
-    // Anthropic — Messages API ids (aliases, no date suffix). The 3.x line is
-    // retired. claude-fable-5 is the most capable; claude-haiku-4-5 the cheapest.
+    // Anthropic — Messages API ids (aliases, no date suffix). claude-sonnet-4-6
+    // is the best speed/intelligence balance (default); claude-fable-5 is the
+    // top tier and claude-haiku-4-5 the cheapest. The 3.5 aliases stay available.
     AiProvider.anthropic: [
       'claude-sonnet-4-6',
-      'claude-haiku-4-5',
       'claude-fable-5',
       'claude-opus-4-8',
       'claude-opus-4-7',
       'claude-opus-4-6',
       'claude-sonnet-4-5',
       'claude-opus-4-5',
+      'claude-haiku-4-5',
+      'claude-3-5-sonnet',
+      'claude-3-5-haiku',
     ],
   };
 

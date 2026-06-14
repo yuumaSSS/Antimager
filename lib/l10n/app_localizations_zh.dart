@@ -121,6 +121,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get couldNotSaveTask => '无法保存任务';
 
   @override
+  String get remindersLabel => '提醒';
+
+  @override
+  String get reminderDefaultNote => '系统始终会在截止时间前 1 小时提醒你。最多可再添加 3 个。';
+
+  @override
+  String get reminderNeedsDeadline => '请先设置截止时间再添加提醒。';
+
+  @override
+  String get addReminder => '添加提醒';
+
+  @override
+  String get removeReminder => '移除提醒';
+
+  @override
+  String get maxRemindersReached => '最多只能添加 3 个自定义提醒。';
+
+  @override
+  String get reminderOutOfRange => '请选择未来且早于截止时间的时间。';
+
+  @override
   String get task => '任务';
 
   @override

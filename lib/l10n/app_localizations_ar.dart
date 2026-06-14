@@ -121,6 +121,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get couldNotSaveTask => 'تعذّر حفظ المهمة';
 
   @override
+  String get remindersLabel => 'التذكيرات';
+
+  @override
+  String get reminderDefaultNote =>
+      'سيتم تذكيرك دائمًا قبل الموعد النهائي بساعة. أضف حتى 3 تذكيرات أخرى.';
+
+  @override
+  String get reminderNeedsDeadline => 'حدّد موعدًا نهائيًا لإضافة التذكيرات.';
+
+  @override
+  String get addReminder => 'إضافة تذكير';
+
+  @override
+  String get removeReminder => 'إزالة التذكير';
+
+  @override
+  String get maxRemindersReached => 'يمكنك إضافة 3 تذكيرات مخصّصة كحد أقصى.';
+
+  @override
+  String get reminderOutOfRange =>
+      'اختر وقتًا في المستقبل وقبل الموعد النهائي.';
+
+  @override
   String get task => 'مهمة';
 
   @override

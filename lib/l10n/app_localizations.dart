@@ -320,6 +320,48 @@ abstract class AppLocalizations {
   /// **'Could not save task'**
   String get couldNotSaveTask;
 
+  /// No description provided for @remindersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersLabel;
+
+  /// No description provided for @reminderDefaultNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll always be reminded 1 hour before the deadline. Add up to 3 more.'**
+  String get reminderDefaultNote;
+
+  /// No description provided for @reminderNeedsDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a deadline to add reminders.'**
+  String get reminderNeedsDeadline;
+
+  /// No description provided for @addReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get addReminder;
+
+  /// No description provided for @removeReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reminder'**
+  String get removeReminder;
+
+  /// No description provided for @maxRemindersReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add at most 3 custom reminders.'**
+  String get maxRemindersReached;
+
+  /// No description provided for @reminderOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time in the future and before the deadline.'**
+  String get reminderOutOfRange;
+
   /// No description provided for @task.
   ///
   /// In en, this message translates to:

@@ -35,6 +35,7 @@ final aiChatServiceProvider = Provider<AiChatService?>((ref) {
 final taskChatToolsProvider = Provider<TaskChatTools>((ref) {
   return TaskChatTools(
     createTask: ref.watch(createTaskProvider),
+    updateTask: ref.watch(updateTaskProvider),
     taskRepository: ref.watch(taskRepositoryProvider),
   );
 });

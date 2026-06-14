@@ -41,6 +41,13 @@
   "createTask": "タスクを作成",
   "saveChanges": "変更を保存",
   "couldNotSaveTask": "タスクを保存できませんでした",
+  "remindersLabel": "リマインダー",
+  "reminderDefaultNote": "締め切りの1時間前に必ず通知します。さらに最大3件追加できます。",
+  "reminderNeedsDeadline": "リマインダーを追加するには締め切りを設定してください。",
+  "addReminder": "リマインダーを追加",
+  "removeReminder": "リマインダーを削除",
+  "maxRemindersReached": "カスタムリマインダーは最大3件までです。",
+  "reminderOutOfRange": "未来かつ締め切りより前の時刻を選んでください。",
 
   "task": "タスク",
   "completeWithPoints": "完了  ·  +{points}",
