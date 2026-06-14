@@ -43,6 +43,7 @@
   "createTask": "Create Task",
   "saveChanges": "Save Changes",
   "couldNotSaveTask": "Could not save task",
+  "copiedToClipboard": "Copied to clipboard",
   "remindersLabel": "Reminders",
   "reminderDefaultNote": "You'll always be reminded 1 hour before the deadline. Add up to 3 more.",
   "reminderNeedsDeadline": "Set a deadline to add reminders.",
