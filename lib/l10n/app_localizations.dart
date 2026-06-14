@@ -320,6 +320,12 @@ abstract class AppLocalizations {
   /// **'Could not save task'**
   String get couldNotSaveTask;
 
+  /// No description provided for @copiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get copiedToClipboard;
+
   /// No description provided for @remindersLabel.
   ///
   /// In en, this message translates to:
