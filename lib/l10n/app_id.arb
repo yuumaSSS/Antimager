@@ -49,6 +49,7 @@
   "removeReminder": "Hapus pengingat",
   "maxRemindersReached": "Maksimal 3 pengingat kustom.",
   "reminderOutOfRange": "Pilih waktu di masa depan dan sebelum deadline.",
+  "deadlineInPast": "Deadline harus di masa depan.",
 
   "task": "Tugas",
   "completeWithPoints": "Selesaikan  ·  +{points}",

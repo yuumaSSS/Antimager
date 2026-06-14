@@ -1,10 +1,9 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
-import 'package:timezone/timezone.dart' as tz;
 
+import '../../features/notifications/data/reminder_foreground_service.dart';
 import '../../features/notifications/presentation/providers/notification_providers.dart';
 import '../../features/tasks/presentation/providers/task_providers.dart';
 
@@ -18,8 +17,11 @@ class AppBootstrap {
 
   /// Initialises platform services and returns provider overrides.
   static Future<List<Override>> createOverrides() async {
+    // Loads the tz database so `flutter_local_notifications.zonedSchedule` has a
+    // valid timezone context. We pass explicit instants via `TZDateTime.from`,
+    // which preserves the absolute moment regardless of `tz.local`, so the
+    // device's local zone never needs to be resolved here.
     tz_data.initializeTimeZones();
-    await _configureLocalTimezone();
 
     final plugin = FlutterLocalNotificationsPlugin();
     await plugin.initialize(
@@ -29,26 +31,14 @@ class AppBootstrap {
       ),
     );
     await _requestNotificationPermissions(plugin);
+    // Configure the reminder foreground service (started in onAppStart) so
+    // reminders keep firing when the app is closed (PRD §6.4).
+    ReminderForegroundService.init();
     await _warmUpSecureStorage();
 
     return [
       notificationPluginProvider.overrideWithValue(plugin),
     ];
-  }
-
-  /// Points the `timezone` package at the device's actual local zone, so
-  /// reminders scheduled at a wall-clock time fire at that local time.
-  ///
-  /// Without this, `tz.local` stays UTC and `zonedSchedule` is off by the
-  /// device's UTC offset (e.g. reminders fire 7 hours late in WIB/UTC+7).
-  static Future<void> _configureLocalTimezone() async {
-    try {
-      final timezone = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(timezone.identifier));
-    } catch (_) {
-      // Best-effort: if the platform can't report a zone, leave the default
-      // (UTC) rather than crash startup.
-    }
   }
 
   /// Forces the (slow, Keystore-backed) secure-storage cipher to initialise
@@ -89,8 +79,13 @@ class AppBootstrap {
   }
 
   /// Runs startup side effects: sweeps overdue tasks so penalties land even if
-  /// the app was closed when a deadline passed (PRD §6.1).
+  /// the app was closed when a deadline passed (PRD §6.1), and re-arms reminder
+  /// timers (which don't survive process death) so they fire while the app runs.
   static Future<void> onAppStart(ProviderContainer container) async {
     await container.read(processOverdueTasksProvider)();
+    await container.read(rearmRemindersProvider)();
+    // Start the background service while the app is in the foreground (an FGS
+    // can't be started from the background on modern Android).
+    await ReminderForegroundService.start();
   }
 }
