@@ -3,16 +3,13 @@ name: run-anti-mager
 description: Run, build, screenshot, or start the Antimager Flutter app. Use when asked to run, launch, start, build, or take a screenshot of the app.
 ---
 
-Antimager is a Flutter mobile app (Android/iOS) that also runs on Linux desktop and web for local development. On a headless Linux machine the fastest path is **web** (Flutter dev server + Chromium headless screenshot) or **Linux desktop** (xvfb-run).
+Antimager is a Flutter mobile app (Android/iOS). For a headless run/screenshot the agent path is **web** (Flutter dev server + Chromium headless screenshot). Note: the web build renders the UI but the native-SQLite (`dart:ffi`) layer doesn't run on web, so data-backed screens may be empty — for full behaviour run on an Android device/emulator.
 
 ## Prerequisites
 
 ```bash
 # Flutter 3.44+ required (already installed at /home/y3/flutter)
 flutter --version
-
-# For Linux desktop target
-sudo pacman -S xorg-server-xvfb imagemagick  # or apt-get install xvfb imagemagick
 
 # For web target — Chromium must be available
 which chromium
@@ -54,27 +51,11 @@ kill $FLUTTER_PID
 
 Screenshot lands at `/tmp/antimager.png`.
 
-## Run (agent path — Linux desktop target)
-
-```bash
-cd /home/y3/Documents/Codes/flutter/anti_mager
-
-# Launch in virtual display, take screenshot after 5s, then kill
-xvfb-run -a -s "-screen 0 390x844x24" \
-  bash -c 'flutter run -d linux &
-           sleep 5
-           import -window root /tmp/antimager_desktop.png
-           kill %1'
-```
-
-Screenshot lands at `/tmp/antimager_desktop.png`.
-
 ## Run (human path)
 
 ```bash
-flutter run -d linux       # opens a native window on your desktop
-flutter run -d chrome      # opens in Chrome browser
 flutter run -d android     # requires connected device or emulator
+flutter run -d chrome      # opens in Chrome browser (UI only; no native SQLite)
 ```
 
 Press `r` for hot reload, `R` for hot restart, `q` to quit.
@@ -121,14 +102,13 @@ ios/Runner/
 - **Jangan edit file generated** di `android/app/src/main/res/drawable*` secara manual — selalu ubah via config `pubspec.yaml` lalu jalankan ulang `dart run flutter_native_splash:create`.
 - **Asset path di Dart code**: file di `lib/assets/` direferensikan sebagai `'lib/assets/Logo_light.png'` (sertakan prefix `lib/`).
 - **Web tidak didukung** oleh `flutter_native_splash` — perintah generate akan skip folder `web/` secara otomatis.
-- **`flutter run -d linux` crash tanpa display** — selalu wrap dengan `xvfb-run -a` di environment headless.
+- **Web bukan target produk** — native SQLite (`dart:ffi`) tak jalan di web; pakai untuk preview UI saja, jalankan di Android untuk perilaku penuh.
 - **Hot reload** bekerja di semua target; kirim `r\n` ke stdin proses flutter jika driving secara programatik.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `No supported devices found` | Jalankan `flutter devices` — gunakan `-d linux`, `-d web-server`, atau `-d chrome` |
+| `No supported devices found` | Jalankan `flutter devices` — gunakan `-d web-server`, `-d chrome`, atau `-d android` |
 | Splash tidak muncul di Android | Pastikan `dart run flutter_native_splash:create` sudah dijalankan setelah ubah config |
 | `Unable to load asset: lib/assets/...` | Jalankan `flutter pub get` dan pastikan `lib/assets/` ada di bagian `flutter: assets:` di `pubspec.yaml` |
-| `xvfb-run: error: Xvfb failed to start` | Xvfb lain mungkin berjalan; gunakan `xvfb-run -a` (auto display number) |

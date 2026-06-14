@@ -16,7 +16,9 @@ cloud sync.
 
 Antimager ships as an Android APK on the **[Releases](../../releases)** page.
 
-1. Open the latest release and, under **Assets**, download the `.apk` file.
+1. Open the latest release and, under **Assets**, download
+   `Antimager-v<version>.apk` (if per-architecture builds are provided instead,
+   pick `-arm64-v8a` for most modern phones).
 2. Open the downloaded file on your phone. If asked, allow installing apps from
    this source (Android may route you to *Settings → Apps → Special access →
    Install unknown apps*).
@@ -97,15 +99,36 @@ For contributors, or to build your own binary.
 ```bash
 flutter pub get
 dart run build_runner build      # generate Drift code (after any table/DAO edit)
-flutter run -d android           # or -d linux for quick desktop dev
+flutter run -d android           # on a connected device or emulator
 ```
 
-Build a release APK:
+### Android
+
+Build a release APK (output is renamed by version in
+`android/app/build.gradle.kts`):
 
 ```bash
 flutter build apk --release
-# output: build/app/outputs/flutter-apk/app-release.apk
+# output: build/app/outputs/flutter-apk/Antimager-v<version>.apk
+
+flutter build apk --release --split-per-abi
+# output: build/app/outputs/flutter-apk/Antimager-v<version>-<abi>.apk
+#         (e.g. Antimager-v1.0.0-arm64-v8a.apk)
 ```
+
+### iOS
+
+iOS builds need macOS with Xcode (minimum iOS 14). Open `ios/Runner.xcworkspace`
+in Xcode to configure signing (Signing & Capabilities → your Apple team), then
+build/archive there, or from the CLI:
+
+```bash
+flutter build ipa --release
+# output: build/ios/ipa/*.ipa  (then distribute via TestFlight / Ad Hoc)
+```
+
+A signing identity / Apple developer account is required to install on a device;
+there is no unsigned sideload equivalent to Android's APK.
 
 Lint, test, and regenerate the splash / icons:
 
@@ -179,9 +202,9 @@ Provider AI wire formats can't be tested without real API keys.
 
 ### Platform support
 
-Android and iOS are the product targets (Android min API 26, iOS min 14). Linux
-desktop is configured for quick local dev. **Web is intentionally not
-supported** — the native SQLite engine uses `dart:ffi`.
+Android and iOS are the product targets (Android min API 26, iOS min 14).
+**Web is intentionally not supported** — the native SQLite engine uses
+`dart:ffi`.
 
 ## Status
 
@@ -193,3 +216,21 @@ localization.
 Not yet done (see [`prd.txt`](prd.txt) §12): celebratory animations
 (confetti / points fly-up / flame), API-key "Test & Save" validation, and the
 nice-to-haves (JSON/CSV export, levels/ranks).
+
+## License
+
+Antimager is **source-available but not open source**, under the
+[Antimager Personal-Use License](LICENSE). In short:
+
+- ✅ Install and use the app **free, for personal (non-commercial) use**.
+- ✅ Build from source for yourself, including platforms not distributed here
+  (e.g. iOS).
+- ✅ Share it for free — **as long as you credit and link back to this
+  repository**.
+- ❌ No commercial use of any kind.
+- ❌ No modifications / derivative versions without the author's written
+  permission.
+- ❌ No reverse engineering of compiled builds.
+
+This summary is informational; the [`LICENSE`](LICENSE) file is the binding text.
+For commercial use or permission to modify, contact the author via this repo.

@@ -344,5 +344,5 @@ App Launch
   saat ini perayaan via snackbar (glass) + warna aksen
 - Nice to Have (§5): export JSON/CSV, level/rank — belum
 
-**Platform:** Android & iOS target produk (Android min API 26); Linux desktop
-untuk dev. Web tidak didukung (SQLite native memakai dart:ffi).
+**Platform:** Android & iOS (Android min API 26, iOS min 14). Web tidak
+didukung (SQLite native memakai dart:ffi).
