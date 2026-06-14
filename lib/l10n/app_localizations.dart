@@ -368,6 +368,12 @@ abstract class AppLocalizations {
   /// **'Pick a time in the future and before the deadline.'**
   String get reminderOutOfRange;
 
+  /// No description provided for @deadlineInPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline must be in the future.'**
+  String get deadlineInPast;
+
   /// No description provided for @task.
   ///
   /// In en, this message translates to:

@@ -51,6 +51,7 @@
   "removeReminder": "Remove reminder",
   "maxRemindersReached": "You can add at most 3 custom reminders.",
   "reminderOutOfRange": "Pick a time in the future and before the deadline.",
+  "deadlineInPast": "Deadline must be in the future.",
 
   "task": "Task",
   "completeWithPoints": "Complete  ·  +{points}",

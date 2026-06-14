@@ -70,8 +70,7 @@ dependencies:
 
   # In-app guided tour / feature walkthrough (first-run tutorial)
   showcaseview: ^4.0.1
-  flutter_timezone: ^5.1.0
-
+  flutter_foreground_task: ^9.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -199,6 +199,18 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+
+    final l = AppLocalizations.of(context);
+    // A newly set deadline must be in the future. Don't block editing an
+    // already-overdue task whose deadline is left unchanged.
+    final deadlineChanged = !_isEditing || _deadline != widget.existing!.deadline;
+    if (_deadline != null &&
+        deadlineChanged &&
+        !_deadline!.isAfter(DateTime.now())) {
+      showGlassSnackBar(context, l.deadlineInPast, kind: GlassSnackKind.error);
+      return;
+    }
+
     setState(() => _saving = true);
 
     final description =
@@ -206,28 +218,34 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     // Reminders only make sense with a deadline; drop them otherwise.
     final reminderTimes = _deadline == null ? <DateTime>[] : _reminders;
 
-    if (_isEditing) {
-      final updated = widget.existing!.copyWith(
-        title: _title.text.trim(),
-        description: () => description,
-        quadrant: _quadrant,
-        deadline: () => _deadline,
-        points: _points,
-      );
-      final result = await ref
-          .read(updateTaskProvider)(updated, reminderTimes: reminderTimes);
-      _afterSave(result.isSuccess, result.failureOrNull?.message);
-    } else {
-      final draft = TaskDraft(
-        title: _title.text.trim(),
-        description: description,
-        quadrant: _quadrant,
-        deadline: _deadline,
-        points: _points,
-        reminderTimes: reminderTimes,
-      );
-      final result = await ref.read(createTaskProvider)(draft);
-      _afterSave(result.isSuccess, result.failureOrNull?.message);
+    // Guard the whole save so a failure (e.g. notification scheduling) can never
+    // leave the Save button stuck in its loading state.
+    try {
+      if (_isEditing) {
+        final updated = widget.existing!.copyWith(
+          title: _title.text.trim(),
+          description: () => description,
+          quadrant: _quadrant,
+          deadline: () => _deadline,
+          points: _points,
+        );
+        final result = await ref
+            .read(updateTaskProvider)(updated, reminderTimes: reminderTimes);
+        _afterSave(result.isSuccess, result.failureOrNull?.message);
+      } else {
+        final draft = TaskDraft(
+          title: _title.text.trim(),
+          description: description,
+          quadrant: _quadrant,
+          deadline: _deadline,
+          points: _points,
+          reminderTimes: reminderTimes,
+        );
+        final result = await ref.read(createTaskProvider)(draft);
+        _afterSave(result.isSuccess, result.failureOrNull?.message);
+      }
+    } catch (e) {
+      _afterSave(false, e.toString());
     }
   }
 
@@ -312,11 +330,18 @@ class _DeadlinePicker extends StatelessWidget {
   }
 
   Future<void> _pick(BuildContext context) async {
+    final l = AppLocalizations.of(context);
     final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    // Clamp the initial date so an already-overdue deadline doesn't fall before
+    // firstDate (which would assert in showDatePicker).
+    final initial =
+        (deadline != null && !deadline!.isBefore(firstDate)) ? deadline! : now;
     final date = await showDatePicker(
       context: context,
-      initialDate: deadline ?? now,
-      firstDate: now.subtract(const Duration(days: 1)),
+      initialDate: initial,
+      // No past dates — a deadline must be in the future.
+      firstDate: firstDate,
       lastDate: now.add(const Duration(days: 365 * 5)),
     );
     if (date == null || !context.mounted) return;
@@ -325,7 +350,16 @@ class _DeadlinePicker extends StatelessWidget {
       initialTime: TimeOfDay.fromDateTime(deadline ?? now),
     );
     if (time == null) return;
-    onPick(DateTime(date.year, date.month, date.day, time.hour, time.minute));
+    final picked =
+        DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    // showTimePicker can't restrict the time, so reject a past time on today.
+    if (!picked.isAfter(DateTime.now())) {
+      if (context.mounted) {
+        showGlassSnackBar(context, l.deadlineInPast, kind: GlassSnackKind.error);
+      }
+      return;
+    }
+    onPick(picked);
   }
 }
 

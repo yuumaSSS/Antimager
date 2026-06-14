@@ -145,6 +145,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reminderOutOfRange => '未来かつ締め切りより前の時刻を選んでください。';
 
   @override
+  String get deadlineInPast => '締め切りは未来の日時にしてください。';
+
+  @override
   String get task => 'タスク';
 
   @override

@@ -49,6 +49,7 @@
   "removeReminder": "リマインダーを削除",
   "maxRemindersReached": "カスタムリマインダーは最大3件までです。",
   "reminderOutOfRange": "未来かつ締め切りより前の時刻を選んでください。",
+  "deadlineInPast": "締め切りは未来の日時にしてください。",
 
   "task": "タスク",
   "completeWithPoints": "完了  ·  +{points}",

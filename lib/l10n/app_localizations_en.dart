@@ -147,6 +147,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick a time in the future and before the deadline.';
 
   @override
+  String get deadlineInPast => 'Deadline must be in the future.';
+
+  @override
   String get task => 'Task';
 
   @override
