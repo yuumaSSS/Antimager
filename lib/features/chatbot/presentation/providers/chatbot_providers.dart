@@ -1,12 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../gamification/presentation/providers/gamification_providers.dart';
+import '../../../rewards/presentation/providers/reward_providers.dart';
 import '../../../settings/domain/entities/app_settings.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../../statistics/presentation/providers/statistics_providers.dart';
 import '../../../tasks/presentation/providers/task_providers.dart';
 import '../../data/anthropic_chat_service.dart';
 import '../../data/gemini_chat_service.dart';
 import '../../data/openai_chat_service.dart';
+import '../../domain/reward_chat_tools.dart';
 import '../../domain/services/ai_chat_service.dart';
 import '../../domain/task_chat_tools.dart';
 import '../../domain/usecases/send_chat_message.dart';
@@ -35,7 +39,16 @@ final aiChatServiceProvider = Provider<AiChatService?>((ref) {
 final taskChatToolsProvider = Provider<TaskChatTools>((ref) {
   return TaskChatTools(
     createTask: ref.watch(createTaskProvider),
+    updateTask: ref.watch(updateTaskProvider),
     taskRepository: ref.watch(taskRepositoryProvider),
+  );
+});
+
+/// Reward create/update/delete/redeem tools the chatbot can call.
+final rewardChatToolsProvider = Provider<RewardChatTools>((ref) {
+  return RewardChatTools(
+    rewardRepository: ref.watch(rewardRepositoryProvider),
+    redeemReward: ref.watch(redeemRewardProvider),
   );
 });
 
@@ -44,8 +57,12 @@ final sendChatMessageProvider = Provider<SendChatMessage>((ref) {
   return SendChatMessage(
     settingsRepository: ref.watch(settingsRepositoryProvider),
     taskRepository: ref.watch(taskRepositoryProvider),
+    gamificationRepository: ref.watch(gamificationRepositoryProvider),
+    rewardRepository: ref.watch(rewardRepositoryProvider),
+    weeklyStatistics: ref.watch(getWeeklyStatisticsProvider),
     resolveService: () => ref.read(aiChatServiceProvider),
     taskTools: ref.watch(taskChatToolsProvider),
+    rewardTools: ref.watch(rewardChatToolsProvider),
   );
 });
 
