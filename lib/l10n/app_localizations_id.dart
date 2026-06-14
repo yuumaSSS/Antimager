@@ -456,7 +456,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'Ketuk di sini untuk membuat tugas, atur kuadran, poin, dan tenggatnya.';
+      'Ketuk di sini untuk membuat tugas — atur kuadran, poin, tenggat, dan pengingat kustomnya.';
 
   @override
   String get tourNavTitle => 'Jelajahi semuanya';
@@ -477,7 +477,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourAssistantBody =>
-      'Mengobrol untuk merencanakan hari dan membuat, mengedit, atau menghapus tugas.';
+      'Mengobrol untuk merencanakan hari: membuat, mengedit, dan menghapus tugas serta hadiah, dan menanyakan poin, streak, dan statistikmu.';
 
   @override
   String get tourStatsTitle => 'Pantau kemajuanmu';
