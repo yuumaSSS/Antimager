@@ -121,6 +121,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get couldNotSaveTask => 'タスクを保存できませんでした';
 
   @override
+  String get copiedToClipboard => 'クリップボードにコピーしました';
+
+  @override
+  String get remindersLabel => 'リマインダー';
+
+  @override
+  String get reminderDefaultNote => '締め切りの1時間前に必ず通知します。さらに最大3件追加できます。';
+
+  @override
+  String get reminderNeedsDeadline => 'リマインダーを追加するには締め切りを設定してください。';
+
+  @override
+  String get addReminder => 'リマインダーを追加';
+
+  @override
+  String get removeReminder => 'リマインダーを削除';
+
+  @override
+  String get maxRemindersReached => 'カスタムリマインダーは最大3件までです。';
+
+  @override
+  String get reminderOutOfRange => '未来かつ締め切りより前の時刻を選んでください。';
+
+  @override
+  String get deadlineInPast => '締め切りは未来の日時にしてください。';
+
+  @override
   String get task => 'タスク';
 
   @override

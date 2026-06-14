@@ -1,8 +1,13 @@
+import '../../../gamification/domain/entities/user_stats.dart';
+import '../../../rewards/domain/entities/reward.dart';
+import '../../../rewards/domain/entities/reward_redemption.dart';
+import '../../../statistics/domain/entities/weekly_statistics.dart';
 import '../../../tasks/domain/entities/quadrant.dart';
 import '../../../tasks/domain/entities/task.dart';
 
-/// Builds the system-context string handed to the AI from the user's active
-/// tasks (PRD §6.5 — title, quadrant, deadline, points).
+/// Builds the system-context string handed to the AI (PRD §6.5): the user's
+/// active tasks plus their progress/statistics and rewards, so the assistant
+/// can answer questions about all three and act on tasks via its tools.
 class TaskContextBuilder {
   const TaskContextBuilder();
 
@@ -11,6 +16,13 @@ class TaskContextBuilder {
     Quadrant.schedule: 'Schedule (Important & Not Urgent)',
     Quadrant.delegate: 'Delegate (Not Important & Urgent)',
     Quadrant.eliminate: 'Eliminate (Not Important & Not Urgent)',
+  };
+
+  static const _quadrantShort = {
+    Quadrant.doFirst: 'Do First',
+    Quadrant.schedule: 'Schedule',
+    Quadrant.delegate: 'Delegate',
+    Quadrant.eliminate: 'Eliminate',
   };
 
   static const _weekdays = [
@@ -26,7 +38,23 @@ class TaskContextBuilder {
   /// [now] is the device's current local time, injected so the model can
   /// resolve relative dates and set deadlines correctly (its training data has
   /// a stale notion of "today").
-  String build(List<Task> activeTasks, {required DateTime now}) {
+  ///
+  /// [customReminders] maps a task id to its user-defined reminder times (the
+  /// automatic 1-hour-before reminder is implied and not listed), so the model
+  /// can see, change, or clear them.
+  ///
+  /// [stats], [weekly], [rewards] and [redemptions] are read-only context for
+  /// answering questions about progress and rewards — the assistant has no
+  /// tools to change points or redeem rewards.
+  String build(
+    List<Task> activeTasks, {
+    required DateTime now,
+    Map<String, List<DateTime>> customReminders = const {},
+    UserStats? stats,
+    WeeklyStatistics? weekly,
+    List<Reward> rewards = const [],
+    List<RewardRedemption> redemptions = const [],
+  }) {
     final buffer = StringBuffer()
       ..writeln(
         'You are Antimager, a friendly productivity assistant that helps the '
@@ -48,14 +76,43 @@ class TaskContextBuilder {
         'task, call the matching tool — do not just describe the change. To '
         'edit or delete a task, use its exact id from the list below. '
         'Quadrant values: do_first, schedule, delegate, eliminate. Points are '
-        '1–10. Deadlines are ISO-8601. After acting, briefly confirm what you '
-        'did.',
+        '1–10. Deadlines are ISO-8601. Every task with a deadline is '
+        'automatically reminded 1 hour before it; you can add up to 3 extra '
+        'custom reminders via the "reminders" field (ISO-8601 times before the '
+        'deadline). On update_task, "reminders" replaces the custom reminders '
+        'shown below — pass an empty array to clear them, or omit it to keep '
+        'them. After acting, briefly confirm what you did.',
+      )
+      ..writeln()
+      ..writeln(
+        'You can read the user\'s progress and statistics below to answer '
+        'questions and give encouragement — these are read-only (you cannot '
+        'change points or the streak directly; they come from completing '
+        'tasks). You can manage rewards with create_reward, update_reward, '
+        'delete_reward, and redeem_reward (use a reward\'s exact id from the '
+        'list below; costs are 1–1000 points). redeem_reward deducts the cost '
+        'and only succeeds if the user can afford it — confirm with the user '
+        'before redeeming on their behalf.',
       )
       ..writeln();
 
+    _writeTasks(buffer, activeTasks, customReminders);
+    _writeProgress(buffer, stats, weekly);
+    _writeRewards(buffer, rewards, redemptions, stats?.totalPoints ?? 0);
+
+    return buffer.toString();
+  }
+
+  void _writeTasks(
+    StringBuffer buffer,
+    List<Task> activeTasks,
+    Map<String, List<DateTime>> customReminders,
+  ) {
     if (activeTasks.isEmpty) {
-      buffer.writeln('The user currently has no active tasks.');
-      return buffer.toString();
+      buffer
+        ..writeln('The user currently has no active tasks.')
+        ..writeln();
+      return;
     }
 
     buffer.writeln('Active tasks:');
@@ -63,11 +120,92 @@ class TaskContextBuilder {
       final deadline = task.deadline != null
           ? task.deadline!.toIso8601String()
           : 'no deadline';
+      final reminders = customReminders[task.id] ?? const [];
+      final reminderText = reminders.isEmpty
+          ? ''
+          : ' | custom reminders: '
+              '${reminders.map((r) => r.toIso8601String()).join(', ')}';
       buffer.writeln(
         '- id: ${task.id} | "${task.title}" | ${_quadrantLabels[task.quadrant]} '
-        '| deadline: $deadline | worth ${task.points} points',
+        '| deadline: $deadline | worth ${task.points} points$reminderText',
       );
     }
-    return buffer.toString();
+    buffer.writeln();
   }
+
+  void _writeProgress(
+    StringBuffer buffer,
+    UserStats? stats,
+    WeeklyStatistics? weekly,
+  ) {
+    if (stats == null && weekly == null) return;
+
+    buffer.writeln('Progress & statistics:');
+    if (stats != null) {
+      buffer
+        ..writeln('- Total points: ${stats.totalPoints}')
+        ..writeln(
+          '- Current streak: ${stats.currentStreak} day(s) '
+          '(longest ${stats.longestStreak})',
+        );
+    }
+    if (weekly != null) {
+      buffer
+        ..writeln(
+          '- This week: completed ${weekly.tasksCompletedThisWeek} task(s), '
+          'earned ${weekly.pointsThisWeek} points',
+        )
+        ..writeln(
+          '- Completions by day (last 7 days): '
+          '${weekly.dailyCompletions.map((d) => '${_date(d.date)} '
+              '(${_weekdays[d.date.weekday - 1].substring(0, 3)}): '
+              '${d.count}').join(', ')}',
+        );
+      final dist = weekly.quadrantDistribution.entries
+          .map((e) => '${_quadrantShort[e.key]} ${e.value}')
+          .join(', ');
+      buffer.writeln('- Completed-task quadrant split this week: $dist');
+    }
+    buffer.writeln();
+  }
+
+  void _writeRewards(
+    StringBuffer buffer,
+    List<Reward> rewards,
+    List<RewardRedemption> redemptions,
+    int totalPoints,
+  ) {
+    if (rewards.isEmpty && redemptions.isEmpty) return;
+
+    if (rewards.isEmpty) {
+      buffer.writeln('The user has not created any rewards yet.');
+    } else {
+      buffer.writeln('Rewards:');
+      for (final r in rewards) {
+        final status = r.isAffordableWith(totalPoints)
+            ? 'affordable now'
+            : 'needs ${r.shortfallFrom(totalPoints)} more points';
+        buffer.writeln(
+          '- id: ${r.id} | "${r.name}" | costs ${r.cost} points — $status',
+        );
+      }
+    }
+
+    if (redemptions.isNotEmpty) {
+      buffer.writeln('Recent redemptions:');
+      for (final red in redemptions.take(5)) {
+        buffer.writeln(
+          '- "${red.rewardName}" (${red.cost} points) on '
+          '${_date(red.redeemedAt)}',
+        );
+      }
+    }
+    buffer.writeln();
+  }
+
+  /// Date-only `yyyy-mm-dd`.
+  String _date(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 }

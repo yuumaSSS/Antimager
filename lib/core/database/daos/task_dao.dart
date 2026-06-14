@@ -97,4 +97,25 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   Future<void> deleteRemindersForTask(String taskId) {
     return (delete(reminders)..where((r) => r.taskId.equals(taskId))).go();
   }
+
+  /// Reminders whose time has arrived (`remindAt <= now`), paired with their
+  /// still-active task. Used by the reminder foreground service to fire
+  /// reminders via `show()` while the app is closed.
+  Future<List<(ReminderRow, TaskRow)>> dueReminders(DateTime now) async {
+    final query = select(reminders).join([
+      innerJoin(tasks, tasks.id.equalsExp(reminders.taskId)),
+    ])
+      ..where(
+        reminders.remindAt.isSmallerOrEqualValue(now) &
+            tasks.status.equals(0), // TaskStatus.active
+      );
+    final rows = await query.get();
+    return rows
+        .map((row) => (row.readTable(reminders), row.readTable(tasks)))
+        .toList();
+  }
+
+  Future<void> deleteReminderById(String id) {
+    return (delete(reminders)..where((r) => r.id.equals(id))).go();
+  }
 }

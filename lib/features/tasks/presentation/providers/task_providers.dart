@@ -11,6 +11,8 @@ import '../../domain/repositories/task_repository.dart';
 import '../../domain/usecases/complete_task.dart';
 import '../../domain/usecases/create_task.dart';
 import '../../domain/usecases/process_overdue_tasks.dart';
+import '../../domain/usecases/rearm_reminders.dart';
+import '../../domain/usecases/update_task.dart';
 
 /// The task repository, wired to the shared database.
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
@@ -22,6 +24,13 @@ final taskRepositoryProvider = Provider<TaskRepository>((ref) {
 
 final createTaskProvider = Provider<CreateTask>((ref) {
   return CreateTask(
+    taskRepository: ref.watch(taskRepositoryProvider),
+    notifications: ref.watch(notificationSchedulerProvider),
+  );
+});
+
+final updateTaskProvider = Provider<UpdateTask>((ref) {
+  return UpdateTask(
     taskRepository: ref.watch(taskRepositoryProvider),
     notifications: ref.watch(notificationSchedulerProvider),
   );
@@ -40,6 +49,13 @@ final processOverdueTasksProvider = Provider<ProcessOverdueTasks>((ref) {
   return ProcessOverdueTasks(
     taskRepository: ref.watch(taskRepositoryProvider),
     gamificationRepository: ref.watch(gamificationRepositoryProvider),
+    notifications: ref.watch(notificationSchedulerProvider),
+  );
+});
+
+final rearmRemindersProvider = Provider<RearmReminders>((ref) {
+  return RearmReminders(
+    taskRepository: ref.watch(taskRepositoryProvider),
     notifications: ref.watch(notificationSchedulerProvider),
   );
 });

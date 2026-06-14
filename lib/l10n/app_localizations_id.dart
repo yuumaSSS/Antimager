@@ -121,6 +121,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get couldNotSaveTask => 'Gagal menyimpan tugas';
 
   @override
+  String get copiedToClipboard => 'Disalin ke clipboard';
+
+  @override
+  String get remindersLabel => 'Pengingat';
+
+  @override
+  String get reminderDefaultNote =>
+      'Kamu selalu diingatkan 1 jam sebelum deadline. Tambah hingga 3 lagi.';
+
+  @override
+  String get reminderNeedsDeadline =>
+      'Atur deadline dulu untuk menambah pengingat.';
+
+  @override
+  String get addReminder => 'Tambah pengingat';
+
+  @override
+  String get removeReminder => 'Hapus pengingat';
+
+  @override
+  String get maxRemindersReached => 'Maksimal 3 pengingat kustom.';
+
+  @override
+  String get reminderOutOfRange =>
+      'Pilih waktu di masa depan dan sebelum deadline.';
+
+  @override
+  String get deadlineInPast => 'Deadline harus di masa depan.';
+
+  @override
   String get task => 'Tugas';
 
   @override
