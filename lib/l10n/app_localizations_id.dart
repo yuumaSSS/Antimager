@@ -148,6 +148,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Pilih waktu di masa depan dan sebelum deadline.';
 
   @override
+  String get deadlineInPast => 'Deadline harus di masa depan.';
+
+  @override
   String get task => 'Tugas';
 
   @override

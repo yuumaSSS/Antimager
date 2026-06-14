@@ -147,6 +147,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر وقتًا في المستقبل وقبل الموعد النهائي.';
 
   @override
+  String get deadlineInPast => 'يجب أن يكون الموعد النهائي في المستقبل.';
+
+  @override
   String get task => 'مهمة';
 
   @override
