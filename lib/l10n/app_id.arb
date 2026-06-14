@@ -41,6 +41,7 @@
   "createTask": "Buat Tugas",
   "saveChanges": "Simpan Perubahan",
   "couldNotSaveTask": "Gagal menyimpan tugas",
+  "copiedToClipboard": "Disalin ke clipboard",
   "remindersLabel": "Pengingat",
   "reminderDefaultNote": "Kamu selalu diingatkan 1 jam sebelum deadline. Tambah hingga 3 lagi.",
   "reminderNeedsDeadline": "Atur deadline dulu untuk menambah pengingat.",
