@@ -121,6 +121,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get couldNotSaveTask => 'タスクを保存できませんでした';
 
   @override
+  String get copiedToClipboard => 'クリップボードにコピーしました';
+
+  @override
   String get remindersLabel => 'リマインダー';
 
   @override

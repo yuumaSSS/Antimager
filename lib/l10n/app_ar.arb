@@ -41,6 +41,7 @@
   "createTask": "إنشاء مهمة",
   "saveChanges": "حفظ التغييرات",
   "couldNotSaveTask": "تعذّر حفظ المهمة",
+  "copiedToClipboard": "تم النسخ إلى الحافظة",
   "remindersLabel": "التذكيرات",
   "reminderDefaultNote": "سيتم تذكيرك دائمًا قبل الموعد النهائي بساعة. أضف حتى 3 تذكيرات أخرى.",
   "reminderNeedsDeadline": "حدّد موعدًا نهائيًا لإضافة التذكيرات.",

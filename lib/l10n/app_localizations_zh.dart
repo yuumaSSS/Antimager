@@ -121,6 +121,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get couldNotSaveTask => '无法保存任务';
 
   @override
+  String get copiedToClipboard => '已复制到剪贴板';
+
+  @override
   String get remindersLabel => '提醒';
 
   @override
