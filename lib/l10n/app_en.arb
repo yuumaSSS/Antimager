@@ -156,6 +156,12 @@
   "tourAddBody": "Tap here to create a task, set its quadrant, points and deadline.",
   "tourNavTitle": "Explore everything",
   "tourNavBody": "Switch between tasks, rewards, the AI coach, statistics and settings.",
+  "tourRewardsTitle": "Reward yourself",
+  "tourRewardsBody": "Spend the points you earn on custom rewards you create here.",
+  "tourAssistantTitle": "Your AI assistant",
+  "tourAssistantBody": "Chat to plan your day and create, edit or delete tasks hands-free.",
+  "tourStatsTitle": "Track your progress",
+  "tourStatsBody": "See your streaks, weekly completions and how your tasks are distributed.",
 
   "skip": "Skip",
   "next": "Next",

@@ -144,6 +144,12 @@
   "tourAddBody": "Ketuk di sini untuk membuat tugas, atur kuadran, poin, dan tenggatnya.",
   "tourNavTitle": "Jelajahi semuanya",
   "tourNavBody": "Berpindah antara tugas, hadiah, asisten AI, statistik, dan pengaturan.",
+  "tourRewardsTitle": "Beri dirimu hadiah",
+  "tourRewardsBody": "Gunakan poin yang kamu kumpulkan untuk hadiah kustom yang kamu buat di sini.",
+  "tourAssistantTitle": "Asisten AI-mu",
+  "tourAssistantBody": "Mengobrol untuk merencanakan hari dan membuat, mengedit, atau menghapus tugas.",
+  "tourStatsTitle": "Pantau kemajuanmu",
+  "tourStatsBody": "Lihat streak, penyelesaian mingguan, dan distribusi tugasmu.",
 
   "skip": "Lewati",
   "next": "Lanjut",

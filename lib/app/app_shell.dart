@@ -24,8 +24,32 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return ShowCaseWidget(
       blurValue: 1,
+      // A "Skip" action on every step ends the whole tour. Marking onboarding
+      // done happens when the tour starts (see _Shell), so skipping — which
+      // only dismisses — won't make it reappear next launch.
+      globalTooltipActions: [
+        TooltipActionButton(
+          type: TooltipDefaultActionType.skip,
+          name: l.skip,
+          backgroundColor: Colors.transparent,
+          textStyle: TextStyle(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.w700,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        ),
+      ],
+      globalTooltipActionConfig: const TooltipActionConfig(
+        alignment: MainAxisAlignment.end,
+        position: TooltipActionPosition.inside,
+      ),
+      // As each step begins, ask the shell to show the tab that step lives on.
+      onStart: (_, key) =>
+          ref.read(tourTabProvider.notifier).state = TourKeys.tabFor(key),
       onFinish: () =>
           ref.read(settingsRepositoryProvider).setOnboardingCompleted(true),
       builder: (_) => const _Shell(),
@@ -64,16 +88,23 @@ class _ShellState extends ConsumerState<_Shell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final completed =
           ref.read(settingsProvider).valueOrNull?.onboardingCompleted ?? true;
-      if (!completed) _startTour();
+      if (!completed) {
+        _startTour();
+        // Mark done now (not only on finish) so that skipping the tour — which
+        // merely dismisses it — doesn't bring it back on the next launch.
+        ref.read(settingsRepositoryProvider).setOnboardingCompleted(true);
+      }
     });
   }
 
   void _startTour() {
     if (!mounted) return;
-    // Tour targets live on the first tab — make sure it's the visible one.
+    // The tour spans every tab, so build them all up front — that mounts each
+    // step's showcase target (kept alive but offstage by the IndexedStack), and
+    // onStart brings the relevant tab onstage as each step begins.
     setState(() {
+      _built.addAll({for (var i = 0; i < _tabs.length; i++) i});
       _index = 0;
-      _built.add(0);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ShowCaseWidget.of(context).startShowCase(TourKeys.all);
@@ -89,6 +120,13 @@ class _ShellState extends ConsumerState<_Shell> {
       if (next != (prev ?? 0)) _startTour();
     });
 
+    // The tour drives the visible tab as it steps across screens.
+    ref.listen(tourTabProvider, (_, tab) {
+      if (tab != null && tab != _index && mounted) {
+        setState(() => _index = tab);
+      }
+    });
+
     return Scaffold(
       body: IndexedStack(
         index: _index,
@@ -102,6 +140,8 @@ class _ShellState extends ConsumerState<_Shell> {
         key: TourKeys.nav,
         title: l.tourNavTitle,
         description: l.tourNavBody,
+        // Sits at the very bottom — keep the tooltip above the system nav bar.
+        tooltipPosition: TooltipPosition.top,
         targetPadding: EdgeInsets.zero,
         targetShape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
