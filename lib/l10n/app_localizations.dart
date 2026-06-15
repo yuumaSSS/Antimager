@@ -830,6 +830,24 @@ abstract class AppLocalizations {
   /// **'API key saved'**
   String get apiKeySaved;
 
+  /// No description provided for @testConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get testConnection;
+
+  /// No description provided for @testingConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get testingConnection;
+
+  /// No description provided for @apiKeyValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection successful — your key works'**
+  String get apiKeyValid;
+
   /// No description provided for @apiKeyDeleted.
   ///
   /// In en, this message translates to:
