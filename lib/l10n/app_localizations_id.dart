@@ -402,6 +402,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get apiKeySaved => 'API key disimpan';
 
   @override
+  String get testConnection => 'Uji koneksi';
+
+  @override
+  String get testingConnection => 'Menguji…';
+
+  @override
+  String get apiKeyValid => 'Koneksi berhasil — key Anda berfungsi';
+
+  @override
   String get apiKeyDeleted => 'API key dihapus';
 
   @override

@@ -393,6 +393,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get apiKeySaved => 'API 密钥已保存';
 
   @override
+  String get testConnection => '测试连接';
+
+  @override
+  String get testingConnection => '测试中…';
+
+  @override
+  String get apiKeyValid => '连接成功 — 密钥可用';
+
+  @override
   String get apiKeyDeleted => 'API 密钥已删除';
 
   @override

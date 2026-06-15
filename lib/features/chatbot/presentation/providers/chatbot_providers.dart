@@ -22,17 +22,23 @@ final httpClientProvider = Provider<http.Client>((ref) {
   return client;
 });
 
+/// Builds the on-device [AiChatService] for an explicit [provider].
+///
+/// Used to validate a key against the provider the user picked in the API-key
+/// form, before it's saved or made active.
+AiChatService aiChatServiceFor(AiProvider provider, http.Client client) =>
+    switch (provider) {
+      AiProvider.gemini => GeminiChatService(client),
+      AiProvider.openai => OpenAiChatService(client),
+      AiProvider.anthropic => AnthropicChatService(client),
+    };
+
 /// Resolves the on-device [AiChatService] for the currently selected provider,
 /// or null when no provider is configured (PRD §6.5).
 final aiChatServiceProvider = Provider<AiChatService?>((ref) {
   final provider = ref.watch(settingsProvider).valueOrNull?.aiProvider;
   final client = ref.watch(httpClientProvider);
-  return switch (provider) {
-    AiProvider.gemini => GeminiChatService(client),
-    AiProvider.openai => OpenAiChatService(client),
-    AiProvider.anthropic => AnthropicChatService(client),
-    null => null,
-  };
+  return provider == null ? null : aiChatServiceFor(provider, client);
 });
 
 /// Task create/edit/delete tools the chatbot can call.
