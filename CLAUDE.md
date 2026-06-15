@@ -61,7 +61,7 @@ Stack: **Drift (SQLite) + Riverpod + feature-first Clean Architecture**. Local-f
 - Locale is driven by `settingsProvider.language` → `localeProvider` → `MaterialApp.locale`; `AppLanguage` (en/id/zh/ja/ar) persists its `code`. Arabic renders RTL automatically (MaterialApp Directionality).
 - Adding a string: add the key to **every** ARB (placeholders need `@key` metadata in `app_en.arb`), then use `l.key`. Any widget tree under test needs `AppLocalizations.localizationsDelegates` (see `test/app/app_smoke_test.dart`).
 
-> Not yet built (flagged follow-ups): celebratory animations/sound (PRD §8 confetti, points fly-up, flame); custom-reminder editing UI on the task form (the create use case already supports up to 3); API-key "Test & Save" validation.
+> Not yet built (flagged follow-ups): celebratory animations/sound (PRD §8 confetti, points fly-up, flame). (Done: custom-reminder editing UI on the task form via `_RemindersEditor`; API-key "Test connection" validation — the form's _test() makes one minimal `sendMessage` to the chosen provider via `aiChatServiceFor`, independent of Save so offline saves still work.)
 
 ### Core conventions
 - **Result type**: repositories/use cases return `Result<T>` (`Success` | `FailureResult`) from `lib/core/utils/result.dart` for expected error paths; raw `Exception`s only for bugs. Pattern-match with `switch` or `.fold()`.

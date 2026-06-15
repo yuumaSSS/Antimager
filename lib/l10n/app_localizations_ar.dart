@@ -397,6 +397,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get apiKeySaved => 'تم حفظ مفتاح API';
 
   @override
+  String get testConnection => 'اختبار الاتصال';
+
+  @override
+  String get testingConnection => 'جارٍ الاختبار…';
+
+  @override
+  String get apiKeyValid => 'تم الاتصال بنجاح — المفتاح يعمل';
+
+  @override
   String get apiKeyDeleted => 'تم حذف مفتاح API';
 
   @override

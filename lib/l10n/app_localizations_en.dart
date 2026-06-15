@@ -400,6 +400,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apiKeySaved => 'API key saved';
 
   @override
+  String get testConnection => 'Test connection';
+
+  @override
+  String get testingConnection => 'Testing…';
+
+  @override
+  String get apiKeyValid => 'Connection successful — your key works';
+
+  @override
   String get apiKeyDeleted => 'API key deleted';
 
   @override
