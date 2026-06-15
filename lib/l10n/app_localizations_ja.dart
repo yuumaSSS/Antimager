@@ -393,6 +393,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get apiKeySaved => 'API キーを保存しました';
 
   @override
+  String get testConnection => '接続をテスト';
+
+  @override
+  String get testingConnection => 'テスト中…';
+
+  @override
+  String get apiKeyValid => '接続成功 — キーは有効です';
+
+  @override
   String get apiKeyDeleted => 'API キーを削除しました';
 
   @override
