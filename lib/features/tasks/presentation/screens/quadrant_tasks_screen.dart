@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
+import '../../../../shared/widgets/celebration.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../domain/entities/quadrant.dart';
 import '../../domain/entities/task.dart';
@@ -87,12 +88,15 @@ class QuadrantTasksScreen extends ConsumerWidget {
     result.fold(
       (failure) =>
           showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error),
-      (_) => showGlassSnackBar(
-        context,
-        l.pointsEarned(task.points),
-        kind: GlassSnackKind.success,
-        duration: const Duration(seconds: 2),
-      ),
+      (_) {
+        ref.read(celebrationProvider.notifier).celebrate(points: task.points);
+        showGlassSnackBar(
+          context,
+          l.pointsEarned(task.points),
+          kind: GlassSnackKind.success,
+          duration: const Duration(seconds: 2),
+        );
+      },
     );
   }
 }
