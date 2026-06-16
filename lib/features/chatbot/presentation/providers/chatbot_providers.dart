@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../../core/providers/core_providers.dart';
+import '../../../daily_plan/presentation/providers/daily_plan_providers.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
 import '../../../rewards/presentation/providers/reward_providers.dart';
 import '../../../settings/domain/entities/app_settings.dart';
@@ -10,6 +12,7 @@ import '../../../tasks/presentation/providers/task_providers.dart';
 import '../../data/anthropic_chat_service.dart';
 import '../../data/gemini_chat_service.dart';
 import '../../data/openai_chat_service.dart';
+import '../../domain/plan_chat_tools.dart';
 import '../../domain/reward_chat_tools.dart';
 import '../../domain/services/ai_chat_service.dart';
 import '../../domain/task_chat_tools.dart';
@@ -58,6 +61,14 @@ final rewardChatToolsProvider = Provider<RewardChatTools>((ref) {
   );
 });
 
+/// Daily-plan create/update/delete tools the chatbot can call.
+final planChatToolsProvider = Provider<PlanChatTools>((ref) {
+  return PlanChatTools(
+    dailyPlanRepository: ref.watch(dailyPlanRepositoryProvider),
+    now: ref.watch(clockProvider),
+  );
+});
+
 /// Use case provider for sending a chatbot message.
 final sendChatMessageProvider = Provider<SendChatMessage>((ref) {
   return SendChatMessage(
@@ -69,6 +80,8 @@ final sendChatMessageProvider = Provider<SendChatMessage>((ref) {
     resolveService: () => ref.read(aiChatServiceProvider),
     taskTools: ref.watch(taskChatToolsProvider),
     rewardTools: ref.watch(rewardChatToolsProvider),
+    planTools: ref.watch(planChatToolsProvider),
+    dailyPlanRepository: ref.watch(dailyPlanRepositoryProvider),
   );
 });
 

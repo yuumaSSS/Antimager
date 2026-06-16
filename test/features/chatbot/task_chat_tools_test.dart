@@ -3,6 +3,8 @@ import 'package:antimager/features/chatbot/domain/task_chat_tools.dart';
 import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
 import 'package:antimager/features/tasks/data/repositories/task_repository_impl.dart';
 import 'package:antimager/features/tasks/domain/entities/quadrant.dart';
+import 'package:antimager/features/tasks/domain/entities/recurrence.dart';
+import 'package:antimager/features/tasks/domain/entities/subtask.dart';
 import 'package:antimager/features/tasks/domain/entities/task.dart';
 import 'package:antimager/features/tasks/domain/entities/task_reminder.dart';
 import 'package:antimager/features/tasks/domain/entities/task_status.dart';
@@ -181,5 +183,56 @@ void main() {
     // Empty array clears them.
     await tools.execute('update_task', {'id': id, 'reminders': <String>[]});
     expect(await customReminderTimes(id), isEmpty);
+  });
+
+  test('create_task sets recurrence and an initial checklist', () async {
+    await tools.execute('create_task', {
+      'title': 'Daily review',
+      'quadrant': 'schedule',
+      'points': 3,
+      'recurrence': 'daily',
+      'subtasks': ['Inbox zero', 'Plan tomorrow'],
+    });
+    final task = (await activeTasks()).single;
+    expect(task.recurrence, Recurrence.daily);
+
+    final items = await tasks.watchSubtasks(task.id).first;
+    expect(items.map((s) => s.title), ['Inbox zero', 'Plan tomorrow']);
+  });
+
+  test('create_task rejects an invalid recurrence', () async {
+    final msg = await tools.execute('create_task', {
+      'title': 'X',
+      'quadrant': 'do_first',
+      'points': 2,
+      'recurrence': 'fortnightly',
+    });
+    expect(msg, contains('recurrence must be one of'));
+    expect(await activeTasks(), isEmpty);
+  });
+
+  test('update_task changes recurrence and replaces the checklist', () async {
+    await tools.execute('create_task', {
+      'title': 'Task',
+      'quadrant': 'do_first',
+      'points': 4,
+      'subtasks': ['old'],
+    });
+    final id = (await activeTasks()).single.id;
+
+    await tools.execute('update_task', {
+      'id': id,
+      'recurrence': 'weekly',
+      'subtasks': ['new a', 'new b'],
+    });
+
+    final task = (await activeTasks()).single;
+    expect(task.recurrence, Recurrence.weekly);
+    final items = await tasks.watchSubtasks(id).first;
+    expect(items.map((Subtask s) => s.title), ['new a', 'new b']);
+
+    // Empty array clears the checklist.
+    await tools.execute('update_task', {'id': id, 'subtasks': <String>[]});
+    expect(await tasks.watchSubtasks(id).first, isEmpty);
   });
 }

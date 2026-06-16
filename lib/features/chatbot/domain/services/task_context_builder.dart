@@ -1,8 +1,11 @@
+import '../../../daily_plan/domain/entities/plan_entry.dart';
 import '../../../gamification/domain/entities/user_stats.dart';
 import '../../../rewards/domain/entities/reward.dart';
 import '../../../rewards/domain/entities/reward_redemption.dart';
 import '../../../statistics/domain/entities/weekly_statistics.dart';
 import '../../../tasks/domain/entities/quadrant.dart';
+import '../../../tasks/domain/entities/recurrence.dart';
+import '../../../tasks/domain/entities/subtask.dart';
 import '../../../tasks/domain/entities/task.dart';
 
 /// Builds the system-context string handed to the AI (PRD §6.5): the user's
@@ -50,10 +53,12 @@ class TaskContextBuilder {
     List<Task> activeTasks, {
     required DateTime now,
     Map<String, List<DateTime>> customReminders = const {},
+    Map<String, List<Subtask>> subtasks = const {},
     UserStats? stats,
     WeeklyStatistics? weekly,
     List<Reward> rewards = const [],
     List<RewardRedemption> redemptions = const [],
+    List<PlanEntry> planEntries = const [],
   }) {
     final buffer = StringBuffer()
       ..writeln(
@@ -81,7 +86,21 @@ class TaskContextBuilder {
         'custom reminders via the "reminders" field (ISO-8601 times before the '
         'deadline). On update_task, "reminders" replaces the custom reminders '
         'shown below — pass an empty array to clear them, or omit it to keep '
-        'them. After acting, briefly confirm what you did.',
+        'them. Tasks can repeat via the "recurrence" field (none, daily, '
+        'weekly, monthly) — a recurring task spawns its next occurrence when '
+        'completed. A task can have a checklist via the "subtasks" field (an '
+        'array of item titles); on update_task it replaces the checklist (empty '
+        'array clears it, omit to keep). After acting, briefly confirm what you '
+        'did.',
+      )
+      ..writeln()
+      ..writeln(
+        'You can build the user\'s daily plan (a schedule of time blocks) with '
+        'create_plan_entry, update_plan_entry, and delete_plan_entry. Times are '
+        'HH:mm (24-hour); a plan entry needs a start time and a title, with an '
+        'optional end time, note and colour (0-7). create_plan_entry defaults '
+        'to today when no date is given. Today\'s plan is listed below with '
+        'entry ids — use them to edit or delete.',
       )
       ..writeln()
       ..writeln(
@@ -96,17 +115,43 @@ class TaskContextBuilder {
       )
       ..writeln();
 
-    _writeTasks(buffer, activeTasks, customReminders);
+    _writeTasks(buffer, activeTasks, customReminders, subtasks);
+    _writePlan(buffer, planEntries);
     _writeProgress(buffer, stats, weekly);
     _writeRewards(buffer, rewards, redemptions, stats?.totalPoints ?? 0);
 
     return buffer.toString();
   }
 
+  void _writePlan(StringBuffer buffer, List<PlanEntry> planEntries) {
+    if (planEntries.isEmpty) {
+      buffer
+        ..writeln('Today\'s plan is empty.')
+        ..writeln();
+      return;
+    }
+    buffer.writeln('Today\'s plan:');
+    for (final e in planEntries) {
+      final time = e.endMinute != null
+          ? '${_hm(e.startMinute)}–${_hm(e.endMinute!)}'
+          : _hm(e.startMinute);
+      final note = (e.note == null || e.note!.isEmpty) ? '' : ' — ${e.note}';
+      final status = e.done ? ' [done]' : '';
+      buffer.writeln('- id: ${e.id} | $time | "${e.title}"$note$status');
+    }
+    buffer.writeln();
+  }
+
+  /// Minutes-from-midnight as `HH:mm`.
+  String _hm(int minute) =>
+      '${(minute ~/ 60).toString().padLeft(2, '0')}:'
+      '${(minute % 60).toString().padLeft(2, '0')}';
+
   void _writeTasks(
     StringBuffer buffer,
     List<Task> activeTasks,
     Map<String, List<DateTime>> customReminders,
+    Map<String, List<Subtask>> subtasks,
   ) {
     if (activeTasks.isEmpty) {
       buffer
@@ -125,9 +170,18 @@ class TaskContextBuilder {
           ? ''
           : ' | custom reminders: '
               '${reminders.map((r) => r.toIso8601String()).join(', ')}';
+      final recurrenceText = task.recurrence == Recurrence.none
+          ? ''
+          : ' | repeats: ${task.recurrence.name}';
+      final items = subtasks[task.id] ?? const [];
+      final checklistText = items.isEmpty
+          ? ''
+          : ' | checklist: '
+              '${items.map((s) => '[${s.done ? 'x' : ' '}] ${s.title}').join(', ')}';
       buffer.writeln(
         '- id: ${task.id} | "${task.title}" | ${_quadrantLabels[task.quadrant]} '
-        '| deadline: $deadline | worth ${task.points} points$reminderText',
+        '| deadline: $deadline | worth ${task.points} points'
+        '$recurrenceText$reminderText$checklistText',
       );
     }
     buffer.writeln();

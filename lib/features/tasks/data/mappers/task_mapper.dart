@@ -1,5 +1,7 @@
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/quadrant.dart';
+import '../../domain/entities/recurrence.dart';
+import '../../domain/entities/subtask.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/task_reminder.dart';
 import '../../domain/entities/task_status.dart';
@@ -17,6 +19,7 @@ extension TaskRowMapper on TaskRow {
         deadline: deadline,
         points: points,
         status: TaskStatus.fromIndex(status),
+        recurrence: Recurrence.fromIndex(recurrence),
         penaltyApplied: penaltyApplied,
         createdAt: createdAt,
         updatedAt: updatedAt,
@@ -33,6 +36,7 @@ extension TaskDomainMapper on Task {
         deadline: deadline,
         points: points,
         status: status.index,
+        recurrence: recurrence.index,
         penaltyApplied: penaltyApplied,
         createdAt: createdAt,
         updatedAt: updatedAt,
@@ -47,5 +51,16 @@ extension ReminderRowMapper on ReminderRow {
         remindAt: remindAt,
         notificationId: notificationId,
         isDefault: isDefault,
+      );
+}
+
+extension SubtaskRowMapper on SubtaskRow {
+  Subtask toDomain() => Subtask(
+        id: id,
+        taskId: taskId,
+        title: title,
+        done: done,
+        position: position,
+        createdAt: createdAt,
       );
 }
