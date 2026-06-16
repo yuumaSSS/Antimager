@@ -59,8 +59,10 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
       // Default to the next round half-hour.
       final now = TimeOfDay.now();
       final rounded = now.minute < 30 ? 30 : 60;
-      _startMinute = (now.hour * 60 + (rounded == 60 ? 60 : 30))
-          .clamp(0, 23 * 60 + 30);
+      _startMinute = (now.hour * 60 + (rounded == 60 ? 60 : 30)).clamp(
+        0,
+        23 * 60 + 30,
+      );
     }
   }
 
@@ -102,8 +104,11 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
       return;
     }
     if (_endMinute != null && _endMinute! <= _startMinute) {
-      showGlassSnackBar(context, l.planEndBeforeStart,
-          kind: GlassSnackKind.error);
+      showGlassSnackBar(
+        context,
+        l.planEndBeforeStart,
+        kind: GlassSnackKind.error,
+      );
       return;
     }
 
@@ -153,114 +158,122 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
         right: AppSpacing.md,
         top: AppSpacing.md,
       ),
-      child: GlassContainer(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurfaceVariant
-                        .withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                _isEditing ? l.editPlanEntry : l.addPlanEntry,
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              TextField(
-                controller: _title,
-                autofocus: !_isEditing,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l.titleLabel,
-                  hintText: l.titleHint,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                children: [
-                  Expanded(
-                    child: _TimeField(
-                      label: l.startTimeLabel,
-                      value: formatMinuteOfDay(_startMinute),
-                      accent: accent,
-                      onTap: _pickStart,
+      child: SafeArea(
+        top: false,
+        child: GlassContainer(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.4,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: _endMinute == null
-                        ? OutlinedButton.icon(
-                            onPressed: _pickEnd,
-                            icon: const Icon(Icons.add_rounded, size: 18),
-                            label: Text(l.setEndTime),
-                          )
-                        : _TimeField(
-                            label: l.endTimeLabel,
-                            value: formatMinuteOfDay(_endMinute!),
-                            accent: accent,
-                            onTap: _pickEnd,
-                            onClear: () => setState(() => _endMinute = null),
-                          ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  _isEditing ? l.editPlanEntry : l.addPlanEntry,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(l.colorLabel, style: theme.textTheme.titleSmall),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.sm,
-                children: [
-                  for (var i = 0; i < PlanPalette.colors.length; i++)
-                    GestureDetector(
-                      onTap: () => setState(() => _colorIndex = i),
-                      child: Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: PlanPalette.colors[i],
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: i == _colorIndex
-                                ? theme.colorScheme.onSurface
-                                : Colors.transparent,
-                            width: 2.5,
-                          ),
-                        ),
-                        child: i == _colorIndex
-                            ? const Icon(Icons.check_rounded,
-                                size: 18, color: Colors.white)
-                            : null,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                TextField(
+                  controller: _title,
+                  autofocus: !_isEditing,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: l.titleLabel,
+                    hintText: l.titleHint,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _TimeField(
+                        label: l.startTimeLabel,
+                        value: formatMinuteOfDay(_startMinute),
+                        accent: accent,
+                        onTap: _pickStart,
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              TextField(
-                controller: _note,
-                textCapitalization: TextCapitalization.sentences,
-                maxLines: 2,
-                decoration: InputDecoration(labelText: l.planNoteLabel),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              DepthButton(
-                label: l.save,
-                color: accent,
-                onPressed: _saving ? null : _save,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: _endMinute == null
+                          ? OutlinedButton.icon(
+                              onPressed: _pickEnd,
+                              icon: const Icon(Icons.add_rounded, size: 18),
+                              label: Text(l.setEndTime),
+                            )
+                          : _TimeField(
+                              label: l.endTimeLabel,
+                              value: formatMinuteOfDay(_endMinute!),
+                              accent: accent,
+                              onTap: _pickEnd,
+                              onClear: () => setState(() => _endMinute = null),
+                            ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(l.colorLabel, style: theme.textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    for (var i = 0; i < PlanPalette.colors.length; i++)
+                      GestureDetector(
+                        onTap: () => setState(() => _colorIndex = i),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: PlanPalette.colors[i],
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: i == _colorIndex
+                                  ? theme.colorScheme.onSurface
+                                  : Colors.transparent,
+                              width: 2.5,
+                            ),
+                          ),
+                          child: i == _colorIndex
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 18,
+                                  color: Colors.white,
+                                )
+                              : null,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                TextField(
+                  controller: _note,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLines: 2,
+                  decoration: InputDecoration(labelText: l.planNoteLabel),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                DepthButton(
+                  label: l.save,
+                  color: accent,
+                  onPressed: _saving ? null : _save,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ),
           ),
         ),
       ),
@@ -310,8 +323,9 @@ class _TimeField extends StatelessWidget {
                 Text(label, style: theme.textTheme.labelSmall),
                 Text(
                   value,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -319,8 +333,11 @@ class _TimeField extends StatelessWidget {
             if (onClear != null)
               GestureDetector(
                 onTap: onClear,
-                child: Icon(Icons.clear_rounded,
-                    size: 18, color: theme.colorScheme.onSurfaceVariant),
+                child: Icon(
+                  Icons.clear_rounded,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
           ],
         ),
