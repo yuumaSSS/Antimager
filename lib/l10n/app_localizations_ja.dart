@@ -330,6 +330,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notConfigured => '未設定';
 
   @override
+  String get dataSection => 'データ';
+
+  @override
+  String get exportData => 'データをエクスポート';
+
+  @override
+  String get exportDataDesc => 'すべてのタスク・報酬・進捗のバックアップファイルを保存';
+
+  @override
+  String get importData => 'データをインポート';
+
+  @override
+  String get importDataDesc => 'バックアップファイルからすべて復元';
+
+  @override
+  String get importWarning => '現在のすべてのタスク・報酬・進捗をバックアップで置き換えます。元に戻せません。続行しますか？';
+
+  @override
+  String get importSuccess => 'バックアップからデータを復元しました';
+
+  @override
   String get help => 'ヘルプ';
 
   @override

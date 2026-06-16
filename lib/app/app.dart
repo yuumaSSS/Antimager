@@ -5,6 +5,7 @@ import '../core/theme/app_theme.dart';
 import '../features/settings/presentation/providers/settings_providers.dart';
 import '../l10n/app_localizations.dart';
 import '../shared/widgets/ambient_background.dart';
+import '../shared/widgets/celebration.dart';
 import 'app_shell.dart';
 
 /// Root application widget. Picks the theme from settings and decides between
@@ -29,8 +30,9 @@ class AntimagerApp extends ConsumerWidget {
       // Paint the liquid-glass backdrop behind every route. Routes use
       // transparent scaffolds, so this shows through and the glass surfaces
       // (app bars, nav bar, hero cards) frost it.
-      builder: (context, child) =>
-          AmbientBackground(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => AmbientBackground(
+        child: CelebrationOverlay(child: child ?? const SizedBox.shrink()),
+      ),
       home: const _RootGate(),
     );
   }

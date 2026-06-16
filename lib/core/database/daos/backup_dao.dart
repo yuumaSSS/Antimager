@@ -1,0 +1,78 @@
+import 'package:drift/drift.dart';
+
+import '../app_database.dart';
+import '../tables/reminder_table.dart';
+import '../tables/reward_table.dart';
+import '../tables/task_table.dart';
+import '../tables/user_stats_table.dart';
+
+part 'backup_dao.g.dart';
+
+/// Every table's rows in one snapshot — the unit of a full backup.
+class BackupSnapshot {
+  const BackupSnapshot({
+    required this.tasks,
+    required this.reminders,
+    required this.rewards,
+    required this.redemptions,
+    required this.userStats,
+  });
+
+  final List<TaskRow> tasks;
+  final List<ReminderRow> reminders;
+  final List<RewardRow> rewards;
+  final List<RewardRedemptionRow> redemptions;
+
+  /// The singleton stats row (id = 1), or null if it was never created.
+  final UserStatsRow? userStats;
+}
+
+/// Reads and replaces the whole database for export/import (PRD §6.10 — the app
+/// is local-first with no cloud sync, so an on-device backup is the only way to
+/// move data between devices). Touches every content table, which is why this
+/// lives in one dedicated accessor rather than the per-feature DAOs.
+///
+/// App settings and the secret AI key are intentionally excluded: settings are
+/// device preferences and the key lives in secure storage, never in a backup.
+@DriftAccessor(
+  tables: [Tasks, Reminders, Rewards, RewardRedemptions, UserStats],
+)
+class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
+  BackupDao(super.db);
+
+  /// Reads every content row into a single snapshot.
+  Future<BackupSnapshot> readAll() async {
+    return BackupSnapshot(
+      tasks: await select(tasks).get(),
+      reminders: await select(reminders).get(),
+      rewards: await select(rewards).get(),
+      redemptions: await select(rewardRedemptions).get(),
+      userStats: await (select(userStats)
+            ..where((s) => s.id.equals(1)))
+          .getSingleOrNull(),
+    );
+  }
+
+  /// Atomically replaces all content with [snapshot]: clears the tables, then
+  /// inserts the snapshot's rows. Runs in a transaction so a failure leaves the
+  /// existing data untouched. Tasks are inserted before reminders to satisfy
+  /// the reminder→task foreign key.
+  Future<void> replaceAll(BackupSnapshot snapshot) {
+    return transaction(() async {
+      await delete(reminders).go();
+      await delete(rewardRedemptions).go();
+      await delete(rewards).go();
+      await delete(userStats).go();
+      await delete(tasks).go();
+
+      await batch((b) {
+        b.insertAll(tasks, snapshot.tasks);
+        b.insertAll(reminders, snapshot.reminders);
+        b.insertAll(rewards, snapshot.rewards);
+        b.insertAll(rewardRedemptions, snapshot.redemptions);
+        final stats = snapshot.userStats;
+        if (stats != null) b.insert(userStats, stats);
+      });
+    });
+  }
+}

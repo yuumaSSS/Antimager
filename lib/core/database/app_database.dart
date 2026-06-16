@@ -7,6 +7,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 
+import 'daos/backup_dao.dart';
 import 'daos/reward_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/task_dao.dart';
@@ -38,6 +39,7 @@ part 'app_database.g.dart';
     RewardDao,
     UserStatsDao,
     SettingsDao,
+    BackupDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {

@@ -1,11 +1,20 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../../../shared/widgets/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/result.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
+import '../../../../shared/widgets/confirm_dialog.dart';
+import '../../../backup/presentation/providers/backup_providers.dart';
 import '../../../onboarding/presentation/tour.dart';
+import '../../../tasks/presentation/providers/task_providers.dart';
 import '../../domain/entities/app_settings.dart';
 import '../providers/settings_providers.dart';
 import 'api_key_screen.dart';
@@ -78,6 +87,27 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
+            _SectionLabel(loc.dataSection),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.upload_file_rounded),
+                    title: Text(loc.exportData),
+                    subtitle: Text(loc.exportDataDesc),
+                    onTap: () => _exportData(context, ref),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.download_rounded),
+                    title: Text(loc.importData),
+                    subtitle: Text(loc.importDataDesc),
+                    onTap: () => _importData(context, ref),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             _SectionLabel(loc.help),
             Card(
               child: ListTile(
@@ -101,6 +131,63 @@ class SettingsScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// Exports all data to a JSON file and opens the OS share sheet so the user
+  /// can save it (Files, Drive, etc.).
+  Future<void> _exportData(BuildContext context, WidgetRef ref) async {
+    final loc = AppLocalizations.of(context);
+    final result = await ref.read(backupServiceProvider).export();
+    if (!context.mounted) return;
+    switch (result) {
+      case FailureResult(:final failure):
+        showGlassSnackBar(context, failure.message,
+            kind: GlassSnackKind.error);
+      case Success(:final value):
+        final dir = await getTemporaryDirectory();
+        final stamp = DateTime.now().toIso8601String().split('T').first;
+        final file = File('${dir.path}/antimager-backup-$stamp.json');
+        await file.writeAsString(value);
+        await Share.shareXFiles(
+          [XFile(file.path, mimeType: 'application/json')],
+          subject: loc.exportData,
+        );
+    }
+  }
+
+  /// Lets the user pick a backup file and restores it, replacing all data.
+  Future<void> _importData(BuildContext context, WidgetRef ref) async {
+    final loc = AppLocalizations.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: loc.importData,
+      message: loc.importWarning,
+      confirmLabel: loc.importData,
+      destructive: true,
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+    final path = picked?.files.singleOrNull?.path;
+    if (path == null) return;
+
+    final content = await File(path).readAsString();
+    final result = await ref.read(backupServiceProvider).import(content);
+    if (!context.mounted) return;
+    result.fold(
+      (failure) =>
+          showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error),
+      (_) {
+        // Reactive Drift streams refresh the UI; reschedule the restored
+        // tasks' future reminders (timers don't survive the data swap).
+        ref.read(rearmRemindersProvider)();
+        showGlassSnackBar(context, loc.importSuccess,
+            kind: GlassSnackKind.success);
+      },
     );
   }
 
