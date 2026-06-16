@@ -704,6 +704,48 @@ abstract class AppLocalizations {
   /// **'Not configured'**
   String get notConfigured;
 
+  /// No description provided for @dataSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get dataSection;
+
+  /// No description provided for @exportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get exportData;
+
+  /// No description provided for @exportDataDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup file of all your tasks, rewards and progress'**
+  String get exportDataDesc;
+
+  /// No description provided for @importData.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get importData;
+
+  /// No description provided for @importDataDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore everything from a backup file'**
+  String get importDataDesc;
+
+  /// No description provided for @importWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces all current tasks, rewards and progress with the backup. This can\'t be undone. Continue?'**
+  String get importWarning;
+
+  /// No description provided for @importSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Data restored from backup'**
+  String get importSuccess;
+
   /// No description provided for @help.
   ///
   /// In en, this message translates to:

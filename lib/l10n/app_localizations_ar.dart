@@ -333,6 +333,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notConfigured => 'غير مُعدّ';
 
   @override
+  String get dataSection => 'البيانات';
+
+  @override
+  String get exportData => 'تصدير البيانات';
+
+  @override
+  String get exportDataDesc =>
+      'احفظ ملف نسخة احتياطية لكل المهام والمكافآت والتقدم';
+
+  @override
+  String get importData => 'استيراد البيانات';
+
+  @override
+  String get importDataDesc => 'استعد كل شيء من ملف نسخة احتياطية';
+
+  @override
+  String get importWarning =>
+      'سيؤدي هذا إلى استبدال جميع المهام والمكافآت والتقدم الحالي بالنسخة الاحتياطية. لا يمكن التراجع. هل تريد المتابعة؟';
+
+  @override
+  String get importSuccess => 'تمت استعادة البيانات من النسخة الاحتياطية';
+
+  @override
   String get help => 'المساعدة';
 
   @override
