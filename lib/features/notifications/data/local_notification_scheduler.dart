@@ -34,6 +34,12 @@ class LocalNotificationScheduler implements NotificationScheduler {
         showsUserInterface: false,
         cancelNotification: true,
       ),
+      AndroidNotificationAction(
+        snoozeTaskActionId,
+        'Snooze 1h',
+        showsUserInterface: false,
+        cancelNotification: true,
+      ),
     ],
   );
 

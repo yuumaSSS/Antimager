@@ -1,5 +1,6 @@
 import '../../../core/constants/app_constants.dart';
 import '../../tasks/domain/entities/quadrant.dart';
+import '../../tasks/domain/entities/recurrence.dart';
 import '../../tasks/domain/entities/task_draft.dart';
 import '../../tasks/domain/repositories/task_repository.dart';
 import '../../tasks/domain/usecases/create_task.dart';
@@ -23,6 +24,7 @@ class TaskChatTools {
   final TaskRepository _tasks;
 
   static const _quadrantValues = 'do_first, schedule, delegate, eliminate';
+  static const _recurrenceValues = 'none, daily, weekly, monthly';
 
   /// Tool definitions advertised to the model.
   List<AiTool> get definitions => [
@@ -58,6 +60,20 @@ class TaskChatTools {
                     'before the deadline. A default reminder 1 hour before the '
                     'deadline is always added automatically.',
               },
+              'recurrence': {
+                'type': 'string',
+                'enum': ['none', 'daily', 'weekly', 'monthly'],
+                'description':
+                    'How the task repeats ($_recurrenceValues). When a recurring '
+                    'task is completed, the next occurrence is created '
+                    'automatically. Defaults to none.',
+              },
+              'subtasks': {
+                'type': 'array',
+                'items': {'type': 'string'},
+                'description':
+                    'Optional checklist item titles to create with the task.',
+              },
             },
             'required': ['title', 'quadrant', 'points'],
           },
@@ -89,6 +105,19 @@ class TaskChatTools {
                     'replacing the existing ones. Empty array clears all custom '
                     'reminders. Omit to leave reminders unchanged. The '
                     '1-hour-before default is always managed automatically.',
+              },
+              'recurrence': {
+                'type': 'string',
+                'enum': ['none', 'daily', 'weekly', 'monthly'],
+                'description': 'How the task repeats ($_recurrenceValues).',
+              },
+              'subtasks': {
+                'type': 'array',
+                'items': {'type': 'string'},
+                'description':
+                    'Full list of checklist item titles to keep, replacing the '
+                    'existing ones. Empty array clears the checklist. Omit to '
+                    'leave it unchanged.',
               },
             },
             'required': ['id'],
@@ -135,13 +164,20 @@ class TaskChatTools {
       return 'Cannot create: points must be an integer 1-10.';
     }
 
+    final recurrence = _parseRecurrence(args['recurrence']);
+    if (args.containsKey('recurrence') && recurrence == null) {
+      return 'Cannot create: recurrence must be one of $_recurrenceValues.';
+    }
+
     final draft = TaskDraft(
       title: title,
       description: _parseString(args['description']),
       quadrant: quadrant,
       points: points,
       deadline: _parseDate(args['deadline']),
+      recurrence: recurrence ?? Recurrence.none,
       reminderTimes: _parseDateList(args['reminders']),
+      subtaskTitles: _parseStringList(args['subtasks']),
     );
 
     final result = await _creator(draft);
@@ -171,6 +207,13 @@ class TaskChatTools {
         return 'Cannot update: quadrant must be one of $_quadrantValues.';
       }
     }
+    Recurrence? recurrence;
+    if (args.containsKey('recurrence')) {
+      recurrence = _parseRecurrence(args['recurrence']);
+      if (recurrence == null) {
+        return 'Cannot update: recurrence must be one of $_recurrenceValues.';
+      }
+    }
 
     final updated = current.copyWith(
       title: args.containsKey('title')
@@ -181,6 +224,7 @@ class TaskChatTools {
           : null,
       quadrant: quadrant,
       points: points,
+      recurrence: recurrence,
       deadline: args.containsKey('deadline')
           ? () => _parseDate(args['deadline'])
           : null,
@@ -196,10 +240,17 @@ class TaskChatTools {
     }
 
     final result = await _updater(updated, reminderTimes: reminderTimes);
-    return result.fold(
-      (f) => 'Could not update task: ${f.message}',
-      (t) => 'Updated task "${t.title}" (id: ${t.id}).',
-    );
+    if (result.valueOrNull == null) {
+      return 'Could not update task: ${result.failureOrNull?.message}';
+    }
+
+    // Replace the checklist only when the model passed "subtasks".
+    if (args.containsKey('subtasks')) {
+      await _tasks.replaceSubtasks(id, _parseStringList(args['subtasks']));
+    }
+
+    final t = result.valueOrNull!;
+    return 'Updated task "${t.title}" (id: ${t.id}).';
   }
 
   Future<String> _delete(Map<String, dynamic> args) async {
@@ -225,6 +276,25 @@ class TaskChatTools {
       'eliminate' => Quadrant.eliminate,
       _ => null,
     };
+  }
+
+  Recurrence? _parseRecurrence(Object? value) {
+    return switch ((value as String?)?.trim().toLowerCase()) {
+      'none' || '' => Recurrence.none,
+      'daily' => Recurrence.daily,
+      'weekly' => Recurrence.weekly,
+      'monthly' => Recurrence.monthly,
+      _ => null,
+    };
+  }
+
+  /// Parses an array of strings, trimming and dropping empty entries.
+  List<String> _parseStringList(Object? value) {
+    if (value is! List) return const [];
+    return value
+        .map((e) => (e as Object?)?.toString().trim() ?? '')
+        .where((s) => s.isNotEmpty)
+        .toList();
   }
 
   int? _parseInt(Object? value) => switch (value) {

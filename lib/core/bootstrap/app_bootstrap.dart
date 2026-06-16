@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
+import '../../features/gamification/presentation/providers/gamification_providers.dart';
 import '../../features/notifications/data/notification_action_handler.dart';
 import '../../features/notifications/data/reminder_foreground_service.dart';
 import '../../features/notifications/presentation/providers/notification_providers.dart';
@@ -89,6 +90,9 @@ class AppBootstrap {
   /// timers (which don't survive process death) so they fire while the app runs.
   static Future<void> onAppStart(ProviderContainer container) async {
     await container.read(processOverdueTasksProvider)();
+    // Consume streak freezes for any missed days (or reset a broken streak)
+    // before the UI reads the streak.
+    await container.read(maintainStreakProvider)();
     await container.read(rearmRemindersProvider)();
     // Start the background service while the app is in the foreground (an FGS
     // can't be started from the background on modern Android).

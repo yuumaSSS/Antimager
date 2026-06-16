@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../tables/achievement_unlock_table.dart';
+import '../tables/plan_entry_table.dart';
 import '../tables/reminder_table.dart';
 import '../tables/reward_table.dart';
 import '../tables/subtask_table.dart';
@@ -20,6 +21,7 @@ class BackupSnapshot {
     required this.redemptions,
     required this.userStats,
     this.achievements = const [],
+    this.planEntries = const [],
   });
 
   final List<TaskRow> tasks;
@@ -32,6 +34,8 @@ class BackupSnapshot {
   final UserStatsRow? userStats;
 
   final List<AchievementUnlockRow> achievements;
+
+  final List<PlanEntryRow> planEntries;
 }
 
 /// Reads and replaces the whole database for export/import (PRD §6.10 — the app
@@ -50,6 +54,7 @@ class BackupSnapshot {
     RewardRedemptions,
     UserStats,
     AchievementUnlocks,
+    PlanEntries,
   ],
 )
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
@@ -67,6 +72,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
             ..where((s) => s.id.equals(1)))
           .getSingleOrNull(),
       achievements: await select(achievementUnlocks).get(),
+      planEntries: await select(planEntries).get(),
     );
   }
 
@@ -82,6 +88,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
       await delete(rewards).go();
       await delete(userStats).go();
       await delete(achievementUnlocks).go();
+      await delete(planEntries).go();
       await delete(tasks).go();
 
       await batch((b) {
@@ -91,6 +98,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(rewards, snapshot.rewards);
         b.insertAll(rewardRedemptions, snapshot.redemptions);
         b.insertAll(achievementUnlocks, snapshot.achievements);
+        b.insertAll(planEntries, snapshot.planEntries);
         final stats = snapshot.userStats;
         if (stats != null) b.insert(userStats, stats);
       });

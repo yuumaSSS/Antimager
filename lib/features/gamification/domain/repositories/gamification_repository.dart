@@ -23,4 +23,7 @@ abstract interface class GamificationRepository {
     required int longestStreak,
     required DateTime lastCompletionDate,
   });
+
+  /// Sets the number of streak freezes owned (gamification follow-up).
+  Future<Result<UserStats>> setStreakFreezes(int count);
 }

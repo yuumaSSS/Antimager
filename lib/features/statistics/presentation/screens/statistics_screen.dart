@@ -12,6 +12,7 @@ import '../../../achievements/presentation/providers/achievement_providers.dart'
 import '../../../achievements/presentation/screens/achievements_screen.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
 import '../../../gamification/presentation/widgets/level_badge.dart';
+import '../../../gamification/presentation/widgets/streak_freeze_card.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/weekly_statistics.dart';
 import '../providers/statistics_providers.dart';
@@ -95,6 +96,8 @@ class StatisticsScreen extends ConsumerWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.md),
+              const StreakFreezeCard(),
               const SizedBox(height: AppSpacing.xl),
               Text(l.completedLast7Days, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.md),

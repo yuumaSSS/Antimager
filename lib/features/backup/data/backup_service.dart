@@ -44,6 +44,7 @@ class BackupService {
         'userStats':
             snap.userStats == null ? null : _userStatsToJson(snap.userStats!),
         'achievements': snap.achievements.map(_achievementToJson).toList(),
+        'planEntries': snap.planEntries.map(_planEntryToJson).toList(),
       };
       return success(const JsonEncoder.withIndent('  ').convert(map));
     } catch (e) {
@@ -74,6 +75,7 @@ class BackupService {
             ? null
             : _userStatsFromJson(decoded['userStats'] as Map<String, dynamic>),
         achievements: _list(decoded['achievements'], _achievementFromJson),
+        planEntries: _list(decoded['planEntries'], _planEntryFromJson),
       );
     } on FormatException {
       return failure(
@@ -204,6 +206,30 @@ class BackupService {
         redeemedAt: _dateReq(j['redeemedAt']),
       );
 
+  Map<String, dynamic> _planEntryToJson(PlanEntryRow e) => {
+        'id': e.id,
+        'date': _ms(e.date),
+        'startMinute': e.startMinute,
+        'endMinute': e.endMinute,
+        'title': e.title,
+        'note': e.note,
+        'done': e.done,
+        'colorIndex': e.colorIndex,
+        'createdAt': _ms(e.createdAt),
+      };
+
+  PlanEntryRow _planEntryFromJson(Map<String, dynamic> j) => PlanEntryRow(
+        id: j['id'] as String,
+        date: _dateReq(j['date']),
+        startMinute: j['startMinute'] as int,
+        endMinute: j['endMinute'] as int?,
+        title: j['title'] as String,
+        note: j['note'] as String?,
+        done: (j['done'] as bool?) ?? false,
+        colorIndex: (j['colorIndex'] as int?) ?? 0,
+        createdAt: _dateReq(j['createdAt']),
+      );
+
   Map<String, dynamic> _achievementToJson(AchievementUnlockRow a) => {
         'id': a.id,
         'unlockedAt': _ms(a.unlockedAt),
@@ -221,6 +247,7 @@ class BackupService {
         'currentStreak': s.currentStreak,
         'longestStreak': s.longestStreak,
         'lastCompletionDate': _ms(s.lastCompletionDate),
+        'streakFreezes': s.streakFreezes,
       };
 
   UserStatsRow _userStatsFromJson(Map<String, dynamic> j) => UserStatsRow(
@@ -229,5 +256,6 @@ class BackupService {
         currentStreak: (j['currentStreak'] as int?) ?? 0,
         longestStreak: (j['longestStreak'] as int?) ?? 0,
         lastCompletionDate: _date(j['lastCompletionDate']),
+        streakFreezes: (j['streakFreezes'] as int?) ?? 0,
       );
 }

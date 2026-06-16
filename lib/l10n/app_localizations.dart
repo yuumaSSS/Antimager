@@ -1100,6 +1100,192 @@ abstract class AppLocalizations {
   /// **'Add an API key in Settings and ask the assistant what to work on next, based on your real tasks.'**
   String get onboard4Body;
 
+  /// No description provided for @navPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navPlan;
+
+  /// No description provided for @dailyPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Plan'**
+  String get dailyPlanTitle;
+
+  /// No description provided for @planYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get planYesterday;
+
+  /// No description provided for @planEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day is open'**
+  String get planEmptyTitle;
+
+  /// No description provided for @planEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time blocks to plan your day — or ask the AI coach to build one for you.'**
+  String get planEmptyHint;
+
+  /// No description provided for @planProgressDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String planProgressDone(int done, int total);
+
+  /// No description provided for @addPlanEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time block'**
+  String get addPlanEntry;
+
+  /// No description provided for @editPlanEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit time block'**
+  String get editPlanEntry;
+
+  /// No description provided for @startTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startTimeLabel;
+
+  /// No description provided for @endTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get endTimeLabel;
+
+  /// No description provided for @setEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add end time'**
+  String get setEndTime;
+
+  /// No description provided for @clearEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearEndTime;
+
+  /// No description provided for @colorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get colorLabel;
+
+  /// No description provided for @planNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get planNoteLabel;
+
+  /// No description provided for @planDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this time block?'**
+  String get planDeleteConfirm;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get pickDate;
+
+  /// No description provided for @planEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'End time must be after the start time.'**
+  String get planEndBeforeStart;
+
+  /// No description provided for @agendaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get agendaTitle;
+
+  /// No description provided for @agendaToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get agendaToday;
+
+  /// No description provided for @agendaTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get agendaTomorrow;
+
+  /// No description provided for @agendaThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get agendaThisWeek;
+
+  /// No description provided for @agendaLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get agendaLater;
+
+  /// No description provided for @agendaEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled tasks'**
+  String get agendaEmpty;
+
+  /// No description provided for @agendaEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks with a deadline show up here, grouped by day.'**
+  String get agendaEmptyHint;
+
+  /// No description provided for @streakFreezeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak freeze'**
+  String get streakFreezeTitle;
+
+  /// No description provided for @streakFreezeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Protects your streak from one missed day.'**
+  String get streakFreezeDesc;
+
+  /// No description provided for @streakFreezeOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} owned'**
+  String streakFreezeOwned(int count);
+
+  /// No description provided for @streakFreezeBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy · {cost} pts'**
+  String streakFreezeBuy(int cost);
+
+  /// No description provided for @streakFreezeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max reached'**
+  String get streakFreezeMax;
+
+  /// No description provided for @streakFreezeBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak freeze added!'**
+  String get streakFreezeBought;
+
+  /// No description provided for @notEnoughPointsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough points'**
+  String get notEnoughPointsShort;
+
   /// No description provided for @dropToMove.
   ///
   /// In en, this message translates to:

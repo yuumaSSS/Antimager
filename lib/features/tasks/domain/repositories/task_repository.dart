@@ -74,6 +74,9 @@ abstract interface class TaskRepository {
   /// Adds a checklist item to [taskId], appended at the end.
   Future<Result<void>> addSubtask(String taskId, String title);
 
+  /// Replaces a task's whole checklist with [titles] (used by the chatbot).
+  Future<Result<void>> replaceSubtasks(String taskId, List<String> titles);
+
   /// Toggles a checklist item's done state.
   Future<Result<void>> setSubtaskDone(String id, bool done);
 
