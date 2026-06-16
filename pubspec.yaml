@@ -70,8 +70,11 @@ dependencies:
 
   # In-app guided tour / feature walkthrough (first-run tutorial)
   showcaseview: ^4.0.1
-  flutter_timezone: ^5.1.0
+  flutter_foreground_task: ^9.2.2
 
+  # Data backup: export (share a JSON file) / import (pick a JSON file)
+  share_plus: ^10.1.4
+  file_picker: ^8.1.7
 dev_dependencies:
   flutter_test:
     sdk: flutter

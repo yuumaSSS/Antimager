@@ -40,6 +40,7 @@ class UserStatsDao extends DatabaseAccessor<AppDatabase>
     totalPoints: 0,
     currentStreak: 0,
     longestStreak: 0,
+    streakFreezes: 0,
   );
 
   Future<void> updateStats(UserStatsCompanion changes) async {
