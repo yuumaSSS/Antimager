@@ -472,13 +472,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourAddTitle => 'タスクを追加';
 
   @override
-  String get tourAddBody => 'ここをタップしてタスクを作成し、象限・ポイント・期限・カスタムリマインダーを設定します。';
+  String get tourAddBody =>
+      'ここをタップしてタスクを作成 — 象限・ポイント・期限を設定し、繰り返しにしたり、チェックリストやカスタムリマインダーを追加できます。';
+
+  @override
+  String get tourOrganizeTitle => '検索と整理';
+
+  @override
+  String get tourOrganizeBody => 'アジェンダで日ごとのタスクを確認したり、すべてのタスクを検索・フィルターできます。';
 
   @override
   String get tourNavTitle => 'すべてを見る';
 
   @override
-  String get tourNavBody => 'タスク、報酬、AI コーチ、統計、設定を切り替えられます。';
+  String get tourNavBody => 'タスク、デイリープラン、報酬、AIコーチ、統計、設定を切り替えます。';
+
+  @override
+  String get tourPlanTitle => '一日を計画する';
+
+  @override
+  String get tourPlanBody =>
+      '任意の日のタイムブロックのスケジュールを作成 — 自分で追加するか、AIコーチに計画してもらいましょう。';
 
   @override
   String get tourRewardsTitle => '自分にご褒美を';
@@ -491,13 +505,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tourAssistantBody =>
-      'チャットで一日を計画し、タスクや報酬の作成・編集・削除、ポイント・連続記録・統計の確認ができます。';
+      'チャットで一日を計画：タスク・報酬・プランブロックの作成・編集・削除や、ポイント・ストリーク・統計の確認ができます。';
 
   @override
   String get tourStatsTitle => '進捗を確認';
 
   @override
-  String get tourStatsBody => '連続記録、週ごとの完了数、タスクの内訳を確認できます。';
+  String get tourStatsBody =>
+      'レベル、実績、ストリーク、週間の完了数、タスクの分布を確認 — ストリークフリーズも購入できます。';
 
   @override
   String get skip => 'スキップ';

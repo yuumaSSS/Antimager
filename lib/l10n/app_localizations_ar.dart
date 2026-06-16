@@ -482,14 +482,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'اضغط هنا لإنشاء مهمة وتحديد ربعها ونقاطها وموعدها النهائي وتذكيراتها المخصّصة.';
+      'اضغط هنا لإنشاء مهمة — اضبط الرُبع والنقاط والموعد النهائي، واجعلها متكررة، وأضف قائمة مهام أو تذكيرات مخصصة.';
+
+  @override
+  String get tourOrganizeTitle => 'البحث والتنظيم';
+
+  @override
+  String get tourOrganizeBody =>
+      'افتح الأجندة لرؤية المهام حسب اليوم، أو ابحث وصفِّ عبر كل المهام.';
 
   @override
   String get tourNavTitle => 'استكشف كل شيء';
 
   @override
   String get tourNavBody =>
-      'بدّل بين المهام والمكافآت والمساعد الذكي والإحصاءات والإعدادات.';
+      'التنقل بين المهام والخطة اليومية والمكافآت ومدرب الذكاء الاصطناعي والإحصاءات والإعدادات.';
+
+  @override
+  String get tourPlanTitle => 'خطط ليومك';
+
+  @override
+  String get tourPlanBody =>
+      'ابنِ جدول فترات زمنية لأي يوم — أضفها بنفسك أو اطلب من مدرب الذكاء الاصطناعي تخطيطها.';
 
   @override
   String get tourRewardsTitle => 'كافئ نفسك';
@@ -503,14 +517,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourAssistantBody =>
-      'تحدّث لتخطيط يومك: إنشاء المهام والمكافآت وتعديلها وحذفها، والسؤال عن نقاطك وسلسلتك وإحصاءاتك.';
+      'تحدث لتخطيط يومك: إنشاء وتعديل وحذف المهام والمكافآت وفترات الخطة، والسؤال عن نقاطك وتتابعك وإحصاءاتك.';
 
   @override
   String get tourStatsTitle => 'تابع تقدّمك';
 
   @override
   String get tourStatsBody =>
-      'اطّلع على سلاسل إنجازك وإكمالك الأسبوعي وتوزيع مهامك.';
+      'اطّلع على مستواك وإنجازاتك وتتابعك وإنجازاتك الأسبوعية وتوزيع مهامك — واشترِ تجميد التتابع.';
 
   @override
   String get skip => 'تخطّي';
