@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_button.dart';
+import '../../../../shared/widgets/glass_pickers.dart';
 import '../../domain/entities/quadrant.dart';
 import '../../domain/entities/recurrence.dart';
 import '../../domain/entities/task.dart';
@@ -211,14 +212,14 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     }
 
     final now = DateTime.now();
-    final date = await showDatePicker(
+    final date = await showGlassDatePicker(
       context: context,
       initialDate: now,
       firstDate: now,
       lastDate: deadline,
     );
     if (date == null || !mounted) return;
-    final time = await showTimePicker(
+    final time = await showGlassTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(now),
     );
@@ -469,7 +470,7 @@ class _DeadlinePicker extends StatelessWidget {
     // firstDate (which would assert in showDatePicker).
     final initial =
         (deadline != null && !deadline!.isBefore(firstDate)) ? deadline! : now;
-    final date = await showDatePicker(
+    final date = await showGlassDatePicker(
       context: context,
       initialDate: initial,
       // No past dates — a deadline must be in the future.
@@ -477,7 +478,7 @@ class _DeadlinePicker extends StatelessWidget {
       lastDate: now.add(const Duration(days: 365 * 5)),
     );
     if (date == null || !context.mounted) return;
-    final time = await showTimePicker(
+    final time = await showGlassTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(deadline ?? now),
     );
