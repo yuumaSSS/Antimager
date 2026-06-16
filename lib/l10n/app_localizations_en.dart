@@ -336,6 +336,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notConfigured => 'Not configured';
 
   @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportData => 'Export data';
+
+  @override
+  String get exportDataDesc =>
+      'Save a backup file of all your tasks, rewards and progress';
+
+  @override
+  String get importData => 'Import data';
+
+  @override
+  String get importDataDesc => 'Restore everything from a backup file';
+
+  @override
+  String get importWarning =>
+      'This replaces all current tasks, rewards and progress with the backup. This can\'t be undone. Continue?';
+
+  @override
+  String get importSuccess => 'Data restored from backup';
+
+  @override
   String get help => 'Help';
 
   @override
