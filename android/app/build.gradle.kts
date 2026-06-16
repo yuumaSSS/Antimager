@@ -6,7 +6,11 @@ plugins {
 
 android {
     namespace = "com.example.anti_mager"
-    compileSdk = flutter.compileSdkVersion
+    // Pinned to 36: file_picker's flutter_plugin_android_lifecycle requires
+    // apps that depend on it to compile against Android API 36+ (Flutter's
+    // default compileSdkVersion is still 34). Only affects compile-time APIs;
+    // minSdk (26) and targetSdk are unchanged.
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -41,12 +45,12 @@ android {
         variant.outputs.all {
             val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
             val buildType = variant.buildType.name
-            
+
             // Mengubah nama file hanya jika melakukan build MODE RELEASE
             if (buildType == "release") {
                 val versionName = variant.versionName
                 val abi = output.getFilter(com.android.build.OutputFile.ABI)
-                
+
                 // Format Nama File: Antimager-v1.0.0.apk atau Antimager-v1.0.0-arm64-v8a.apk
                 if (abi != null) {
                     output.outputFileName = "Antimager-v${versionName}-${abi}.apk"
