@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_spacing.dart';
 
 /// A card with a thick colored "bottom border" that gives the layered, 3D
-/// depth look of Duolingo cards (PRD §8).
-class DepthCard extends StatelessWidget {
+/// depth look of Duolingo cards (PRD §8). Tappable cards gently scale down on
+/// press for tactile feedback (cheap — only the pressed card animates).
+class DepthCard extends StatefulWidget {
   const DepthCard({
     super.key,
     required this.child,
@@ -28,9 +30,23 @@ class DepthCard extends StatelessWidget {
   final double radius;
 
   @override
+  State<DepthCard> createState() => _DepthCardState();
+}
+
+class _DepthCardState extends State<DepthCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
+    final color = widget.color;
+    final padding = widget.padding;
+    final onTap = widget.onTap;
+    final depth = widget.depth;
+    final radius = widget.radius;
+    final borderColor = widget.borderColor;
+    final child = widget.child;
 
     // Default surface is translucent so the liquid-glass ambient backdrop
     // bleeds through (a cheap, blur-free glassy fill for list cards). Explicit
@@ -43,12 +59,20 @@ class DepthCard extends StatelessWidget {
           color ?? theme.colorScheme.surfaceContainerHighest,
         );
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
-        child: Container(
+    final enabled = onTap != null;
+
+    return AnimatedScale(
+      scale: _pressed && enabled ? 0.97 : 1.0,
+      duration: AppMotion.fast,
+      curve: AppMotion.standard,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          onHighlightChanged:
+              enabled ? (v) => setState(() => _pressed = v) : null,
+          borderRadius: BorderRadius.circular(radius),
+          child: Container(
           decoration: BoxDecoration(
             // A faint top highlight over the translucent surface gives the
             // glassy sheen without a (non-uniform) border.
@@ -69,6 +93,7 @@ class DepthCard extends StatelessWidget {
           ),
           padding: padding,
           child: child,
+          ),
         ),
       ),
     );

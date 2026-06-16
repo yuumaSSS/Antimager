@@ -336,6 +336,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notConfigured => 'Not configured';
 
   @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportData => 'Export data';
+
+  @override
+  String get exportDataDesc =>
+      'Save a backup file of all your tasks, rewards and progress';
+
+  @override
+  String get importData => 'Import data';
+
+  @override
+  String get importDataDesc => 'Restore everything from a backup file';
+
+  @override
+  String get importWarning =>
+      'This replaces all current tasks, rewards and progress with the backup. This can\'t be undone. Continue?';
+
+  @override
+  String get importSuccess => 'Data restored from backup';
+
+  @override
   String get help => 'Help';
 
   @override
@@ -398,6 +421,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apiKeySaved => 'API key saved';
+
+  @override
+  String get testConnection => 'Test connection';
+
+  @override
+  String get testingConnection => 'Testing…';
+
+  @override
+  String get apiKeyValid => 'Connection successful — your key works';
 
   @override
   String get apiKeyDeleted => 'API key deleted';
@@ -520,4 +552,269 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboard4Body =>
       'Add an API key in Settings and ask the assistant what to work on next, based on your real tasks.';
+
+  @override
+  String get navPlan => 'Plan';
+
+  @override
+  String get dailyPlanTitle => 'Daily Plan';
+
+  @override
+  String get planYesterday => 'Yesterday';
+
+  @override
+  String get planEmptyTitle => 'Your day is open';
+
+  @override
+  String get planEmptyHint =>
+      'Add time blocks to plan your day — or ask the AI coach to build one for you.';
+
+  @override
+  String planProgressDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get addPlanEntry => 'Add time block';
+
+  @override
+  String get editPlanEntry => 'Edit time block';
+
+  @override
+  String get startTimeLabel => 'Start';
+
+  @override
+  String get endTimeLabel => 'End';
+
+  @override
+  String get setEndTime => 'Add end time';
+
+  @override
+  String get clearEndTime => 'Clear';
+
+  @override
+  String get colorLabel => 'Color';
+
+  @override
+  String get planNoteLabel => 'Note (optional)';
+
+  @override
+  String get planDeleteConfirm => 'Delete this time block?';
+
+  @override
+  String get pickDate => 'Pick date';
+
+  @override
+  String get planEndBeforeStart => 'End time must be after the start time.';
+
+  @override
+  String get agendaTitle => 'Agenda';
+
+  @override
+  String get agendaToday => 'Today';
+
+  @override
+  String get agendaTomorrow => 'Tomorrow';
+
+  @override
+  String get agendaThisWeek => 'This week';
+
+  @override
+  String get agendaLater => 'Later';
+
+  @override
+  String get agendaEmpty => 'No scheduled tasks';
+
+  @override
+  String get agendaEmptyHint =>
+      'Tasks with a deadline show up here, grouped by day.';
+
+  @override
+  String get streakFreezeTitle => 'Streak freeze';
+
+  @override
+  String get streakFreezeDesc => 'Protects your streak from one missed day.';
+
+  @override
+  String streakFreezeOwned(int count) {
+    return '$count owned';
+  }
+
+  @override
+  String streakFreezeBuy(int cost) {
+    return 'Buy · $cost pts';
+  }
+
+  @override
+  String get streakFreezeMax => 'Max reached';
+
+  @override
+  String get streakFreezeBought => 'Streak freeze added!';
+
+  @override
+  String get notEnoughPointsShort => 'Not enough points';
+
+  @override
+  String get dropToMove => 'Drop on a quadrant to move';
+
+  @override
+  String movedToQuadrant(String quadrant) {
+    return 'Moved to $quadrant';
+  }
+
+  @override
+  String get recurrenceLabel => 'Repeat';
+
+  @override
+  String get recurrenceNone => 'Don\'t repeat';
+
+  @override
+  String get recurrenceDaily => 'Daily';
+
+  @override
+  String get recurrenceWeekly => 'Weekly';
+
+  @override
+  String get recurrenceMonthly => 'Monthly';
+
+  @override
+  String get recurringNote =>
+      'When completed, the next occurrence is created automatically.';
+
+  @override
+  String get subtasksLabel => 'Checklist';
+
+  @override
+  String get addSubtask => 'Add item';
+
+  @override
+  String get subtaskHint => 'Checklist item';
+
+  @override
+  String get removeSubtask => 'Remove item';
+
+  @override
+  String subtaskProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get searchAndFilter => 'Search & filter';
+
+  @override
+  String get searchTasksHint => 'Search tasks…';
+
+  @override
+  String get noMatchingTasks => 'No matching tasks';
+
+  @override
+  String get noMatchingTasksHint => 'Try a different search term or filter.';
+
+  @override
+  String get sortLabel => 'Sort by';
+
+  @override
+  String get sortDeadline => 'Deadline';
+
+  @override
+  String get sortPoints => 'Points';
+
+  @override
+  String get sortRecent => 'Newest';
+
+  @override
+  String get filterStatus => 'Status';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get statusActiveLabel => 'Active';
+
+  @override
+  String get statusCompletedLabel => 'Completed';
+
+  @override
+  String get statusArchivedLabel => 'Archived';
+
+  @override
+  String levelTitle(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String levelProgress(int points, int target, int next) {
+    return '$points / $target pts to level $next';
+  }
+
+  @override
+  String get maxLevelReached => 'Max level reached!';
+
+  @override
+  String get achievementsTitle => 'Achievements';
+
+  @override
+  String get achievementUnlocked => 'Achievement unlocked!';
+
+  @override
+  String get achievementLocked => 'Locked';
+
+  @override
+  String achievementsProgress(int unlocked, int total) {
+    return '$unlocked of $total unlocked';
+  }
+
+  @override
+  String get achFirstTaskName => 'First step';
+
+  @override
+  String get achFirstTaskDesc => 'Complete your first task.';
+
+  @override
+  String get achTenTasksName => 'Getting things done';
+
+  @override
+  String get achTenTasksDesc => 'Complete 10 tasks.';
+
+  @override
+  String get achFiftyTasksName => 'Productivity machine';
+
+  @override
+  String get achFiftyTasksDesc => 'Complete 50 tasks.';
+
+  @override
+  String get achHundredTasksName => 'Centurion';
+
+  @override
+  String get achHundredTasksDesc => 'Complete 100 tasks.';
+
+  @override
+  String get achStreak3Name => 'On a roll';
+
+  @override
+  String get achStreak3Desc => 'Reach a 3-day streak.';
+
+  @override
+  String get achStreak7Name => 'Unstoppable';
+
+  @override
+  String get achStreak7Desc => 'Reach a 7-day streak.';
+
+  @override
+  String get achStreak30Name => 'Habit master';
+
+  @override
+  String get achStreak30Desc => 'Reach a 30-day streak.';
+
+  @override
+  String get achPoints500Name => 'Point collector';
+
+  @override
+  String get achPoints500Desc => 'Earn 500 total points.';
+
+  @override
+  String get achPoints1000Name => 'Point hoarder';
+
+  @override
+  String get achPoints1000Desc => 'Earn 1000 total points.';
 }

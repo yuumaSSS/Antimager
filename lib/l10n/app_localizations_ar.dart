@@ -333,6 +333,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notConfigured => 'غير مُعدّ';
 
   @override
+  String get dataSection => 'البيانات';
+
+  @override
+  String get exportData => 'تصدير البيانات';
+
+  @override
+  String get exportDataDesc =>
+      'احفظ ملف نسخة احتياطية لكل المهام والمكافآت والتقدم';
+
+  @override
+  String get importData => 'استيراد البيانات';
+
+  @override
+  String get importDataDesc => 'استعد كل شيء من ملف نسخة احتياطية';
+
+  @override
+  String get importWarning =>
+      'سيؤدي هذا إلى استبدال جميع المهام والمكافآت والتقدم الحالي بالنسخة الاحتياطية. لا يمكن التراجع. هل تريد المتابعة؟';
+
+  @override
+  String get importSuccess => 'تمت استعادة البيانات من النسخة الاحتياطية';
+
+  @override
   String get help => 'المساعدة';
 
   @override
@@ -395,6 +418,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get apiKeySaved => 'تم حفظ مفتاح API';
+
+  @override
+  String get testConnection => 'اختبار الاتصال';
+
+  @override
+  String get testingConnection => 'جارٍ الاختبار…';
+
+  @override
+  String get apiKeyValid => 'تم الاتصال بنجاح — المفتاح يعمل';
 
   @override
   String get apiKeyDeleted => 'تم حذف مفتاح API';
@@ -516,4 +548,268 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onboard4Body =>
       'أضِف مفتاح API في الإعدادات واسأل المساعد عمّا تفعله تاليًا بناءً على مهامك الحقيقية.';
+
+  @override
+  String get navPlan => 'الخطة';
+
+  @override
+  String get dailyPlanTitle => 'الخطة اليومية';
+
+  @override
+  String get planYesterday => 'أمس';
+
+  @override
+  String get planEmptyTitle => 'يومك فارغ';
+
+  @override
+  String get planEmptyHint =>
+      'أضف فترات زمنية لتخطيط يومك — أو اطلب من مدرب الذكاء الاصطناعي إنشاءها.';
+
+  @override
+  String planProgressDone(int done, int total) {
+    return 'اكتمل $done من $total';
+  }
+
+  @override
+  String get addPlanEntry => 'إضافة فترة زمنية';
+
+  @override
+  String get editPlanEntry => 'تعديل الفترة الزمنية';
+
+  @override
+  String get startTimeLabel => 'البداية';
+
+  @override
+  String get endTimeLabel => 'النهاية';
+
+  @override
+  String get setEndTime => 'إضافة وقت الانتهاء';
+
+  @override
+  String get clearEndTime => 'مسح';
+
+  @override
+  String get colorLabel => 'اللون';
+
+  @override
+  String get planNoteLabel => 'ملاحظة (اختياري)';
+
+  @override
+  String get planDeleteConfirm => 'حذف هذه الفترة الزمنية؟';
+
+  @override
+  String get pickDate => 'اختر التاريخ';
+
+  @override
+  String get planEndBeforeStart => 'يجب أن يكون وقت الانتهاء بعد وقت البدء.';
+
+  @override
+  String get agendaTitle => 'الأجندة';
+
+  @override
+  String get agendaToday => 'اليوم';
+
+  @override
+  String get agendaTomorrow => 'غدًا';
+
+  @override
+  String get agendaThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get agendaLater => 'لاحقًا';
+
+  @override
+  String get agendaEmpty => 'لا توجد مهام مجدولة';
+
+  @override
+  String get agendaEmptyHint =>
+      'تظهر هنا المهام التي لها موعد نهائي، مرتبة حسب اليوم.';
+
+  @override
+  String get streakFreezeTitle => 'تجميد التتابع';
+
+  @override
+  String get streakFreezeDesc => 'يحمي تتابعك من يوم واحد فائت.';
+
+  @override
+  String streakFreezeOwned(int count) {
+    return 'تملك $count';
+  }
+
+  @override
+  String streakFreezeBuy(int cost) {
+    return 'شراء · $cost نقطة';
+  }
+
+  @override
+  String get streakFreezeMax => 'تم بلوغ الحد الأقصى';
+
+  @override
+  String get streakFreezeBought => 'تمت إضافة تجميد التتابع!';
+
+  @override
+  String get notEnoughPointsShort => 'نقاط غير كافية';
+
+  @override
+  String get dropToMove => 'أفلت على رُبع لنقله';
+
+  @override
+  String movedToQuadrant(String quadrant) {
+    return 'نُقل إلى $quadrant';
+  }
+
+  @override
+  String get recurrenceLabel => 'تكرار';
+
+  @override
+  String get recurrenceNone => 'بدون تكرار';
+
+  @override
+  String get recurrenceDaily => 'يوميًا';
+
+  @override
+  String get recurrenceWeekly => 'أسبوعيًا';
+
+  @override
+  String get recurrenceMonthly => 'شهريًا';
+
+  @override
+  String get recurringNote => 'عند الإكمال، يتم إنشاء التكرار التالي تلقائيًا.';
+
+  @override
+  String get subtasksLabel => 'قائمة المهام';
+
+  @override
+  String get addSubtask => 'إضافة عنصر';
+
+  @override
+  String get subtaskHint => 'عنصر القائمة';
+
+  @override
+  String get removeSubtask => 'إزالة العنصر';
+
+  @override
+  String subtaskProgress(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get searchAndFilter => 'البحث والتصفية';
+
+  @override
+  String get searchTasksHint => 'ابحث عن المهام…';
+
+  @override
+  String get noMatchingTasks => 'لا توجد مهام مطابقة';
+
+  @override
+  String get noMatchingTasksHint => 'جرّب كلمة بحث أو عامل تصفية مختلف.';
+
+  @override
+  String get sortLabel => 'ترتيب حسب';
+
+  @override
+  String get sortDeadline => 'الموعد النهائي';
+
+  @override
+  String get sortPoints => 'النقاط';
+
+  @override
+  String get sortRecent => 'الأحدث';
+
+  @override
+  String get filterStatus => 'الحالة';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get statusActiveLabel => 'نشطة';
+
+  @override
+  String get statusCompletedLabel => 'مكتملة';
+
+  @override
+  String get statusArchivedLabel => 'مؤرشفة';
+
+  @override
+  String levelTitle(int level) {
+    return 'المستوى $level';
+  }
+
+  @override
+  String levelProgress(int points, int target, int next) {
+    return '$points / $target نقطة للوصول إلى المستوى $next';
+  }
+
+  @override
+  String get maxLevelReached => 'تم بلوغ أعلى مستوى!';
+
+  @override
+  String get achievementsTitle => 'الإنجازات';
+
+  @override
+  String get achievementUnlocked => 'تم فتح إنجاز!';
+
+  @override
+  String get achievementLocked => 'مقفل';
+
+  @override
+  String achievementsProgress(int unlocked, int total) {
+    return 'تم فتح $unlocked من $total';
+  }
+
+  @override
+  String get achFirstTaskName => 'الخطوة الأولى';
+
+  @override
+  String get achFirstTaskDesc => 'أكمل مهمتك الأولى.';
+
+  @override
+  String get achTenTasksName => 'الانطلاق';
+
+  @override
+  String get achTenTasksDesc => 'أكمل 10 مهام.';
+
+  @override
+  String get achFiftyTasksName => 'آلة الإنتاجية';
+
+  @override
+  String get achFiftyTasksDesc => 'أكمل 50 مهمة.';
+
+  @override
+  String get achHundredTasksName => 'المئوي';
+
+  @override
+  String get achHundredTasksDesc => 'أكمل 100 مهمة.';
+
+  @override
+  String get achStreak3Name => 'في ازدياد';
+
+  @override
+  String get achStreak3Desc => 'حقق تتابعًا لمدة 3 أيام.';
+
+  @override
+  String get achStreak7Name => 'لا يُوقَف';
+
+  @override
+  String get achStreak7Desc => 'حقق تتابعًا لمدة 7 أيام.';
+
+  @override
+  String get achStreak30Name => 'سيد العادات';
+
+  @override
+  String get achStreak30Desc => 'حقق تتابعًا لمدة 30 يومًا.';
+
+  @override
+  String get achPoints500Name => 'جامع النقاط';
+
+  @override
+  String get achPoints500Desc => 'اجمع 500 نقطة إجمالًا.';
+
+  @override
+  String get achPoints1000Name => 'مكتنز النقاط';
+
+  @override
+  String get achPoints1000Desc => 'اجمع 1000 نقطة إجمالًا.';
 }

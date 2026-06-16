@@ -2,6 +2,7 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../../core/database/app_database.dart';
+import 'notification_action_handler.dart';
 
 /// Background-isolate entry point. Must be a top-level function annotated with
 /// `vm:entry-point` so it survives tree-shaking and can be invoked by the
@@ -79,6 +80,20 @@ class _ReminderTaskHandler extends TaskHandler {
     channelDescription: 'Reminders before task deadlines',
     importance: Importance.high,
     priority: Priority.high,
+    actions: [
+      AndroidNotificationAction(
+        completeTaskActionId,
+        'Mark done',
+        showsUserInterface: false,
+        cancelNotification: true,
+      ),
+      AndroidNotificationAction(
+        snoozeTaskActionId,
+        'Snooze 1h',
+        showsUserInterface: false,
+        cancelNotification: true,
+      ),
+    ],
   );
 
   NotificationDetails get _details => const NotificationDetails(
@@ -93,6 +108,10 @@ class _ReminderTaskHandler extends TaskHandler {
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         iOS: DarwinInitializationSettings(),
       ),
+      // So the reminder "Mark done" action completes the task even when fired
+      // by this background-isolate service while the app is killed.
+      onDidReceiveNotificationResponse: onNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
     _db = AppDatabase();
     // Catch up on anything already due the moment the service starts.

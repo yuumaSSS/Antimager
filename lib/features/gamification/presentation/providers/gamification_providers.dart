@@ -4,7 +4,10 @@ import '../../../../core/providers/core_providers.dart';
 import '../../data/repositories/gamification_repository_impl.dart';
 import '../../domain/entities/user_stats.dart';
 import '../../domain/repositories/gamification_repository.dart';
+import '../../domain/services/level_service.dart';
 import '../../domain/services/streak_calculator.dart';
+import '../../domain/usecases/buy_streak_freeze.dart';
+import '../../domain/usecases/maintain_streak.dart';
 
 /// Pure streak math, exposed for reuse and testing.
 final streakCalculatorProvider =
@@ -34,4 +37,32 @@ final effectiveStreakProvider = Provider<int>((ref) {
 /// Convenience: the current total points (0 while loading).
 final totalPointsProvider = Provider<int>((ref) {
   return ref.watch(userStatsProvider).valueOrNull?.totalPoints ?? 0;
+});
+
+/// Pure level math, exposed for reuse and testing.
+final levelServiceProvider =
+    Provider<LevelService>((ref) => const LevelService());
+
+/// The user's current level progression, derived from total points.
+final levelProvider = Provider<LevelInfo>((ref) {
+  final points = ref.watch(totalPointsProvider);
+  return ref.watch(levelServiceProvider).levelFor(points);
+});
+
+/// Number of streak freezes the user currently owns (0 while loading).
+final streakFreezesProvider = Provider<int>((ref) {
+  return ref.watch(userStatsProvider).valueOrNull?.streakFreezes ?? 0;
+});
+
+/// Buys a streak freeze, spending points.
+final buyStreakFreezeProvider = Provider<BuyStreakFreeze>((ref) {
+  return BuyStreakFreeze(ref.watch(gamificationRepositoryProvider));
+});
+
+/// Passive streak maintenance (consumes freezes / resets), run at app start.
+final maintainStreakProvider = Provider<MaintainStreak>((ref) {
+  return MaintainStreak(
+    gamificationRepository: ref.watch(gamificationRepositoryProvider),
+    streakCalculator: ref.watch(streakCalculatorProvider),
+  );
 });

@@ -704,6 +704,48 @@ abstract class AppLocalizations {
   /// **'Not configured'**
   String get notConfigured;
 
+  /// No description provided for @dataSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get dataSection;
+
+  /// No description provided for @exportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get exportData;
+
+  /// No description provided for @exportDataDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup file of all your tasks, rewards and progress'**
+  String get exportDataDesc;
+
+  /// No description provided for @importData.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get importData;
+
+  /// No description provided for @importDataDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore everything from a backup file'**
+  String get importDataDesc;
+
+  /// No description provided for @importWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces all current tasks, rewards and progress with the backup. This can\'t be undone. Continue?'**
+  String get importWarning;
+
+  /// No description provided for @importSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Data restored from backup'**
+  String get importSuccess;
+
   /// No description provided for @help.
   ///
   /// In en, this message translates to:
@@ -829,6 +871,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'API key saved'**
   String get apiKeySaved;
+
+  /// No description provided for @testConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get testConnection;
+
+  /// No description provided for @testingConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get testingConnection;
+
+  /// No description provided for @apiKeyValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection successful — your key works'**
+  String get apiKeyValid;
 
   /// No description provided for @apiKeyDeleted.
   ///
@@ -1039,6 +1099,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add an API key in Settings and ask the assistant what to work on next, based on your real tasks.'**
   String get onboard4Body;
+
+  /// No description provided for @navPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navPlan;
+
+  /// No description provided for @dailyPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Plan'**
+  String get dailyPlanTitle;
+
+  /// No description provided for @planYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get planYesterday;
+
+  /// No description provided for @planEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day is open'**
+  String get planEmptyTitle;
+
+  /// No description provided for @planEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time blocks to plan your day — or ask the AI coach to build one for you.'**
+  String get planEmptyHint;
+
+  /// No description provided for @planProgressDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String planProgressDone(int done, int total);
+
+  /// No description provided for @addPlanEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time block'**
+  String get addPlanEntry;
+
+  /// No description provided for @editPlanEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit time block'**
+  String get editPlanEntry;
+
+  /// No description provided for @startTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startTimeLabel;
+
+  /// No description provided for @endTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get endTimeLabel;
+
+  /// No description provided for @setEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add end time'**
+  String get setEndTime;
+
+  /// No description provided for @clearEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearEndTime;
+
+  /// No description provided for @colorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get colorLabel;
+
+  /// No description provided for @planNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get planNoteLabel;
+
+  /// No description provided for @planDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this time block?'**
+  String get planDeleteConfirm;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get pickDate;
+
+  /// No description provided for @planEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'End time must be after the start time.'**
+  String get planEndBeforeStart;
+
+  /// No description provided for @agendaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get agendaTitle;
+
+  /// No description provided for @agendaToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get agendaToday;
+
+  /// No description provided for @agendaTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get agendaTomorrow;
+
+  /// No description provided for @agendaThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get agendaThisWeek;
+
+  /// No description provided for @agendaLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get agendaLater;
+
+  /// No description provided for @agendaEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled tasks'**
+  String get agendaEmpty;
+
+  /// No description provided for @agendaEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks with a deadline show up here, grouped by day.'**
+  String get agendaEmptyHint;
+
+  /// No description provided for @streakFreezeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak freeze'**
+  String get streakFreezeTitle;
+
+  /// No description provided for @streakFreezeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Protects your streak from one missed day.'**
+  String get streakFreezeDesc;
+
+  /// No description provided for @streakFreezeOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} owned'**
+  String streakFreezeOwned(int count);
+
+  /// No description provided for @streakFreezeBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy · {cost} pts'**
+  String streakFreezeBuy(int cost);
+
+  /// No description provided for @streakFreezeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max reached'**
+  String get streakFreezeMax;
+
+  /// No description provided for @streakFreezeBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak freeze added!'**
+  String get streakFreezeBought;
+
+  /// No description provided for @notEnoughPointsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough points'**
+  String get notEnoughPointsShort;
+
+  /// No description provided for @dropToMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop on a quadrant to move'**
+  String get dropToMove;
+
+  /// No description provided for @movedToQuadrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {quadrant}'**
+  String movedToQuadrant(String quadrant);
+
+  /// No description provided for @recurrenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get recurrenceLabel;
+
+  /// No description provided for @recurrenceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t repeat'**
+  String get recurrenceNone;
+
+  /// No description provided for @recurrenceDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get recurrenceDaily;
+
+  /// No description provided for @recurrenceWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get recurrenceWeekly;
+
+  /// No description provided for @recurrenceMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get recurrenceMonthly;
+
+  /// No description provided for @recurringNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When completed, the next occurrence is created automatically.'**
+  String get recurringNote;
+
+  /// No description provided for @subtasksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get subtasksLabel;
+
+  /// No description provided for @addSubtask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addSubtask;
+
+  /// No description provided for @subtaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist item'**
+  String get subtaskHint;
+
+  /// No description provided for @removeSubtask.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get removeSubtask;
+
+  /// No description provided for @subtaskProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String subtaskProgress(int done, int total);
+
+  /// No description provided for @searchAndFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Search & filter'**
+  String get searchAndFilter;
+
+  /// No description provided for @searchTasksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tasks…'**
+  String get searchTasksHint;
+
+  /// No description provided for @noMatchingTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching tasks'**
+  String get noMatchingTasks;
+
+  /// No description provided for @noMatchingTasksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search term or filter.'**
+  String get noMatchingTasksHint;
+
+  /// No description provided for @sortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortLabel;
+
+  /// No description provided for @sortDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get sortDeadline;
+
+  /// No description provided for @sortPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get sortPoints;
+
+  /// No description provided for @sortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get sortRecent;
+
+  /// No description provided for @filterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get filterStatus;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @statusActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusActiveLabel;
+
+  /// No description provided for @statusCompletedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompletedLabel;
+
+  /// No description provided for @statusArchivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get statusArchivedLabel;
+
+  /// No description provided for @levelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String levelTitle(int level);
+
+  /// No description provided for @levelProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} / {target} pts to level {next}'**
+  String levelProgress(int points, int target, int next);
+
+  /// No description provided for @maxLevelReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Max level reached!'**
+  String get maxLevelReached;
+
+  /// No description provided for @achievementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievementsTitle;
+
+  /// No description provided for @achievementUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievement unlocked!'**
+  String get achievementUnlocked;
+
+  /// No description provided for @achievementLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get achievementLocked;
+
+  /// No description provided for @achievementsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{unlocked} of {total} unlocked'**
+  String achievementsProgress(int unlocked, int total);
+
+  /// No description provided for @achFirstTaskName.
+  ///
+  /// In en, this message translates to:
+  /// **'First step'**
+  String get achFirstTaskName;
+
+  /// No description provided for @achFirstTaskDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your first task.'**
+  String get achFirstTaskDesc;
+
+  /// No description provided for @achTenTasksName.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting things done'**
+  String get achTenTasksName;
+
+  /// No description provided for @achTenTasksDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 10 tasks.'**
+  String get achTenTasksDesc;
+
+  /// No description provided for @achFiftyTasksName.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity machine'**
+  String get achFiftyTasksName;
+
+  /// No description provided for @achFiftyTasksDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 50 tasks.'**
+  String get achFiftyTasksDesc;
+
+  /// No description provided for @achHundredTasksName.
+  ///
+  /// In en, this message translates to:
+  /// **'Centurion'**
+  String get achHundredTasksName;
+
+  /// No description provided for @achHundredTasksDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 100 tasks.'**
+  String get achHundredTasksDesc;
+
+  /// No description provided for @achStreak3Name.
+  ///
+  /// In en, this message translates to:
+  /// **'On a roll'**
+  String get achStreak3Name;
+
+  /// No description provided for @achStreak3Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach a 3-day streak.'**
+  String get achStreak3Desc;
+
+  /// No description provided for @achStreak7Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstoppable'**
+  String get achStreak7Name;
+
+  /// No description provided for @achStreak7Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach a 7-day streak.'**
+  String get achStreak7Desc;
+
+  /// No description provided for @achStreak30Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit master'**
+  String get achStreak30Name;
+
+  /// No description provided for @achStreak30Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach a 30-day streak.'**
+  String get achStreak30Desc;
+
+  /// No description provided for @achPoints500Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Point collector'**
+  String get achPoints500Name;
+
+  /// No description provided for @achPoints500Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn 500 total points.'**
+  String get achPoints500Desc;
+
+  /// No description provided for @achPoints1000Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Point hoarder'**
+  String get achPoints1000Name;
+
+  /// No description provided for @achPoints1000Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn 1000 total points.'**
+  String get achPoints1000Desc;
 }
 
 class _AppLocalizationsDelegate

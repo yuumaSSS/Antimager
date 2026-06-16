@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/error/exceptions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_button.dart';
 import '../../../../shared/widgets/glass.dart';
+import '../../../chatbot/domain/entities/chat_message.dart';
+import '../../../chatbot/presentation/providers/chatbot_providers.dart';
+import '../../domain/ai_catalog.dart';
 import '../../domain/entities/api_key_entry.dart';
 import '../../domain/entities/app_settings.dart';
 import '../providers/settings_providers.dart';
@@ -28,6 +32,7 @@ class _ApiKeyFormScreenState extends ConsumerState<ApiKeyFormScreen> {
   late AiProvider _provider;
   bool _obscure = true;
   bool _saving = false;
+  bool _testing = false;
 
   bool get _isEdit => widget.existing != null;
 
@@ -110,13 +115,63 @@ class _ApiKeyFormScreenState extends ConsumerState<ApiKeyFormScreen> {
             ),
             const SizedBox(height: AppSpacing.xl),
             DepthButton(
+              label: _testing ? l.testingConnection : l.testConnection,
+              icon: Icons.wifi_tethering_rounded,
+              color: theme.colorScheme.surfaceContainerHighest,
+              foregroundColor: theme.colorScheme.onSurface,
+              onPressed: (_testing || _saving) ? null : _test,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            DepthButton(
               label: l.save,
-              onPressed: _saving ? null : _save,
+              onPressed: (_saving || _testing) ? null : _save,
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// Validates the entered key by making one minimal call to the selected
+  /// provider. Independent of [_save] so a key can still be saved offline.
+  Future<void> _test() async {
+    final l = AppLocalizations.of(context);
+    final key = _key.text.trim();
+    if (key.isEmpty) {
+      showGlassSnackBar(context, l.enterApiKey, kind: GlassSnackKind.error);
+      return;
+    }
+    setState(() => _testing = true);
+    final service =
+        aiChatServiceFor(_provider, ref.read(httpClientProvider));
+    String? error;
+    try {
+      await service.sendMessage(
+        model: AiCatalog.defaultModel(_provider),
+        apiKey: key,
+        systemContext: 'Connection test. Reply with the single word: OK.',
+        history: [
+          ChatMessage(
+            role: ChatRole.user,
+            content: 'ping',
+            timestamp: DateTime.now(),
+          ),
+        ],
+      );
+    } on NetworkException catch (e) {
+      error = e.message;
+    } on AiProviderException catch (e) {
+      error = e.message;
+    } catch (e) {
+      error = e.toString();
+    }
+    if (!mounted) return;
+    setState(() => _testing = false);
+    if (error == null) {
+      showGlassSnackBar(context, l.apiKeyValid, kind: GlassSnackKind.success);
+    } else {
+      showGlassSnackBar(context, error, kind: GlassSnackKind.error);
+    }
   }
 
   Future<void> _save() async {
