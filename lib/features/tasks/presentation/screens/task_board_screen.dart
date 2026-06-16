@@ -8,11 +8,13 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../../../shared/widgets/points_badge.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
+import '../../../gamification/presentation/widgets/level_badge.dart';
 import '../../domain/entities/quadrant.dart';
 import '../providers/task_providers.dart';
 import '../widgets/quadrant_card.dart';
 import 'quadrant_tasks_screen.dart';
 import 'task_form_screen.dart';
+import 'task_search_screen.dart';
 
 /// The home tab: the Eisenhower matrix board with the 4 quadrants and the
 /// user's points/streak summary (PRD §7 Task Board).
@@ -35,7 +37,18 @@ class TaskBoardScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: glassAppBar(title: Text(l.myTasks)),
+      appBar: glassAppBar(
+        title: Text(l.myTasks),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search_rounded),
+            tooltip: l.searchAndFilter,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const TaskSearchScreen()),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: tourStep(
         context,
         key: TourKeys.addTask,
@@ -150,10 +163,7 @@ class _SummaryRow extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          Icon(
-            Icons.auto_awesome_rounded,
-            color: theme.colorScheme.primary.withValues(alpha: 0.7),
-          ),
+          const LevelBadge(),
         ],
       ),
     );

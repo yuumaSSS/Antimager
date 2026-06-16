@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
+import '../../features/notifications/data/notification_action_handler.dart';
 import '../../features/notifications/data/reminder_foreground_service.dart';
 import '../../features/notifications/presentation/providers/notification_providers.dart';
 import '../../features/tasks/presentation/providers/task_providers.dart';
@@ -29,6 +30,11 @@ class AppBootstrap {
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         iOS: DarwinInitializationSettings(),
       ),
+      // Foreground + background handlers for the reminder "Mark done" action
+      // (PRD §6.4 follow-up). The background handler is a top-level entry point
+      // that completes the task from its own isolate when the app is killed.
+      onDidReceiveNotificationResponse: onNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
     await _requestNotificationPermissions(plugin);
     // Configure the reminder foreground service (started in onAppStart) so

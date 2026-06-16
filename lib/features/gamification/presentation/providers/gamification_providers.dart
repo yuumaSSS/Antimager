@@ -4,6 +4,7 @@ import '../../../../core/providers/core_providers.dart';
 import '../../data/repositories/gamification_repository_impl.dart';
 import '../../domain/entities/user_stats.dart';
 import '../../domain/repositories/gamification_repository.dart';
+import '../../domain/services/level_service.dart';
 import '../../domain/services/streak_calculator.dart';
 
 /// Pure streak math, exposed for reuse and testing.
@@ -34,4 +35,14 @@ final effectiveStreakProvider = Provider<int>((ref) {
 /// Convenience: the current total points (0 while loading).
 final totalPointsProvider = Provider<int>((ref) {
   return ref.watch(userStatsProvider).valueOrNull?.totalPoints ?? 0;
+});
+
+/// Pure level math, exposed for reuse and testing.
+final levelServiceProvider =
+    Provider<LevelService>((ref) => const LevelService());
+
+/// The user's current level progression, derived from total points.
+final levelProvider = Provider<LevelInfo>((ref) {
+  final points = ref.watch(totalPointsProvider);
+  return ref.watch(levelServiceProvider).levelFor(points);
 });
