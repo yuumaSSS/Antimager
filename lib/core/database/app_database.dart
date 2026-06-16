@@ -7,14 +7,17 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 
+import 'daos/achievement_dao.dart';
 import 'daos/backup_dao.dart';
 import 'daos/reward_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/task_dao.dart';
 import 'daos/user_stats_dao.dart';
+import 'tables/achievement_unlock_table.dart';
 import 'tables/app_settings_table.dart';
 import 'tables/reminder_table.dart';
 import 'tables/reward_table.dart';
+import 'tables/subtask_table.dart';
 import 'tables/task_table.dart';
 import 'tables/user_stats_table.dart';
 
@@ -29,10 +32,12 @@ part 'app_database.g.dart';
   tables: [
     Tasks,
     Reminders,
+    Subtasks,
     Rewards,
     RewardRedemptions,
     UserStats,
     AppSettingsTable,
+    AchievementUnlocks,
   ],
   daos: [
     TaskDao,
@@ -40,6 +45,7 @@ part 'app_database.g.dart';
     UserStatsDao,
     SettingsDao,
     BackupDao,
+    AchievementDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -49,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -67,6 +73,13 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             // ignore: experimental_member_use
             await m.alterTable(TableMigration(appSettingsTable));
+          }
+          // v4: recurring tasks (Tasks.recurrence), subtask checklists, and
+          // achievement/badge unlocks.
+          if (from < 4) {
+            await m.addColumn(tasks, tasks.recurrence);
+            await m.createTable(subtasks);
+            await m.createTable(achievementUnlocks);
           }
         },
         beforeOpen: (details) async {

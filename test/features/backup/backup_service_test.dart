@@ -17,6 +17,7 @@ void main() {
             deadline: now,
             points: 5,
             status: 0,
+            recurrence: 1,
             penaltyApplied: false,
             createdAt: now,
             updatedAt: now,
@@ -30,6 +31,16 @@ void main() {
             remindAt: now,
             notificationId: 42,
             isDefault: true,
+          ),
+        ],
+        subtasks: [
+          SubtaskRow(
+            id: 's1',
+            taskId: 't1',
+            title: 'Outline',
+            done: true,
+            position: 0,
+            createdAt: now,
           ),
         ],
         rewards: [
@@ -57,6 +68,9 @@ void main() {
           longestStreak: 7,
           lastCompletionDate: now,
         ),
+        achievements: [
+          AchievementUnlockRow(id: 'first_task', unlockedAt: now),
+        ],
       );
 
   test('export then import round-trips every table losslessly', () async {
@@ -75,8 +89,12 @@ void main() {
     expect(snap.tasks.single.title, 'Write report');
     expect(snap.tasks.single.deadline, now);
     expect(snap.tasks.single.points, 5);
+    expect(snap.tasks.single.recurrence, 1);
     expect(snap.reminders.single.notificationId, 42);
     expect(snap.reminders.single.isDefault, isTrue);
+    expect(snap.subtasks.single.title, 'Outline');
+    expect(snap.subtasks.single.done, isTrue);
+    expect(snap.achievements.single.id, 'first_task');
     expect(snap.rewards.single.name, 'Coffee');
     expect(snap.redemptions.single.cost, 10);
     expect(snap.userStats!.totalPoints, 55);
@@ -101,6 +119,7 @@ void main() {
             deadline: null,
             points: 1,
             status: 0,
+            recurrence: 0,
             penaltyApplied: false,
             createdAt: now,
             updatedAt: now,
@@ -108,6 +127,7 @@ void main() {
           ),
         ],
         reminders: const [],
+        subtasks: const [],
         rewards: const [],
         redemptions: const [],
         userStats: null,
