@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../tasks/domain/entities/task.dart';
 import '../../tasks/domain/entities/task_reminder.dart';
 import '../domain/notification_scheduler.dart';
+import 'notification_action_handler.dart';
 
 /// `flutter_local_notifications` adapter for [NotificationScheduler]
 /// (PRD §6.4 — local, works offline, no server).
@@ -26,6 +27,14 @@ class LocalNotificationScheduler implements NotificationScheduler {
     channelDescription: 'Reminders before task deadlines',
     importance: Importance.high,
     priority: Priority.high,
+    actions: [
+      AndroidNotificationAction(
+        completeTaskActionId,
+        'Mark done',
+        showsUserInterface: false,
+        cancelNotification: true,
+      ),
+    ],
   );
 
   static const _eventChannel = AndroidNotificationDetails(

@@ -38,10 +38,12 @@ class BackupService {
         'exportedAt': _now().toIso8601String(),
         'tasks': snap.tasks.map(_taskToJson).toList(),
         'reminders': snap.reminders.map(_reminderToJson).toList(),
+        'subtasks': snap.subtasks.map(_subtaskToJson).toList(),
         'rewards': snap.rewards.map(_rewardToJson).toList(),
         'redemptions': snap.redemptions.map(_redemptionToJson).toList(),
         'userStats':
             snap.userStats == null ? null : _userStatsToJson(snap.userStats!),
+        'achievements': snap.achievements.map(_achievementToJson).toList(),
       };
       return success(const JsonEncoder.withIndent('  ').convert(map));
     } catch (e) {
@@ -65,11 +67,13 @@ class BackupService {
       snapshot = BackupSnapshot(
         tasks: _list(decoded['tasks'], _taskFromJson),
         reminders: _list(decoded['reminders'], _reminderFromJson),
+        subtasks: _list(decoded['subtasks'], _subtaskFromJson),
         rewards: _list(decoded['rewards'], _rewardFromJson),
         redemptions: _list(decoded['redemptions'], _redemptionFromJson),
         userStats: decoded['userStats'] == null
             ? null
             : _userStatsFromJson(decoded['userStats'] as Map<String, dynamic>),
+        achievements: _list(decoded['achievements'], _achievementFromJson),
       );
     } on FormatException {
       return failure(
@@ -111,6 +115,7 @@ class BackupService {
         'deadline': _ms(t.deadline),
         'points': t.points,
         'status': t.status,
+        'recurrence': t.recurrence,
         'penaltyApplied': t.penaltyApplied,
         'createdAt': _ms(t.createdAt),
         'updatedAt': _ms(t.updatedAt),
@@ -125,6 +130,7 @@ class BackupService {
         deadline: _date(j['deadline']),
         points: j['points'] as int,
         status: (j['status'] as int?) ?? 0,
+        recurrence: (j['recurrence'] as int?) ?? 0,
         penaltyApplied: (j['penaltyApplied'] as bool?) ?? false,
         createdAt: _dateReq(j['createdAt']),
         updatedAt: _dateReq(j['updatedAt']),
@@ -145,6 +151,24 @@ class BackupService {
         remindAt: _dateReq(j['remindAt']),
         notificationId: j['notificationId'] as int,
         isDefault: (j['isDefault'] as bool?) ?? false,
+      );
+
+  Map<String, dynamic> _subtaskToJson(SubtaskRow s) => {
+        'id': s.id,
+        'taskId': s.taskId,
+        'title': s.title,
+        'done': s.done,
+        'position': s.position,
+        'createdAt': _ms(s.createdAt),
+      };
+
+  SubtaskRow _subtaskFromJson(Map<String, dynamic> j) => SubtaskRow(
+        id: j['id'] as String,
+        taskId: j['taskId'] as String,
+        title: j['title'] as String,
+        done: (j['done'] as bool?) ?? false,
+        position: (j['position'] as int?) ?? 0,
+        createdAt: _dateReq(j['createdAt']),
       );
 
   Map<String, dynamic> _rewardToJson(RewardRow r) => {
@@ -178,6 +202,17 @@ class BackupService {
         rewardName: j['rewardName'] as String,
         cost: j['cost'] as int,
         redeemedAt: _dateReq(j['redeemedAt']),
+      );
+
+  Map<String, dynamic> _achievementToJson(AchievementUnlockRow a) => {
+        'id': a.id,
+        'unlockedAt': _ms(a.unlockedAt),
+      };
+
+  AchievementUnlockRow _achievementFromJson(Map<String, dynamic> j) =>
+      AchievementUnlockRow(
+        id: j['id'] as String,
+        unlockedAt: _dateReq(j['unlockedAt']),
       );
 
   Map<String, dynamic> _userStatsToJson(UserStatsRow s) => {

@@ -1,5 +1,6 @@
 import '../../../../core/constants/app_constants.dart';
 import 'quadrant.dart';
+import 'recurrence.dart';
 import 'task_status.dart';
 
 /// A single Eisenhower-matrix task — the core domain entity (PRD §6.1).
@@ -15,6 +16,7 @@ class Task {
     this.deadline,
     required this.points,
     this.status = TaskStatus.active,
+    this.recurrence = Recurrence.none,
     this.penaltyApplied = false,
     required this.createdAt,
     required this.updatedAt,
@@ -31,6 +33,9 @@ class Task {
   final int points;
 
   final TaskStatus status;
+
+  /// How this task repeats after completion.
+  final Recurrence recurrence;
 
   /// Whether the deadline-miss penalty has already been applied (runs once).
   final bool penaltyApplied;
@@ -61,6 +66,7 @@ class Task {
     DateTime? Function()? deadline,
     int? points,
     TaskStatus? status,
+    Recurrence? recurrence,
     bool? penaltyApplied,
     DateTime? updatedAt,
     DateTime? Function()? completedAt,
@@ -73,6 +79,7 @@ class Task {
       deadline: deadline != null ? deadline() : this.deadline,
       points: points ?? this.points,
       status: status ?? this.status,
+      recurrence: recurrence ?? this.recurrence,
       penaltyApplied: penaltyApplied ?? this.penaltyApplied,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
