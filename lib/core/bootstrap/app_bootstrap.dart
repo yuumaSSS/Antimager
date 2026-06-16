@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
+import '../../features/daily_plan/presentation/providers/daily_plan_providers.dart';
 import '../../features/gamification/presentation/providers/gamification_providers.dart';
 import '../../features/notifications/data/notification_action_handler.dart';
 import '../../features/notifications/data/reminder_foreground_service.dart';
@@ -94,6 +95,7 @@ class AppBootstrap {
     // before the UI reads the streak.
     await container.read(maintainStreakProvider)();
     await container.read(rearmRemindersProvider)();
+    await container.read(rearmPlanRemindersProvider)();
     // Start the background service while the app is in the foreground (an FGS
     // can't be started from the background on modern Android).
     await ReminderForegroundService.start();

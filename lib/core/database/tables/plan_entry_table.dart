@@ -27,6 +27,12 @@ class PlanEntries extends Table {
   /// Index into the pastel accent palette used to colour the entry.
   IntColumn get colorIndex => integer().withDefault(const Constant(0))();
 
+  /// Whether the "10 minutes before" reminder has already fired. Set by the
+  /// background poller so the reminder shows exactly once; reset when the entry
+  /// is edited.
+  BoolColumn get reminderFired =>
+      boolean().withDefault(const Constant(false))();
+
   DateTimeColumn get createdAt => dateTime()();
 
   @override

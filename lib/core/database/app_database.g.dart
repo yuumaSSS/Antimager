@@ -3438,6 +3438,21 @@ class $PlanEntriesTable extends PlanEntries
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _reminderFiredMeta = const VerificationMeta(
+    'reminderFired',
+  );
+  @override
+  late final GeneratedColumn<bool> reminderFired = GeneratedColumn<bool>(
+    'reminder_fired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminder_fired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3459,6 +3474,7 @@ class $PlanEntriesTable extends PlanEntries
     note,
     done,
     colorIndex,
+    reminderFired,
     createdAt,
   ];
   @override
@@ -3529,6 +3545,15 @@ class $PlanEntriesTable extends PlanEntries
         colorIndex.isAcceptableOrUnknown(data['color_index']!, _colorIndexMeta),
       );
     }
+    if (data.containsKey('reminder_fired')) {
+      context.handle(
+        _reminderFiredMeta,
+        reminderFired.isAcceptableOrUnknown(
+          data['reminder_fired']!,
+          _reminderFiredMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3578,6 +3603,10 @@ class $PlanEntriesTable extends PlanEntries
         DriftSqlType.int,
         data['${effectivePrefix}color_index'],
       )!,
+      reminderFired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminder_fired'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3608,6 +3637,11 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
 
   /// Index into the pastel accent palette used to colour the entry.
   final int colorIndex;
+
+  /// Whether the "10 minutes before" reminder has already fired. Set by the
+  /// background poller so the reminder shows exactly once; reset when the entry
+  /// is edited.
+  final bool reminderFired;
   final DateTime createdAt;
   const PlanEntryRow({
     required this.id,
@@ -3618,6 +3652,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     this.note,
     required this.done,
     required this.colorIndex,
+    required this.reminderFired,
     required this.createdAt,
   });
   @override
@@ -3635,6 +3670,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     }
     map['done'] = Variable<bool>(done);
     map['color_index'] = Variable<int>(colorIndex);
+    map['reminder_fired'] = Variable<bool>(reminderFired);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -3651,6 +3687,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       done: Value(done),
       colorIndex: Value(colorIndex),
+      reminderFired: Value(reminderFired),
       createdAt: Value(createdAt),
     );
   }
@@ -3669,6 +3706,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       note: serializer.fromJson<String?>(json['note']),
       done: serializer.fromJson<bool>(json['done']),
       colorIndex: serializer.fromJson<int>(json['colorIndex']),
+      reminderFired: serializer.fromJson<bool>(json['reminderFired']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3684,6 +3722,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       'note': serializer.toJson<String?>(note),
       'done': serializer.toJson<bool>(done),
       'colorIndex': serializer.toJson<int>(colorIndex),
+      'reminderFired': serializer.toJson<bool>(reminderFired),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3697,6 +3736,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     Value<String?> note = const Value.absent(),
     bool? done,
     int? colorIndex,
+    bool? reminderFired,
     DateTime? createdAt,
   }) => PlanEntryRow(
     id: id ?? this.id,
@@ -3707,6 +3747,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     note: note.present ? note.value : this.note,
     done: done ?? this.done,
     colorIndex: colorIndex ?? this.colorIndex,
+    reminderFired: reminderFired ?? this.reminderFired,
     createdAt: createdAt ?? this.createdAt,
   );
   PlanEntryRow copyWithCompanion(PlanEntriesCompanion data) {
@@ -3723,6 +3764,9 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       colorIndex: data.colorIndex.present
           ? data.colorIndex.value
           : this.colorIndex,
+      reminderFired: data.reminderFired.present
+          ? data.reminderFired.value
+          : this.reminderFired,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3738,6 +3782,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
           ..write('note: $note, ')
           ..write('done: $done, ')
           ..write('colorIndex: $colorIndex, ')
+          ..write('reminderFired: $reminderFired, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3753,6 +3798,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     note,
     done,
     colorIndex,
+    reminderFired,
     createdAt,
   );
   @override
@@ -3767,6 +3813,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
           other.note == this.note &&
           other.done == this.done &&
           other.colorIndex == this.colorIndex &&
+          other.reminderFired == this.reminderFired &&
           other.createdAt == this.createdAt);
 }
 
@@ -3779,6 +3826,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
   final Value<String?> note;
   final Value<bool> done;
   final Value<int> colorIndex;
+  final Value<bool> reminderFired;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PlanEntriesCompanion({
@@ -3790,6 +3838,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     this.note = const Value.absent(),
     this.done = const Value.absent(),
     this.colorIndex = const Value.absent(),
+    this.reminderFired = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3802,6 +3851,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     this.note = const Value.absent(),
     this.done = const Value.absent(),
     this.colorIndex = const Value.absent(),
+    this.reminderFired = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3818,6 +3868,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     Expression<String>? note,
     Expression<bool>? done,
     Expression<int>? colorIndex,
+    Expression<bool>? reminderFired,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -3830,6 +3881,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
       if (note != null) 'note': note,
       if (done != null) 'done': done,
       if (colorIndex != null) 'color_index': colorIndex,
+      if (reminderFired != null) 'reminder_fired': reminderFired,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3844,6 +3896,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     Value<String?>? note,
     Value<bool>? done,
     Value<int>? colorIndex,
+    Value<bool>? reminderFired,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -3856,6 +3909,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
       note: note ?? this.note,
       done: done ?? this.done,
       colorIndex: colorIndex ?? this.colorIndex,
+      reminderFired: reminderFired ?? this.reminderFired,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3888,6 +3942,9 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     if (colorIndex.present) {
       map['color_index'] = Variable<int>(colorIndex.value);
     }
+    if (reminderFired.present) {
+      map['reminder_fired'] = Variable<bool>(reminderFired.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3908,6 +3965,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
           ..write('note: $note, ')
           ..write('done: $done, ')
           ..write('colorIndex: $colorIndex, ')
+          ..write('reminderFired: $reminderFired, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5738,6 +5796,7 @@ typedef $$PlanEntriesTableCreateCompanionBuilder =
       Value<String?> note,
       Value<bool> done,
       Value<int> colorIndex,
+      Value<bool> reminderFired,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -5751,6 +5810,7 @@ typedef $$PlanEntriesTableUpdateCompanionBuilder =
       Value<String?> note,
       Value<bool> done,
       Value<int> colorIndex,
+      Value<bool> reminderFired,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -5801,6 +5861,11 @@ class $$PlanEntriesTableFilterComposer
 
   ColumnFilters<int> get colorIndex => $composableBuilder(
     column: $table.colorIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reminderFired => $composableBuilder(
+    column: $table.reminderFired,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5859,6 +5924,11 @@ class $$PlanEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get reminderFired => $composableBuilder(
+    column: $table.reminderFired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5899,6 +5969,11 @@ class $$PlanEntriesTableAnnotationComposer
 
   GeneratedColumn<int> get colorIndex => $composableBuilder(
     column: $table.colorIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reminderFired => $composableBuilder(
+    column: $table.reminderFired,
     builder: (column) => column,
   );
 
@@ -5945,6 +6020,7 @@ class $$PlanEntriesTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<bool> done = const Value.absent(),
                 Value<int> colorIndex = const Value.absent(),
+                Value<bool> reminderFired = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlanEntriesCompanion(
@@ -5956,6 +6032,7 @@ class $$PlanEntriesTableTableManager
                 note: note,
                 done: done,
                 colorIndex: colorIndex,
+                reminderFired: reminderFired,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -5969,6 +6046,7 @@ class $$PlanEntriesTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<bool> done = const Value.absent(),
                 Value<int> colorIndex = const Value.absent(),
+                Value<bool> reminderFired = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => PlanEntriesCompanion.insert(
@@ -5980,6 +6058,7 @@ class $$PlanEntriesTableTableManager
                 note: note,
                 done: done,
                 colorIndex: colorIndex,
+                reminderFired: reminderFired,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
