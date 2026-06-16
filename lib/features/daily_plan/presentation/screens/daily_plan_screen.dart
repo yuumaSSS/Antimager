@@ -71,11 +71,13 @@ class DailyPlanScreen extends ConsumerWidget {
 
   Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
     final now = ref.read(clockProvider)();
+    final today = _dayOnly(now);
     final selected = ref.read(selectedPlanDateProvider);
     final picked = await showGlassDatePicker(
       context: context,
-      initialDate: selected,
-      firstDate: DateTime(now.year - 1),
+      // No past days — a plan can only be for today or later.
+      initialDate: selected.isBefore(today) ? today : selected,
+      firstDate: today,
       lastDate: DateTime(now.year + 3),
     );
     if (picked != null) {

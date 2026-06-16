@@ -624,6 +624,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get planEndBeforeStart => 'Waktu selesai harus setelah waktu mulai.';
 
   @override
+  String get planTimeInPast =>
+      'Tidak bisa menjadwalkan waktu yang sudah lewat.';
+
+  @override
   String get agendaTitle => 'Agenda';
 
   @override

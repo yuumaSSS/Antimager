@@ -204,6 +204,7 @@
   "planDeleteConfirm": "Hapus blok waktu ini?",
   "pickDate": "Pilih tanggal",
   "planEndBeforeStart": "Waktu selesai harus setelah waktu mulai.",
+  "planTimeInPast": "Tidak bisa menjadwalkan waktu yang sudah lewat.",
 
   "agendaTitle": "Agenda",
   "agendaToday": "Hari ini",

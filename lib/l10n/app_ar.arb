@@ -266,5 +266,6 @@
   "planNoteLabel": "ملاحظة (اختياري)",
   "planDeleteConfirm": "حذف هذه الفترة الزمنية؟",
   "pickDate": "اختر التاريخ",
-  "planEndBeforeStart": "يجب أن يكون وقت الانتهاء بعد وقت البدء."
+  "planEndBeforeStart": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
+  "planTimeInPast": "لا يمكنك جدولة وقت قد مضى."
 }

@@ -622,6 +622,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planEndBeforeStart => 'End time must be after the start time.';
 
   @override
+  String get planTimeInPast =>
+      'You can\'t schedule a time that has already passed.';
+
+  @override
   String get agendaTitle => 'Agenda';
 
   @override

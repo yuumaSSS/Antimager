@@ -19,6 +19,8 @@ Future<void> showPlanEntryFormSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    // Keep the sheet below the status bar even when the keyboard makes it tall.
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (_) => _PlanEntryFormSheet(date: date, existing: existing),
   );
@@ -45,6 +47,17 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
 
   bool get _isEditing => widget.existing != null;
 
+  /// Earliest minute-of-day that may be scheduled: the current time when the
+  /// plan is for today, otherwise 0 (any time on a future day). Keeps the plan
+  /// consistent with the clock — you can't schedule something already past.
+  int get _minMinute {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(widget.date.year, widget.date.month, widget.date.day);
+    if (day.isAfter(today)) return 0;
+    return now.hour * 60 + now.minute;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -56,13 +69,10 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
       _endMinute = e.endMinute;
       _colorIndex = e.colorIndex;
     } else {
-      // Default to the next round half-hour.
-      final now = TimeOfDay.now();
-      final rounded = now.minute < 30 ? 30 : 60;
-      _startMinute = (now.hour * 60 + (rounded == 60 ? 60 : 30)).clamp(
-        0,
-        23 * 60 + 30,
-      );
+      // Default to the next round half-hour, never before the minimum.
+      final now = DateTime.now();
+      final slot = (((now.hour * 60 + now.minute) + 29) ~/ 30) * 30;
+      _startMinute = slot.clamp(_minMinute, 23 * 60 + 59);
     }
   }
 
@@ -78,9 +88,18 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
       context: context,
       initialTime: minutesToTimeOfDay(_startMinute),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
+    final minutes = timeOfDayToMinutes(picked);
+    if (minutes < _minMinute) {
+      showGlassSnackBar(
+        context,
+        AppLocalizations.of(context).planTimeInPast,
+        kind: GlassSnackKind.error,
+      );
+      return;
+    }
     setState(() {
-      _startMinute = timeOfDayToMinutes(picked);
+      _startMinute = minutes;
       // Keep end after start.
       if (_endMinute != null && _endMinute! <= _startMinute) _endMinute = null;
     });
@@ -101,6 +120,10 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
     final l = AppLocalizations.of(context);
     if (title.isEmpty) {
       showGlassSnackBar(context, l.titleRequired, kind: GlassSnackKind.error);
+      return;
+    }
+    if (_startMinute < _minMinute) {
+      showGlassSnackBar(context, l.planTimeInPast, kind: GlassSnackKind.error);
       return;
     }
     if (_endMinute != null && _endMinute! <= _startMinute) {

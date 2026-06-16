@@ -216,6 +216,7 @@
   "planDeleteConfirm": "Delete this time block?",
   "pickDate": "Pick date",
   "planEndBeforeStart": "End time must be after the start time.",
+  "planTimeInPast": "You can't schedule a time that has already passed.",
 
   "agendaTitle": "Agenda",
   "agendaToday": "Today",
