@@ -202,7 +202,9 @@ Alur hidup task:
   menyorot elemen UI nyata satu per satu — bukan halaman intro terpisah. Tur
   berpindah antar tab secara otomatis sesuai langkah.
 - Langkah tur: ringkasan poin & streak → matriks Eisenhower (kuadran) → tombol
-  tambah task → bar navigasi → Reward Center → AI Assistant → Statistik
+  tambah task → agenda & pencarian → bar navigasi → Rencana Harian → Reward
+  Center → AI Assistant → Statistik (kini juga menyebut task berulang/checklist,
+  level/pencapaian, dan streak freeze pada langkah terkait)
 - Bisa dilewati (skip) kapan saja lewat tombol **Skip** di tiap langkah
 - Tersedia tombol "Ulangi Tutorial" di halaman Settings yang menjalankan ulang
   tur (berpindah ke tab Tasks lalu memulai dari awal)

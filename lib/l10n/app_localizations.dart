@@ -983,8 +983,20 @@ abstract class AppLocalizations {
   /// No description provided for @tourAddBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap here to create a task — set its quadrant, points, deadline and custom reminders.'**
+  /// **'Tap here to create a task — set its quadrant, points and deadline, make it repeat, and add a checklist or custom reminders.'**
   String get tourAddBody;
+
+  /// No description provided for @tourOrganizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find & organise'**
+  String get tourOrganizeTitle;
+
+  /// No description provided for @tourOrganizeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the agenda to see tasks by day, or search and filter across everything.'**
+  String get tourOrganizeBody;
 
   /// No description provided for @tourNavTitle.
   ///
@@ -995,8 +1007,20 @@ abstract class AppLocalizations {
   /// No description provided for @tourNavBody.
   ///
   /// In en, this message translates to:
-  /// **'Switch between tasks, rewards, the AI coach, statistics and settings.'**
+  /// **'Switch between tasks, your daily plan, rewards, the AI coach, statistics and settings.'**
   String get tourNavBody;
+
+  /// No description provided for @tourPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your day'**
+  String get tourPlanTitle;
+
+  /// No description provided for @tourPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Build a time-blocked schedule for any day — add blocks yourself or ask the AI coach to plan it for you.'**
+  String get tourPlanBody;
 
   /// No description provided for @tourRewardsTitle.
   ///
@@ -1019,7 +1043,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourAssistantBody.
   ///
   /// In en, this message translates to:
-  /// **'Chat to plan your day: create, edit and delete tasks and rewards, and ask about your points, streak and stats.'**
+  /// **'Chat to plan your day: create, edit and delete tasks, rewards and plan blocks, and ask about your points, streak and stats.'**
   String get tourAssistantBody;
 
   /// No description provided for @tourStatsTitle.
@@ -1031,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourStatsBody.
   ///
   /// In en, this message translates to:
-  /// **'See your streaks, weekly completions and how your tasks are distributed.'**
+  /// **'See your level, achievements, streaks, weekly completions and how your tasks are distributed — and buy streak freezes.'**
   String get tourStatsBody;
 
   /// No description provided for @skip.
