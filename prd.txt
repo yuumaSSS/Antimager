@@ -1,5 +1,5 @@
 # PRD — Antimager
-Versi: 0.5 | Terakhir diperbarui: 2026-06-15
+Versi: 0.5 | Terakhir diperbarui: 2026-06-16
 
 > Catatan: dokumen ini sudah disinkronkan dengan implementasi aktual.
 > Bagian §6.5, §6.6, §6.10, dan §11 mencerminkan keputusan teknis final
@@ -241,12 +241,18 @@ Untuk menjaga aplikasi tetap ringan:
 ```
 App Launch
   ├── (first time) → Guided tour interaktif (overlay menyorot UI nyata, bisa di-skip)
-  └── Home / Dashboard
+  └── Home / Dashboard (bottom nav 6 tab: Tasks, Plan, Rewards, Coach, Stats, Settings)
         ├── Task Board (Eisenhower Matrix — 4 kuadran)
         │     ├── Tap kuadran → List task di kuadran tersebut
-        │     │     ├── Tap task → Task Detail / Edit
+        │     │     ├── Tap task → Task Detail / Edit (+ checklist, recurring)
+        │     │     ├── Long-press tile → drag & drop pindah kuadran
         │     │     └── FAB (+) → Buat Task Baru
-        │     └── Filter / Sort task
+        │     ├── Ikon Agenda → task aktif dikelompokkan per tenggat
+        │     └── Ikon Cari → pencarian + filter status + sorting
+        ├── Daily Plan (Rencana Harian)
+        │     ├── Date strip mingguan + pemilih tanggal (hari ini / tanggal apa pun)
+        │     ├── Header dengan progress ring; timeline blok-waktu (jam:menit)
+        │     └── FAB (+) → Tambah blok waktu (mulai/selesai, warna, catatan)
         ├── Reward Center
         │     ├── Total poin user (ditampilkan prominent)
         │     ├── Daftar reward yang dibuat user
@@ -254,16 +260,17 @@ App Launch
         │     ├── Riwayat penukaran (maks. 50 entri)
         │     └── FAB (+) → Buat Reward Baru
         ├── Chatbot (AI Assistant)
-        │     └── Chat interface (tanya jawab + kelola task & reward, tukar reward,
-        │         baca progres; long-press untuk salin pesan)
+        │     └── Chat interface (tanya jawab + kelola task/reward/rencana harian,
+        │         tukar reward, baca progres; long-press untuk salin pesan)
         ├── Statistics
-        │     ├── Streak harian
+        │     ├── Level/Rank + Achievement; streak harian (+ streak freeze)
         │     ├── Task selesai per hari (7 hari terakhir)
         │     └── Distribusi task per kuadran
         └── Settings
               ├── Pilihan bahasa
               ├── Mode gelap / terang
               ├── AI Assistant (kelola banyak API key: pilih / edit / hapus; provider + model)
+              ├── Data (export / import backup JSON)
               ├── Ulangi Tutorial (jalankan ulang guided tour)
               └── Tentang Aplikasi
 ```
@@ -358,6 +365,9 @@ App Launch
 - Streak harian + statistik mingguan (bar chart + donut kuadran) (§6.8)
 - Batasan riwayat 100 task / 50 reward (§6.9)
 - Database lokal Drift/SQLite (§6.10)
+- Export / import backup JSON (Settings → Data) — semua tabel konten
+  (task, reminder, subtask, reward, penukaran, user stats, achievement,
+  rencana harian); pengaturan & API key dikecualikan (§6.10, §5 Nice to Have)
 - Mode gelap/terang; UI Duolingo-style + efek liquid glass (termasuk snackbar &
   dialog frosted) di atas latar aurora beranimasi; input field frosted; warna
   primer periwinkle #8F9AFE
