@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_motion.dart';
 import 'app_spacing.dart';
 
 /// Builds the light and dark [ThemeData] for Antimager (PRD §8).
@@ -29,6 +30,18 @@ class AppTheme {
     );
 
     return base.copyWith(
+      // Instant route changes everywhere — no fade/scale/slide, which feels
+      // smoother (and avoids re-blurring the frosted app bars mid-transition).
+      // iOS keeps the native Cupertino transition so edge swipe-back still works.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: NoPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: NoPageTransitionsBuilder(),
+          TargetPlatform.linux: NoPageTransitionsBuilder(),
+          TargetPlatform.windows: NoPageTransitionsBuilder(),
+          TargetPlatform.macOS: NoPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,

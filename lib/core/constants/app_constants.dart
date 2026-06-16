@@ -37,6 +37,16 @@ class AppConstants {
   /// Maximum number of user-defined reminders per task.
   static const int maxRemindersPerTask = 3;
 
+  /// How far a reminder is pushed back when "Snooze" is tapped (PRD §6.4).
+  static const Duration reminderSnooze = Duration(hours: 1);
+
+  // ---- Streak freeze (gamification follow-up) ----
+  /// Point cost to buy one streak freeze.
+  static const int streakFreezeCost = 50;
+
+  /// Maximum streak freezes a user can stockpile.
+  static const int maxStreakFreezes = 3;
+
   // ---- Statistics (PRD §6.8) ----
   /// Window (in days) for the weekly statistics view.
   static const int weeklyStatsWindowDays = 7;

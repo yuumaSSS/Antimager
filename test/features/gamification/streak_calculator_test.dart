@@ -56,5 +56,43 @@ void main() {
       final stats = calc.registerCompletion(const UserStats(), day1);
       expect(calc.effectiveStreak(stats, DateTime(2026, 6, 13)), 0);
     });
+
+    test('a freeze keeps the streak alive across one missed day', () {
+      // Completed day1 (streak 1), now it's day3 — one full day (day2) missed.
+      final stats =
+          calc.registerCompletion(const UserStats(), day1).copyWith(
+                streakFreezes: 1,
+              );
+      expect(calc.effectiveStreak(stats, DateTime(2026, 6, 12)), 1);
+      // Two missed days with only one freeze breaks it.
+      expect(calc.effectiveStreak(stats, DateTime(2026, 6, 13)), 0);
+    });
+  });
+
+  group('StreakCalculator.maintain', () {
+    test('is a no-op when completed today or yesterday', () {
+      final stats = calc.registerCompletion(const UserStats(), day2);
+      expect(identical(calc.maintain(stats, day3), stats), isTrue);
+    });
+
+    test('consumes a freeze and advances the date to survive a missed day', () {
+      final stats = calc
+          .registerCompletion(const UserStats(), day1)
+          .copyWith(streakFreezes: 2); // streak 1, 2 freezes
+      // day3 = one missed day (day2).
+      final maintained = calc.maintain(stats, day3);
+      expect(maintained.streakFreezes, 1);
+      expect(maintained.currentStreak, 1);
+      // Treated as if completed yesterday so it stays alive today.
+      expect(maintained.lastCompletionDate, DateTime(2026, 6, 11));
+      expect(calc.effectiveStreak(maintained, day3), 1);
+    });
+
+    test('resets the streak when freezes cannot cover the gap', () {
+      final stats = calc.registerCompletion(const UserStats(), day1); // 0 freezes
+      final maintained = calc.maintain(stats, DateTime(2026, 6, 13));
+      expect(maintained.currentStreak, 0);
+      expect(maintained.streakFreezes, 0);
+    });
   });
 }
