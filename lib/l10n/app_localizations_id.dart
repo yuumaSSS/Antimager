@@ -488,14 +488,28 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'Ketuk di sini untuk membuat tugas — atur kuadran, poin, tenggat, dan pengingat kustomnya.';
+      'Ketuk di sini untuk membuat tugas — atur kuadran, poin, dan tenggat, buat berulang, serta tambahkan checklist atau pengingat kustom.';
+
+  @override
+  String get tourOrganizeTitle => 'Temukan & atur';
+
+  @override
+  String get tourOrganizeBody =>
+      'Buka agenda untuk melihat tugas per hari, atau cari dan filter di seluruh tugas.';
 
   @override
   String get tourNavTitle => 'Jelajahi semuanya';
 
   @override
   String get tourNavBody =>
-      'Berpindah antara tugas, hadiah, asisten AI, statistik, dan pengaturan.';
+      'Berpindah antara tugas, rencana harian, hadiah, asisten AI, statistik, dan pengaturan.';
+
+  @override
+  String get tourPlanTitle => 'Rencanakan harimu';
+
+  @override
+  String get tourPlanBody =>
+      'Susun jadwal blok-waktu untuk hari mana pun — tambahkan sendiri atau minta AI coach merencanakannya.';
 
   @override
   String get tourRewardsTitle => 'Beri dirimu hadiah';
@@ -509,14 +523,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourAssistantBody =>
-      'Mengobrol untuk merencanakan hari: membuat, mengedit, dan menghapus tugas serta hadiah, dan menanyakan poin, streak, dan statistikmu.';
+      'Mengobrol untuk merencanakan hari: membuat, mengedit, dan menghapus tugas, hadiah, serta blok rencana, dan menanyakan poin, streak, dan statistikmu.';
 
   @override
   String get tourStatsTitle => 'Pantau kemajuanmu';
 
   @override
   String get tourStatsBody =>
-      'Lihat streak, penyelesaian mingguan, dan distribusi tugasmu.';
+      'Lihat level, pencapaian, streak, penyelesaian mingguan, dan distribusi tugasmu — serta beli streak freeze.';
 
   @override
   String get skip => 'Lewati';

@@ -472,13 +472,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourAddTitle => '添加任务';
 
   @override
-  String get tourAddBody => '点击这里创建任务，并设置象限、积分、截止时间和自定义提醒。';
+  String get tourAddBody => '点按这里创建任务 — 设置象限、积分和截止时间，设为重复，并添加清单或自定义提醒。';
+
+  @override
+  String get tourOrganizeTitle => '查找与整理';
+
+  @override
+  String get tourOrganizeBody => '打开日程按天查看任务，或在所有任务中搜索和筛选。';
 
   @override
   String get tourNavTitle => '探索全部功能';
 
   @override
-  String get tourNavBody => '在任务、奖励、AI 助手、统计和设置之间切换。';
+  String get tourNavBody => '在任务、每日计划、奖励、AI 教练、统计和设置之间切换。';
+
+  @override
+  String get tourPlanTitle => '规划你的一天';
+
+  @override
+  String get tourPlanBody => '为任意一天制定时间块日程 — 自己添加，或让 AI 教练为你规划。';
 
   @override
   String get tourRewardsTitle => '奖励自己';
@@ -490,13 +502,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourAssistantTitle => '你的 AI 助手';
 
   @override
-  String get tourAssistantBody => '通过聊天规划你的一天：创建、编辑和删除任务与奖励，并查询你的积分、连续天数和统计。';
+  String get tourAssistantBody =>
+      '聊天来规划你的一天：创建、编辑和删除任务、奖励和计划块，并询问你的积分、连续打卡和统计。';
 
   @override
   String get tourStatsTitle => '追踪你的进度';
 
   @override
-  String get tourStatsBody => '查看连胜、每周完成情况以及任务分布。';
+  String get tourStatsBody => '查看你的等级、成就、连续打卡、每周完成情况和任务分布 — 还能购买连续打卡保护。';
 
   @override
   String get skip => '跳过';
