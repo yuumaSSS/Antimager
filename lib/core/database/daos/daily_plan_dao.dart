@@ -36,6 +36,27 @@ class DailyPlanDao extends DatabaseAccessor<AppDatabase>
   Future<PlanEntryRow?> findById(String id) =>
       (select(planEntries)..where((e) => e.id.equals(id))).getSingleOrNull();
 
+  /// Entries on or after [day] (date-only) — used to re-arm reminders on start.
+  Future<List<PlanEntryRow>> getFrom(DateTime day) {
+    final from = _dayOnly(day);
+    return (select(planEntries)
+          ..where((e) => e.date.isBiggerOrEqualValue(from)))
+        .get();
+  }
+
+  /// Entries whose reminder hasn't fired yet and aren't done — the candidate set
+  /// the background poller checks against the clock.
+  Future<List<PlanEntryRow>> pendingReminderEntries() {
+    return (select(planEntries)
+          ..where((e) => e.done.equals(false) & e.reminderFired.equals(false)))
+        .get();
+  }
+
+  Future<void> markReminderFired(String id) {
+    return (update(planEntries)..where((e) => e.id.equals(id)))
+        .write(const PlanEntriesCompanion(reminderFired: Value(true)));
+  }
+
   Future<void> insertEntry(PlanEntriesCompanion entry) =>
       into(planEntries).insert(entry);
 
