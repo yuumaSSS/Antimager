@@ -7,11 +7,14 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_button.dart';
+import '../../../../shared/widgets/glass_pickers.dart';
 import '../../domain/entities/quadrant.dart';
+import '../../domain/entities/recurrence.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/task_draft.dart';
 import '../providers/task_providers.dart';
 import '../quadrant_ui.dart';
+import '../recurrence_ui.dart';
 
 /// Create or edit a task (PRD §6.1). When [existing] is provided the form runs
 /// in edit mode and saves via the repository; otherwise it creates a new task
@@ -33,11 +36,17 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   late Quadrant _quadrant;
   DateTime? _deadline;
   late int _points;
+  late Recurrence _recurrence;
   bool _saving = false;
 
   /// User-defined custom reminder times (the default 1-hour-before reminder is
   /// managed automatically and not listed here).
   final List<DateTime> _reminders = [];
+
+  /// Initial checklist item titles (create mode only — in edit mode the detail
+  /// screen owns the live checklist).
+  final List<String> _subtaskTitles = [];
+  final TextEditingController _subtaskInput = TextEditingController();
 
   bool get _isEditing => widget.existing != null;
 
@@ -50,6 +59,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     _quadrant = t?.quadrant ?? widget.initialQuadrant ?? Quadrant.doFirst;
     _deadline = t?.deadline;
     _points = t?.points ?? 5;
+    _recurrence = t?.recurrence ?? Recurrence.none;
     if (t != null) _loadExistingReminders(t.id);
   }
 
@@ -72,6 +82,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   void dispose() {
     _title.dispose();
     _description.dispose();
+    _subtaskInput.dispose();
     super.dispose();
   }
 
@@ -140,12 +151,43 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                 onClear: () => setState(() => _deadline = null),
               ),
               const SizedBox(height: AppSpacing.xl),
+              Text(l.recurrenceLabel, style: theme.textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
+              _RecurrenceSelector(
+                selected: _recurrence,
+                onChanged: (r) => setState(() => _recurrence = r),
+              ),
+              if (_recurrence.repeats) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l.recurringNote,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.xl),
               _RemindersEditor(
                 hasDeadline: _deadline != null,
                 reminders: _reminders,
                 onAdd: _addReminder,
                 onRemove: (d) => setState(() => _reminders.remove(d)),
               ),
+              if (!_isEditing) ...[
+                const SizedBox(height: AppSpacing.xl),
+                _SubtaskTitlesEditor(
+                  titles: _subtaskTitles,
+                  controller: _subtaskInput,
+                  onAdd: () {
+                    final t = _subtaskInput.text.trim();
+                    if (t.isEmpty) return;
+                    setState(() {
+                      _subtaskTitles.add(t);
+                      _subtaskInput.clear();
+                    });
+                  },
+                  onRemove: (t) => setState(() => _subtaskTitles.remove(t)),
+                ),
+              ],
               const SizedBox(height: AppSpacing.xxl),
               DepthButton(
                 label: _isEditing ? l.saveChanges : l.createTask,
@@ -170,14 +212,14 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     }
 
     final now = DateTime.now();
-    final date = await showDatePicker(
+    final date = await showGlassDatePicker(
       context: context,
       initialDate: now,
       firstDate: now,
       lastDate: deadline,
     );
     if (date == null || !mounted) return;
-    final time = await showTimePicker(
+    final time = await showGlassTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(now),
     );
@@ -228,6 +270,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           quadrant: _quadrant,
           deadline: () => _deadline,
           points: _points,
+          recurrence: _recurrence,
         );
         final result = await ref
             .read(updateTaskProvider)(updated, reminderTimes: reminderTimes);
@@ -239,7 +282,9 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           quadrant: _quadrant,
           deadline: _deadline,
           points: _points,
+          recurrence: _recurrence,
           reminderTimes: reminderTimes,
+          subtaskTitles: _subtaskTitles,
         );
         final result = await ref.read(createTaskProvider)(draft);
         _afterSave(result.isSuccess, result.failureOrNull?.message);
@@ -284,6 +329,94 @@ class _QuadrantSelector extends StatelessWidget {
             avatar: Icon(q.icon, size: 18, color: AppColors.forQuadrant(q)),
             label: Text(q.label(l)),
             selectedColor: AppColors.forQuadrant(q).withValues(alpha: 0.25),
+          ),
+      ],
+    );
+  }
+}
+
+/// Collects initial checklist item titles when creating a task.
+class _SubtaskTitlesEditor extends StatelessWidget {
+  const _SubtaskTitlesEditor({
+    required this.titles,
+    required this.controller,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final List<String> titles;
+  final TextEditingController controller;
+  final VoidCallback onAdd;
+  final ValueChanged<String> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.subtasksLabel, style: theme.textTheme.titleMedium),
+        for (final t in titles)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Row(
+              children: [
+                const Icon(Icons.check_box_outline_blank_rounded, size: 18),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: Text(t)),
+                IconButton(
+                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  tooltip: l.removeSubtask,
+                  onPressed: () => onRemove(t),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(hintText: l.subtaskHint),
+                onSubmitted: (_) => onAdd(),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            IconButton.filledTonal(
+              icon: const Icon(Icons.add_rounded),
+              tooltip: l.addSubtask,
+              onPressed: onAdd,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _RecurrenceSelector extends StatelessWidget {
+  const _RecurrenceSelector({required this.selected, required this.onChanged});
+
+  final Recurrence selected;
+  final ValueChanged<Recurrence> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final r in Recurrence.values)
+          ChoiceChip(
+            selected: r == selected,
+            onSelected: (_) => onChanged(r),
+            avatar: Icon(r.icon, size: 18, color: AppColors.accent),
+            label: Text(r.label(l)),
+            selectedColor: AppColors.accent.withValues(alpha: 0.25),
           ),
       ],
     );
@@ -337,7 +470,7 @@ class _DeadlinePicker extends StatelessWidget {
     // firstDate (which would assert in showDatePicker).
     final initial =
         (deadline != null && !deadline!.isBefore(firstDate)) ? deadline! : now;
-    final date = await showDatePicker(
+    final date = await showGlassDatePicker(
       context: context,
       initialDate: initial,
       // No past dates — a deadline must be in the future.
@@ -345,7 +478,7 @@ class _DeadlinePicker extends StatelessWidget {
       lastDate: now.add(const Duration(days: 365 * 5)),
     );
     if (date == null || !context.mounted) return;
-    final time = await showTimePicker(
+    final time = await showGlassTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(deadline ?? now),
     );
