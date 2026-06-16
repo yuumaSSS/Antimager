@@ -1,5 +1,6 @@
 import '../../../../core/utils/result.dart';
 import '../entities/quadrant.dart';
+import '../entities/subtask.dart';
 import '../entities/task.dart';
 import '../entities/task_draft.dart';
 import '../entities/task_reminder.dart';
@@ -64,4 +65,21 @@ abstract interface class TaskRepository {
     String taskId,
     List<TaskReminder> reminders,
   );
+
+  // ---- Subtasks (checklist) ----
+
+  /// Streams a task's checklist items, ordered by position.
+  Stream<List<Subtask>> watchSubtasks(String taskId);
+
+  /// Adds a checklist item to [taskId], appended at the end.
+  Future<Result<void>> addSubtask(String taskId, String title);
+
+  /// Replaces a task's whole checklist with [titles] (used by the chatbot).
+  Future<Result<void>> replaceSubtasks(String taskId, List<String> titles);
+
+  /// Toggles a checklist item's done state.
+  Future<Result<void>> setSubtaskDone(String id, bool done);
+
+  /// Deletes a checklist item.
+  Future<Result<void>> deleteSubtask(String id);
 }

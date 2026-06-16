@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/providers/core_providers.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/async_value_view.dart';
+import '../../../../shared/widgets/confirm_dialog.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/glass.dart';
+import '../../../../shared/widgets/glass_pickers.dart';
+import '../../../onboarding/presentation/tour.dart';
+import '../../domain/entities/plan_entry.dart';
+import '../providers/daily_plan_providers.dart';
+import '../widgets/plan_date_strip.dart';
+import '../widgets/plan_entry_card.dart';
+import '../widgets/plan_entry_form_sheet.dart';
+
+/// The Daily Plan tab: pick a day, then build and read a beautiful time-blocked
+/// plan for it. Entries can be added manually here or by the AI coach.
+class DailyPlanScreen extends ConsumerWidget {
+  const DailyPlanScreen({super.key});
+
+  static DateTime _dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final date = ref.watch(selectedPlanDateProvider);
+    final entriesAsync = ref.watch(planEntriesProvider(date));
+
+    return Scaffold(
+      appBar: glassAppBar(
+        title: tourStep(
+          context,
+          key: TourKeys.plan,
+          title: l.tourPlanTitle,
+          description: l.tourPlanBody,
+          tooltipPosition: TooltipPosition.bottom,
+          child: Text(l.dailyPlanTitle),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.calendar_month_rounded),
+            tooltip: l.pickDate,
+            onPressed: () => _pickDate(context, ref),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_daily_plan',
+        onPressed: () => showPlanEntryFormSheet(context, date: date),
+        icon: const Icon(Icons.add),
+        label: Text(l.addPlanEntry),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const PlanDateStrip(),
+            Expanded(
+              child: AsyncValueView<List<PlanEntry>>(
+                value: entriesAsync,
+                data: (entries) => _PlanBody(date: date, entries: entries),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
+    final now = ref.read(clockProvider)();
+    final today = _dayOnly(now);
+    final selected = ref.read(selectedPlanDateProvider);
+    final picked = await showGlassDatePicker(
+      context: context,
+      // No past days — a plan can only be for today or later.
+      initialDate: selected.isBefore(today) ? today : selected,
+      firstDate: today,
+      lastDate: DateTime(now.year + 3),
+    );
+    if (picked != null) {
+      ref.read(selectedPlanDateProvider.notifier).state = _dayOnly(picked);
+    }
+  }
+}
+
+class _PlanBody extends ConsumerWidget {
+  const _PlanBody({required this.date, required this.entries});
+
+  final DateTime date;
+  final List<PlanEntry> entries;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        96, // clear the FAB
+      ),
+      children: [
+        _PlanHeader(date: date, entries: entries),
+        const SizedBox(height: AppSpacing.lg),
+        if (entries.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xxl),
+            child: EmptyState(
+              icon: Icons.event_note_rounded,
+              title: l.planEmptyTitle,
+              message: l.planEmptyHint,
+            ),
+          )
+        else
+          for (var i = 0; i < entries.length; i++)
+            PlanEntryCard(
+              entry: entries[i],
+              isFirst: i == 0,
+              isLast: i == entries.length - 1,
+              onTap: () =>
+                  _openEntry(context, ref, date, entries[i]),
+              onToggleDone: () => ref
+                  .read(dailyPlanRepositoryProvider)
+                  .setDone(entries[i].id, !entries[i].done),
+            ),
+      ],
+    );
+  }
+
+  Future<void> _openEntry(
+    BuildContext context,
+    WidgetRef ref,
+    DateTime date,
+    PlanEntry entry,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final action = await showModalBottomSheet<_EntryAction>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _EntryActionsSheet(title: entry.title),
+    );
+    if (action == null || !context.mounted) return;
+    switch (action) {
+      case _EntryAction.edit:
+        await showPlanEntryFormSheet(context, date: date, existing: entry);
+      case _EntryAction.delete:
+        final ok = await showConfirmDialog(
+          context,
+          title: l.planDeleteConfirm,
+          message: entry.title,
+          confirmLabel: l.delete,
+          destructive: true,
+        );
+        if (ok) {
+          await ref.read(dailyPlanRepositoryProvider).deleteEntry(entry.id);
+        }
+    }
+  }
+}
+
+enum _EntryAction { edit, delete }
+
+class _EntryActionsSheet extends StatelessWidget {
+  const _EntryActionsSheet({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: GlassContainer(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.edit_rounded),
+                title: Text(l.editPlanEntry),
+                onTap: () => Navigator.of(context).pop(_EntryAction.edit),
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete_outline_rounded),
+                title: Text(l.delete),
+                onTap: () => Navigator.of(context).pop(_EntryAction.delete),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Glass header with the day's relative label, full date and a progress ring.
+class _PlanHeader extends ConsumerWidget {
+  const _PlanHeader({required this.date, required this.entries});
+
+  final DateTime date;
+  final List<PlanEntry> entries;
+
+  static const _weekdays = [
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'
+  ];
+  static const _months = [
+    'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+    'September', 'October', 'November', 'December'
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
+    final today = DailyPlanScreen._dayOnly(ref.watch(clockProvider)());
+    final diff = date.difference(today).inDays;
+
+    final relative = switch (diff) {
+      0 => l.agendaToday,
+      1 => l.agendaTomorrow,
+      -1 => l.planYesterday,
+      _ => _weekdays[date.weekday - 1],
+    };
+    final fullDate = '${date.day} ${_months[date.month - 1]} ${date.year}';
+
+    final done = entries.where((e) => e.done).length;
+    final total = entries.length;
+    final progress = total == 0 ? 0.0 : done / total;
+
+    return GlassContainer(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  relative,
+                  style: theme.textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  fullDate,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                if (total > 0) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l.planProgressDone(done, total),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 56,
+            height: 56,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 6,
+                    backgroundColor:
+                        theme.colorScheme.primary.withValues(alpha: 0.18),
+                    valueColor:
+                        AlwaysStoppedAnimation(theme.colorScheme.primary),
+                  ),
+                ),
+                Text(
+                  '${(progress * 100).round()}%',
+                  style: theme.textTheme.labelMedium
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

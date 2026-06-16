@@ -20,6 +20,10 @@ class UserStats extends Table {
   /// Used to advance or reset the streak.
   DateTimeColumn get lastCompletionDate => dateTime().nullable()();
 
+  /// Number of "streak freezes" the user owns — each one covers a single
+  /// missed day so the streak survives (gamification follow-up).
+  IntColumn get streakFreezes => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

@@ -1,13 +1,16 @@
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/result.dart';
+import '../../../daily_plan/domain/repositories/daily_plan_repository.dart';
 import '../../../gamification/domain/repositories/gamification_repository.dart';
 import '../../../rewards/domain/repositories/reward_repository.dart';
 import '../../../settings/domain/repositories/settings_repository.dart';
 import '../../../statistics/domain/usecases/get_weekly_statistics.dart';
+import '../../../tasks/domain/entities/subtask.dart';
 import '../../../tasks/domain/entities/task_status.dart';
 import '../../../tasks/domain/repositories/task_repository.dart';
 import '../entities/chat_message.dart';
+import '../plan_chat_tools.dart';
 import '../reward_chat_tools.dart';
 import '../services/ai_chat_service.dart';
 import '../services/task_context_builder.dart';
@@ -33,6 +36,8 @@ class SendChatMessage {
     required AiChatServiceResolver resolveService,
     required TaskChatTools taskTools,
     required RewardChatTools rewardTools,
+    required PlanChatTools planTools,
+    required DailyPlanRepository dailyPlanRepository,
     TaskContextBuilder contextBuilder = const TaskContextBuilder(),
   })  : _settings = settingsRepository,
         _tasks = taskRepository,
@@ -42,6 +47,8 @@ class SendChatMessage {
         _resolve = resolveService,
         _tools = taskTools,
         _rewardChatTools = rewardTools,
+        _planChatTools = planTools,
+        _plan = dailyPlanRepository,
         _ctxBuilder = contextBuilder;
 
   final SettingsRepository _settings;
@@ -52,6 +59,8 @@ class SendChatMessage {
   final AiChatServiceResolver _resolve;
   final TaskChatTools _tools;
   final RewardChatTools _rewardChatTools;
+  final PlanChatTools _planChatTools;
+  final DailyPlanRepository _plan;
   final TaskContextBuilder _ctxBuilder;
 
   Future<Result<String>> call(List<ChatMessage> history) async {
@@ -81,6 +90,7 @@ class SendChatMessage {
     final now = DateTime.now();
     final activeTasks = await _tasks.watchByStatus(TaskStatus.active).first;
     final customReminders = <String, List<DateTime>>{};
+    final subtasks = <String, List<Subtask>>{};
     for (final task in activeTasks) {
       final reminders = await _tasks.getReminders(task.id);
       final custom = (reminders.valueOrNull ?? const [])
@@ -88,6 +98,9 @@ class SendChatMessage {
           .map((r) => r.remindAt)
           .toList();
       if (custom.isNotEmpty) customReminders[task.id] = custom;
+
+      final items = await _tasks.watchSubtasks(task.id).first;
+      if (items.isNotEmpty) subtasks[task.id] = items;
     }
 
     // Progress + rewards context. Stats are read-only; rewards are actionable
@@ -97,14 +110,20 @@ class SendChatMessage {
     final rewards = await _rewards.watchRewards().first;
     final redemptions = await _rewards.watchRedemptions().first;
 
+    // Today's plan, so the assistant can read and extend the user's schedule.
+    final today = DateTime(now.year, now.month, now.day);
+    final planEntries = (await _plan.entriesForDate(today)).valueOrNull ?? const [];
+
     final context = _ctxBuilder.build(
       activeTasks,
       now: now,
       customReminders: customReminders,
+      subtasks: subtasks,
       stats: stats,
       weekly: weekly,
       rewards: rewards,
       redemptions: redemptions,
+      planEntries: planEntries,
     );
 
     try {
@@ -113,10 +132,20 @@ class SendChatMessage {
         apiKey: apiKey,
         systemContext: context,
         history: history,
-        tools: [..._tools.definitions, ..._rewardChatTools.definitions],
-        onToolCall: (name, args) => _rewardChatTools.toolNames.contains(name)
-            ? _rewardChatTools.execute(name, args)
-            : _tools.execute(name, args),
+        tools: [
+          ..._tools.definitions,
+          ..._rewardChatTools.definitions,
+          ..._planChatTools.definitions,
+        ],
+        onToolCall: (name, args) {
+          if (_rewardChatTools.toolNames.contains(name)) {
+            return _rewardChatTools.execute(name, args);
+          }
+          if (_planChatTools.toolNames.contains(name)) {
+            return _planChatTools.execute(name, args);
+          }
+          return _tools.execute(name, args);
+        },
       );
       return Success(reply);
     } on NetworkException catch (e) {
