@@ -1,18 +1,27 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/database/app_database.dart';
 import '../../gamification/data/repositories/gamification_repository_impl.dart';
 import '../../gamification/domain/services/streak_calculator.dart';
+import '../../tasks/data/mappers/task_mapper.dart';
 import '../../tasks/data/repositories/task_repository_impl.dart';
 import '../../tasks/domain/entities/task.dart';
 import '../../tasks/domain/entities/task_reminder.dart';
+import '../../tasks/domain/entities/task_status.dart';
 import '../../tasks/domain/usecases/complete_task.dart';
 import '../../tasks/domain/usecases/create_task.dart';
 import '../domain/notification_scheduler.dart';
+import 'local_notification_scheduler.dart';
 
 /// Action id for the "Mark done" button on reminder notifications (PRD §6.4
 /// follow-up). Must match the [AndroidNotificationAction.id] used when posting.
 const String completeTaskActionId = 'complete_task';
+
+/// Action id for the "Snooze 1h" button on reminder notifications.
+const String snoozeTaskActionId = 'snooze_task';
 
 /// Payload prefix carrying the owning task id, e.g. `task:<uuid>`.
 const String _taskPayloadPrefix = 'task:';
@@ -31,10 +40,11 @@ void notificationTapBackground(NotificationResponse response) {
   handleNotificationAction(response);
 }
 
-/// Completes the task referenced by [response] when its "Mark done" action is
-/// tapped. Safe to call from either isolate; opens and closes its own database.
+/// Handles a reminder action ("Mark done" / "Snooze 1h") from [response]. Safe
+/// to call from either isolate; opens and closes its own database.
 Future<void> handleNotificationAction(NotificationResponse response) async {
-  if (response.actionId != completeTaskActionId) return;
+  final action = response.actionId;
+  if (action != completeTaskActionId && action != snoozeTaskActionId) return;
   final payload = response.payload;
   if (payload == null || !payload.startsWith(_taskPayloadPrefix)) return;
   final taskId = payload.substring(_taskPayloadPrefix.length);
@@ -42,17 +52,11 @@ Future<void> handleNotificationAction(NotificationResponse response) async {
 
   final db = AppDatabase();
   try {
-    final tasks = TaskRepositoryImpl(db.taskDao);
-    final gamification = GamificationRepositoryImpl(db.userStatsDao);
-    const noop = _NoopScheduler();
-    final complete = CompleteTask(
-      taskRepository: tasks,
-      gamificationRepository: gamification,
-      streakCalculator: const StreakCalculator(),
-      notifications: noop,
-      createTask: CreateTask(taskRepository: tasks, notifications: noop),
-    );
-    await complete(taskId);
+    if (action == completeTaskActionId) {
+      await _completeTask(db, taskId);
+    } else {
+      await _snoozeTask(db, taskId);
+    }
   } catch (_) {
     // Best-effort: a failure here must never crash the isolate.
   } finally {
@@ -65,6 +69,65 @@ Future<void> handleNotificationAction(NotificationResponse response) async {
     }
     await db.close();
   }
+}
+
+/// Completes [taskId] with all its side effects, reusing the domain use case.
+Future<void> _completeTask(AppDatabase db, String taskId) async {
+  final tasks = TaskRepositoryImpl(db.taskDao);
+  final gamification = GamificationRepositoryImpl(db.userStatsDao);
+  const noop = _NoopScheduler();
+  final complete = CompleteTask(
+    taskRepository: tasks,
+    gamificationRepository: gamification,
+    streakCalculator: const StreakCalculator(),
+    notifications: noop,
+    createTask: CreateTask(taskRepository: tasks, notifications: noop),
+  );
+  await complete(taskId);
+}
+
+/// Re-schedules a reminder for [taskId] [AppConstants.reminderSnooze] from now,
+/// persisting a reminder row (so the foreground service / re-arm picks it up)
+/// and scheduling the OS notification as a backstop.
+Future<void> _snoozeTask(AppDatabase db, String taskId) async {
+  final row = await db.taskDao.findById(taskId);
+  if (row == null || TaskStatus.fromIndex(row.status) != TaskStatus.active) {
+    return;
+  }
+  final task = row.toDomain();
+  final remindAt = DateTime.now().add(AppConstants.reminderSnooze);
+  final notificationId =
+      (taskId.hashCode ^ remindAt.millisecondsSinceEpoch) & 0x7fffffff;
+  final reminder = TaskReminder(
+    id: const Uuid().v4(),
+    taskId: taskId,
+    remindAt: remindAt,
+    notificationId: notificationId,
+    isDefault: false,
+  );
+
+  // Persist the row — the reliable path that survives process death.
+  await db.taskDao.insertReminder(
+    RemindersCompanion.insert(
+      id: reminder.id,
+      taskId: reminder.taskId,
+      remindAt: reminder.remindAt,
+      notificationId: reminder.notificationId,
+      isDefault: const Value(false),
+    ),
+  );
+
+  // OS-level schedule as a backstop (best-effort; needs an initialised plugin).
+  try {
+    final plugin = FlutterLocalNotificationsPlugin();
+    await plugin.initialize(
+      const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(),
+      ),
+    );
+    await LocalNotificationScheduler(plugin).scheduleReminder(task, reminder);
+  } catch (_) {}
 }
 
 /// No-op scheduler for the detached completion path — reminders are re-armed on

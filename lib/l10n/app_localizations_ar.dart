@@ -550,166 +550,266 @@ class AppLocalizationsAr extends AppLocalizations {
       'أضِف مفتاح API في الإعدادات واسأل المساعد عمّا تفعله تاليًا بناءً على مهامك الحقيقية.';
 
   @override
-  String get dropToMove => 'Drop on a quadrant to move';
+  String get navPlan => 'الخطة';
+
+  @override
+  String get dailyPlanTitle => 'الخطة اليومية';
+
+  @override
+  String get planYesterday => 'أمس';
+
+  @override
+  String get planEmptyTitle => 'يومك فارغ';
+
+  @override
+  String get planEmptyHint =>
+      'أضف فترات زمنية لتخطيط يومك — أو اطلب من مدرب الذكاء الاصطناعي إنشاءها.';
+
+  @override
+  String planProgressDone(int done, int total) {
+    return 'اكتمل $done من $total';
+  }
+
+  @override
+  String get addPlanEntry => 'إضافة فترة زمنية';
+
+  @override
+  String get editPlanEntry => 'تعديل الفترة الزمنية';
+
+  @override
+  String get startTimeLabel => 'البداية';
+
+  @override
+  String get endTimeLabel => 'النهاية';
+
+  @override
+  String get setEndTime => 'إضافة وقت الانتهاء';
+
+  @override
+  String get clearEndTime => 'مسح';
+
+  @override
+  String get colorLabel => 'اللون';
+
+  @override
+  String get planNoteLabel => 'ملاحظة (اختياري)';
+
+  @override
+  String get planDeleteConfirm => 'حذف هذه الفترة الزمنية؟';
+
+  @override
+  String get pickDate => 'اختر التاريخ';
+
+  @override
+  String get planEndBeforeStart => 'يجب أن يكون وقت الانتهاء بعد وقت البدء.';
+
+  @override
+  String get agendaTitle => 'الأجندة';
+
+  @override
+  String get agendaToday => 'اليوم';
+
+  @override
+  String get agendaTomorrow => 'غدًا';
+
+  @override
+  String get agendaThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get agendaLater => 'لاحقًا';
+
+  @override
+  String get agendaEmpty => 'لا توجد مهام مجدولة';
+
+  @override
+  String get agendaEmptyHint =>
+      'تظهر هنا المهام التي لها موعد نهائي، مرتبة حسب اليوم.';
+
+  @override
+  String get streakFreezeTitle => 'تجميد التتابع';
+
+  @override
+  String get streakFreezeDesc => 'يحمي تتابعك من يوم واحد فائت.';
+
+  @override
+  String streakFreezeOwned(int count) {
+    return 'تملك $count';
+  }
+
+  @override
+  String streakFreezeBuy(int cost) {
+    return 'شراء · $cost نقطة';
+  }
+
+  @override
+  String get streakFreezeMax => 'تم بلوغ الحد الأقصى';
+
+  @override
+  String get streakFreezeBought => 'تمت إضافة تجميد التتابع!';
+
+  @override
+  String get notEnoughPointsShort => 'نقاط غير كافية';
+
+  @override
+  String get dropToMove => 'أفلت على رُبع لنقله';
 
   @override
   String movedToQuadrant(String quadrant) {
-    return 'Moved to $quadrant';
+    return 'نُقل إلى $quadrant';
   }
 
   @override
-  String get recurrenceLabel => 'Repeat';
+  String get recurrenceLabel => 'تكرار';
 
   @override
-  String get recurrenceNone => 'Don\'t repeat';
+  String get recurrenceNone => 'بدون تكرار';
 
   @override
-  String get recurrenceDaily => 'Daily';
+  String get recurrenceDaily => 'يوميًا';
 
   @override
-  String get recurrenceWeekly => 'Weekly';
+  String get recurrenceWeekly => 'أسبوعيًا';
 
   @override
-  String get recurrenceMonthly => 'Monthly';
+  String get recurrenceMonthly => 'شهريًا';
 
   @override
-  String get recurringNote =>
-      'When completed, the next occurrence is created automatically.';
+  String get recurringNote => 'عند الإكمال، يتم إنشاء التكرار التالي تلقائيًا.';
 
   @override
-  String get subtasksLabel => 'Checklist';
+  String get subtasksLabel => 'قائمة المهام';
 
   @override
-  String get addSubtask => 'Add item';
+  String get addSubtask => 'إضافة عنصر';
 
   @override
-  String get subtaskHint => 'Checklist item';
+  String get subtaskHint => 'عنصر القائمة';
 
   @override
-  String get removeSubtask => 'Remove item';
+  String get removeSubtask => 'إزالة العنصر';
 
   @override
   String subtaskProgress(int done, int total) {
-    return '$done of $total';
+    return '$done من $total';
   }
 
   @override
-  String get searchAndFilter => 'Search & filter';
+  String get searchAndFilter => 'البحث والتصفية';
 
   @override
-  String get searchTasksHint => 'Search tasks…';
+  String get searchTasksHint => 'ابحث عن المهام…';
 
   @override
-  String get noMatchingTasks => 'No matching tasks';
+  String get noMatchingTasks => 'لا توجد مهام مطابقة';
 
   @override
-  String get noMatchingTasksHint => 'Try a different search term or filter.';
+  String get noMatchingTasksHint => 'جرّب كلمة بحث أو عامل تصفية مختلف.';
 
   @override
-  String get sortLabel => 'Sort by';
+  String get sortLabel => 'ترتيب حسب';
 
   @override
-  String get sortDeadline => 'Deadline';
+  String get sortDeadline => 'الموعد النهائي';
 
   @override
-  String get sortPoints => 'Points';
+  String get sortPoints => 'النقاط';
 
   @override
-  String get sortRecent => 'Newest';
+  String get sortRecent => 'الأحدث';
 
   @override
-  String get filterStatus => 'Status';
+  String get filterStatus => 'الحالة';
 
   @override
-  String get filterAll => 'All';
+  String get filterAll => 'الكل';
 
   @override
-  String get statusActiveLabel => 'Active';
+  String get statusActiveLabel => 'نشطة';
 
   @override
-  String get statusCompletedLabel => 'Completed';
+  String get statusCompletedLabel => 'مكتملة';
 
   @override
-  String get statusArchivedLabel => 'Archived';
+  String get statusArchivedLabel => 'مؤرشفة';
 
   @override
   String levelTitle(int level) {
-    return 'Level $level';
+    return 'المستوى $level';
   }
 
   @override
   String levelProgress(int points, int target, int next) {
-    return '$points / $target pts to level $next';
+    return '$points / $target نقطة للوصول إلى المستوى $next';
   }
 
   @override
-  String get maxLevelReached => 'Max level reached!';
+  String get maxLevelReached => 'تم بلوغ أعلى مستوى!';
 
   @override
-  String get achievementsTitle => 'Achievements';
+  String get achievementsTitle => 'الإنجازات';
 
   @override
-  String get achievementUnlocked => 'Achievement unlocked!';
+  String get achievementUnlocked => 'تم فتح إنجاز!';
 
   @override
-  String get achievementLocked => 'Locked';
+  String get achievementLocked => 'مقفل';
 
   @override
   String achievementsProgress(int unlocked, int total) {
-    return '$unlocked of $total unlocked';
+    return 'تم فتح $unlocked من $total';
   }
 
   @override
-  String get achFirstTaskName => 'First step';
+  String get achFirstTaskName => 'الخطوة الأولى';
 
   @override
-  String get achFirstTaskDesc => 'Complete your first task.';
+  String get achFirstTaskDesc => 'أكمل مهمتك الأولى.';
 
   @override
-  String get achTenTasksName => 'Getting things done';
+  String get achTenTasksName => 'الانطلاق';
 
   @override
-  String get achTenTasksDesc => 'Complete 10 tasks.';
+  String get achTenTasksDesc => 'أكمل 10 مهام.';
 
   @override
-  String get achFiftyTasksName => 'Productivity machine';
+  String get achFiftyTasksName => 'آلة الإنتاجية';
 
   @override
-  String get achFiftyTasksDesc => 'Complete 50 tasks.';
+  String get achFiftyTasksDesc => 'أكمل 50 مهمة.';
 
   @override
-  String get achHundredTasksName => 'Centurion';
+  String get achHundredTasksName => 'المئوي';
 
   @override
-  String get achHundredTasksDesc => 'Complete 100 tasks.';
+  String get achHundredTasksDesc => 'أكمل 100 مهمة.';
 
   @override
-  String get achStreak3Name => 'On a roll';
+  String get achStreak3Name => 'في ازدياد';
 
   @override
-  String get achStreak3Desc => 'Reach a 3-day streak.';
+  String get achStreak3Desc => 'حقق تتابعًا لمدة 3 أيام.';
 
   @override
-  String get achStreak7Name => 'Unstoppable';
+  String get achStreak7Name => 'لا يُوقَف';
 
   @override
-  String get achStreak7Desc => 'Reach a 7-day streak.';
+  String get achStreak7Desc => 'حقق تتابعًا لمدة 7 أيام.';
 
   @override
-  String get achStreak30Name => 'Habit master';
+  String get achStreak30Name => 'سيد العادات';
 
   @override
-  String get achStreak30Desc => 'Reach a 30-day streak.';
+  String get achStreak30Desc => 'حقق تتابعًا لمدة 30 يومًا.';
 
   @override
-  String get achPoints500Name => 'Point collector';
+  String get achPoints500Name => 'جامع النقاط';
 
   @override
-  String get achPoints500Desc => 'Earn 500 total points.';
+  String get achPoints500Desc => 'اجمع 500 نقطة إجمالًا.';
 
   @override
-  String get achPoints1000Name => 'Point hoarder';
+  String get achPoints1000Name => 'مكتنز النقاط';
 
   @override
-  String get achPoints1000Desc => 'Earn 1000 total points.';
+  String get achPoints1000Desc => 'اجمع 1000 نقطة إجمالًا.';
 }

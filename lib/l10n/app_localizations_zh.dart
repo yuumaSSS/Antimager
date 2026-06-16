@@ -532,166 +532,264 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboard4Body => '在“设置”中添加 API 密钥，根据你的真实任务向助手询问接下来该做什么。';
 
   @override
-  String get dropToMove => 'Drop on a quadrant to move';
+  String get navPlan => '计划';
+
+  @override
+  String get dailyPlanTitle => '每日计划';
+
+  @override
+  String get planYesterday => '昨天';
+
+  @override
+  String get planEmptyTitle => '今天还很空';
+
+  @override
+  String get planEmptyHint => '添加时间块来规划你的一天 — 或让 AI 教练帮你制定。';
+
+  @override
+  String planProgressDone(int done, int total) {
+    return '已完成 $done / $total';
+  }
+
+  @override
+  String get addPlanEntry => '添加时间块';
+
+  @override
+  String get editPlanEntry => '编辑时间块';
+
+  @override
+  String get startTimeLabel => '开始';
+
+  @override
+  String get endTimeLabel => '结束';
+
+  @override
+  String get setEndTime => '添加结束时间';
+
+  @override
+  String get clearEndTime => '清除';
+
+  @override
+  String get colorLabel => '颜色';
+
+  @override
+  String get planNoteLabel => '备注（可选）';
+
+  @override
+  String get planDeleteConfirm => '删除这个时间块？';
+
+  @override
+  String get pickDate => '选择日期';
+
+  @override
+  String get planEndBeforeStart => '结束时间必须晚于开始时间。';
+
+  @override
+  String get agendaTitle => '日程';
+
+  @override
+  String get agendaToday => '今天';
+
+  @override
+  String get agendaTomorrow => '明天';
+
+  @override
+  String get agendaThisWeek => '本周';
+
+  @override
+  String get agendaLater => '稍后';
+
+  @override
+  String get agendaEmpty => '没有已排期的任务';
+
+  @override
+  String get agendaEmptyHint => '设置了截止时间的任务会按天显示在这里。';
+
+  @override
+  String get streakFreezeTitle => '连续打卡保护';
+
+  @override
+  String get streakFreezeDesc => '保护你的连续记录，抵消一天的中断。';
+
+  @override
+  String streakFreezeOwned(int count) {
+    return '拥有 $count 个';
+  }
+
+  @override
+  String streakFreezeBuy(int cost) {
+    return '购买 · $cost 分';
+  }
+
+  @override
+  String get streakFreezeMax => '已达上限';
+
+  @override
+  String get streakFreezeBought => '已添加连续打卡保护！';
+
+  @override
+  String get notEnoughPointsShort => '积分不足';
+
+  @override
+  String get dropToMove => '拖到某个象限以移动';
 
   @override
   String movedToQuadrant(String quadrant) {
-    return 'Moved to $quadrant';
+    return '已移动到 $quadrant';
   }
 
   @override
-  String get recurrenceLabel => 'Repeat';
+  String get recurrenceLabel => '重复';
 
   @override
-  String get recurrenceNone => 'Don\'t repeat';
+  String get recurrenceNone => '不重复';
 
   @override
-  String get recurrenceDaily => 'Daily';
+  String get recurrenceDaily => '每天';
 
   @override
-  String get recurrenceWeekly => 'Weekly';
+  String get recurrenceWeekly => '每周';
 
   @override
-  String get recurrenceMonthly => 'Monthly';
+  String get recurrenceMonthly => '每月';
 
   @override
-  String get recurringNote =>
-      'When completed, the next occurrence is created automatically.';
+  String get recurringNote => '完成后会自动创建下一个周期的任务。';
 
   @override
-  String get subtasksLabel => 'Checklist';
+  String get subtasksLabel => '清单';
 
   @override
-  String get addSubtask => 'Add item';
+  String get addSubtask => '添加项目';
 
   @override
-  String get subtaskHint => 'Checklist item';
+  String get subtaskHint => '清单项目';
 
   @override
-  String get removeSubtask => 'Remove item';
+  String get removeSubtask => '删除项目';
 
   @override
   String subtaskProgress(int done, int total) {
-    return '$done of $total';
+    return '$done/$total';
   }
 
   @override
-  String get searchAndFilter => 'Search & filter';
+  String get searchAndFilter => '搜索与筛选';
 
   @override
-  String get searchTasksHint => 'Search tasks…';
+  String get searchTasksHint => '搜索任务…';
 
   @override
-  String get noMatchingTasks => 'No matching tasks';
+  String get noMatchingTasks => '没有匹配的任务';
 
   @override
-  String get noMatchingTasksHint => 'Try a different search term or filter.';
+  String get noMatchingTasksHint => '试试其他关键词或筛选条件。';
 
   @override
-  String get sortLabel => 'Sort by';
+  String get sortLabel => '排序';
 
   @override
-  String get sortDeadline => 'Deadline';
+  String get sortDeadline => '截止时间';
 
   @override
-  String get sortPoints => 'Points';
+  String get sortPoints => '积分';
 
   @override
-  String get sortRecent => 'Newest';
+  String get sortRecent => '最新';
 
   @override
-  String get filterStatus => 'Status';
+  String get filterStatus => '状态';
 
   @override
-  String get filterAll => 'All';
+  String get filterAll => '全部';
 
   @override
-  String get statusActiveLabel => 'Active';
+  String get statusActiveLabel => '进行中';
 
   @override
-  String get statusCompletedLabel => 'Completed';
+  String get statusCompletedLabel => '已完成';
 
   @override
-  String get statusArchivedLabel => 'Archived';
+  String get statusArchivedLabel => '已归档';
 
   @override
   String levelTitle(int level) {
-    return 'Level $level';
+    return '等级 $level';
   }
 
   @override
   String levelProgress(int points, int target, int next) {
-    return '$points / $target pts to level $next';
+    return '距离等级 $next 还差 $points / $target 分';
   }
 
   @override
-  String get maxLevelReached => 'Max level reached!';
+  String get maxLevelReached => '已达最高等级！';
 
   @override
-  String get achievementsTitle => 'Achievements';
+  String get achievementsTitle => '成就';
 
   @override
-  String get achievementUnlocked => 'Achievement unlocked!';
+  String get achievementUnlocked => '解锁成就！';
 
   @override
-  String get achievementLocked => 'Locked';
+  String get achievementLocked => '未解锁';
 
   @override
   String achievementsProgress(int unlocked, int total) {
-    return '$unlocked of $total unlocked';
+    return '已解锁 $unlocked / $total';
   }
 
   @override
-  String get achFirstTaskName => 'First step';
+  String get achFirstTaskName => '第一步';
 
   @override
-  String get achFirstTaskDesc => 'Complete your first task.';
+  String get achFirstTaskDesc => '完成你的第一个任务。';
 
   @override
-  String get achTenTasksName => 'Getting things done';
+  String get achTenTasksName => '渐入佳境';
 
   @override
-  String get achTenTasksDesc => 'Complete 10 tasks.';
+  String get achTenTasksDesc => '完成 10 个任务。';
 
   @override
-  String get achFiftyTasksName => 'Productivity machine';
+  String get achFiftyTasksName => '效率机器';
 
   @override
-  String get achFiftyTasksDesc => 'Complete 50 tasks.';
+  String get achFiftyTasksDesc => '完成 50 个任务。';
 
   @override
-  String get achHundredTasksName => 'Centurion';
+  String get achHundredTasksName => '百夫长';
 
   @override
-  String get achHundredTasksDesc => 'Complete 100 tasks.';
+  String get achHundredTasksDesc => '完成 100 个任务。';
 
   @override
-  String get achStreak3Name => 'On a roll';
+  String get achStreak3Name => '渐入状态';
 
   @override
-  String get achStreak3Desc => 'Reach a 3-day streak.';
+  String get achStreak3Desc => '达成 3 天连续打卡。';
 
   @override
-  String get achStreak7Name => 'Unstoppable';
+  String get achStreak7Name => '势不可挡';
 
   @override
-  String get achStreak7Desc => 'Reach a 7-day streak.';
+  String get achStreak7Desc => '达成 7 天连续打卡。';
 
   @override
-  String get achStreak30Name => 'Habit master';
+  String get achStreak30Name => '习惯大师';
 
   @override
-  String get achStreak30Desc => 'Reach a 30-day streak.';
+  String get achStreak30Desc => '达成 30 天连续打卡。';
 
   @override
-  String get achPoints500Name => 'Point collector';
+  String get achPoints500Name => '积分收藏家';
 
   @override
-  String get achPoints500Desc => 'Earn 500 total points.';
+  String get achPoints500Desc => '累计获得 500 分。';
 
   @override
-  String get achPoints1000Name => 'Point hoarder';
+  String get achPoints1000Name => '积分囤积者';
 
   @override
-  String get achPoints1000Desc => 'Earn 1000 total points.';
+  String get achPoints1000Desc => '累计获得 1000 分。';
 }

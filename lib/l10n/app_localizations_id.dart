@@ -556,6 +556,108 @@ class AppLocalizationsId extends AppLocalizations {
       'Tambahkan API key di Pengaturan dan tanyakan ke asisten apa yang harus dikerjakan berikutnya, berdasarkan tugas nyatamu.';
 
   @override
+  String get navPlan => 'Rencana';
+
+  @override
+  String get dailyPlanTitle => 'Rencana Harian';
+
+  @override
+  String get planYesterday => 'Kemarin';
+
+  @override
+  String get planEmptyTitle => 'Harimu masih kosong';
+
+  @override
+  String get planEmptyHint =>
+      'Tambahkan blok waktu untuk merencanakan harimu — atau minta AI coach membuatkannya.';
+
+  @override
+  String planProgressDone(int done, int total) {
+    return '$done dari $total selesai';
+  }
+
+  @override
+  String get addPlanEntry => 'Tambah blok waktu';
+
+  @override
+  String get editPlanEntry => 'Edit blok waktu';
+
+  @override
+  String get startTimeLabel => 'Mulai';
+
+  @override
+  String get endTimeLabel => 'Selesai';
+
+  @override
+  String get setEndTime => 'Tambah waktu selesai';
+
+  @override
+  String get clearEndTime => 'Hapus';
+
+  @override
+  String get colorLabel => 'Warna';
+
+  @override
+  String get planNoteLabel => 'Catatan (opsional)';
+
+  @override
+  String get planDeleteConfirm => 'Hapus blok waktu ini?';
+
+  @override
+  String get pickDate => 'Pilih tanggal';
+
+  @override
+  String get planEndBeforeStart => 'Waktu selesai harus setelah waktu mulai.';
+
+  @override
+  String get agendaTitle => 'Agenda';
+
+  @override
+  String get agendaToday => 'Hari ini';
+
+  @override
+  String get agendaTomorrow => 'Besok';
+
+  @override
+  String get agendaThisWeek => 'Minggu ini';
+
+  @override
+  String get agendaLater => 'Nanti';
+
+  @override
+  String get agendaEmpty => 'Belum ada tugas terjadwal';
+
+  @override
+  String get agendaEmptyHint =>
+      'Tugas dengan tenggat muncul di sini, dikelompokkan per hari.';
+
+  @override
+  String get streakFreezeTitle => 'Pembekuan streak';
+
+  @override
+  String get streakFreezeDesc =>
+      'Melindungi streak-mu dari satu hari terlewat.';
+
+  @override
+  String streakFreezeOwned(int count) {
+    return '$count dimiliki';
+  }
+
+  @override
+  String streakFreezeBuy(int cost) {
+    return 'Beli · $cost poin';
+  }
+
+  @override
+  String get streakFreezeMax => 'Maksimum tercapai';
+
+  @override
+  String get streakFreezeBought => 'Pembekuan streak ditambahkan!';
+
+  @override
+  String get notEnoughPointsShort => 'Poin tidak cukup';
+
+  @override
   String get dropToMove => 'Lepas di kuadran untuk memindahkan';
 
   @override

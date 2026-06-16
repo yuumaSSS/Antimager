@@ -554,6 +554,107 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add an API key in Settings and ask the assistant what to work on next, based on your real tasks.';
 
   @override
+  String get navPlan => 'Plan';
+
+  @override
+  String get dailyPlanTitle => 'Daily Plan';
+
+  @override
+  String get planYesterday => 'Yesterday';
+
+  @override
+  String get planEmptyTitle => 'Your day is open';
+
+  @override
+  String get planEmptyHint =>
+      'Add time blocks to plan your day — or ask the AI coach to build one for you.';
+
+  @override
+  String planProgressDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get addPlanEntry => 'Add time block';
+
+  @override
+  String get editPlanEntry => 'Edit time block';
+
+  @override
+  String get startTimeLabel => 'Start';
+
+  @override
+  String get endTimeLabel => 'End';
+
+  @override
+  String get setEndTime => 'Add end time';
+
+  @override
+  String get clearEndTime => 'Clear';
+
+  @override
+  String get colorLabel => 'Color';
+
+  @override
+  String get planNoteLabel => 'Note (optional)';
+
+  @override
+  String get planDeleteConfirm => 'Delete this time block?';
+
+  @override
+  String get pickDate => 'Pick date';
+
+  @override
+  String get planEndBeforeStart => 'End time must be after the start time.';
+
+  @override
+  String get agendaTitle => 'Agenda';
+
+  @override
+  String get agendaToday => 'Today';
+
+  @override
+  String get agendaTomorrow => 'Tomorrow';
+
+  @override
+  String get agendaThisWeek => 'This week';
+
+  @override
+  String get agendaLater => 'Later';
+
+  @override
+  String get agendaEmpty => 'No scheduled tasks';
+
+  @override
+  String get agendaEmptyHint =>
+      'Tasks with a deadline show up here, grouped by day.';
+
+  @override
+  String get streakFreezeTitle => 'Streak freeze';
+
+  @override
+  String get streakFreezeDesc => 'Protects your streak from one missed day.';
+
+  @override
+  String streakFreezeOwned(int count) {
+    return '$count owned';
+  }
+
+  @override
+  String streakFreezeBuy(int cost) {
+    return 'Buy · $cost pts';
+  }
+
+  @override
+  String get streakFreezeMax => 'Max reached';
+
+  @override
+  String get streakFreezeBought => 'Streak freeze added!';
+
+  @override
+  String get notEnoughPointsShort => 'Not enough points';
+
+  @override
   String get dropToMove => 'Drop on a quadrant to move';
 
   @override

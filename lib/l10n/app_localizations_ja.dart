@@ -534,166 +534,264 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboard4Body => '設定でAPIキーを追加し、実際のタスクに基づいて次に何をすべきかアシスタントに聞きましょう。';
 
   @override
-  String get dropToMove => 'Drop on a quadrant to move';
+  String get navPlan => 'プラン';
+
+  @override
+  String get dailyPlanTitle => 'デイリープラン';
+
+  @override
+  String get planYesterday => '昨日';
+
+  @override
+  String get planEmptyTitle => '今日はまだ空です';
+
+  @override
+  String get planEmptyHint => 'タイムブロックを追加して一日を計画しましょう — またはAIコーチに作ってもらいましょう。';
+
+  @override
+  String planProgressDone(int done, int total) {
+    return '$done / $total 完了';
+  }
+
+  @override
+  String get addPlanEntry => 'タイムブロックを追加';
+
+  @override
+  String get editPlanEntry => 'タイムブロックを編集';
+
+  @override
+  String get startTimeLabel => '開始';
+
+  @override
+  String get endTimeLabel => '終了';
+
+  @override
+  String get setEndTime => '終了時刻を追加';
+
+  @override
+  String get clearEndTime => 'クリア';
+
+  @override
+  String get colorLabel => '色';
+
+  @override
+  String get planNoteLabel => 'メモ（任意）';
+
+  @override
+  String get planDeleteConfirm => 'このタイムブロックを削除しますか？';
+
+  @override
+  String get pickDate => '日付を選択';
+
+  @override
+  String get planEndBeforeStart => '終了時刻は開始時刻より後にしてください。';
+
+  @override
+  String get agendaTitle => 'アジェンダ';
+
+  @override
+  String get agendaToday => '今日';
+
+  @override
+  String get agendaTomorrow => '明日';
+
+  @override
+  String get agendaThisWeek => '今週';
+
+  @override
+  String get agendaLater => '後で';
+
+  @override
+  String get agendaEmpty => '予定されたタスクはありません';
+
+  @override
+  String get agendaEmptyHint => '期限のあるタスクが日付ごとにここに表示されます。';
+
+  @override
+  String get streakFreezeTitle => 'ストリークフリーズ';
+
+  @override
+  String get streakFreezeDesc => '1日休んでもストリークを守ります。';
+
+  @override
+  String streakFreezeOwned(int count) {
+    return '$count 個所持';
+  }
+
+  @override
+  String streakFreezeBuy(int cost) {
+    return '購入 · $cost ポイント';
+  }
+
+  @override
+  String get streakFreezeMax => '上限に達しました';
+
+  @override
+  String get streakFreezeBought => 'ストリークフリーズを追加しました！';
+
+  @override
+  String get notEnoughPointsShort => 'ポイントが足りません';
+
+  @override
+  String get dropToMove => '象限にドロップして移動';
 
   @override
   String movedToQuadrant(String quadrant) {
-    return 'Moved to $quadrant';
+    return '$quadrant に移動しました';
   }
 
   @override
-  String get recurrenceLabel => 'Repeat';
+  String get recurrenceLabel => '繰り返し';
 
   @override
-  String get recurrenceNone => 'Don\'t repeat';
+  String get recurrenceNone => '繰り返さない';
 
   @override
-  String get recurrenceDaily => 'Daily';
+  String get recurrenceDaily => '毎日';
 
   @override
-  String get recurrenceWeekly => 'Weekly';
+  String get recurrenceWeekly => '毎週';
 
   @override
-  String get recurrenceMonthly => 'Monthly';
+  String get recurrenceMonthly => '毎月';
 
   @override
-  String get recurringNote =>
-      'When completed, the next occurrence is created automatically.';
+  String get recurringNote => '完了すると次回分が自動的に作成されます。';
 
   @override
-  String get subtasksLabel => 'Checklist';
+  String get subtasksLabel => 'チェックリスト';
 
   @override
-  String get addSubtask => 'Add item';
+  String get addSubtask => '項目を追加';
 
   @override
-  String get subtaskHint => 'Checklist item';
+  String get subtaskHint => 'チェックリスト項目';
 
   @override
-  String get removeSubtask => 'Remove item';
+  String get removeSubtask => '項目を削除';
 
   @override
   String subtaskProgress(int done, int total) {
-    return '$done of $total';
+    return '$done / $total';
   }
 
   @override
-  String get searchAndFilter => 'Search & filter';
+  String get searchAndFilter => '検索とフィルター';
 
   @override
-  String get searchTasksHint => 'Search tasks…';
+  String get searchTasksHint => 'タスクを検索…';
 
   @override
-  String get noMatchingTasks => 'No matching tasks';
+  String get noMatchingTasks => '一致するタスクがありません';
 
   @override
-  String get noMatchingTasksHint => 'Try a different search term or filter.';
+  String get noMatchingTasksHint => '別のキーワードやフィルターをお試しください。';
 
   @override
-  String get sortLabel => 'Sort by';
+  String get sortLabel => '並び替え';
 
   @override
-  String get sortDeadline => 'Deadline';
+  String get sortDeadline => '期限';
 
   @override
-  String get sortPoints => 'Points';
+  String get sortPoints => 'ポイント';
 
   @override
-  String get sortRecent => 'Newest';
+  String get sortRecent => '新しい順';
 
   @override
-  String get filterStatus => 'Status';
+  String get filterStatus => 'ステータス';
 
   @override
-  String get filterAll => 'All';
+  String get filterAll => 'すべて';
 
   @override
-  String get statusActiveLabel => 'Active';
+  String get statusActiveLabel => '進行中';
 
   @override
-  String get statusCompletedLabel => 'Completed';
+  String get statusCompletedLabel => '完了';
 
   @override
-  String get statusArchivedLabel => 'Archived';
+  String get statusArchivedLabel => 'アーカイブ済み';
 
   @override
   String levelTitle(int level) {
-    return 'Level $level';
+    return 'レベル $level';
   }
 
   @override
   String levelProgress(int points, int target, int next) {
-    return '$points / $target pts to level $next';
+    return 'レベル $next まで $points / $target ポイント';
   }
 
   @override
-  String get maxLevelReached => 'Max level reached!';
+  String get maxLevelReached => '最大レベルに到達しました！';
 
   @override
-  String get achievementsTitle => 'Achievements';
+  String get achievementsTitle => '実績';
 
   @override
-  String get achievementUnlocked => 'Achievement unlocked!';
+  String get achievementUnlocked => '実績を解除しました！';
 
   @override
-  String get achievementLocked => 'Locked';
+  String get achievementLocked => '未解除';
 
   @override
   String achievementsProgress(int unlocked, int total) {
-    return '$unlocked of $total unlocked';
+    return '$unlocked / $total 解除済み';
   }
 
   @override
-  String get achFirstTaskName => 'First step';
+  String get achFirstTaskName => '最初の一歩';
 
   @override
-  String get achFirstTaskDesc => 'Complete your first task.';
+  String get achFirstTaskDesc => '最初のタスクを完了する。';
 
   @override
-  String get achTenTasksName => 'Getting things done';
+  String get achTenTasksName => '軌道に乗る';
 
   @override
-  String get achTenTasksDesc => 'Complete 10 tasks.';
+  String get achTenTasksDesc => 'タスクを10個完了する。';
 
   @override
-  String get achFiftyTasksName => 'Productivity machine';
+  String get achFiftyTasksName => '生産性マシン';
 
   @override
-  String get achFiftyTasksDesc => 'Complete 50 tasks.';
+  String get achFiftyTasksDesc => 'タスクを50個完了する。';
 
   @override
-  String get achHundredTasksName => 'Centurion';
+  String get achHundredTasksName => 'センチュリオン';
 
   @override
-  String get achHundredTasksDesc => 'Complete 100 tasks.';
+  String get achHundredTasksDesc => 'タスクを100個完了する。';
 
   @override
-  String get achStreak3Name => 'On a roll';
+  String get achStreak3Name => '好調';
 
   @override
-  String get achStreak3Desc => 'Reach a 3-day streak.';
+  String get achStreak3Desc => '3日連続を達成する。';
 
   @override
-  String get achStreak7Name => 'Unstoppable';
+  String get achStreak7Name => '止まらない';
 
   @override
-  String get achStreak7Desc => 'Reach a 7-day streak.';
+  String get achStreak7Desc => '7日連続を達成する。';
 
   @override
-  String get achStreak30Name => 'Habit master';
+  String get achStreak30Name => '習慣の達人';
 
   @override
-  String get achStreak30Desc => 'Reach a 30-day streak.';
+  String get achStreak30Desc => '30日連続を達成する。';
 
   @override
-  String get achPoints500Name => 'Point collector';
+  String get achPoints500Name => 'ポイントコレクター';
 
   @override
-  String get achPoints500Desc => 'Earn 500 total points.';
+  String get achPoints500Desc => '累計500ポイント獲得する。';
 
   @override
-  String get achPoints1000Name => 'Point hoarder';
+  String get achPoints1000Name => 'ポイントの貯め込み屋';
 
   @override
-  String get achPoints1000Desc => 'Earn 1000 total points.';
+  String get achPoints1000Desc => '累計1000ポイント獲得する。';
 }

@@ -9,12 +9,14 @@ import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 
 import 'daos/achievement_dao.dart';
 import 'daos/backup_dao.dart';
+import 'daos/daily_plan_dao.dart';
 import 'daos/reward_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/task_dao.dart';
 import 'daos/user_stats_dao.dart';
 import 'tables/achievement_unlock_table.dart';
 import 'tables/app_settings_table.dart';
+import 'tables/plan_entry_table.dart';
 import 'tables/reminder_table.dart';
 import 'tables/reward_table.dart';
 import 'tables/subtask_table.dart';
@@ -38,6 +40,7 @@ part 'app_database.g.dart';
     UserStats,
     AppSettingsTable,
     AchievementUnlocks,
+    PlanEntries,
   ],
   daos: [
     TaskDao,
@@ -46,6 +49,7 @@ part 'app_database.g.dart';
     SettingsDao,
     BackupDao,
     AchievementDao,
+    DailyPlanDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -55,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +84,14 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(tasks, tasks.recurrence);
             await m.createTable(subtasks);
             await m.createTable(achievementUnlocks);
+          }
+          // v5: streak freezes.
+          if (from < 5) {
+            await m.addColumn(userStats, userStats.streakFreezes);
+          }
+          // v6: daily-plan entries.
+          if (from < 6) {
+            await m.createTable(planEntries);
           }
         },
         beforeOpen: (details) async {

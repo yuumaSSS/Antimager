@@ -273,6 +273,33 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
+  Future<Result<void>> replaceSubtasks(
+    String taskId,
+    List<String> titles,
+  ) async {
+    try {
+      await _dao.deleteSubtasksForTask(taskId);
+      final now = DateTime.now();
+      for (var i = 0; i < titles.length; i++) {
+        final title = titles[i].trim();
+        if (title.isEmpty) continue;
+        await _dao.insertSubtask(
+          SubtasksCompanion.insert(
+            id: _uuid.v4(),
+            taskId: taskId,
+            title: title,
+            position: Value(i),
+            createdAt: now,
+          ),
+        );
+      }
+      return const Success(null);
+    } catch (e) {
+      return FailureResult(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Result<void>> setSubtaskDone(String id, bool done) async {
     try {
       await _dao.setSubtaskDone(id, done);

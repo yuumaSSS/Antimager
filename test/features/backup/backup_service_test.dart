@@ -67,9 +67,23 @@ void main() {
           currentStreak: 3,
           longestStreak: 7,
           lastCompletionDate: now,
+          streakFreezes: 2,
         ),
         achievements: [
           AchievementUnlockRow(id: 'first_task', unlockedAt: now),
+        ],
+        planEntries: [
+          PlanEntryRow(
+            id: 'p1',
+            date: now,
+            startMinute: 540,
+            endMinute: 600,
+            title: 'Deep work',
+            note: 'the report',
+            done: false,
+            colorIndex: 2,
+            createdAt: now,
+          ),
         ],
       );
 
@@ -95,11 +109,15 @@ void main() {
     expect(snap.subtasks.single.title, 'Outline');
     expect(snap.subtasks.single.done, isTrue);
     expect(snap.achievements.single.id, 'first_task');
+    expect(snap.planEntries.single.title, 'Deep work');
+    expect(snap.planEntries.single.startMinute, 540);
+    expect(snap.planEntries.single.endMinute, 600);
     expect(snap.rewards.single.name, 'Coffee');
     expect(snap.redemptions.single.cost, 10);
     expect(snap.userStats!.totalPoints, 55);
     expect(snap.userStats!.currentStreak, 3);
     expect(snap.userStats!.lastCompletionDate, now);
+    expect(snap.userStats!.streakFreezes, 2);
 
     await src.close();
     await dst.close();
