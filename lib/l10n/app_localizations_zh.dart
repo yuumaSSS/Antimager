@@ -330,6 +330,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notConfigured => '尚未配置';
 
   @override
+  String get dataSection => '数据';
+
+  @override
+  String get exportData => '导出数据';
+
+  @override
+  String get exportDataDesc => '保存所有任务、奖励和进度的备份文件';
+
+  @override
+  String get importData => '导入数据';
+
+  @override
+  String get importDataDesc => '从备份文件恢复全部数据';
+
+  @override
+  String get importWarning => '这将用备份替换当前所有任务、奖励和进度，且无法撤销。是否继续？';
+
+  @override
+  String get importSuccess => '已从备份恢复数据';
+
+  @override
   String get help => '帮助';
 
   @override

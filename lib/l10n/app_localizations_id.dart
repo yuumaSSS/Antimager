@@ -338,6 +338,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get notConfigured => 'Belum dikonfigurasi';
 
   @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportData => 'Ekspor data';
+
+  @override
+  String get exportDataDesc =>
+      'Simpan file cadangan semua task, reward, dan progres';
+
+  @override
+  String get importData => 'Impor data';
+
+  @override
+  String get importDataDesc => 'Pulihkan semuanya dari file cadangan';
+
+  @override
+  String get importWarning =>
+      'Ini akan mengganti semua task, reward, dan progres saat ini dengan data cadangan. Tidak bisa dibatalkan. Lanjutkan?';
+
+  @override
+  String get importSuccess => 'Data dipulihkan dari cadangan';
+
+  @override
   String get help => 'Bantuan';
 
   @override
