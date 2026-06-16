@@ -50,13 +50,40 @@ class StreakCalculator {
 
   /// The effective current streak as observed at [now].
   ///
-  /// If more than one full day has elapsed since the last completion, the
-  /// streak is considered broken and reported as 0 even though the stored
-  /// value has not yet been rewritten.
+  /// A streak survives missed days up to the number of [UserStats.streakFreezes]
+  /// owned (each freeze covers one missed day). Beyond that the streak is
+  /// considered broken and reported as 0 even though the stored value has not
+  /// yet been rewritten. This is a pure read — it does not consume freezes
+  /// (that happens in [maintain]).
   int effectiveStreak(UserStats stats, DateTime now) {
     final last = stats.lastCompletionDate;
     if (last == null) return 0;
-    final gap = _daysBetween(last, now);
-    return gap <= 1 ? stats.currentStreak : 0;
+    final missed = _daysBetween(last, now) - 1;
+    if (missed <= 0) return stats.currentStreak;
+    return missed <= stats.streakFreezes ? stats.currentStreak : 0;
+  }
+
+  /// Applies passive day-over-day streak maintenance at [now], consuming streak
+  /// freezes to cover missed days. Returns the same instance when nothing
+  /// changed; otherwise the updated stats to persist.
+  ///
+  /// - 0 missed days → unchanged.
+  /// - Missed days covered by freezes → consume that many freezes and treat the
+  ///   streak as if completed yesterday (so it stays alive).
+  /// - Missed days exceed freezes → streak resets to 0.
+  UserStats maintain(UserStats stats, DateTime now) {
+    final last = stats.lastCompletionDate;
+    if (last == null) return stats;
+    final missed = _daysBetween(last, now) - 1;
+    if (missed <= 0) return stats;
+
+    if (missed <= stats.streakFreezes) {
+      final yesterday = dateOnly(now).subtract(const Duration(days: 1));
+      return stats.copyWith(
+        streakFreezes: stats.streakFreezes - missed,
+        lastCompletionDate: () => yesterday,
+      );
+    }
+    return stats.copyWith(currentStreak: 0);
   }
 }

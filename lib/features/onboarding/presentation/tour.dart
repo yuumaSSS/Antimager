@@ -29,9 +29,10 @@ class TourKeys {
         (quadrants, 0),
         (addTask, 0),
         (nav, 0),
-        (rewards, 1),
-        (assistant, 2),
-        (stats, 3),
+        // Tab 1 is Daily Plan; the rest shift right by one.
+        (rewards, 2),
+        (assistant, 3),
+        (stats, 4),
       ];
 
   static List<GlobalKey> get all => [for (final s in steps) s.$1];

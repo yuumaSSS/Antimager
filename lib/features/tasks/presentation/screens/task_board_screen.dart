@@ -8,11 +8,15 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../../../shared/widgets/points_badge.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
+import '../../../gamification/presentation/widgets/level_badge.dart';
+import '../../../gamification/presentation/widgets/streak_flame.dart';
 import '../../domain/entities/quadrant.dart';
 import '../providers/task_providers.dart';
 import '../widgets/quadrant_card.dart';
 import 'quadrant_tasks_screen.dart';
+import 'task_agenda_screen.dart';
 import 'task_form_screen.dart';
+import 'task_search_screen.dart';
 
 /// The home tab: the Eisenhower matrix board with the 4 quadrants and the
 /// user's points/streak summary (PRD §7 Task Board).
@@ -35,7 +39,25 @@ class TaskBoardScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: glassAppBar(title: Text(l.myTasks)),
+      appBar: glassAppBar(
+        title: Text(l.myTasks),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.event_note_rounded),
+            tooltip: l.agendaTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const TaskAgendaScreen()),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.search_rounded),
+            tooltip: l.searchAndFilter,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const TaskSearchScreen()),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: tourStep(
         context,
         key: TourKeys.addTask,
@@ -133,11 +155,7 @@ class _SummaryRow extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.local_fire_department_rounded,
-                  size: 18,
-                  color: AppColors.streak,
-                ),
+                StreakFlame(streak: streak, size: 18),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
                   '$streak',
@@ -150,10 +168,7 @@ class _SummaryRow extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          Icon(
-            Icons.auto_awesome_rounded,
-            color: theme.colorScheme.primary.withValues(alpha: 0.7),
-          ),
+          const LevelBadge(),
         ],
       ),
     );

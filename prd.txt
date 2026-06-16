@@ -362,11 +362,31 @@ App Launch
 - Lokalisasi penuh 5 bahasa: English, Indonesia, Mandarin, Jepang, Arab
   (Arab RTL), via flutter_localizations + gen-l10n (§2)
 
+**Tambahan di luar PRD inti (sudah dibangun):**
+- Task berulang (recurring): harian/mingguan/bulanan — occurrence berikutnya
+  dibuat otomatis saat task diselesaikan (deadline & reminder digeser)
+- Subtask/checklist per task (cascade-delete, ikut backup)
+- Pencarian + filter status + sorting task (TaskSearchScreen)
+- Drag & drop untuk memindahkan task antar kuadran
+- Level/Rank dari total poin (LevelService) + badge di dashboard & statistik
+- Sistem Achievement/badge (milestone task/poin/streak) — terbuka otomatis
+  saat tercapai, dengan perayaan; grid di Statistik; ikut backup
+- Tombol aksi "Mark done" & "Snooze 1 jam" di notifikasi reminder (berfungsi
+  walau app ditutup)
+- Tampilan Agenda: task aktif dikelompokkan per tenggat (Terlambat/Hari ini/
+  Besok/Minggu ini/Nanti/Tanpa tenggat)
+- Sound + haptic saat perayaan; animasi flame streak yang membesar mengikuti
+  panjang streak (hormati reduce-motion)
+- Streak freeze: beli pakai poin untuk melindungi streak dari 1 hari terlewat
+- Rencana Harian (Daily Plan): jadwal blok-waktu per hari (jam:menit, waktu
+  mulai/selesai, warna, catatan) — dibuat manual lewat tab "Rencana" (date
+  strip mingguan, timeline visual, progress ring) maupun lewat chatbot
+  (create/update/delete_plan_entry); ikut backup
+
 **Belum / sebagian (lihat catatan di tiap bagian):**
 - Validasi "Test & Save" API key (§6.6, Should Have) — belum
-- Micro-interaction §8 (confetti, poin "fly up", animasi flame) — belum;
-  saat ini perayaan via snackbar (glass) + warna aksen
-- Nice to Have (§5): export JSON/CSV, level/rank — belum
+- Nice to Have (§5): export CSV — belum (export/import JSON sudah ada;
+  level/rank sudah ada)
 
 **Platform:** Android & iOS (Android min API 26, iOS min 14). Web tidak
 didukung (SQLite native memakai dart:ffi).
