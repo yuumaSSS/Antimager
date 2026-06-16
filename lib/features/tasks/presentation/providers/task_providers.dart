@@ -5,12 +5,14 @@ import '../../../gamification/presentation/providers/gamification_providers.dart
 import '../../../notifications/presentation/providers/notification_providers.dart';
 import '../../data/repositories/task_repository_impl.dart';
 import '../../domain/entities/quadrant.dart';
+import '../../domain/entities/subtask.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/task_status.dart';
 import '../../domain/repositories/task_repository.dart';
 import '../../domain/usecases/complete_task.dart';
 import '../../domain/usecases/create_task.dart';
 import '../../domain/usecases/process_overdue_tasks.dart';
+import '../../domain/usecases/rearm_reminders.dart';
 import '../../domain/usecases/update_task.dart';
 
 /// The task repository, wired to the shared database.
@@ -41,6 +43,7 @@ final completeTaskProvider = Provider<CompleteTask>((ref) {
     gamificationRepository: ref.watch(gamificationRepositoryProvider),
     streakCalculator: ref.watch(streakCalculatorProvider),
     notifications: ref.watch(notificationSchedulerProvider),
+    createTask: ref.watch(createTaskProvider),
   );
 });
 
@@ -48,6 +51,13 @@ final processOverdueTasksProvider = Provider<ProcessOverdueTasks>((ref) {
   return ProcessOverdueTasks(
     taskRepository: ref.watch(taskRepositoryProvider),
     gamificationRepository: ref.watch(gamificationRepositoryProvider),
+    notifications: ref.watch(notificationSchedulerProvider),
+  );
+});
+
+final rearmRemindersProvider = Provider<RearmReminders>((ref) {
+  return RearmReminders(
+    taskRepository: ref.watch(taskRepositoryProvider),
     notifications: ref.watch(notificationSchedulerProvider),
   );
 });
@@ -69,6 +79,12 @@ final tasksInQuadrantProvider =
 final tasksByStatusProvider =
     StreamProvider.family<List<Task>, TaskStatus>((ref, status) {
   return ref.watch(taskRepositoryProvider).watchByStatus(status);
+});
+
+/// A task's checklist items (family keyed by task id).
+final subtasksProvider =
+    StreamProvider.family<List<Subtask>, String>((ref, taskId) {
+  return ref.watch(taskRepositoryProvider).watchSubtasks(taskId);
 });
 
 /// Count of active tasks per quadrant, for the board badges.

@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/result.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/celebration.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
+import '../../../achievements/presentation/achievement_notifier.dart';
 import '../../../../shared/widgets/depth_button.dart';
 import '../../../../shared/widgets/depth_card.dart';
 import '../../../../shared/widgets/points_badge.dart';
@@ -14,6 +17,8 @@ import '../../domain/entities/task.dart';
 import '../../domain/entities/task_status.dart';
 import '../providers/task_providers.dart';
 import '../quadrant_ui.dart';
+import '../recurrence_ui.dart';
+import '../widgets/subtask_checklist.dart';
 import 'task_form_screen.dart';
 
 /// Task detail view with complete / edit / move / delete actions (PRD §6.1).
@@ -89,6 +94,19 @@ class TaskDetailScreen extends ConsumerWidget {
                   ],
                   const SizedBox(height: AppSpacing.md),
                   _DeadlineRow(task: task, overdue: overdue),
+                  if (task.recurrence.repeats) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        Icon(task.recurrence.icon,
+                            size: 18,
+                            color: theme.colorScheme.onSurfaceVariant),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(task.recurrence.label(l),
+                            style: theme.textTheme.bodyMedium),
+                      ],
+                    ),
+                  ],
                   if (task.status == TaskStatus.completed) ...[
                     const SizedBox(height: AppSpacing.sm),
                     Row(
@@ -104,6 +122,8 @@ class TaskDetailScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
+            SubtaskChecklist(taskId: task.id, editable: isActive),
+            const SizedBox(height: AppSpacing.lg),
             if (isActive) ...[
               DepthButton(
                 label: l.completeWithPoints(task.points),
@@ -140,18 +160,19 @@ class TaskDetailScreen extends ConsumerWidget {
     final result = await ref.read(completeTaskProvider)(task.id);
     if (!context.mounted) return;
     final l = AppLocalizations.of(context);
-    result.fold(
-      (failure) =>
-          showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error),
-      (_) {
-        showGlassSnackBar(
-          context,
-          l.pointsBang(task.points),
-          kind: GlassSnackKind.success,
-        );
-        Navigator.of(context).pop();
-      },
+    if (result case FailureResult(:final failure)) {
+      showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error);
+      return;
+    }
+    ref.read(celebrationProvider.notifier).celebrate(points: task.points);
+    showGlassSnackBar(
+      context,
+      l.pointsBang(task.points),
+      kind: GlassSnackKind.success,
     );
+    // Evaluate achievements while the context is still mounted, then return.
+    await evaluateAchievements(context, ref);
+    if (context.mounted) Navigator.of(context).pop();
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {

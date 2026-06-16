@@ -1,15 +1,19 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// A soft, slowly-drifting "aurora" backdrop, in the spirit of the Google
 /// Gemini app: a few large, low-saturation color washes that breathe and drift
 /// gently behind the whole app (installed via `MaterialApp.builder`).
 ///
-/// Deliberately lightweight — no `BackdropFilter`/blur here, just radial
-/// gradients that fade to transparent (cheap fragment fills). The animated
-/// layer is isolated in a [RepaintBoundary] so it never repaints the app UI
-/// above it, and motion is held still when the OS "reduce motion" setting is on.
+/// Performance notes: the whole field is drawn by a **single** [CustomPainter]
+/// (one layer, no per-frame widget allocation) and its repaint is **throttled**
+/// to ~24fps via [_ThrottledProgress]. The drift is so slow that this is
+/// visually identical to 60fps, but it roughly halves the work — which matters
+/// because the frosted `BackdropFilter` surfaces above re-blur whenever this
+/// layer changes. The painter is isolated in a [RepaintBoundary], and motion is
+/// held still when the OS "reduce motion" setting is on.
 class AmbientBackground extends StatefulWidget {
   const AmbientBackground({super.key, required this.child});
 
@@ -28,6 +32,9 @@ class _AmbientBackgroundState extends State<AmbientBackground>
     duration: const Duration(seconds: 34),
   );
 
+  // Repaints the aurora at ~24fps instead of every frame.
+  late final _ThrottledProgress _progress = _ThrottledProgress(_controller);
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +43,7 @@ class _AmbientBackgroundState extends State<AmbientBackground>
 
   @override
   void dispose() {
+    _progress.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -61,13 +69,16 @@ class _AmbientBackgroundState extends State<AmbientBackground>
           Positioned.fill(
             child: IgnorePointer(
               child: RepaintBoundary(
-                child: reduceMotion
-                    ? _BlobField(blobs: blobs, t: 0)
-                    : AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, _) =>
-                            _BlobField(blobs: blobs, t: _controller.value),
-                      ),
+                child: CustomPaint(
+                  // Holding the field still (reduce motion) costs nothing — the
+                  // painter just renders one frame at t = 0.
+                  painter: _AuroraPainter(
+                    blobs: blobs,
+                    progress: _progress,
+                    animate: !reduceMotion,
+                  ),
+                  size: Size.infinite,
+                ),
               ),
             ),
           ),
@@ -118,6 +129,35 @@ class _AmbientBackgroundState extends State<AmbientBackground>
   }
 }
 
+/// A [ValueNotifier] that mirrors [source] but only fires ~24 times per second,
+/// quantising the cycle into [steps] buckets. Keeps the slow aurora drift smooth
+/// while cutting the always-on repaint (and backdrop re-blur) rate.
+class _ThrottledProgress extends ValueNotifier<double> {
+  _ThrottledProgress(this._source) : super(_source.value) {
+    _source.addListener(_tick);
+  }
+
+  final Animation<double> _source;
+
+  /// Cycle is quantised into this many buckets (~24fps over the 34s loop).
+  static const int _steps = 800;
+  int _bucket = -1;
+
+  void _tick() {
+    final b = (_source.value * _steps).floor();
+    if (b != _bucket) {
+      _bucket = b;
+      value = _source.value;
+    }
+  }
+
+  @override
+  void dispose() {
+    _source.removeListener(_tick);
+    super.dispose();
+  }
+}
+
 /// Immutable description of one aurora blob and how it drifts.
 class _BlobSpec {
   const _BlobSpec({
@@ -141,45 +181,49 @@ class _BlobSpec {
   final double phase;
 }
 
-/// Paints every blob for a given cycle position [t] (0..1).
-class _BlobField extends StatelessWidget {
-  const _BlobField({required this.blobs, required this.t});
+/// Draws every blob in one pass, directly to the canvas (radial gradients that
+/// fade to transparent — cheap fragment fills, a single layer).
+class _AuroraPainter extends CustomPainter {
+  _AuroraPainter({
+    required this.blobs,
+    required this.progress,
+    required this.animate,
+  }) : super(repaint: animate ? progress : null);
 
   final List<_BlobSpec> blobs;
-  final double t;
+  final ValueListenable<double> progress;
+  final bool animate;
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [for (final b in blobs) _buildBlob(b)],
-    );
+  void paint(Canvas canvas, Size size) {
+    final t = animate ? progress.value : 0.0;
+    for (final b in blobs) {
+      final angle = 2 * math.pi * (t + b.phase);
+      // Slightly different x/y frequencies give an organic, non-circular drift.
+      final dx = b.amplitude * math.sin(angle);
+      final dy = b.amplitude * math.cos(angle * 0.8);
+      final scale = 1 + 0.12 * math.sin(angle + b.phase * 3);
+
+      // Map alignment (-1..1) to a centre point on the canvas.
+      final center = Offset(
+        (b.base.x + dx + 1) / 2 * size.width,
+        (b.base.y + dy + 1) / 2 * size.height,
+      );
+      final radius = b.size / 2 * scale;
+      final rect = Rect.fromCircle(center: center, radius: radius);
+
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            b.color.withValues(alpha: b.opacity),
+            b.color.withValues(alpha: 0),
+          ],
+        ).createShader(rect);
+      canvas.drawCircle(center, radius, paint);
+    }
   }
 
-  Widget _buildBlob(_BlobSpec b) {
-    final angle = 2 * math.pi * (t + b.phase);
-    // Slightly different x/y frequencies give an organic, non-circular drift.
-    final dx = b.amplitude * math.sin(angle);
-    final dy = b.amplitude * math.cos(angle * 0.8);
-    final scale = 1 + 0.12 * math.sin(angle + b.phase * 3);
-
-    return Align(
-      alignment: Alignment(b.base.x + dx, b.base.y + dy),
-      child: Transform.scale(
-        scale: scale,
-        child: Container(
-          width: b.size,
-          height: b.size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [
-                b.color.withValues(alpha: b.opacity),
-                b.color.withValues(alpha: 0),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  @override
+  bool shouldRepaint(_AuroraPainter old) =>
+      old.blobs != blobs || old.animate != animate;
 }

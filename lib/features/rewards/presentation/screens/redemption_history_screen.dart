@@ -22,38 +22,41 @@ class RedemptionHistoryScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: glassAppBar(title: Text(l.redemptionHistory)),
-      body: AsyncValueView<List<RewardRedemption>>(
-        value: historyAsync,
-        data: (history) {
-          if (history.isEmpty) {
-            return EmptyState(
-              icon: Icons.history_rounded,
-              title: l.noRedemptionsTitle,
-              message: l.noRedemptionsMessage,
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            itemCount: history.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) {
-              final entry = history[i];
-              return ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.success,
-                  child: Icon(Icons.redeem_rounded, color: Colors.white),
-                ),
-                title: Text(entry.rewardName),
-                subtitle: Text(_formatDate(entry.redeemedAt)),
-                trailing: Text(
-                  '-${entry.cost}',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(color: AppColors.danger),
-                ),
+      body: SafeArea(
+        child: AsyncValueView<List<RewardRedemption>>(
+          value: historyAsync,
+          data: (history) {
+            if (history.isEmpty) {
+              return EmptyState(
+                icon: Icons.history_rounded,
+                title: l.noRedemptionsTitle,
+                message: l.noRedemptionsMessage,
               );
-            },
-          );
-        },
+            }
+            return ListView.separated(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              itemCount: history.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (context, i) {
+                final entry = history[i];
+                return ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: AppColors.success,
+                    child: Icon(Icons.redeem_rounded, color: Colors.white),
+                  ),
+                  title: Text(entry.rewardName),
+                  subtitle: Text(_formatDate(entry.redeemedAt)),
+                  trailing: Text(
+                    '-${entry.cost}',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: AppColors.danger,
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
