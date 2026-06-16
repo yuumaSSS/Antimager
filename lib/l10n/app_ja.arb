@@ -266,5 +266,6 @@
   "planNoteLabel": "メモ（任意）",
   "planDeleteConfirm": "このタイムブロックを削除しますか？",
   "pickDate": "日付を選択",
-  "planEndBeforeStart": "終了時刻は開始時刻より後にしてください。"
+  "planEndBeforeStart": "終了時刻は開始時刻より後にしてください。",
+  "planTimeInPast": "過ぎた時刻は予定できません。"
 }

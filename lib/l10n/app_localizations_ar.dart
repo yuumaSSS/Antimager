@@ -618,6 +618,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planEndBeforeStart => 'يجب أن يكون وقت الانتهاء بعد وقت البدء.';
 
   @override
+  String get planTimeInPast => 'لا يمكنك جدولة وقت قد مضى.';
+
+  @override
   String get agendaTitle => 'الأجندة';
 
   @override
