@@ -10,6 +10,16 @@ abstract interface class NotificationScheduler {
   /// Schedules a reminder notification for [task] at [reminder.remindAt].
   Future<void> scheduleReminder(Task task, TaskReminder reminder);
 
+  /// Schedules a one-off notification with arbitrary [title]/[body] at [when]
+  /// (used by daily-plan reminders). Uses the same reliable in-app-timer +
+  /// AlarmManager backstop as task reminders.
+  Future<void> scheduleAt({
+    required int notificationId,
+    required DateTime when,
+    required String title,
+    required String body,
+  });
+
   /// Cancels a single scheduled notification by its OS id.
   Future<void> cancel(int notificationId);
 

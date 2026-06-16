@@ -393,7 +393,8 @@ App Launch
 - Rencana Harian (Daily Plan): jadwal blok-waktu per hari (jam:menit, waktu
   mulai/selesai, warna, catatan) — dibuat manual lewat tab "Rencana" (date
   strip mingguan, timeline visual, progress ring) maupun lewat chatbot
-  (create/update/delete_plan_entry); ikut backup
+  (create/update/delete_plan_entry); ikut backup. Tiap blok punya **reminder
+  10 menit sebelum mulai** (notifikasi lokal, tetap jalan saat app ditutup)
 
 **Belum / sebagian (lihat catatan di tiap bagian):**
 - Validasi "Test & Save" API key (§6.6, Should Have) — belum
