@@ -266,5 +266,6 @@
   "planNoteLabel": "备注（可选）",
   "planDeleteConfirm": "删除这个时间块？",
   "pickDate": "选择日期",
-  "planEndBeforeStart": "结束时间必须晚于开始时间。"
+  "planEndBeforeStart": "结束时间必须晚于开始时间。",
+  "planTimeInPast": "无法安排已经过去的时间。"
 }

@@ -598,6 +598,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planEndBeforeStart => '结束时间必须晚于开始时间。';
 
   @override
+  String get planTimeInPast => '无法安排已经过去的时间。';
+
+  @override
   String get agendaTitle => '日程';
 
   @override

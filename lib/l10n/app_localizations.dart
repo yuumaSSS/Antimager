@@ -1226,6 +1226,12 @@ abstract class AppLocalizations {
   /// **'End time must be after the start time.'**
   String get planEndBeforeStart;
 
+  /// No description provided for @planTimeInPast.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t schedule a time that has already passed.'**
+  String get planTimeInPast;
+
   /// No description provided for @agendaTitle.
   ///
   /// In en, this message translates to:

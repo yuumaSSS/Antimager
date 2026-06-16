@@ -602,6 +602,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planEndBeforeStart => '終了時刻は開始時刻より後にしてください。';
 
   @override
+  String get planTimeInPast => '過ぎた時刻は予定できません。';
+
+  @override
   String get agendaTitle => 'アジェンダ';
 
   @override
