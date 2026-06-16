@@ -9,6 +9,7 @@ import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/glass.dart';
 import '../../../../shared/widgets/glass_pickers.dart';
+import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/plan_entry.dart';
 import '../providers/daily_plan_providers.dart';
 import '../widgets/plan_date_strip.dart';
@@ -30,7 +31,14 @@ class DailyPlanScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: glassAppBar(
-        title: Text(l.dailyPlanTitle),
+        title: tourStep(
+          context,
+          key: TourKeys.plan,
+          title: l.tourPlanTitle,
+          description: l.tourPlanBody,
+          tooltipPosition: TooltipPosition.bottom,
+          child: Text(l.dailyPlanTitle),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.calendar_month_rounded),

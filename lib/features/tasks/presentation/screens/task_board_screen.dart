@@ -42,18 +42,30 @@ class TaskBoardScreen extends ConsumerWidget {
       appBar: glassAppBar(
         title: Text(l.myTasks),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.event_note_rounded),
-            tooltip: l.agendaTitle,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const TaskAgendaScreen()),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.search_rounded),
-            tooltip: l.searchAndFilter,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const TaskSearchScreen()),
+          tourStep(
+            context,
+            key: TourKeys.organize,
+            title: l.tourOrganizeTitle,
+            description: l.tourOrganizeBody,
+            tooltipPosition: TooltipPosition.bottom,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.event_note_rounded),
+                  tooltip: l.agendaTitle,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const TaskAgendaScreen()),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.search_rounded),
+                  tooltip: l.searchAndFilter,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const TaskSearchScreen()),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

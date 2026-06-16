@@ -486,14 +486,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'Tap here to create a task — set its quadrant, points, deadline and custom reminders.';
+      'Tap here to create a task — set its quadrant, points and deadline, make it repeat, and add a checklist or custom reminders.';
+
+  @override
+  String get tourOrganizeTitle => 'Find & organise';
+
+  @override
+  String get tourOrganizeBody =>
+      'Open the agenda to see tasks by day, or search and filter across everything.';
 
   @override
   String get tourNavTitle => 'Explore everything';
 
   @override
   String get tourNavBody =>
-      'Switch between tasks, rewards, the AI coach, statistics and settings.';
+      'Switch between tasks, your daily plan, rewards, the AI coach, statistics and settings.';
+
+  @override
+  String get tourPlanTitle => 'Plan your day';
+
+  @override
+  String get tourPlanBody =>
+      'Build a time-blocked schedule for any day — add blocks yourself or ask the AI coach to plan it for you.';
 
   @override
   String get tourRewardsTitle => 'Reward yourself';
@@ -507,14 +521,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourAssistantBody =>
-      'Chat to plan your day: create, edit and delete tasks and rewards, and ask about your points, streak and stats.';
+      'Chat to plan your day: create, edit and delete tasks, rewards and plan blocks, and ask about your points, streak and stats.';
 
   @override
   String get tourStatsTitle => 'Track your progress';
 
   @override
   String get tourStatsBody =>
-      'See your streaks, weekly completions and how your tasks are distributed.';
+      'See your level, achievements, streaks, weekly completions and how your tasks are distributed — and buy streak freezes.';
 
   @override
   String get skip => 'Skip';
