@@ -26,6 +26,11 @@ class Tasks extends Table {
   /// Task status, stored as the enum index (active/completed/archived).
   IntColumn get status => integer().withDefault(const Constant(0))();
 
+  /// Recurrence rule, stored as the enum index (none/daily/weekly/monthly).
+  /// When a recurring task is completed, the next occurrence is spawned with a
+  /// shifted deadline (PRD §6.1 follow-up).
+  IntColumn get recurrence => integer().withDefault(const Constant(0))();
+
   /// Whether the deadline-miss penalty has already been applied. Guarantees
   /// the penalty runs exactly once (PRD §6.1).
   BoolColumn get penaltyApplied =>
