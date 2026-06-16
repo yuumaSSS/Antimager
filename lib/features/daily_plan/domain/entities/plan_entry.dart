@@ -13,6 +13,7 @@ class PlanEntry {
     this.note,
     this.done = false,
     this.colorIndex = 0,
+    this.reminderFired = false,
     required this.createdAt,
   });
 
@@ -34,6 +35,9 @@ class PlanEntry {
   /// Index into the presentation accent palette.
   final int colorIndex;
 
+  /// Whether the 10-minutes-before reminder has already fired.
+  final bool reminderFired;
+
   final DateTime createdAt;
 
   PlanEntry copyWith({
@@ -43,6 +47,7 @@ class PlanEntry {
     String? Function()? note,
     bool? done,
     int? colorIndex,
+    bool? reminderFired,
   }) {
     return PlanEntry(
       id: id,
@@ -53,6 +58,7 @@ class PlanEntry {
       note: note != null ? note() : this.note,
       done: done ?? this.done,
       colorIndex: colorIndex ?? this.colorIndex,
+      reminderFired: reminderFired ?? this.reminderFired,
       createdAt: createdAt,
     );
   }

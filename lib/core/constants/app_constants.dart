@@ -40,6 +40,9 @@ class AppConstants {
   /// How far a reminder is pushed back when "Snooze" is tapped (PRD §6.4).
   static const Duration reminderSnooze = Duration(hours: 1);
 
+  /// How long before a daily-plan entry's start time its reminder fires.
+  static const Duration planReminderLead = Duration(minutes: 10);
+
   // ---- Streak freeze (gamification follow-up) ----
   /// Point cost to buy one streak freeze.
   static const int streakFreezeCost = 50;

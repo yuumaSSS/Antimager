@@ -53,6 +53,16 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
   }
 
   @override
+  Future<Result<List<PlanEntry>>> upcomingEntries(DateTime day) async {
+    try {
+      final rows = await _dao.getFrom(day);
+      return Success(rows.map((r) => r.toDomain()).toList());
+    } catch (e) {
+      return FailureResult(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Result<PlanEntry>> getEntry(String id) async {
     try {
       final row = await _dao.findById(id);

@@ -1,17 +1,25 @@
 import '../../daily_plan/domain/entities/plan_entry.dart';
 import '../../daily_plan/domain/repositories/daily_plan_repository.dart';
+import '../../daily_plan/domain/usecases/delete_plan_entry.dart';
+import '../../daily_plan/domain/usecases/save_plan_entry.dart';
 import 'entities/ai_tool.dart';
 
 /// Exposes daily-plan create/update/delete as AI tools and executes them
-/// against the daily-plan layer, so the chatbot can build the user's day.
+/// against the daily-plan use cases (so AI-built plans get their reminders too).
 class PlanChatTools {
   PlanChatTools({
     required DailyPlanRepository dailyPlanRepository,
+    required SavePlanEntry savePlanEntry,
+    required DeletePlanEntry deletePlanEntry,
     DateTime Function()? now,
   })  : _plan = dailyPlanRepository,
+        _saver = savePlanEntry,
+        _deleter = deletePlanEntry,
         _now = now ?? DateTime.now;
 
   final DailyPlanRepository _plan;
+  final SavePlanEntry _saver;
+  final DeletePlanEntry _deleter;
   final DateTime Function() _now;
 
   static const _names = {
@@ -123,7 +131,7 @@ class PlanChatTools {
       colorIndex: _parseColor(args['color']),
     );
 
-    final result = await _plan.addEntry(draft);
+    final result = await _saver.create(draft);
     return result.fold(
       (f) => 'Could not create plan entry: ${f.message}',
       (e) => 'Added "${e.title}" to the plan (id: ${e.id}).',
@@ -163,7 +171,7 @@ class PlanChatTools {
           args.containsKey('color') ? _parseColor(args['color']) : null,
     );
 
-    final result = await _plan.updateEntry(updated);
+    final result = await _saver.update(updated);
     return result.fold(
       (f) => 'Could not update plan entry: ${f.message}',
       (e) => 'Updated "${e.title}" (id: ${e.id}).',
@@ -178,7 +186,7 @@ class PlanChatTools {
     final current = existing.valueOrNull;
     if (current == null) return 'No plan entry found with id "$id".';
 
-    final result = await _plan.deleteEntry(id);
+    final result = await _deleter.call(id);
     return result.fold(
       (f) => 'Could not delete plan entry: ${f.message}',
       (_) => 'Deleted "${current.title}" from the plan.',

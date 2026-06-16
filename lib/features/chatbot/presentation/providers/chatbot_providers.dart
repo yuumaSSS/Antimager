@@ -65,6 +65,8 @@ final rewardChatToolsProvider = Provider<RewardChatTools>((ref) {
 final planChatToolsProvider = Provider<PlanChatTools>((ref) {
   return PlanChatTools(
     dailyPlanRepository: ref.watch(dailyPlanRepositoryProvider),
+    savePlanEntry: ref.watch(savePlanEntryProvider),
+    deletePlanEntry: ref.watch(deletePlanEntryProvider),
     now: ref.watch(clockProvider),
   );
 });
