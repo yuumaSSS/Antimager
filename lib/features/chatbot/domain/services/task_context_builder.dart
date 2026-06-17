@@ -1,5 +1,6 @@
 import '../../../daily_plan/domain/entities/plan_entry.dart';
 import '../../../gamification/domain/entities/user_stats.dart';
+import '../../../gamification/domain/services/level_service.dart';
 import '../../../rewards/domain/entities/reward.dart';
 import '../../../rewards/domain/entities/reward_redemption.dart';
 import '../../../statistics/domain/entities/weekly_statistics.dart';
@@ -59,6 +60,13 @@ class TaskContextBuilder {
     List<Reward> rewards = const [],
     List<RewardRedemption> redemptions = const [],
     List<PlanEntry> planEntries = const [],
+    List<Task> completedThisWeek = const [],
+    LevelInfo? level,
+    int streakFreezeCost = 0,
+    int achievementsUnlocked = 0,
+    int achievementsTotal = 0,
+    String? nextAchievement,
+    bool completedToday = false,
   }) {
     final buffer = StringBuffer()
       ..writeln(
@@ -76,10 +84,13 @@ class TaskContextBuilder {
       )
       ..writeln()
       ..writeln(
-        'You can manage the task list with the create_task, update_task, and '
-        'delete_task tools. When the user asks to add, change, or remove a '
-        'task, call the matching tool — do not just describe the change. To '
-        'edit or delete a task, use its exact id from the list below. '
+        'You can manage the task list with the create_task, update_task, '
+        'delete_task, and complete_task tools. When the user asks to add, '
+        'change, remove, or finish a task, call the matching tool — do not just '
+        'describe the change. When the user says they finished or did a task, '
+        'call complete_task (it awards points and advances the streak); only '
+        'use delete_task when they want it removed without credit. To '
+        'edit, delete, or complete a task, use its exact id from the list below. '
         'Quadrant values: do_first, schedule, delegate, eliminate. Points are '
         '1–10. Deadlines are ISO-8601. Every task with a deadline is '
         'automatically reminded 1 hour before it; you can add up to 3 extra '
@@ -90,24 +101,34 @@ class TaskContextBuilder {
         'weekly, monthly) — a recurring task spawns its next occurrence when '
         'completed. A task can have a checklist via the "subtasks" field (an '
         'array of item titles); on update_task it replaces the checklist (empty '
-        'array clears it, omit to keep). After acting, briefly confirm what you '
-        'did.',
+        'array clears it, omit to keep). To check off or re-open one existing '
+        'checklist item without rewriting the list, use set_subtask with the '
+        'subtask id shown next to the item. After acting, briefly confirm what '
+        'you did.',
       )
       ..writeln()
       ..writeln(
         'You can build the user\'s daily plan (a schedule of time blocks) with '
-        'create_plan_entry, update_plan_entry, and delete_plan_entry. Times are '
-        'HH:mm (24-hour); a plan entry needs a start time and a title, with an '
-        'optional end time, note and colour (0-7). create_plan_entry defaults '
-        'to today when no date is given. Today\'s plan is listed below with '
-        'entry ids — use them to edit or delete.',
+        'create_plan_entry, update_plan_entry, delete_plan_entry, and '
+        'complete_plan_entry (mark a block done when the user finishes it). '
+        'Times are HH:mm (24-hour); a plan entry needs a start time and a title, '
+        'with an optional end time, note and colour (0-7). create_plan_entry '
+        'defaults to today when no date is given. Today\'s plan is listed below '
+        'with entry ids — use them to edit, delete or complete.',
+      )
+      ..writeln()
+      ..writeln(
+        'Each daily-plan block automatically reminds the user 10 minutes before '
+        'it starts.',
       )
       ..writeln()
       ..writeln(
         'You can read the user\'s progress and statistics below to answer '
-        'questions and give encouragement — these are read-only (you cannot '
-        'change points or the streak directly; they come from completing '
-        'tasks). You can manage rewards with create_reward, update_reward, '
+        'questions and give encouragement — points, level, streak and '
+        'achievements are read-only (they come from completing tasks, not set '
+        'directly). The one gamification action you can take is buy_streak_freeze, '
+        'which spends points to buy a streak freeze (confirm with the user '
+        'first). You can manage rewards with create_reward, update_reward, '
         'delete_reward, and redeem_reward (use a reward\'s exact id from the '
         'list below; costs are 1–1000 points). redeem_reward deducts the cost '
         'and only succeeds if the user can afford it — confirm with the user '
@@ -115,9 +136,20 @@ class TaskContextBuilder {
       )
       ..writeln();
 
-    _writeTasks(buffer, activeTasks, customReminders, subtasks);
+    _writeTasks(buffer, activeTasks, customReminders, subtasks, now);
     _writePlan(buffer, planEntries);
-    _writeProgress(buffer, stats, weekly);
+    _writeCompleted(buffer, completedThisWeek);
+    _writeProgress(
+      buffer,
+      stats,
+      weekly,
+      level: level,
+      streakFreezeCost: streakFreezeCost,
+      achievementsUnlocked: achievementsUnlocked,
+      achievementsTotal: achievementsTotal,
+      nextAchievement: nextAchievement,
+      completedToday: completedToday,
+    );
     _writeRewards(buffer, rewards, redemptions, stats?.totalPoints ?? 0);
 
     return buffer.toString();
@@ -147,11 +179,25 @@ class TaskContextBuilder {
       '${(minute ~/ 60).toString().padLeft(2, '0')}:'
       '${(minute % 60).toString().padLeft(2, '0')}';
 
+  void _writeCompleted(StringBuffer buffer, List<Task> completed) {
+    if (completed.isEmpty) return;
+    buffer.writeln('Completed in the last 7 days (newest first):');
+    for (final t in completed.take(15)) {
+      final when = t.completedAt != null ? ' on ${_date(t.completedAt!)}' : '';
+      buffer.writeln(
+        '- "${t.title}"$when (${_quadrantShort[t.quadrant]}, '
+        '${t.points} points)',
+      );
+    }
+    buffer.writeln();
+  }
+
   void _writeTasks(
     StringBuffer buffer,
     List<Task> activeTasks,
     Map<String, List<DateTime>> customReminders,
     Map<String, List<Subtask>> subtasks,
+    DateTime now,
   ) {
     if (activeTasks.isEmpty) {
       buffer
@@ -162,8 +208,9 @@ class TaskContextBuilder {
 
     buffer.writeln('Active tasks:');
     for (final task in activeTasks) {
+      final overdue = task.isOverdueAt(now) ? ' [OVERDUE]' : '';
       final deadline = task.deadline != null
-          ? task.deadline!.toIso8601String()
+          ? '${task.deadline!.toIso8601String()}$overdue'
           : 'no deadline';
       final reminders = customReminders[task.id] ?? const [];
       final reminderText = reminders.isEmpty
@@ -177,7 +224,8 @@ class TaskContextBuilder {
       final checklistText = items.isEmpty
           ? ''
           : ' | checklist: '
-              '${items.map((s) => '[${s.done ? 'x' : ' '}] ${s.title}').join(', ')}';
+              '${items.map((s) => '(subtask id: ${s.id}) '
+                  '[${s.done ? 'x' : ' '}] ${s.title}').join(', ')}';
       buffer.writeln(
         '- id: ${task.id} | "${task.title}" | ${_quadrantLabels[task.quadrant]} '
         '| deadline: $deadline | worth ${task.points} points'
@@ -190,8 +238,14 @@ class TaskContextBuilder {
   void _writeProgress(
     StringBuffer buffer,
     UserStats? stats,
-    WeeklyStatistics? weekly,
-  ) {
+    WeeklyStatistics? weekly, {
+    LevelInfo? level,
+    int streakFreezeCost = 0,
+    int achievementsUnlocked = 0,
+    int achievementsTotal = 0,
+    String? nextAchievement,
+    bool completedToday = false,
+  }) {
     if (stats == null && weekly == null) return;
 
     buffer.writeln('Progress & statistics:');
@@ -202,6 +256,31 @@ class TaskContextBuilder {
           '- Current streak: ${stats.currentStreak} day(s) '
           '(longest ${stats.longestStreak})',
         );
+      if (stats.currentStreak > 0 && !completedToday) {
+        buffer.writeln(
+          '- Streak at risk: no task completed yet today — completing one keeps '
+          'the ${stats.currentStreak}-day streak alive'
+          '${stats.streakFreezes > 0 ? ', otherwise a freeze will be used' : ''}.',
+        );
+      }
+      if (level != null) {
+        final toNext = level.isMaxLevel
+            ? 'max level reached'
+            : '${level.nextTarget - stats.totalPoints} points to level '
+                '${level.level + 1}';
+        buffer.writeln('- Level: ${level.level} ($toNext)');
+      }
+      final freezeNote =
+          streakFreezeCost > 0 ? ' (buy more for $streakFreezeCost points each)' : '';
+      buffer.writeln('- Streak freezes owned: ${stats.streakFreezes}$freezeNote');
+      if (achievementsTotal > 0) {
+        buffer.writeln(
+          '- Achievements: $achievementsUnlocked of $achievementsTotal unlocked',
+        );
+      }
+      if (nextAchievement != null && nextAchievement.isNotEmpty) {
+        buffer.writeln('- Next achievement: $nextAchievement');
+      }
     }
     if (weekly != null) {
       buffer

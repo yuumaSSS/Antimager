@@ -124,8 +124,8 @@ class _PlanBody extends ConsumerWidget {
               onTap: () =>
                   _openEntry(context, ref, date, entries[i]),
               onToggleDone: () => ref
-                  .read(dailyPlanRepositoryProvider)
-                  .setDone(entries[i].id, !entries[i].done),
+                  .read(setPlanEntryDoneProvider)
+                  .call(entries[i].id, !entries[i].done),
             ),
       ],
     );
@@ -156,7 +156,7 @@ class _PlanBody extends ConsumerWidget {
           destructive: true,
         );
         if (ok) {
-          await ref.read(dailyPlanRepositoryProvider).deleteEntry(entry.id);
+          await ref.read(deletePlanEntryProvider).call(entry.id);
         }
     }
   }

@@ -136,11 +136,11 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
     }
 
     setState(() => _saving = true);
-    final repo = ref.read(dailyPlanRepositoryProvider);
+    final save = ref.read(savePlanEntryProvider);
     final note = _note.text.trim().isEmpty ? null : _note.text.trim();
 
     final result = _isEditing
-        ? await repo.updateEntry(
+        ? await save.update(
             widget.existing!.copyWith(
               startMinute: _startMinute,
               endMinute: () => _endMinute,
@@ -149,7 +149,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
               colorIndex: _colorIndex,
             ),
           )
-        : await repo.addEntry(
+        : await save.create(
             PlanEntryDraft(
               date: widget.date,
               startMinute: _startMinute,
