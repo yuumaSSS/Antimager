@@ -27,6 +27,9 @@ class DailyPlanScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final date = ref.watch(selectedPlanDateProvider);
+    // Make sure recurring habits are materialised for the viewed day before it
+    // renders (no-op once done); the entries stream then includes them.
+    ref.watch(planMaterializationProvider(date));
     final entriesAsync = ref.watch(planEntriesProvider(date));
 
     return Scaffold(
@@ -71,11 +74,13 @@ class DailyPlanScreen extends ConsumerWidget {
 
   Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
     final now = ref.read(clockProvider)();
+    final today = _dayOnly(now);
     final selected = ref.read(selectedPlanDateProvider);
     final picked = await showGlassDatePicker(
       context: context,
-      initialDate: selected,
-      firstDate: DateTime(now.year - 1),
+      // No past days — a plan can only be for today or later.
+      initialDate: selected.isBefore(today) ? today : selected,
+      firstDate: today,
       lastDate: DateTime(now.year + 3),
     );
     if (picked != null) {
@@ -122,8 +127,8 @@ class _PlanBody extends ConsumerWidget {
               onTap: () =>
                   _openEntry(context, ref, date, entries[i]),
               onToggleDone: () => ref
-                  .read(dailyPlanRepositoryProvider)
-                  .setDone(entries[i].id, !entries[i].done),
+                  .read(setPlanEntryDoneProvider)
+                  .call(entries[i].id, !entries[i].done),
             ),
       ],
     );
@@ -135,7 +140,6 @@ class _PlanBody extends ConsumerWidget {
     DateTime date,
     PlanEntry entry,
   ) async {
-    final l = AppLocalizations.of(context);
     final action = await showModalBottomSheet<_EntryAction>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -146,21 +150,89 @@ class _PlanBody extends ConsumerWidget {
       case _EntryAction.edit:
         await showPlanEntryFormSheet(context, date: date, existing: entry);
       case _EntryAction.delete:
-        final ok = await showConfirmDialog(
-          context,
-          title: l.planDeleteConfirm,
-          message: entry.title,
-          confirmLabel: l.delete,
-          destructive: true,
-        );
-        if (ok) {
-          await ref.read(dailyPlanRepositoryProvider).deleteEntry(entry.id);
-        }
+        await _deleteEntry(context, ref, entry);
+    }
+  }
+
+  Future<void> _deleteEntry(
+    BuildContext context,
+    WidgetRef ref,
+    PlanEntry entry,
+  ) async {
+    final l = AppLocalizations.of(context);
+    if (entry.isRecurring) {
+      // Recurring occurrence: ask whether to drop just this day or the series.
+      final scope = await showModalBottomSheet<_DeleteScope>(
+        context: context,
+        backgroundColor: Colors.transparent,
+        builder: (_) => _DeleteScopeSheet(title: entry.title),
+      );
+      if (scope == null || !context.mounted) return;
+      switch (scope) {
+        case _DeleteScope.thisDay:
+          await ref
+              .read(deletePlanEntryProvider)
+              .call(entry.id, skipOnly: true);
+        case _DeleteScope.series:
+          await ref
+              .read(deletePlanTemplateProvider)
+              .call(entry.templateId!);
+      }
+      return;
+    }
+
+    final ok = await showConfirmDialog(
+      context,
+      title: l.planDeleteConfirm,
+      message: entry.title,
+      confirmLabel: l.delete,
+      destructive: true,
+    );
+    if (ok) {
+      await ref.read(deletePlanEntryProvider).call(entry.id);
     }
   }
 }
 
 enum _EntryAction { edit, delete }
+
+enum _DeleteScope { thisDay, series }
+
+/// Asks whether to delete a single occurrence of a recurring plan or the whole
+/// series.
+class _DeleteScopeSheet extends StatelessWidget {
+  const _DeleteScopeSheet({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: GlassContainer(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.event_busy_rounded),
+                title: Text(l.planDeleteScopeThis),
+                onTap: () => Navigator.of(context).pop(_DeleteScope.thisDay),
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete_sweep_rounded),
+                title: Text(l.planDeleteSeries),
+                onTap: () => Navigator.of(context).pop(_DeleteScope.series),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _EntryActionsSheet extends StatelessWidget {
   const _EntryActionsSheet({required this.title});

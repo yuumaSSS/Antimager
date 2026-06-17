@@ -307,6 +307,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get askCoachHint => 'اسأل مساعدك…';
 
   @override
+  String get stopGenerating => 'إيقاف';
+
+  @override
+  String get chatSuggestPlan => 'خطّط ليومي';
+
+  @override
+  String get chatSuggestProgress => 'كيف أبلي؟';
+
+  @override
+  String get chatSuggestPrioritize => 'علام يجب أن أركّز؟';
+
+  @override
   String get appearance => 'المظهر';
 
   @override
@@ -616,6 +628,76 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planEndBeforeStart => 'يجب أن يكون وقت الانتهاء بعد وقت البدء.';
+
+  @override
+  String get planTimeInPast => 'لا يمكنك جدولة وقت قد مضى.';
+
+  @override
+  String get planRepeatLabel => 'تكرار';
+
+  @override
+  String get planRepeatNone => 'بدون تكرار';
+
+  @override
+  String get planRepeatDaily => 'يوميًا';
+
+  @override
+  String get planRepeatWeekly => 'أسبوعيًا';
+
+  @override
+  String get planRepeatEveryNDays => 'كل بضعة أيام';
+
+  @override
+  String planRepeatEveryNDaysValue(int count) {
+    return 'كل $count يوم';
+  }
+
+  @override
+  String get planRepeatNoEnd => 'يتكرر بدون تاريخ انتهاء';
+
+  @override
+  String planRepeatEndsOn(String date) {
+    return 'ينتهي في $date';
+  }
+
+  @override
+  String get planRepeatSetEnd => 'تعيين النهاية';
+
+  @override
+  String get planRepeatPickWeekday => 'اختر يومًا واحدًا على الأقل من الأسبوع.';
+
+  @override
+  String get planWeekdayMon => 'الإثنين';
+
+  @override
+  String get planWeekdayTue => 'الثلاثاء';
+
+  @override
+  String get planWeekdayWed => 'الأربعاء';
+
+  @override
+  String get planWeekdayThu => 'الخميس';
+
+  @override
+  String get planWeekdayFri => 'الجمعة';
+
+  @override
+  String get planWeekdaySat => 'السبت';
+
+  @override
+  String get planWeekdaySun => 'الأحد';
+
+  @override
+  String get planEditScopeThis => 'هذا الحدث فقط';
+
+  @override
+  String get planEditScopeAll => 'كل الأحداث في السلسلة';
+
+  @override
+  String get planDeleteScopeThis => 'حذف هذا اليوم فقط';
+
+  @override
+  String get planDeleteSeries => 'حذف السلسلة بأكملها';
 
   @override
   String get agendaTitle => 'الأجندة';
