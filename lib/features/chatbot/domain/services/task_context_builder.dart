@@ -1,4 +1,6 @@
 import '../../../daily_plan/domain/entities/plan_entry.dart';
+import '../../../daily_plan/domain/entities/plan_recurrence.dart';
+import '../../../daily_plan/domain/entities/plan_template.dart';
 import '../../../gamification/domain/entities/user_stats.dart';
 import '../../../gamification/domain/services/level_service.dart';
 import '../../../rewards/domain/entities/reward.dart';
@@ -60,6 +62,7 @@ class TaskContextBuilder {
     List<Reward> rewards = const [],
     List<RewardRedemption> redemptions = const [],
     List<PlanEntry> planEntries = const [],
+    Map<String, PlanTemplate> planTemplates = const {},
     List<Task> completedThisWeek = const [],
     LevelInfo? level,
     int streakFreezeCost = 0,
@@ -118,6 +121,21 @@ class TaskContextBuilder {
       )
       ..writeln()
       ..writeln(
+        'A plan can repeat as a habit. Pass create_plan_entry a "repeat" of '
+        '"daily", "weekly" (with a "weekdays" array like ["mon","wed","fri"]), '
+        'or "every_n_days" (with "interval_days"), plus an optional "end_date" '
+        '(YYYY-MM-DD). A repeating plan then shows up automatically on every '
+        'matching day. When the user wants something to happen regularly — every '
+        'day, on certain weekdays, or every few days — create it as a repeating '
+        'plan instead of adding it day by day. An entry that comes from a '
+        'repeating plan is marked "repeats: …" below. To edit or delete such an '
+        'entry, set "scope": "this_day" changes only that day, "all" changes the '
+        'whole series (with scope "all" you may also change "repeat"/"weekdays"/'
+        '"interval_days"/"end_date"). Use scope "all" only when the user means '
+        'the whole habit.',
+      )
+      ..writeln()
+      ..writeln(
         'Each daily-plan block automatically reminds the user 10 minutes before '
         'it starts.',
       )
@@ -137,7 +155,8 @@ class TaskContextBuilder {
       ..writeln();
 
     _writeTasks(buffer, activeTasks, customReminders, subtasks, now);
-    _writePlan(buffer, planEntries);
+    _writePlan(buffer, planEntries, planTemplates);
+    _writeHabits(buffer, planTemplates, now);
     _writeCompleted(buffer, completedThisWeek);
     _writeProgress(
       buffer,
@@ -155,7 +174,11 @@ class TaskContextBuilder {
     return buffer.toString();
   }
 
-  void _writePlan(StringBuffer buffer, List<PlanEntry> planEntries) {
+  void _writePlan(
+    StringBuffer buffer,
+    List<PlanEntry> planEntries,
+    Map<String, PlanTemplate> templates,
+  ) {
     if (planEntries.isEmpty) {
       buffer
         ..writeln('Today\'s plan is empty.')
@@ -169,9 +192,65 @@ class TaskContextBuilder {
           : _hm(e.startMinute);
       final note = (e.note == null || e.note!.isEmpty) ? '' : ' — ${e.note}';
       final status = e.done ? ' [done]' : '';
-      buffer.writeln('- id: ${e.id} | $time | "${e.title}"$note$status');
+      final template = e.templateId == null ? null : templates[e.templateId];
+      final repeats =
+          template == null ? '' : ' | repeats: ${_scheduleOf(template)}';
+      buffer.writeln(
+        '- id: ${e.id} | $time | "${e.title}"$note$status$repeats',
+      );
     }
     buffer.writeln();
+  }
+
+  /// Lists the user's recurring plans (habits) so the assistant can discuss and
+  /// manage them even on a day none of them occur. Edits/deletes still go
+  /// through the matching plan entry above with scope "all".
+  void _writeHabits(
+    StringBuffer buffer,
+    Map<String, PlanTemplate> templates,
+    DateTime now,
+  ) {
+    final active = templates.values.where((t) => t.active).toList();
+    if (active.isEmpty) return;
+    active.sort((a, b) => a.startMinute.compareTo(b.startMinute));
+
+    buffer.writeln('Recurring plans (habits):');
+    for (final t in active) {
+      final time = t.endMinute != null
+          ? '${_hm(t.startMinute)}–${_hm(t.endMinute!)}'
+          : _hm(t.startMinute);
+      buffer.writeln('- "${t.title}" | $time | ${_scheduleOf(t)}');
+    }
+    buffer.writeln();
+  }
+
+  /// Human summary of a template's schedule, e.g. "weekly on Mon/Wed until …".
+  String _scheduleOf(PlanTemplate t) {
+    final base = switch (t.recurrence) {
+      PlanRecurrence.daily => 'every day',
+      PlanRecurrence.weekly => 'weekly on ${_weekdayMaskNames(t.weekdayMask)}',
+      PlanRecurrence.everyNDays => 'every ${t.intervalDays} days',
+    };
+    final end = t.endDate == null ? '' : ' until ${_date(t.endDate!)}';
+    return '$base$end';
+  }
+
+  static const _weekdayAbbrev = [
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
+
+  String _weekdayMaskNames(int mask) {
+    final days = [
+      for (var i = 0; i < 7; i++)
+        if (mask & (1 << i) != 0) _weekdayAbbrev[i],
+    ];
+    return days.isEmpty ? 'no days' : days.join('/');
   }
 
   /// Minutes-from-midnight as `HH:mm`.

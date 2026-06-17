@@ -50,11 +50,19 @@ class DailyPlanScreen extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab_daily_plan',
-        onPressed: () => showPlanEntryFormSheet(context, date: date),
-        icon: const Icon(Icons.add),
-        label: Text(l.addPlanEntry),
+      floatingActionButton: tourStep(
+        context,
+        key: TourKeys.habits,
+        title: l.tourHabitsTitle,
+        description: l.tourHabitsBody,
+        tooltipPosition: TooltipPosition.top,
+        targetShape: const StadiumBorder(),
+        child: FloatingActionButton.extended(
+          heroTag: 'fab_daily_plan',
+          onPressed: () => showPlanEntryFormSheet(context, date: date),
+          icon: const Icon(Icons.add),
+          label: Text(l.addPlanEntry),
+        ),
       ),
       body: SafeArea(
         child: Column(
