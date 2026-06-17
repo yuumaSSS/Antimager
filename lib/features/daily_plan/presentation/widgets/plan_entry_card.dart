@@ -94,15 +94,29 @@ class PlanEntryCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            entry.title,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              decoration: entry.done
-                                  ? TextDecoration.lineThrough
-                                  : null,
-                              color: entry.done ? muted : null,
-                            ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  entry.title,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    decoration: entry.done
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    color: entry.done ? muted : null,
+                                  ),
+                                ),
+                              ),
+                              if (entry.isRecurring) ...[
+                                const SizedBox(width: 6),
+                                Icon(
+                                  Icons.repeat_rounded,
+                                  size: 15,
+                                  color: color,
+                                ),
+                              ],
+                            ],
                           ),
                           if (entry.note != null && entry.note!.isNotEmpty) ...[
                             const SizedBox(height: 2),
