@@ -272,5 +272,27 @@
   "planDeleteConfirm": "حذف هذه الفترة الزمنية؟",
   "pickDate": "اختر التاريخ",
   "planEndBeforeStart": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
-  "planTimeInPast": "لا يمكنك جدولة وقت قد مضى."
+  "planTimeInPast": "لا يمكنك جدولة وقت قد مضى.",
+
+  "planRepeatLabel": "تكرار",
+  "planRepeatNone": "بدون تكرار",
+  "planRepeatDaily": "يوميًا",
+  "planRepeatWeekly": "أسبوعيًا",
+  "planRepeatEveryNDays": "كل بضعة أيام",
+  "planRepeatEveryNDaysValue": "كل {count} يوم",
+  "planRepeatNoEnd": "يتكرر بدون تاريخ انتهاء",
+  "planRepeatEndsOn": "ينتهي في {date}",
+  "planRepeatSetEnd": "تعيين النهاية",
+  "planRepeatPickWeekday": "اختر يومًا واحدًا على الأقل من الأسبوع.",
+  "planWeekdayMon": "الإثنين",
+  "planWeekdayTue": "الثلاثاء",
+  "planWeekdayWed": "الأربعاء",
+  "planWeekdayThu": "الخميس",
+  "planWeekdayFri": "الجمعة",
+  "planWeekdaySat": "السبت",
+  "planWeekdaySun": "الأحد",
+  "planEditScopeThis": "هذا الحدث فقط",
+  "planEditScopeAll": "كل الأحداث في السلسلة",
+  "planDeleteScopeThis": "حذف هذا اليوم فقط",
+  "planDeleteSeries": "حذف السلسلة بأكملها"
 }

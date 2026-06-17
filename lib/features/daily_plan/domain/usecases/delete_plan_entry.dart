@@ -13,8 +13,13 @@ class DeletePlanEntry {
   final DailyPlanRepository _repo;
   final PlanReminderService _reminders;
 
-  Future<Result<void>> call(String id) async {
+  /// Removes an entry and cancels its reminder.
+  ///
+  /// When [skipOnly] is true the row is tombstoned instead of hard-deleted —
+  /// used to drop a single occurrence of a recurring series ("this day only")
+  /// without the series re-materialising it.
+  Future<Result<void>> call(String id, {bool skipOnly = false}) async {
     await _reminders.cancel(id);
-    return _repo.deleteEntry(id);
+    return skipOnly ? _repo.skipEntry(id) : _repo.deleteEntry(id);
   }
 }
