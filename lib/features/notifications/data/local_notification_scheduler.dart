@@ -88,8 +88,20 @@ class LocalNotificationScheduler implements NotificationScheduler {
     );
 
     // (2) AlarmManager schedule as a backstop for when the app is killed (works
-    // on devices that honour it). Exact first (precise); fall back to inexact if
-    // exact alarms are denied. Guarded + time-bounded so it never throws/hangs.
+    // on devices that honour it). Fired unawaited: on some OEMs `zonedSchedule`
+    // blocks for seconds, and awaiting it per-reminder used to stall the Save
+    // button (and app startup, which re-arms every reminder). The in-app timer
+    // above is the reliable live path, so the backstop need not block the caller.
+    unawaited(_scheduleReminderBackstop(task, reminder));
+  }
+
+  /// AlarmManager backstop for [scheduleReminder]: exact first (precise), then
+  /// inexact if exact alarms are denied. Guarded + time-bounded so it never
+  /// throws or hangs.
+  Future<void> _scheduleReminderBackstop(
+    Task task,
+    TaskReminder reminder,
+  ) async {
     final when = tz.TZDateTime.from(reminder.remindAt, tz.local);
     if (await _tryZonedSchedule(
       task,
@@ -168,7 +180,22 @@ class LocalNotificationScheduler implements NotificationScheduler {
       _plugin.show(notificationId, title, body, _planDetails).catchError((_) {});
     });
 
-    // (2) AlarmManager backstop for when the app is killed.
+    // (2) AlarmManager backstop for when the app is killed. Fired unawaited so a
+    // slow/hanging `zonedSchedule` on some OEMs never blocks the caller: saving a
+    // recurring plan materialises many reminders and app startup re-arms them all
+    // sequentially, so awaiting each here used to stall the Save button and wedge
+    // the app behind the splash screen.
+    unawaited(_scheduleAtBackstop(notificationId, when, title, body));
+  }
+
+  /// AlarmManager backstop for [scheduleAt]: exact first, falling back to
+  /// inexact. Guarded + time-bounded so it never throws or hangs.
+  Future<void> _scheduleAtBackstop(
+    int notificationId,
+    DateTime when,
+    String title,
+    String body,
+  ) async {
     final tzWhen = tz.TZDateTime.from(when, tz.local);
     for (final mode in const [
       AndroidScheduleMode.exactAllowWhileIdle,
