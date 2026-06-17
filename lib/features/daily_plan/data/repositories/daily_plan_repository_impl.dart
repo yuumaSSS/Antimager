@@ -243,6 +243,16 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
   }
 
   @override
+  Future<Result<List<PlanTemplate>>> activeTemplates() async {
+    try {
+      final rows = await _dao.activeTemplates();
+      return Success(rows.map((r) => r.toDomain()).toList());
+    } catch (e) {
+      return FailureResult(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Result<void>> deleteTemplate(String id) async {
     try {
       await _dao.deleteTemplate(id);

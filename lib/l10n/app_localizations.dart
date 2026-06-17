@@ -1046,6 +1046,18 @@ abstract class AppLocalizations {
   /// **'Build a time-blocked schedule for any day — add blocks yourself or ask the AI coach to plan it for you.'**
   String get tourPlanBody;
 
+  /// No description provided for @tourHabitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn plans into habits'**
+  String get tourHabitsTitle;
+
+  /// No description provided for @tourHabitsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add a block — and set it to repeat daily, on certain weekdays, or every few days. Repeating plans show up automatically each matching day, so building habits takes one tap.'**
+  String get tourHabitsBody;
+
   /// No description provided for @tourRewardsTitle.
   ///
   /// In en, this message translates to:
