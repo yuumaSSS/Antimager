@@ -505,6 +505,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourPlanBody => '为任意一天制定时间块日程 — 自己添加，或让 AI 教练为你规划。';
 
   @override
+  String get tourHabitsTitle => '把计划变成习惯';
+
+  @override
+  String get tourHabitsBody =>
+      '点按添加一个时间块 — 并设为每天、每周特定几天，或每隔几天重复。重复计划会自动出现在每个匹配的日子，养成习惯只需一按。';
+
+  @override
   String get tourRewardsTitle => '奖励自己';
 
   @override

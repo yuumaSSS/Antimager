@@ -522,6 +522,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Build a time-blocked schedule for any day — add blocks yourself or ask the AI coach to plan it for you.';
 
   @override
+  String get tourHabitsTitle => 'Turn plans into habits';
+
+  @override
+  String get tourHabitsBody =>
+      'Tap to add a block — and set it to repeat daily, on certain weekdays, or every few days. Repeating plans show up automatically each matching day, so building habits takes one tap.';
+
+  @override
   String get tourRewardsTitle => 'Reward yourself';
 
   @override

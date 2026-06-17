@@ -518,6 +518,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'ابنِ جدول فترات زمنية لأي يوم — أضفها بنفسك أو اطلب من مدرب الذكاء الاصطناعي تخطيطها.';
 
   @override
+  String get tourHabitsTitle => 'حوّل الخطط إلى عادات';
+
+  @override
+  String get tourHabitsBody =>
+      'انقر لإضافة فترة — واضبطها لتتكرر يوميًا، في أيام محددة من الأسبوع، أو كل بضعة أيام. تظهر الخطط المتكررة تلقائيًا في كل يوم مطابق، فبناء العادات يصبح بنقرة واحدة.';
+
+  @override
   String get tourRewardsTitle => 'كافئ نفسك';
 
   @override
