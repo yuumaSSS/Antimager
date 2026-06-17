@@ -9,6 +9,9 @@ abstract interface class DailyPlanRepository {
   /// One-shot read of a day's entries (used by the chatbot context).
   Future<Result<List<PlanEntry>>> entriesForDate(DateTime date);
 
+  /// Entries on or after [day] — used to re-arm reminders on app start.
+  Future<Result<List<PlanEntry>>> upcomingEntries(DateTime day);
+
   Future<Result<PlanEntry>> addEntry(PlanEntryDraft draft);
 
   Future<Result<PlanEntry>> updateEntry(PlanEntry entry);

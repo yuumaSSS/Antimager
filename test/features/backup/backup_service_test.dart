@@ -82,6 +82,7 @@ void main() {
             note: 'the report',
             done: false,
             colorIndex: 2,
+            reminderFired: false,
             createdAt: now,
           ),
         ],

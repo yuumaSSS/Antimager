@@ -656,6 +656,30 @@ abstract class AppLocalizations {
   /// **'Ask your assistant…'**
   String get askCoachHint;
 
+  /// No description provided for @stopGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopGenerating;
+
+  /// No description provided for @chatSuggestPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my day'**
+  String get chatSuggestPlan;
+
+  /// No description provided for @chatSuggestProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'How am I doing?'**
+  String get chatSuggestProgress;
+
+  /// No description provided for @chatSuggestPrioritize.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I focus on?'**
+  String get chatSuggestPrioritize;
+
   /// No description provided for @appearance.
   ///
   /// In en, this message translates to:
@@ -1225,6 +1249,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End time must be after the start time.'**
   String get planEndBeforeStart;
+
+  /// No description provided for @planTimeInPast.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t schedule a time that has already passed.'**
+  String get planTimeInPast;
 
   /// No description provided for @agendaTitle.
   ///

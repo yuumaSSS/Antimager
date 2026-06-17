@@ -312,6 +312,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get askCoachHint => 'Tanya asisten-mu…';
 
   @override
+  String get stopGenerating => 'Hentikan';
+
+  @override
+  String get chatSuggestPlan => 'Rencanakan hariku';
+
+  @override
+  String get chatSuggestProgress => 'Bagaimana progresku?';
+
+  @override
+  String get chatSuggestPrioritize => 'Apa yang harus kuprioritaskan?';
+
+  @override
   String get appearance => 'Tampilan';
 
   @override
@@ -622,6 +634,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get planEndBeforeStart => 'Waktu selesai harus setelah waktu mulai.';
+
+  @override
+  String get planTimeInPast =>
+      'Tidak bisa menjadwalkan waktu yang sudah lewat.';
 
   @override
   String get agendaTitle => 'Agenda';

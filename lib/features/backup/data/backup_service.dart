@@ -215,6 +215,7 @@ class BackupService {
         'note': e.note,
         'done': e.done,
         'colorIndex': e.colorIndex,
+        'reminderFired': e.reminderFired,
         'createdAt': _ms(e.createdAt),
       };
 
@@ -227,6 +228,7 @@ class BackupService {
         note: j['note'] as String?,
         done: (j['done'] as bool?) ?? false,
         colorIndex: (j['colorIndex'] as int?) ?? 0,
+        reminderFired: (j['reminderFired'] as bool?) ?? false,
         createdAt: _dateReq(j['createdAt']),
       );
 

@@ -307,6 +307,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get askCoachHint => 'اسأل مساعدك…';
 
   @override
+  String get stopGenerating => 'إيقاف';
+
+  @override
+  String get chatSuggestPlan => 'خطّط ليومي';
+
+  @override
+  String get chatSuggestProgress => 'كيف أبلي؟';
+
+  @override
+  String get chatSuggestPrioritize => 'علام يجب أن أركّز؟';
+
+  @override
   String get appearance => 'المظهر';
 
   @override
@@ -616,6 +628,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planEndBeforeStart => 'يجب أن يكون وقت الانتهاء بعد وقت البدء.';
+
+  @override
+  String get planTimeInPast => 'لا يمكنك جدولة وقت قد مضى.';
 
   @override
   String get agendaTitle => 'الأجندة';
