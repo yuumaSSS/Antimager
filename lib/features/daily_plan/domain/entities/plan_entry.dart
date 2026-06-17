@@ -14,6 +14,8 @@ class PlanEntry {
     this.done = false,
     this.colorIndex = 0,
     this.reminderFired = false,
+    this.templateId,
+    this.skipped = false,
     required this.createdAt,
   });
 
@@ -38,6 +40,16 @@ class PlanEntry {
   /// Whether the 10-minutes-before reminder has already fired.
   final bool reminderFired;
 
+  /// Id of the recurring `PlanTemplate` this row was materialised from, or null
+  /// for a manual one-off entry.
+  final String? templateId;
+
+  /// Whether this occurrence was skipped ("delete this day only"); hidden in UI.
+  final bool skipped;
+
+  /// Whether this entry belongs to a recurring series.
+  bool get isRecurring => templateId != null;
+
   final DateTime createdAt;
 
   PlanEntry copyWith({
@@ -48,6 +60,7 @@ class PlanEntry {
     bool? done,
     int? colorIndex,
     bool? reminderFired,
+    bool? skipped,
   }) {
     return PlanEntry(
       id: id,
@@ -59,6 +72,8 @@ class PlanEntry {
       done: done ?? this.done,
       colorIndex: colorIndex ?? this.colorIndex,
       reminderFired: reminderFired ?? this.reminderFired,
+      templateId: templateId,
+      skipped: skipped ?? this.skipped,
       createdAt: createdAt,
     );
   }
