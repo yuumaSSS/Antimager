@@ -46,7 +46,15 @@ class _DepthButtonState extends State<DepthButton> {
       onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
       onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
       onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
-      onTap: widget.onPressed,
+      // Also clear the pressed state here: if onTap opens a modal/route (e.g. the
+      // recurring-plan "this day / all events" sheet), onTapUp can be swallowed
+      // and the button would otherwise stay stuck looking pressed.
+      onTap: widget.onPressed == null
+          ? null
+          : () {
+              if (_pressed) setState(() => _pressed = false);
+              widget.onPressed!();
+            },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 70),
         transform: Matrix4.translationValues(0, pressed ? AppSpacing.depth : 0, 0),
