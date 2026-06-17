@@ -12,13 +12,19 @@ Future<void> main() async {
   final overrides = await AppBootstrap.createOverrides();
   final container = ProviderContainer(overrides: overrides);
 
-  // Startup side effects (overdue-task penalty sweep).
-  await AppBootstrap.onAppStart(container);
-
   runApp(
     UncontrolledProviderScope(
       container: container,
       child: const AntimagerApp(),
     ),
   );
+
+  // Startup side effects (overdue-task penalty sweep, streak maintenance,
+  // reminder re-arm, recurring-plan materialisation). Run after the first frame
+  // — never awaited before runApp — so a slow step (notably OEM notification
+  // scheduling when many recurring-plan reminders are re-armed) can never wedge
+  // the app behind the splash screen. The UI updates reactively as they finish.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    AppBootstrap.onAppStart(container);
+  });
 }
