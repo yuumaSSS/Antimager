@@ -272,5 +272,27 @@
   "planDeleteConfirm": "删除这个时间块？",
   "pickDate": "选择日期",
   "planEndBeforeStart": "结束时间必须晚于开始时间。",
-  "planTimeInPast": "无法安排已经过去的时间。"
+  "planTimeInPast": "无法安排已经过去的时间。",
+
+  "planRepeatLabel": "重复",
+  "planRepeatNone": "不重复",
+  "planRepeatDaily": "每天",
+  "planRepeatWeekly": "每周",
+  "planRepeatEveryNDays": "每隔几天",
+  "planRepeatEveryNDaysValue": "每 {count} 天",
+  "planRepeatNoEnd": "重复，无结束日期",
+  "planRepeatEndsOn": "结束于 {date}",
+  "planRepeatSetEnd": "设置结束",
+  "planRepeatPickWeekday": "请至少选择一个星期几。",
+  "planWeekdayMon": "周一",
+  "planWeekdayTue": "周二",
+  "planWeekdayWed": "周三",
+  "planWeekdayThu": "周四",
+  "planWeekdayFri": "周五",
+  "planWeekdaySat": "周六",
+  "planWeekdaySun": "周日",
+  "planEditScopeThis": "仅此事件",
+  "planEditScopeAll": "系列中的所有事件",
+  "planDeleteScopeThis": "仅删除当天",
+  "planDeleteSeries": "删除整个系列"
 }
