@@ -82,6 +82,26 @@ void main() {
             note: 'the report',
             done: false,
             colorIndex: 2,
+            reminderFired: false,
+            templateId: 'tpl1',
+            skipped: false,
+            createdAt: now,
+          ),
+        ],
+        planTemplates: [
+          PlanTemplateRow(
+            id: 'tpl1',
+            startMinute: 540,
+            endMinute: 600,
+            title: 'Morning workout',
+            note: null,
+            colorIndex: 2,
+            recurrence: 1, // weekly
+            intervalDays: 1,
+            weekdayMask: 0x15, // Mon/Wed/Fri
+            startDate: now,
+            endDate: null,
+            active: true,
             createdAt: now,
           ),
         ],
@@ -112,6 +132,12 @@ void main() {
     expect(snap.planEntries.single.title, 'Deep work');
     expect(snap.planEntries.single.startMinute, 540);
     expect(snap.planEntries.single.endMinute, 600);
+    expect(snap.planEntries.single.templateId, 'tpl1');
+    expect(snap.planEntries.single.skipped, isFalse);
+    expect(snap.planTemplates.single.title, 'Morning workout');
+    expect(snap.planTemplates.single.recurrence, 1);
+    expect(snap.planTemplates.single.weekdayMask, 0x15);
+    expect(snap.planTemplates.single.startDate, now);
     expect(snap.rewards.single.name, 'Coffee');
     expect(snap.redemptions.single.cost, 10);
     expect(snap.userStats!.totalPoints, 55);
