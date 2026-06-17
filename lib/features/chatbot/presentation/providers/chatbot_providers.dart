@@ -78,13 +78,16 @@ final rewardChatToolsProvider = Provider<RewardChatTools>((ref) {
   );
 });
 
-/// Daily-plan create/update/delete tools the chatbot can call.
+/// Daily-plan create/update/delete tools the chatbot can call (including
+/// recurring "habit" plans via the template use cases).
 final planChatToolsProvider = Provider<PlanChatTools>((ref) {
   return PlanChatTools(
     dailyPlanRepository: ref.watch(dailyPlanRepositoryProvider),
     savePlanEntry: ref.watch(savePlanEntryProvider),
     deletePlanEntry: ref.watch(deletePlanEntryProvider),
     setPlanEntryDone: ref.watch(setPlanEntryDoneProvider),
+    savePlanTemplate: ref.watch(savePlanTemplateProvider),
+    deletePlanTemplate: ref.watch(deletePlanTemplateProvider),
     now: ref.watch(clockProvider),
   );
 });
