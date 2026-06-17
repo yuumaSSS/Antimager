@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/database/app_database.dart';
+import '../../daily_plan/data/repositories/daily_plan_repository_impl.dart';
 import '../../daily_plan/domain/services/plan_reminder_service.dart';
 import 'notification_action_handler.dart';
 
@@ -168,6 +169,11 @@ class _ReminderTaskHandler extends TaskHandler {
   /// window avoids surfacing very stale reminders after a long downtime.
   Future<void> _firePlanDue(AppDatabase db, DateTime now) async {
     try {
+      // Ensure today's recurring-template occurrences exist as rows even if the
+      // app was never opened today, so their reminders can fire while killed.
+      final today = DateTime(now.year, now.month, now.day);
+      await DailyPlanRepositoryImpl(db.dailyPlanDao)
+          .materializeForRange(today, today);
       final pending = await db.dailyPlanDao.pendingReminderEntries();
       for (final entry in pending) {
         final start = DateTime(

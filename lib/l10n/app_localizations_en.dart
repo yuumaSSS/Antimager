@@ -638,6 +638,73 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can\'t schedule a time that has already passed.';
 
   @override
+  String get planRepeatLabel => 'Repeat';
+
+  @override
+  String get planRepeatNone => 'Does not repeat';
+
+  @override
+  String get planRepeatDaily => 'Daily';
+
+  @override
+  String get planRepeatWeekly => 'Weekly';
+
+  @override
+  String get planRepeatEveryNDays => 'Every few days';
+
+  @override
+  String planRepeatEveryNDaysValue(int count) {
+    return 'Every $count days';
+  }
+
+  @override
+  String get planRepeatNoEnd => 'Repeats with no end date';
+
+  @override
+  String planRepeatEndsOn(String date) {
+    return 'Ends on $date';
+  }
+
+  @override
+  String get planRepeatSetEnd => 'Set end';
+
+  @override
+  String get planRepeatPickWeekday => 'Pick at least one day of the week.';
+
+  @override
+  String get planWeekdayMon => 'Mon';
+
+  @override
+  String get planWeekdayTue => 'Tue';
+
+  @override
+  String get planWeekdayWed => 'Wed';
+
+  @override
+  String get planWeekdayThu => 'Thu';
+
+  @override
+  String get planWeekdayFri => 'Fri';
+
+  @override
+  String get planWeekdaySat => 'Sat';
+
+  @override
+  String get planWeekdaySun => 'Sun';
+
+  @override
+  String get planEditScopeThis => 'This event only';
+
+  @override
+  String get planEditScopeAll => 'All events in the series';
+
+  @override
+  String get planDeleteScopeThis => 'Delete this day only';
+
+  @override
+  String get planDeleteSeries => 'Delete the whole series';
+
+  @override
   String get agendaTitle => 'Agenda';
 
   @override

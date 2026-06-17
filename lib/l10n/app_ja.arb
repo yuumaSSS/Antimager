@@ -272,5 +272,27 @@
   "planDeleteConfirm": "このタイムブロックを削除しますか？",
   "pickDate": "日付を選択",
   "planEndBeforeStart": "終了時刻は開始時刻より後にしてください。",
-  "planTimeInPast": "過ぎた時刻は予定できません。"
+  "planTimeInPast": "過ぎた時刻は予定できません。",
+
+  "planRepeatLabel": "繰り返し",
+  "planRepeatNone": "繰り返さない",
+  "planRepeatDaily": "毎日",
+  "planRepeatWeekly": "毎週",
+  "planRepeatEveryNDays": "数日ごと",
+  "planRepeatEveryNDaysValue": "{count}日ごと",
+  "planRepeatNoEnd": "終了日なしで繰り返す",
+  "planRepeatEndsOn": "{date} に終了",
+  "planRepeatSetEnd": "終了を設定",
+  "planRepeatPickWeekday": "曜日を1つ以上選んでください。",
+  "planWeekdayMon": "月",
+  "planWeekdayTue": "火",
+  "planWeekdayWed": "水",
+  "planWeekdayThu": "木",
+  "planWeekdayFri": "金",
+  "planWeekdaySat": "土",
+  "planWeekdaySun": "日",
+  "planEditScopeThis": "この予定のみ",
+  "planEditScopeAll": "シリーズのすべての予定",
+  "planDeleteScopeThis": "この日だけ削除",
+  "planDeleteSeries": "シリーズ全体を削除"
 }
