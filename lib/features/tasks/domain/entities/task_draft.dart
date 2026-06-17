@@ -1,4 +1,5 @@
 import 'quadrant.dart';
+import 'recurrence.dart';
 
 /// Input payload for creating a new task (PRD §6.1).
 ///
@@ -11,7 +12,9 @@ class TaskDraft {
     required this.quadrant,
     this.deadline,
     required this.points,
+    this.recurrence = Recurrence.none,
     this.reminderTimes = const [],
+    this.subtaskTitles = const [],
   });
 
   final String title;
@@ -19,7 +22,11 @@ class TaskDraft {
   final Quadrant quadrant;
   final DateTime? deadline;
   final int points;
+  final Recurrence recurrence;
 
   /// Optional user-defined reminder times (max enforced by the use case).
   final List<DateTime> reminderTimes;
+
+  /// Optional checklist item titles to create alongside the task.
+  final List<String> subtaskTitles;
 }

@@ -6,6 +6,7 @@ import 'package:showcaseview/showcaseview.dart';
 
 import '../l10n/app_localizations.dart';
 import '../features/chatbot/presentation/screens/chat_screen.dart';
+import '../features/daily_plan/presentation/screens/daily_plan_screen.dart';
 import '../features/onboarding/presentation/tour.dart';
 import '../features/rewards/presentation/screens/reward_center_screen.dart';
 import '../features/settings/presentation/providers/settings_providers.dart';
@@ -74,6 +75,7 @@ class _ShellState extends ConsumerState<_Shell> {
 
   static const _tabs = <Widget>[
     TaskBoardScreen(),
+    DailyPlanScreen(),
     RewardCenterScreen(),
     ChatScreen(),
     StatisticsScreen(),
@@ -160,6 +162,11 @@ class _ShellState extends ConsumerState<_Shell> {
             label: l.navTasks,
           ),
           NavigationDestination(
+            icon: const Icon(Icons.event_note_outlined),
+            selectedIcon: const Icon(Icons.event_note_rounded),
+            label: l.navPlan,
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.card_giftcard_outlined),
             selectedIcon: const Icon(Icons.card_giftcard_rounded),
             label: l.navRewards,
@@ -202,7 +209,7 @@ class _GlassNavBar extends StatelessWidget {
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: radius,

@@ -18,7 +18,10 @@ class TourKeys {
   static final summary = GlobalKey();
   static final quadrants = GlobalKey();
   static final addTask = GlobalKey();
+  static final organize = GlobalKey();
   static final nav = GlobalKey();
+  static final plan = GlobalKey();
+  static final habits = GlobalKey();
   static final rewards = GlobalKey();
   static final assistant = GlobalKey();
   static final stats = GlobalKey();
@@ -28,10 +31,14 @@ class TourKeys {
         (summary, 0),
         (quadrants, 0),
         (addTask, 0),
+        (organize, 0),
         (nav, 0),
-        (rewards, 1),
-        (assistant, 2),
-        (stats, 3),
+        // Tab 1 is Daily Plan; the rest shift right by one.
+        (plan, 1),
+        (habits, 1),
+        (rewards, 2),
+        (assistant, 3),
+        (stats, 4),
       ];
 
   static List<GlobalKey> get all => [for (final s in steps) s.$1];

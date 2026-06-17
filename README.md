@@ -36,29 +36,50 @@ below).
 ## Features
 
 - **Eisenhower board** — four quadrants (Do First / Schedule / Delegate /
-  Eliminate); create, edit, move, complete, and delete tasks with optional
-  deadlines.
+  Eliminate); create, edit, complete, and delete tasks with optional deadlines.
+  **Drag & drop** a task to move it between quadrants, **search/filter/sort**
+  across everything, and an **agenda** view groups tasks by day (overdue, today,
+  tomorrow, this week…).
+- **Recurring tasks & checklists** — make a task repeat **daily / weekly /
+  monthly** (the next occurrence is created automatically on completion), and
+  break a task down with a **subtask checklist**.
+- **Daily Plan** — build a beautiful **time-blocked schedule** (start/end in
+  hours & minutes, colour, note) for any day, on a weekly date strip with a
+  progress ring and a visual timeline. Plan by hand or let the AI coach do it.
 - **Gamification** — earn 1–10 points per completed task; lose half (rounded
-  down) when a deadline is missed (applied once); points never go below 0.
+  down) when a deadline is missed (applied once); points never go below 0. Climb
+  **levels/ranks** and unlock **achievements** (task, points and streak
+  milestones).
 - **Rewards** — define custom rewards (1–1000 pts) and redeem them; redemption
   history capped at 50.
 - **Reminders** — local notifications: a default 1 h before the deadline plus
-  up to 3 **custom reminders you set on the task form**, alongside deadline-miss
+  up to 3 **custom reminders you set on the task form**, with **"Mark done" and
+  "Snooze 1 h" action buttons** right on the notification, alongside deadline-miss
   penalty alerts. A lightweight background service keeps reminders firing **even
   when the app is closed**. Works offline.
-- **Streaks & weekly stats** — daily streak, 7-day completion bar chart, and
-  per-quadrant distribution donut.
+- **Streaks & weekly stats** — daily streak with an animated flame, a buyable
+  **streak freeze** to survive a missed day, plus a 7-day completion bar chart
+  and per-quadrant distribution donut.
+- **Celebrations** — confetti, a checkmark pop, a "+N" points fly-up, and a
+  short sound/haptic when you complete a task.
 - **AI assistant** — chat with Gemini / OpenAI / Anthropic using your own API
-  key, on-device. It sees your active tasks (with reminders), progress and
-  rewards, and can **create, edit and delete tasks and rewards, set reminders,
-  and redeem rewards** for you — and answer questions about your points, streak
-  and stats. Replies render as Markdown; long-press any message to copy it. Save
-  **multiple API keys** (each with its own provider + model) and select / edit /
-  delete them.
+  key, on-device. It sees your active tasks (with reminders, recurrence and
+  checklists), today's plan, and full progress (points, **level/rank, achievements,
+  streak, streak freeze**) and rewards, and can **create, edit, delete and complete
+  tasks, manage checklists & recurrence, build daily-plan blocks, manage and redeem
+  rewards, and buy a streak freeze** for you — and answer questions about your
+  points, streak and stats. The **conversation is saved on-device** (it survives
+  restarts; tap "New conversation" to clear it), with tappable suggested prompts, a
+  **Stop** button while replying and **Retry** on failure. Replies render as
+  Markdown; long-press any message to copy it. Save **multiple API keys** (each with
+  its own provider + model) and select / edit / delete them.
+- **Backup & restore** — export all your data to a portable **JSON** file and
+  import it on another device (**Settings → Data**); device settings, the AI
+  key and the chat history are deliberately excluded.
 - **Polished UI** — Duolingo-inspired depth cards + a "liquid glass" frosted
-  aesthetic (including frosted snackbars & dialogs) over a softly **animated
-  ambient background**, light/dark themes, and an **interactive first-run guided
-  tour** you can skip or replay.
+  aesthetic (including frosted snackbars, dialogs and **date/time pickers**) over
+  a softly **animated ambient background**, light/dark themes, and an
+  **interactive first-run guided tour** you can skip or replay.
 - **5 languages** — English, Indonesian, 中文, 日本語, العربية (Arabic renders
   right-to-left). Pick yours in **Settings → Language**.
 
@@ -85,11 +106,13 @@ key; Antimager only sends it to that provider.
   works if your key has access to it.
 - **What it can do** — answer questions about your tasks, progress and rewards,
   and **act via chat**: manage tasks (e.g. *"Add 'Pay electricity' to Do First,
-  6 points, due tomorrow 5pm, remind me at noon"*, *"Move the report to
-  Schedule"*, *"Delete the gym task"*) and rewards (*"Create a 'Movie night'
-  reward for 200 points"*, *"Redeem my coffee reward"*), or ask *"How's my streak
-  this week?"*. It reads your stats but can't change points directly — those come
-  from completing tasks.
+  6 points, due tomorrow 5pm, repeat monthly, remind me at noon"*, *"Move the
+  report to Schedule"*, *"Add a checklist to the launch task"*), build your
+  **daily plan** (*"Plan my day: deep work 9–11, gym at 6pm"*), manage rewards
+  (*"Create a 'Movie night' reward for 200 points"*, *"Redeem my coffee reward"*),
+  mark things done (*"Complete the gym task"*) or buy a streak freeze, or ask
+  *"How's my streak this week?"*. It reads your stats and can't change points
+  directly — those come from completing tasks.
 - **Where to get a key** — from your chosen provider's own console (Google AI
   Studio, OpenAI, or Anthropic). Usage is billed by that provider, not by
   Antimager.
@@ -163,6 +186,8 @@ calls); all AI calls use HTTPS, so no cleartext config is required.
 | Notifications    | flutter_local_notifications + timezone; flutter_foreground_task (closed-app reminders) |
 | Charts           | fl_chart                                           |
 | AI               | Direct REST to Gemini / OpenAI / Anthropic (no backend) |
+| Chat rendering   | gpt_markdown + google_fonts (Markdown, Claude-like serif) |
+| Backup           | share_plus + file_picker (JSON export / import)   |
 | Onboarding tour  | showcaseview (interactive guided tour)            |
 | Icons / splash   | flutter_launcher_icons, flutter_native_splash     |
 
@@ -179,18 +204,21 @@ Full product spec: [`prd.txt`](prd.txt).
 
 ```
 lib/
-├── app/                 # root app + bottom-nav shell (hosts the guided tour)
+├── app/                 # root app + 6-tab bottom-nav shell (hosts the guided tour)
 ├── core/                # database (Drift), theme, constants, error, providers, bootstrap
-├── shared/widgets/      # DepthCard/Button, GlassContainer, EmptyState, …
+├── shared/widgets/      # DepthCard/Button, GlassContainer, glass pickers, EmptyState, …
 └── features/
-    ├── tasks/           # Eisenhower board, CRUD, reminders, overdue penalties
-    ├── gamification/    # points + streak
+    ├── tasks/           # Eisenhower board, CRUD, recurring, subtasks, search, agenda, reminders
+    ├── daily_plan/      # time-blocked daily schedule
+    ├── gamification/    # points, streak, level/rank, streak freeze
+    ├── achievements/    # badge catalogue + unlock tracking
     ├── rewards/         # custom rewards + redemption
     ├── statistics/      # weekly charts
-    ├── chatbot/         # on-device AI assistant + task & reward tools
-    ├── settings/        # theme, language, AI keys/provider/model
+    ├── chatbot/         # on-device AI assistant + task / reward / plan tools
+    ├── backup/          # JSON export / import of all content tables
+    ├── settings/        # theme, language, AI keys/provider/model, data backup
     ├── onboarding/      # first-run guided tour
-    └── notifications/   # local notification scheduler
+    └── notifications/   # local notification scheduler + action handlers
 ```
 
 ### Localization
@@ -205,10 +233,12 @@ add or change a string, edit every `app_*.arb` and run `flutter gen-l10n`
 flutter test
 ```
 
-Covered: pure domain logic (streak calculator), Drift-backed integration
-(task completion → points/streak, overdue penalties), the chatbot tool executor
-(create/update/delete against an in-memory DB), and widget render smoke tests.
-Provider AI wire formats can't be tested without real API keys.
+Covered: pure domain logic (streak calculator incl. freezes, level service),
+Drift-backed integration (task completion → points/streak, recurring respawn,
+overdue penalties, daily-plan CRUD, achievement unlocks, buy streak freeze,
+backup round-trip), the chatbot tool executors (task / plan create/update/delete
+against an in-memory DB), and widget render smoke tests. Provider AI wire formats
+can't be tested without real API keys.
 
 ### Platform support
 
@@ -218,15 +248,20 @@ Android and iOS are the product targets (Android min API 26, iOS min 14).
 
 ## Status
 
-Implemented: full task / reward / gamification / stats backend + UI, custom
-reminders with closed-app delivery (foreground service), on-device AI assistant
-with task **and** reward tools (incl. redeem) plus progress/stats reading and
-multi-key management, an interactive guided-tour onboarding, liquid-glass theming
-over an animated background, and 5-language localization.
+Implemented: full task / reward / gamification / stats backend + UI, recurring
+tasks, subtask checklists, search/filter/sort, an agenda view and drag-and-drop
+quadrant moves; a time-blocked **Daily Plan**; levels/ranks and achievements; a
+buyable streak freeze; custom reminders with closed-app delivery (foreground
+service) plus "Mark done"/"Snooze" notification actions; celebratory animations
+(confetti / points fly-up / flame) with sound/haptic; an on-device AI assistant
+with task, reward, daily-plan **and** gamification tools (incl. complete task,
+redeem reward, buy streak freeze) plus progress/stats reading, a **saved
+conversation** (stop/retry, suggested prompts) and multi-key management; JSON
+backup export/import; an interactive guided-tour onboarding; liquid-glass theming (incl. frosted date/time pickers)
+over an animated background; and 5-language localization.
 
-Not yet done (see [`prd.txt`](prd.txt) §12): celebratory animations
-(confetti / points fly-up / flame), API-key "Test & Save" validation, and the
-nice-to-haves (JSON/CSV export, levels/ranks).
+Not yet done (see [`prd.txt`](prd.txt) §12): API-key "Test & Save" validation,
+and CSV export (JSON export already ships).
 
 ## License
 
