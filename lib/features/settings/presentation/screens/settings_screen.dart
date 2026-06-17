@@ -31,104 +31,106 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: glassAppBar(title: Text(loc.navSettings)),
-      body: AsyncValueView<AppSettings>(
-        value: settingsAsync,
-        data: (settings) => ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-            _SectionLabel(loc.appearance),
-            Card(
-              child: RadioGroup<AppThemeMode>(
-                groupValue: settings.themeMode,
-                onChanged: (m) => repo.setThemeMode(m!),
+      body: SafeArea(
+        child: AsyncValueView<AppSettings>(
+          value: settingsAsync,
+          data: (settings) => ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              _SectionLabel(loc.appearance),
+              Card(
+                child: RadioGroup<AppThemeMode>(
+                  groupValue: settings.themeMode,
+                  onChanged: (m) => repo.setThemeMode(m!),
+                  child: Column(
+                    children: [
+                      for (final mode in AppThemeMode.values)
+                        RadioListTile<AppThemeMode>(
+                          value: mode,
+                          title: Text(_themeLabel(loc, mode)),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _SectionLabel(loc.language),
+              Card(
+                child: RadioGroup<AppLanguage>(
+                  groupValue: settings.language,
+                  onChanged: (lang) => repo.setLanguage(lang!),
+                  child: Column(
+                    children: [
+                      for (final lang in AppLanguage.values)
+                        RadioListTile<AppLanguage>(
+                          value: lang,
+                          title: Text(_languageLabel(loc, lang)),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _SectionLabel(loc.aiCoach),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.key_rounded),
+                  title: Text(loc.apiKey),
+                  subtitle: Text(
+                    settings.aiProvider != null
+                        ? loc.aiConfigured(settings.aiProvider!.label)
+                        : loc.notConfigured,
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ApiKeyScreen()),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _SectionLabel(loc.dataSection),
+              Card(
                 child: Column(
                   children: [
-                    for (final mode in AppThemeMode.values)
-                      RadioListTile<AppThemeMode>(
-                        value: mode,
-                        title: Text(_themeLabel(loc, mode)),
-                      ),
+                    ListTile(
+                      leading: const Icon(Icons.upload_file_rounded),
+                      title: Text(loc.exportData),
+                      subtitle: Text(loc.exportDataDesc),
+                      onTap: () => _exportData(context, ref),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.download_rounded),
+                      title: Text(loc.importData),
+                      subtitle: Text(loc.importDataDesc),
+                      onTap: () => _importData(context, ref),
+                    ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _SectionLabel(loc.language),
-            Card(
-              child: RadioGroup<AppLanguage>(
-                groupValue: settings.language,
-                onChanged: (lang) => repo.setLanguage(lang!),
-                child: Column(
-                  children: [
-                    for (final lang in AppLanguage.values)
-                      RadioListTile<AppLanguage>(
-                        value: lang,
-                        title: Text(_languageLabel(loc, lang)),
-                      ),
-                  ],
+              const SizedBox(height: AppSpacing.lg),
+              _SectionLabel(loc.help),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.school_rounded),
+                  title: Text(loc.replayTutorial),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    // Switch to the Tasks tab (where the tour targets live) and
+                    // ask AppShell to start the guided tour.
+                    ref.read(replayTourProvider.notifier).state++;
+                  },
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _SectionLabel(loc.aiCoach),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.key_rounded),
-                title: Text(loc.apiKey),
-                subtitle: Text(
-                  settings.aiProvider != null
-                      ? loc.aiConfigured(settings.aiProvider!.label)
-                      : loc.notConfigured,
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const ApiKeyScreen()),
+              const SizedBox(height: AppSpacing.xl),
+              Center(
+                child: Text(
+                  loc.aboutTagline,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _SectionLabel(loc.dataSection),
-            Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.upload_file_rounded),
-                    title: Text(loc.exportData),
-                    subtitle: Text(loc.exportDataDesc),
-                    onTap: () => _exportData(context, ref),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.download_rounded),
-                    title: Text(loc.importData),
-                    subtitle: Text(loc.importDataDesc),
-                    onTap: () => _importData(context, ref),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _SectionLabel(loc.help),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.school_rounded),
-                title: Text(loc.replayTutorial),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () {
-                  // Switch to the Tasks tab (where the tour targets live) and
-                  // ask AppShell to start the guided tour.
-                  ref.read(replayTourProvider.notifier).state++;
-                },
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Center(
-              child: Text(
-                loc.aboutTagline,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -142,17 +144,15 @@ class SettingsScreen extends ConsumerWidget {
     if (!context.mounted) return;
     switch (result) {
       case FailureResult(:final failure):
-        showGlassSnackBar(context, failure.message,
-            kind: GlassSnackKind.error);
+        showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error);
       case Success(:final value):
         final dir = await getTemporaryDirectory();
         final stamp = DateTime.now().toIso8601String().split('T').first;
         final file = File('${dir.path}/antimager-backup-$stamp.json');
         await file.writeAsString(value);
-        await Share.shareXFiles(
-          [XFile(file.path, mimeType: 'application/json')],
-          subject: loc.exportData,
-        );
+        await Share.shareXFiles([
+          XFile(file.path, mimeType: 'application/json'),
+        ], subject: loc.exportData);
     }
   }
 
@@ -179,25 +179,32 @@ class SettingsScreen extends ConsumerWidget {
     final result = await ref.read(backupServiceProvider).import(content);
     if (!context.mounted) return;
     result.fold(
-      (failure) =>
-          showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error),
+      (failure) => showGlassSnackBar(
+        context,
+        failure.message,
+        kind: GlassSnackKind.error,
+      ),
       (_) {
         // Reactive Drift streams refresh the UI; reschedule the restored
         // tasks' future reminders (timers don't survive the data swap).
         ref.read(rearmRemindersProvider)();
-        showGlassSnackBar(context, loc.importSuccess,
-            kind: GlassSnackKind.success);
+        showGlassSnackBar(
+          context,
+          loc.importSuccess,
+          kind: GlassSnackKind.success,
+        );
       },
     );
   }
 
   String _themeLabel(AppLocalizations loc, AppThemeMode m) => switch (m) {
-        AppThemeMode.system => loc.themeSystem,
-        AppThemeMode.light => loc.themeLight,
-        AppThemeMode.dark => loc.themeDark,
-      };
+    AppThemeMode.system => loc.themeSystem,
+    AppThemeMode.light => loc.themeLight,
+    AppThemeMode.dark => loc.themeDark,
+  };
 
-  String _languageLabel(AppLocalizations loc, AppLanguage lang) => switch (lang) {
+  String _languageLabel(AppLocalizations loc, AppLanguage lang) =>
+      switch (lang) {
         AppLanguage.english => loc.langEnglish,
         AppLanguage.indonesian => loc.langIndonesian,
         AppLanguage.mandarin => loc.langMandarin,
@@ -220,10 +227,10 @@ class _SectionLabel extends StatelessWidget {
       child: Text(
         text.toUpperCase(),
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
-            ),
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.5,
+        ),
       ),
     );
   }

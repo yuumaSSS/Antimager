@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../tasks/domain/entities/task.dart';
 import '../../tasks/domain/entities/task_reminder.dart';
 import '../domain/notification_scheduler.dart';
+import 'notification_action_handler.dart';
 
 /// `flutter_local_notifications` adapter for [NotificationScheduler]
 /// (PRD §6.4 — local, works offline, no server).
@@ -26,6 +27,20 @@ class LocalNotificationScheduler implements NotificationScheduler {
     channelDescription: 'Reminders before task deadlines',
     importance: Importance.high,
     priority: Priority.high,
+    actions: [
+      AndroidNotificationAction(
+        completeTaskActionId,
+        'Mark done',
+        showsUserInterface: false,
+        cancelNotification: true,
+      ),
+      AndroidNotificationAction(
+        snoozeTaskActionId,
+        'Snooze 1h',
+        showsUserInterface: false,
+        cancelNotification: true,
+      ),
+    ],
   );
 
   static const _eventChannel = AndroidNotificationDetails(
@@ -36,11 +51,23 @@ class LocalNotificationScheduler implements NotificationScheduler {
     priority: Priority.defaultPriority,
   );
 
+  // Daily-plan reminders — no task "Mark done"/"Snooze" actions apply here.
+  static const _planChannel = AndroidNotificationDetails(
+    'plan_reminders',
+    'Daily Plan Reminders',
+    channelDescription: 'Reminders before a planned time block starts',
+    importance: Importance.high,
+    priority: Priority.high,
+  );
+
   NotificationDetails get _reminderDetails =>
       const NotificationDetails(android: _reminderChannel, iOS: DarwinNotificationDetails());
 
   NotificationDetails get _eventDetails =>
       const NotificationDetails(android: _eventChannel, iOS: DarwinNotificationDetails());
+
+  NotificationDetails get _planDetails =>
+      const NotificationDetails(android: _planChannel, iOS: DarwinNotificationDetails());
 
   @override
   Future<void> scheduleReminder(Task task, TaskReminder reminder) async {
@@ -121,6 +148,49 @@ class LocalNotificationScheduler implements NotificationScheduler {
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  @override
+  Future<void> scheduleAt({
+    required int notificationId,
+    required DateTime when,
+    required String title,
+    required String body,
+  }) async {
+    final now = DateTime.now();
+    if (when.isBefore(now)) return;
+
+    // (1) In-app timer — the reliable path while the process is alive.
+    _timers.remove(notificationId)?.cancel();
+    _timers[notificationId] = Timer(when.difference(now), () {
+      _timers.remove(notificationId);
+      _plugin.show(notificationId, title, body, _planDetails).catchError((_) {});
+    });
+
+    // (2) AlarmManager backstop for when the app is killed.
+    final tzWhen = tz.TZDateTime.from(when, tz.local);
+    for (final mode in const [
+      AndroidScheduleMode.exactAllowWhileIdle,
+      AndroidScheduleMode.inexactAllowWhileIdle,
+    ]) {
+      try {
+        await _plugin
+            .zonedSchedule(
+              notificationId,
+              title,
+              body,
+              tzWhen,
+              _planDetails,
+              androidScheduleMode: mode,
+              uiLocalNotificationDateInterpretation:
+                  UILocalNotificationDateInterpretation.absoluteTime,
+            )
+            .timeout(const Duration(seconds: 5));
+        return;
+      } catch (_) {
+        // Try the next (less strict) mode.
+      }
     }
   }
 

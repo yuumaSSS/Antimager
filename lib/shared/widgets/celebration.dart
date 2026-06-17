@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -24,10 +25,21 @@ class CelebrationController extends Notifier<Celebration?> {
   @override
   Celebration? build() => null;
 
-  /// Plays a burst; pass the [points] earned to show a "+N" fly-up.
+  /// Plays a burst; pass the [points] earned to show a "+N" fly-up. Also fires
+  /// a short haptic + system sound so completion feels rewarding (PRD §8 —
+  /// celebration sound; kept dependency-free via platform feedback).
   void celebrate({int points = 0}) {
     _seq++;
     state = Celebration(id: _seq, points: points);
+    _playFeedback();
+  }
+
+  void _playFeedback() {
+    // Best-effort: platform feedback must never throw into business logic.
+    try {
+      HapticFeedback.mediumImpact();
+      SystemSound.play(SystemSoundType.alert);
+    } catch (_) {}
   }
 }
 

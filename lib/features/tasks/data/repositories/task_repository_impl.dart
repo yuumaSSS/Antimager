@@ -7,6 +7,7 @@ import '../../../../core/database/daos/task_dao.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/result.dart';
 import '../../domain/entities/quadrant.dart';
+import '../../domain/entities/subtask.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/task_draft.dart';
 import '../../domain/entities/task_reminder.dart';
@@ -76,10 +77,24 @@ class TaskRepositoryImpl implements TaskRepository {
           quadrant: draft.quadrant.index,
           deadline: Value(draft.deadline),
           points: draft.points,
+          recurrence: Value(draft.recurrence.index),
           createdAt: now,
           updatedAt: now,
         ),
       );
+      for (var i = 0; i < draft.subtaskTitles.length; i++) {
+        final title = draft.subtaskTitles[i].trim();
+        if (title.isEmpty) continue;
+        await _dao.insertSubtask(
+          SubtasksCompanion.insert(
+            id: _uuid.v4(),
+            taskId: id,
+            title: title,
+            position: Value(i),
+            createdAt: now,
+          ),
+        );
+      }
       final row = await _dao.findById(id);
       return Success(row!.toDomain());
     } catch (e) {
@@ -221,6 +236,83 @@ class TaskRepositoryImpl implements TaskRepository {
           ),
         );
       }
+      return const Success(null);
+    } catch (e) {
+      return FailureResult(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
+  Stream<List<Subtask>> watchSubtasks(String taskId) {
+    return _dao.watchSubtasks(taskId).map(
+          (rows) => rows.map((r) => r.toDomain()).toList(),
+        );
+  }
+
+  @override
+  Future<Result<void>> addSubtask(String taskId, String title) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) {
+      return const FailureResult(ValidationFailure('Item cannot be empty.'));
+    }
+    try {
+      final existing = await _dao.subtasksForTask(taskId);
+      await _dao.insertSubtask(
+        SubtasksCompanion.insert(
+          id: _uuid.v4(),
+          taskId: taskId,
+          title: trimmed,
+          position: Value(existing.length),
+          createdAt: DateTime.now(),
+        ),
+      );
+      return const Success(null);
+    } catch (e) {
+      return FailureResult(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> replaceSubtasks(
+    String taskId,
+    List<String> titles,
+  ) async {
+    try {
+      await _dao.deleteSubtasksForTask(taskId);
+      final now = DateTime.now();
+      for (var i = 0; i < titles.length; i++) {
+        final title = titles[i].trim();
+        if (title.isEmpty) continue;
+        await _dao.insertSubtask(
+          SubtasksCompanion.insert(
+            id: _uuid.v4(),
+            taskId: taskId,
+            title: title,
+            position: Value(i),
+            createdAt: now,
+          ),
+        );
+      }
+      return const Success(null);
+    } catch (e) {
+      return FailureResult(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> setSubtaskDone(String id, bool done) async {
+    try {
+      await _dao.setSubtaskDone(id, done);
+      return const Success(null);
+    } catch (e) {
+      return FailureResult(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> deleteSubtask(String id) async {
+    try {
+      await _dao.deleteSubtask(id);
       return const Success(null);
     } catch (e) {
       return FailureResult(DatabaseFailure(e.toString()));

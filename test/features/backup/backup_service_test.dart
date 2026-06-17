@@ -17,6 +17,7 @@ void main() {
             deadline: now,
             points: 5,
             status: 0,
+            recurrence: 1,
             penaltyApplied: false,
             createdAt: now,
             updatedAt: now,
@@ -30,6 +31,16 @@ void main() {
             remindAt: now,
             notificationId: 42,
             isDefault: true,
+          ),
+        ],
+        subtasks: [
+          SubtaskRow(
+            id: 's1',
+            taskId: 't1',
+            title: 'Outline',
+            done: true,
+            position: 0,
+            createdAt: now,
           ),
         ],
         rewards: [
@@ -56,7 +67,44 @@ void main() {
           currentStreak: 3,
           longestStreak: 7,
           lastCompletionDate: now,
+          streakFreezes: 2,
         ),
+        achievements: [
+          AchievementUnlockRow(id: 'first_task', unlockedAt: now),
+        ],
+        planEntries: [
+          PlanEntryRow(
+            id: 'p1',
+            date: now,
+            startMinute: 540,
+            endMinute: 600,
+            title: 'Deep work',
+            note: 'the report',
+            done: false,
+            colorIndex: 2,
+            reminderFired: false,
+            templateId: 'tpl1',
+            skipped: false,
+            createdAt: now,
+          ),
+        ],
+        planTemplates: [
+          PlanTemplateRow(
+            id: 'tpl1',
+            startMinute: 540,
+            endMinute: 600,
+            title: 'Morning workout',
+            note: null,
+            colorIndex: 2,
+            recurrence: 1, // weekly
+            intervalDays: 1,
+            weekdayMask: 0x15, // Mon/Wed/Fri
+            startDate: now,
+            endDate: null,
+            active: true,
+            createdAt: now,
+          ),
+        ],
       );
 
   test('export then import round-trips every table losslessly', () async {
@@ -75,13 +123,27 @@ void main() {
     expect(snap.tasks.single.title, 'Write report');
     expect(snap.tasks.single.deadline, now);
     expect(snap.tasks.single.points, 5);
+    expect(snap.tasks.single.recurrence, 1);
     expect(snap.reminders.single.notificationId, 42);
     expect(snap.reminders.single.isDefault, isTrue);
+    expect(snap.subtasks.single.title, 'Outline');
+    expect(snap.subtasks.single.done, isTrue);
+    expect(snap.achievements.single.id, 'first_task');
+    expect(snap.planEntries.single.title, 'Deep work');
+    expect(snap.planEntries.single.startMinute, 540);
+    expect(snap.planEntries.single.endMinute, 600);
+    expect(snap.planEntries.single.templateId, 'tpl1');
+    expect(snap.planEntries.single.skipped, isFalse);
+    expect(snap.planTemplates.single.title, 'Morning workout');
+    expect(snap.planTemplates.single.recurrence, 1);
+    expect(snap.planTemplates.single.weekdayMask, 0x15);
+    expect(snap.planTemplates.single.startDate, now);
     expect(snap.rewards.single.name, 'Coffee');
     expect(snap.redemptions.single.cost, 10);
     expect(snap.userStats!.totalPoints, 55);
     expect(snap.userStats!.currentStreak, 3);
     expect(snap.userStats!.lastCompletionDate, now);
+    expect(snap.userStats!.streakFreezes, 2);
 
     await src.close();
     await dst.close();
@@ -101,6 +163,7 @@ void main() {
             deadline: null,
             points: 1,
             status: 0,
+            recurrence: 0,
             penaltyApplied: false,
             createdAt: now,
             updatedAt: now,
@@ -108,6 +171,7 @@ void main() {
           ),
         ],
         reminders: const [],
+        subtasks: const [],
         rewards: const [],
         redemptions: const [],
         userStats: null,

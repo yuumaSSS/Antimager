@@ -312,6 +312,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get askCoachHint => 'Tanya asisten-mu…';
 
   @override
+  String get stopGenerating => 'Hentikan';
+
+  @override
+  String get chatSuggestPlan => 'Rencanakan hariku';
+
+  @override
+  String get chatSuggestProgress => 'Bagaimana progresku?';
+
+  @override
+  String get chatSuggestPrioritize => 'Apa yang harus kuprioritaskan?';
+
+  @override
   String get appearance => 'Tampilan';
 
   @override
@@ -488,14 +500,35 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'Ketuk di sini untuk membuat tugas — atur kuadran, poin, tenggat, dan pengingat kustomnya.';
+      'Ketuk di sini untuk membuat tugas — atur kuadran, poin, dan tenggat, buat berulang, serta tambahkan checklist atau pengingat kustom.';
+
+  @override
+  String get tourOrganizeTitle => 'Temukan & atur';
+
+  @override
+  String get tourOrganizeBody =>
+      'Buka agenda untuk melihat tugas per hari, atau cari dan filter di seluruh tugas.';
 
   @override
   String get tourNavTitle => 'Jelajahi semuanya';
 
   @override
   String get tourNavBody =>
-      'Berpindah antara tugas, hadiah, asisten AI, statistik, dan pengaturan.';
+      'Berpindah antara tugas, rencana harian, hadiah, asisten AI, statistik, dan pengaturan.';
+
+  @override
+  String get tourPlanTitle => 'Rencanakan harimu';
+
+  @override
+  String get tourPlanBody =>
+      'Susun jadwal blok-waktu untuk hari mana pun — tambahkan sendiri atau minta AI coach merencanakannya.';
+
+  @override
+  String get tourHabitsTitle => 'Ubah rencana jadi kebiasaan';
+
+  @override
+  String get tourHabitsBody =>
+      'Ketuk untuk menambah blok — lalu atur agar berulang setiap hari, di hari tertentu, atau tiap beberapa hari. Rencana berulang otomatis muncul di setiap hari yang cocok, jadi membangun kebiasaan cukup sekali ketuk.';
 
   @override
   String get tourRewardsTitle => 'Beri dirimu hadiah';
@@ -509,14 +542,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourAssistantBody =>
-      'Mengobrol untuk merencanakan hari: membuat, mengedit, dan menghapus tugas serta hadiah, dan menanyakan poin, streak, dan statistikmu.';
+      'Mengobrol untuk merencanakan hari: membuat, mengedit, dan menghapus tugas, hadiah, serta blok rencana, dan menanyakan poin, streak, dan statistikmu.';
 
   @override
   String get tourStatsTitle => 'Pantau kemajuanmu';
 
   @override
   String get tourStatsBody =>
-      'Lihat streak, penyelesaian mingguan, dan distribusi tugasmu.';
+      'Lihat level, pencapaian, streak, penyelesaian mingguan, dan distribusi tugasmu — serta beli streak freeze.';
 
   @override
   String get skip => 'Lewati';
@@ -554,4 +587,341 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get onboard4Body =>
       'Tambahkan API key di Pengaturan dan tanyakan ke asisten apa yang harus dikerjakan berikutnya, berdasarkan tugas nyatamu.';
+
+  @override
+  String get navPlan => 'Rencana';
+
+  @override
+  String get dailyPlanTitle => 'Rencana Harian';
+
+  @override
+  String get planYesterday => 'Kemarin';
+
+  @override
+  String get planEmptyTitle => 'Harimu masih kosong';
+
+  @override
+  String get planEmptyHint =>
+      'Tambahkan blok waktu untuk merencanakan harimu — atau minta AI coach membuatkannya.';
+
+  @override
+  String planProgressDone(int done, int total) {
+    return '$done dari $total selesai';
+  }
+
+  @override
+  String get addPlanEntry => 'Tambah blok waktu';
+
+  @override
+  String get editPlanEntry => 'Edit blok waktu';
+
+  @override
+  String get startTimeLabel => 'Mulai';
+
+  @override
+  String get endTimeLabel => 'Selesai';
+
+  @override
+  String get setEndTime => 'Tambah waktu selesai';
+
+  @override
+  String get clearEndTime => 'Hapus';
+
+  @override
+  String get colorLabel => 'Warna';
+
+  @override
+  String get planNoteLabel => 'Catatan (opsional)';
+
+  @override
+  String get planDeleteConfirm => 'Hapus blok waktu ini?';
+
+  @override
+  String get pickDate => 'Pilih tanggal';
+
+  @override
+  String get planEndBeforeStart => 'Waktu selesai harus setelah waktu mulai.';
+
+  @override
+  String get planTimeInPast =>
+      'Tidak bisa menjadwalkan waktu yang sudah lewat.';
+
+  @override
+  String get planRepeatLabel => 'Ulangi';
+
+  @override
+  String get planRepeatNone => 'Tidak berulang';
+
+  @override
+  String get planRepeatDaily => 'Setiap hari';
+
+  @override
+  String get planRepeatWeekly => 'Mingguan';
+
+  @override
+  String get planRepeatEveryNDays => 'Tiap beberapa hari';
+
+  @override
+  String planRepeatEveryNDaysValue(int count) {
+    return 'Setiap $count hari';
+  }
+
+  @override
+  String get planRepeatNoEnd => 'Berulang tanpa batas akhir';
+
+  @override
+  String planRepeatEndsOn(String date) {
+    return 'Berakhir pada $date';
+  }
+
+  @override
+  String get planRepeatSetEnd => 'Atur akhir';
+
+  @override
+  String get planRepeatPickWeekday => 'Pilih minimal satu hari dalam seminggu.';
+
+  @override
+  String get planWeekdayMon => 'Sen';
+
+  @override
+  String get planWeekdayTue => 'Sel';
+
+  @override
+  String get planWeekdayWed => 'Rab';
+
+  @override
+  String get planWeekdayThu => 'Kam';
+
+  @override
+  String get planWeekdayFri => 'Jum';
+
+  @override
+  String get planWeekdaySat => 'Sab';
+
+  @override
+  String get planWeekdaySun => 'Min';
+
+  @override
+  String get planEditScopeThis => 'Hanya acara ini';
+
+  @override
+  String get planEditScopeAll => 'Semua acara dalam seri';
+
+  @override
+  String get planDeleteScopeThis => 'Hapus hari ini saja';
+
+  @override
+  String get planDeleteSeries => 'Hapus seluruh seri';
+
+  @override
+  String get agendaTitle => 'Agenda';
+
+  @override
+  String get agendaToday => 'Hari ini';
+
+  @override
+  String get agendaTomorrow => 'Besok';
+
+  @override
+  String get agendaThisWeek => 'Minggu ini';
+
+  @override
+  String get agendaLater => 'Nanti';
+
+  @override
+  String get agendaEmpty => 'Belum ada tugas terjadwal';
+
+  @override
+  String get agendaEmptyHint =>
+      'Tugas dengan tenggat muncul di sini, dikelompokkan per hari.';
+
+  @override
+  String get streakFreezeTitle => 'Pembekuan streak';
+
+  @override
+  String get streakFreezeDesc =>
+      'Melindungi streak-mu dari satu hari terlewat.';
+
+  @override
+  String streakFreezeOwned(int count) {
+    return '$count dimiliki';
+  }
+
+  @override
+  String streakFreezeBuy(int cost) {
+    return 'Beli · $cost poin';
+  }
+
+  @override
+  String get streakFreezeMax => 'Maksimum tercapai';
+
+  @override
+  String get streakFreezeBought => 'Pembekuan streak ditambahkan!';
+
+  @override
+  String get notEnoughPointsShort => 'Poin tidak cukup';
+
+  @override
+  String get dropToMove => 'Lepas di kuadran untuk memindahkan';
+
+  @override
+  String movedToQuadrant(String quadrant) {
+    return 'Dipindahkan ke $quadrant';
+  }
+
+  @override
+  String get recurrenceLabel => 'Ulangi';
+
+  @override
+  String get recurrenceNone => 'Tidak berulang';
+
+  @override
+  String get recurrenceDaily => 'Harian';
+
+  @override
+  String get recurrenceWeekly => 'Mingguan';
+
+  @override
+  String get recurrenceMonthly => 'Bulanan';
+
+  @override
+  String get recurringNote =>
+      'Saat diselesaikan, tugas berikutnya dibuat otomatis.';
+
+  @override
+  String get subtasksLabel => 'Checklist';
+
+  @override
+  String get addSubtask => 'Tambah item';
+
+  @override
+  String get subtaskHint => 'Item checklist';
+
+  @override
+  String get removeSubtask => 'Hapus item';
+
+  @override
+  String subtaskProgress(int done, int total) {
+    return '$done dari $total';
+  }
+
+  @override
+  String get searchAndFilter => 'Cari & filter';
+
+  @override
+  String get searchTasksHint => 'Cari tugas…';
+
+  @override
+  String get noMatchingTasks => 'Tidak ada tugas yang cocok';
+
+  @override
+  String get noMatchingTasksHint => 'Coba kata kunci atau filter lain.';
+
+  @override
+  String get sortLabel => 'Urutkan';
+
+  @override
+  String get sortDeadline => 'Tenggat';
+
+  @override
+  String get sortPoints => 'Poin';
+
+  @override
+  String get sortRecent => 'Terbaru';
+
+  @override
+  String get filterStatus => 'Status';
+
+  @override
+  String get filterAll => 'Semua';
+
+  @override
+  String get statusActiveLabel => 'Aktif';
+
+  @override
+  String get statusCompletedLabel => 'Selesai';
+
+  @override
+  String get statusArchivedLabel => 'Diarsipkan';
+
+  @override
+  String levelTitle(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String levelProgress(int points, int target, int next) {
+    return '$points / $target poin ke level $next';
+  }
+
+  @override
+  String get maxLevelReached => 'Level maksimum tercapai!';
+
+  @override
+  String get achievementsTitle => 'Pencapaian';
+
+  @override
+  String get achievementUnlocked => 'Pencapaian terbuka!';
+
+  @override
+  String get achievementLocked => 'Terkunci';
+
+  @override
+  String achievementsProgress(int unlocked, int total) {
+    return '$unlocked dari $total terbuka';
+  }
+
+  @override
+  String get achFirstTaskName => 'Langkah pertama';
+
+  @override
+  String get achFirstTaskDesc => 'Selesaikan tugas pertamamu.';
+
+  @override
+  String get achTenTasksName => 'Mulai produktif';
+
+  @override
+  String get achTenTasksDesc => 'Selesaikan 10 tugas.';
+
+  @override
+  String get achFiftyTasksName => 'Mesin produktivitas';
+
+  @override
+  String get achFiftyTasksDesc => 'Selesaikan 50 tugas.';
+
+  @override
+  String get achHundredTasksName => 'Centurion';
+
+  @override
+  String get achHundredTasksDesc => 'Selesaikan 100 tugas.';
+
+  @override
+  String get achStreak3Name => 'Mulai panas';
+
+  @override
+  String get achStreak3Desc => 'Capai streak 3 hari.';
+
+  @override
+  String get achStreak7Name => 'Tak terbendung';
+
+  @override
+  String get achStreak7Desc => 'Capai streak 7 hari.';
+
+  @override
+  String get achStreak30Name => 'Master kebiasaan';
+
+  @override
+  String get achStreak30Desc => 'Capai streak 30 hari.';
+
+  @override
+  String get achPoints500Name => 'Pengumpul poin';
+
+  @override
+  String get achPoints500Desc => 'Kumpulkan total 500 poin.';
+
+  @override
+  String get achPoints1000Name => 'Penimbun poin';
+
+  @override
+  String get achPoints1000Desc => 'Kumpulkan total 1000 poin.';
 }
