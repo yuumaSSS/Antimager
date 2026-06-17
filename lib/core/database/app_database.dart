@@ -19,6 +19,7 @@ import 'tables/achievement_unlock_table.dart';
 import 'tables/app_settings_table.dart';
 import 'tables/chat_message_table.dart';
 import 'tables/plan_entry_table.dart';
+import 'tables/plan_template_table.dart';
 import 'tables/reminder_table.dart';
 import 'tables/reward_table.dart';
 import 'tables/subtask_table.dart';
@@ -43,6 +44,7 @@ part 'app_database.g.dart';
     AppSettingsTable,
     AchievementUnlocks,
     PlanEntries,
+    PlanTemplates,
     ChatMessages,
   ],
   daos: [
@@ -63,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -104,6 +106,13 @@ class AppDatabase extends _$AppDatabase {
           // v8: persisted chatbot conversation.
           if (from < 8) {
             await m.createTable(chatMessages);
+          }
+          // v9: recurring daily-plan templates (habits) plus the link/tombstone
+          // columns on PlanEntries for the rows they materialise into.
+          if (from < 9) {
+            await m.createTable(planTemplates);
+            await m.addColumn(planEntries, planEntries.templateId);
+            await m.addColumn(planEntries, planEntries.skipped);
           }
         },
         beforeOpen: (details) async {

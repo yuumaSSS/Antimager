@@ -9,11 +9,13 @@ import 'package:flutter/material.dart';
 ///
 /// Performance notes: the whole field is drawn by a **single** [CustomPainter]
 /// (one layer, no per-frame widget allocation) and its repaint is **throttled**
-/// to ~24fps via [_ThrottledProgress]. The drift is so slow that this is
-/// visually identical to 60fps, but it roughly halves the work — which matters
-/// because the frosted `BackdropFilter` surfaces above re-blur whenever this
-/// layer changes. The painter is isolated in a [RepaintBoundary], and motion is
-/// held still when the OS "reduce motion" setting is on.
+/// to a fixed [_targetFps] via [_ThrottledProgress]. Crucially, the *speed* of
+/// the drift is set by the loop [_cycle] while the *cost* is set by the repaint
+/// rate — so the cycle can be made faster (livelier, more premium) without
+/// raising the work, which matters because the frosted `BackdropFilter`
+/// surfaces above re-blur whenever this layer changes. The painter is isolated
+/// in a [RepaintBoundary], and motion is held still when the OS "reduce motion"
+/// setting is on.
 class AmbientBackground extends StatefulWidget {
   const AmbientBackground({super.key, required this.child});
 
@@ -25,15 +27,22 @@ class AmbientBackground extends StatefulWidget {
 
 class _AmbientBackgroundState extends State<AmbientBackground>
     with SingleTickerProviderStateMixin {
-  // One long, looping cycle drives every blob (each with its own phase), so the
-  // whole field drifts organically without ever snapping back.
+  /// One looping cycle drives every blob (each with its own phase), so the whole
+  /// field drifts organically without ever snapping back. Shorter = faster, more
+  /// alive drift; the repaint cost is unaffected (it's gated by [_targetFps]).
+  static const Duration _cycle = Duration(seconds: 18);
+
+  /// Repaint cadence for the aurora — kept well below 60fps so the always-on
+  /// backdrop re-blur stays cheap. The soft, large gradients hide the stepping.
+  static const int _targetFps = 26;
+
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 34),
+    duration: _cycle,
   );
 
-  // Repaints the aurora at ~24fps instead of every frame.
-  late final _ThrottledProgress _progress = _ThrottledProgress(_controller);
+  late final _ThrottledProgress _progress =
+      _ThrottledProgress(_controller, fps: _targetFps);
 
   @override
   void initState() {
@@ -98,7 +107,7 @@ class _AmbientBackgroundState extends State<AmbientBackground>
         opacity: (dark ? 0.24 : 0.32) * dim,
         base: const Alignment(-0.9, -0.95),
         size: 380,
-        amplitude: 0.18,
+        amplitude: 0.24,
         phase: 0.0,
       ),
       _BlobSpec(
@@ -106,7 +115,7 @@ class _AmbientBackgroundState extends State<AmbientBackground>
         opacity: (dark ? 0.22 : 0.30) * dim,
         base: const Alignment(1.0, -0.6),
         size: 340,
-        amplitude: 0.20,
+        amplitude: 0.27,
         phase: 0.33,
       ),
       _BlobSpec(
@@ -114,7 +123,7 @@ class _AmbientBackgroundState extends State<AmbientBackground>
         opacity: (dark ? 0.20 : 0.26) * dim,
         base: const Alignment(0.95, 1.0),
         size: 360,
-        amplitude: 0.16,
+        amplitude: 0.22,
         phase: 0.6,
       ),
       _BlobSpec(
@@ -122,26 +131,35 @@ class _AmbientBackgroundState extends State<AmbientBackground>
         opacity: (dark ? 0.18 : 0.24) * dim,
         base: const Alignment(-0.85, 1.05),
         size: 320,
-        amplitude: 0.22,
+        amplitude: 0.29,
         phase: 0.85,
       ),
     ];
   }
 }
 
-/// A [ValueNotifier] that mirrors [source] but only fires ~24 times per second,
-/// quantising the cycle into [steps] buckets. Keeps the slow aurora drift smooth
-/// while cutting the always-on repaint (and backdrop re-blur) rate.
+/// A [ValueNotifier] that mirrors [source] but only fires [fps] times per second,
+/// quantising the cycle into buckets derived from the loop duration. This holds
+/// the repaint (and backdrop re-blur) rate constant no matter how fast the cycle
+/// is, so speeding up the drift never costs more.
 class _ThrottledProgress extends ValueNotifier<double> {
-  _ThrottledProgress(this._source) : super(_source.value) {
+  _ThrottledProgress(this._source, {required int fps})
+      : _steps = _stepsFor(_source, fps),
+        super(_source.value) {
     _source.addListener(_tick);
   }
 
-  final Animation<double> _source;
+  final AnimationController _source;
 
-  /// Cycle is quantised into this many buckets (~24fps over the 34s loop).
-  static const int _steps = 800;
+  /// Cycle is quantised into this many buckets so ~[fps] repaints happen per
+  /// second of the loop.
+  final int _steps;
   int _bucket = -1;
+
+  static int _stepsFor(AnimationController source, int fps) {
+    final seconds = (source.duration ?? const Duration(seconds: 1)).inMilliseconds / 1000;
+    return math.max(1, (fps * seconds).round());
+  }
 
   void _tick() {
     final b = (_source.value * _steps).floor();
@@ -202,7 +220,7 @@ class _AuroraPainter extends CustomPainter {
       // Slightly different x/y frequencies give an organic, non-circular drift.
       final dx = b.amplitude * math.sin(angle);
       final dy = b.amplitude * math.cos(angle * 0.8);
-      final scale = 1 + 0.12 * math.sin(angle + b.phase * 3);
+      final scale = 1 + 0.16 * math.sin(angle + b.phase * 3);
 
       // Map alignment (-1..1) to a centre point on the canvas.
       final center = Offset(
