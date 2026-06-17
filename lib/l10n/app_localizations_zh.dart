@@ -304,6 +304,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get askCoachHint => '向助手提问…';
 
   @override
+  String get stopGenerating => '停止';
+
+  @override
+  String get chatSuggestPlan => '规划我的一天';
+
+  @override
+  String get chatSuggestProgress => '我表现如何？';
+
+  @override
+  String get chatSuggestPrioritize => '我应该专注于什么？';
+
+  @override
   String get appearance => '外观';
 
   @override

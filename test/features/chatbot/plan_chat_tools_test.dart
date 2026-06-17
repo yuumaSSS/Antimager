@@ -1,8 +1,35 @@
 import 'package:antimager/core/database/app_database.dart';
 import 'package:antimager/features/chatbot/domain/plan_chat_tools.dart';
 import 'package:antimager/features/daily_plan/data/repositories/daily_plan_repository_impl.dart';
+import 'package:antimager/features/daily_plan/domain/services/plan_reminder_service.dart';
+import 'package:antimager/features/daily_plan/domain/usecases/delete_plan_entry.dart';
+import 'package:antimager/features/daily_plan/domain/usecases/save_plan_entry.dart';
+import 'package:antimager/features/daily_plan/domain/usecases/set_plan_entry_done.dart';
+import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
+import 'package:antimager/features/tasks/domain/entities/task.dart';
+import 'package:antimager/features/tasks/domain/entities/task_reminder.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _NoopScheduler implements NotificationScheduler {
+  @override
+  Future<void> cancel(int notificationId) async {}
+  @override
+  Future<void> cancelForTask(String taskId, List<TaskReminder> reminders) async {}
+  @override
+  Future<void> scheduleReminder(Task task, TaskReminder reminder) async {}
+  @override
+  Future<void> scheduleAt({
+    required int notificationId,
+    required DateTime when,
+    required String title,
+    required String body,
+  }) async {}
+  @override
+  Future<void> showPenaltyNotification(Task task, int penaltyPoints) async {}
+  @override
+  Future<void> showRewardAvailableNotification(int totalPoints) async {}
+}
 
 void main() {
   late AppDatabase db;
@@ -13,7 +40,17 @@ void main() {
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     repo = DailyPlanRepositoryImpl(db.dailyPlanDao);
-    tools = PlanChatTools(dailyPlanRepository: repo, now: () => today);
+    final reminders = PlanReminderService(_NoopScheduler());
+    tools = PlanChatTools(
+      dailyPlanRepository: repo,
+      savePlanEntry:
+          SavePlanEntry(repository: repo, reminderService: reminders),
+      deletePlanEntry:
+          DeletePlanEntry(repository: repo, reminderService: reminders),
+      setPlanEntryDone:
+          SetPlanEntryDone(repository: repo, reminderService: reminders),
+      now: () => today,
+    );
   });
 
   tearDown(() => db.close());
@@ -87,5 +124,32 @@ void main() {
     await tools.execute('delete_plan_entry', {'id': id});
     expect(await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first,
         isEmpty);
+  });
+
+  test('complete_plan_entry marks the block done and can re-open it', () async {
+    await tools.execute('create_plan_entry', {
+      'start_time': '09:00',
+      'title': 'Gym',
+    });
+    final id =
+        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single.id;
+
+    final done = await tools.execute('complete_plan_entry', {'id': id});
+    expect(done, contains('done'));
+    expect(
+      (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single.done,
+      isTrue,
+    );
+
+    await tools.execute('complete_plan_entry', {'id': id, 'done': false});
+    expect(
+      (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single.done,
+      isFalse,
+    );
+  });
+
+  test('complete_plan_entry reports a missing id', () async {
+    final msg = await tools.execute('complete_plan_entry', {'id': 'nope'});
+    expect(msg, contains('No plan entry found'));
   });
 }

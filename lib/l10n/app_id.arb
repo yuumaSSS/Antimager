@@ -103,6 +103,11 @@
   "askAnythingTitle": "Tanya apa saja",
   "askAnythingMessage": "Aku bisa merencanakan harimu dan mengatur tugas — mis. \"Tambah 'Beli susu' ke Kerjakan Dulu, 5 poin\", \"Pindahkan laporan ke Jadwalkan\", atau \"Hapus tugas gym\".",
   "askCoachHint": "Tanya asisten-mu…",
+  "stopGenerating": "Hentikan",
+  "retry": "Coba lagi",
+  "chatSuggestPlan": "Rencanakan hariku",
+  "chatSuggestProgress": "Bagaimana progresku?",
+  "chatSuggestPrioritize": "Apa yang harus kuprioritaskan?",
 
   "appearance": "Tampilan",
   "language": "Bahasa",

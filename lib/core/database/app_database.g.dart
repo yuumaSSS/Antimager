@@ -3438,6 +3438,21 @@ class $PlanEntriesTable extends PlanEntries
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _reminderFiredMeta = const VerificationMeta(
+    'reminderFired',
+  );
+  @override
+  late final GeneratedColumn<bool> reminderFired = GeneratedColumn<bool>(
+    'reminder_fired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminder_fired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3459,6 +3474,7 @@ class $PlanEntriesTable extends PlanEntries
     note,
     done,
     colorIndex,
+    reminderFired,
     createdAt,
   ];
   @override
@@ -3529,6 +3545,15 @@ class $PlanEntriesTable extends PlanEntries
         colorIndex.isAcceptableOrUnknown(data['color_index']!, _colorIndexMeta),
       );
     }
+    if (data.containsKey('reminder_fired')) {
+      context.handle(
+        _reminderFiredMeta,
+        reminderFired.isAcceptableOrUnknown(
+          data['reminder_fired']!,
+          _reminderFiredMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3578,6 +3603,10 @@ class $PlanEntriesTable extends PlanEntries
         DriftSqlType.int,
         data['${effectivePrefix}color_index'],
       )!,
+      reminderFired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminder_fired'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3608,6 +3637,11 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
 
   /// Index into the pastel accent palette used to colour the entry.
   final int colorIndex;
+
+  /// Whether the "10 minutes before" reminder has already fired. Set by the
+  /// background poller so the reminder shows exactly once; reset when the entry
+  /// is edited.
+  final bool reminderFired;
   final DateTime createdAt;
   const PlanEntryRow({
     required this.id,
@@ -3618,6 +3652,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     this.note,
     required this.done,
     required this.colorIndex,
+    required this.reminderFired,
     required this.createdAt,
   });
   @override
@@ -3635,6 +3670,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     }
     map['done'] = Variable<bool>(done);
     map['color_index'] = Variable<int>(colorIndex);
+    map['reminder_fired'] = Variable<bool>(reminderFired);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -3651,6 +3687,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       done: Value(done),
       colorIndex: Value(colorIndex),
+      reminderFired: Value(reminderFired),
       createdAt: Value(createdAt),
     );
   }
@@ -3669,6 +3706,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       note: serializer.fromJson<String?>(json['note']),
       done: serializer.fromJson<bool>(json['done']),
       colorIndex: serializer.fromJson<int>(json['colorIndex']),
+      reminderFired: serializer.fromJson<bool>(json['reminderFired']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3684,6 +3722,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       'note': serializer.toJson<String?>(note),
       'done': serializer.toJson<bool>(done),
       'colorIndex': serializer.toJson<int>(colorIndex),
+      'reminderFired': serializer.toJson<bool>(reminderFired),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3697,6 +3736,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     Value<String?> note = const Value.absent(),
     bool? done,
     int? colorIndex,
+    bool? reminderFired,
     DateTime? createdAt,
   }) => PlanEntryRow(
     id: id ?? this.id,
@@ -3707,6 +3747,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     note: note.present ? note.value : this.note,
     done: done ?? this.done,
     colorIndex: colorIndex ?? this.colorIndex,
+    reminderFired: reminderFired ?? this.reminderFired,
     createdAt: createdAt ?? this.createdAt,
   );
   PlanEntryRow copyWithCompanion(PlanEntriesCompanion data) {
@@ -3723,6 +3764,9 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       colorIndex: data.colorIndex.present
           ? data.colorIndex.value
           : this.colorIndex,
+      reminderFired: data.reminderFired.present
+          ? data.reminderFired.value
+          : this.reminderFired,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3738,6 +3782,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
           ..write('note: $note, ')
           ..write('done: $done, ')
           ..write('colorIndex: $colorIndex, ')
+          ..write('reminderFired: $reminderFired, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3753,6 +3798,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     note,
     done,
     colorIndex,
+    reminderFired,
     createdAt,
   );
   @override
@@ -3767,6 +3813,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
           other.note == this.note &&
           other.done == this.done &&
           other.colorIndex == this.colorIndex &&
+          other.reminderFired == this.reminderFired &&
           other.createdAt == this.createdAt);
 }
 
@@ -3779,6 +3826,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
   final Value<String?> note;
   final Value<bool> done;
   final Value<int> colorIndex;
+  final Value<bool> reminderFired;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PlanEntriesCompanion({
@@ -3790,6 +3838,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     this.note = const Value.absent(),
     this.done = const Value.absent(),
     this.colorIndex = const Value.absent(),
+    this.reminderFired = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3802,6 +3851,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     this.note = const Value.absent(),
     this.done = const Value.absent(),
     this.colorIndex = const Value.absent(),
+    this.reminderFired = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3818,6 +3868,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     Expression<String>? note,
     Expression<bool>? done,
     Expression<int>? colorIndex,
+    Expression<bool>? reminderFired,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -3830,6 +3881,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
       if (note != null) 'note': note,
       if (done != null) 'done': done,
       if (colorIndex != null) 'color_index': colorIndex,
+      if (reminderFired != null) 'reminder_fired': reminderFired,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3844,6 +3896,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     Value<String?>? note,
     Value<bool>? done,
     Value<int>? colorIndex,
+    Value<bool>? reminderFired,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -3856,6 +3909,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
       note: note ?? this.note,
       done: done ?? this.done,
       colorIndex: colorIndex ?? this.colorIndex,
+      reminderFired: reminderFired ?? this.reminderFired,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3888,6 +3942,9 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     if (colorIndex.present) {
       map['color_index'] = Variable<int>(colorIndex.value);
     }
+    if (reminderFired.present) {
+      map['reminder_fired'] = Variable<bool>(reminderFired.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3908,8 +3965,309 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
           ..write('note: $note, ')
           ..write('done: $done, ')
           ..write('colorIndex: $colorIndex, ')
+          ..write('reminderFired: $reminderFired, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ChatMessagesTable extends ChatMessages
+    with TableInfo<$ChatMessagesTable, ChatMessageRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChatMessagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
+  );
+  @override
+  late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
+    'timestamp',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, role, content, timestamp];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chat_messages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChatMessageRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ChatMessageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChatMessageRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      timestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}timestamp'],
+      )!,
+    );
+  }
+
+  @override
+  $ChatMessagesTable createAlias(String alias) {
+    return $ChatMessagesTable(attachedDatabase, alias);
+  }
+}
+
+class ChatMessageRow extends DataClass implements Insertable<ChatMessageRow> {
+  final int id;
+
+  /// 'user' or 'assistant'.
+  final String role;
+  final String content;
+  final DateTime timestamp;
+  const ChatMessageRow({
+    required this.id,
+    required this.role,
+    required this.content,
+    required this.timestamp,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['role'] = Variable<String>(role);
+    map['content'] = Variable<String>(content);
+    map['timestamp'] = Variable<DateTime>(timestamp);
+    return map;
+  }
+
+  ChatMessagesCompanion toCompanion(bool nullToAbsent) {
+    return ChatMessagesCompanion(
+      id: Value(id),
+      role: Value(role),
+      content: Value(content),
+      timestamp: Value(timestamp),
+    );
+  }
+
+  factory ChatMessageRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChatMessageRow(
+      id: serializer.fromJson<int>(json['id']),
+      role: serializer.fromJson<String>(json['role']),
+      content: serializer.fromJson<String>(json['content']),
+      timestamp: serializer.fromJson<DateTime>(json['timestamp']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'role': serializer.toJson<String>(role),
+      'content': serializer.toJson<String>(content),
+      'timestamp': serializer.toJson<DateTime>(timestamp),
+    };
+  }
+
+  ChatMessageRow copyWith({
+    int? id,
+    String? role,
+    String? content,
+    DateTime? timestamp,
+  }) => ChatMessageRow(
+    id: id ?? this.id,
+    role: role ?? this.role,
+    content: content ?? this.content,
+    timestamp: timestamp ?? this.timestamp,
+  );
+  ChatMessageRow copyWithCompanion(ChatMessagesCompanion data) {
+    return ChatMessageRow(
+      id: data.id.present ? data.id.value : this.id,
+      role: data.role.present ? data.role.value : this.role,
+      content: data.content.present ? data.content.value : this.content,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatMessageRow(')
+          ..write('id: $id, ')
+          ..write('role: $role, ')
+          ..write('content: $content, ')
+          ..write('timestamp: $timestamp')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, role, content, timestamp);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChatMessageRow &&
+          other.id == this.id &&
+          other.role == this.role &&
+          other.content == this.content &&
+          other.timestamp == this.timestamp);
+}
+
+class ChatMessagesCompanion extends UpdateCompanion<ChatMessageRow> {
+  final Value<int> id;
+  final Value<String> role;
+  final Value<String> content;
+  final Value<DateTime> timestamp;
+  const ChatMessagesCompanion({
+    this.id = const Value.absent(),
+    this.role = const Value.absent(),
+    this.content = const Value.absent(),
+    this.timestamp = const Value.absent(),
+  });
+  ChatMessagesCompanion.insert({
+    this.id = const Value.absent(),
+    required String role,
+    required String content,
+    required DateTime timestamp,
+  }) : role = Value(role),
+       content = Value(content),
+       timestamp = Value(timestamp);
+  static Insertable<ChatMessageRow> custom({
+    Expression<int>? id,
+    Expression<String>? role,
+    Expression<String>? content,
+    Expression<DateTime>? timestamp,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (role != null) 'role': role,
+      if (content != null) 'content': content,
+      if (timestamp != null) 'timestamp': timestamp,
+    });
+  }
+
+  ChatMessagesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? role,
+    Value<String>? content,
+    Value<DateTime>? timestamp,
+  }) {
+    return ChatMessagesCompanion(
+      id: id ?? this.id,
+      role: role ?? this.role,
+      content: content ?? this.content,
+      timestamp: timestamp ?? this.timestamp,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<DateTime>(timestamp.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatMessagesCompanion(')
+          ..write('id: $id, ')
+          ..write('role: $role, ')
+          ..write('content: $content, ')
+          ..write('timestamp: $timestamp')
           ..write(')'))
         .toString();
   }
@@ -3931,6 +4289,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AchievementUnlocksTable achievementUnlocks =
       $AchievementUnlocksTable(this);
   late final $PlanEntriesTable planEntries = $PlanEntriesTable(this);
+  late final $ChatMessagesTable chatMessages = $ChatMessagesTable(this);
   late final TaskDao taskDao = TaskDao(this as AppDatabase);
   late final RewardDao rewardDao = RewardDao(this as AppDatabase);
   late final UserStatsDao userStatsDao = UserStatsDao(this as AppDatabase);
@@ -3940,6 +4299,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this as AppDatabase,
   );
   late final DailyPlanDao dailyPlanDao = DailyPlanDao(this as AppDatabase);
+  late final ChatDao chatDao = ChatDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3954,6 +4314,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appSettingsTable,
     achievementUnlocks,
     planEntries,
+    chatMessages,
   ];
 }
 
@@ -5738,6 +6099,7 @@ typedef $$PlanEntriesTableCreateCompanionBuilder =
       Value<String?> note,
       Value<bool> done,
       Value<int> colorIndex,
+      Value<bool> reminderFired,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -5751,6 +6113,7 @@ typedef $$PlanEntriesTableUpdateCompanionBuilder =
       Value<String?> note,
       Value<bool> done,
       Value<int> colorIndex,
+      Value<bool> reminderFired,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -5801,6 +6164,11 @@ class $$PlanEntriesTableFilterComposer
 
   ColumnFilters<int> get colorIndex => $composableBuilder(
     column: $table.colorIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reminderFired => $composableBuilder(
+    column: $table.reminderFired,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5859,6 +6227,11 @@ class $$PlanEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get reminderFired => $composableBuilder(
+    column: $table.reminderFired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5899,6 +6272,11 @@ class $$PlanEntriesTableAnnotationComposer
 
   GeneratedColumn<int> get colorIndex => $composableBuilder(
     column: $table.colorIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reminderFired => $composableBuilder(
+    column: $table.reminderFired,
     builder: (column) => column,
   );
 
@@ -5945,6 +6323,7 @@ class $$PlanEntriesTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<bool> done = const Value.absent(),
                 Value<int> colorIndex = const Value.absent(),
+                Value<bool> reminderFired = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlanEntriesCompanion(
@@ -5956,6 +6335,7 @@ class $$PlanEntriesTableTableManager
                 note: note,
                 done: done,
                 colorIndex: colorIndex,
+                reminderFired: reminderFired,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -5969,6 +6349,7 @@ class $$PlanEntriesTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<bool> done = const Value.absent(),
                 Value<int> colorIndex = const Value.absent(),
+                Value<bool> reminderFired = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => PlanEntriesCompanion.insert(
@@ -5980,6 +6361,7 @@ class $$PlanEntriesTableTableManager
                 note: note,
                 done: done,
                 colorIndex: colorIndex,
+                reminderFired: reminderFired,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -6008,6 +6390,181 @@ typedef $$PlanEntriesTableProcessedTableManager =
       PlanEntryRow,
       PrefetchHooks Function()
     >;
+typedef $$ChatMessagesTableCreateCompanionBuilder =
+    ChatMessagesCompanion Function({
+      Value<int> id,
+      required String role,
+      required String content,
+      required DateTime timestamp,
+    });
+typedef $$ChatMessagesTableUpdateCompanionBuilder =
+    ChatMessagesCompanion Function({
+      Value<int> id,
+      Value<String> role,
+      Value<String> content,
+      Value<DateTime> timestamp,
+    });
+
+class $$ChatMessagesTableFilterComposer
+    extends Composer<_$AppDatabase, $ChatMessagesTable> {
+  $$ChatMessagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChatMessagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChatMessagesTable> {
+  $$ChatMessagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChatMessagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChatMessagesTable> {
+  $$ChatMessagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+}
+
+class $$ChatMessagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChatMessagesTable,
+          ChatMessageRow,
+          $$ChatMessagesTableFilterComposer,
+          $$ChatMessagesTableOrderingComposer,
+          $$ChatMessagesTableAnnotationComposer,
+          $$ChatMessagesTableCreateCompanionBuilder,
+          $$ChatMessagesTableUpdateCompanionBuilder,
+          (
+            ChatMessageRow,
+            BaseReferences<_$AppDatabase, $ChatMessagesTable, ChatMessageRow>,
+          ),
+          ChatMessageRow,
+          PrefetchHooks Function()
+        > {
+  $$ChatMessagesTableTableManager(_$AppDatabase db, $ChatMessagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChatMessagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChatMessagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChatMessagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+              }) => ChatMessagesCompanion(
+                id: id,
+                role: role,
+                content: content,
+                timestamp: timestamp,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String role,
+                required String content,
+                required DateTime timestamp,
+              }) => ChatMessagesCompanion.insert(
+                id: id,
+                role: role,
+                content: content,
+                timestamp: timestamp,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChatMessagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChatMessagesTable,
+      ChatMessageRow,
+      $$ChatMessagesTableFilterComposer,
+      $$ChatMessagesTableOrderingComposer,
+      $$ChatMessagesTableAnnotationComposer,
+      $$ChatMessagesTableCreateCompanionBuilder,
+      $$ChatMessagesTableUpdateCompanionBuilder,
+      (
+        ChatMessageRow,
+        BaseReferences<_$AppDatabase, $ChatMessagesTable, ChatMessageRow>,
+      ),
+      ChatMessageRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6030,4 +6587,6 @@ class $AppDatabaseManager {
       $$AchievementUnlocksTableTableManager(_db, _db.achievementUnlocks);
   $$PlanEntriesTableTableManager get planEntries =>
       $$PlanEntriesTableTableManager(_db, _db.planEntries);
+  $$ChatMessagesTableTableManager get chatMessages =>
+      $$ChatMessagesTableTableManager(_db, _db.chatMessages);
 }
