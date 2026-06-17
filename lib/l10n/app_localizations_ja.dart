@@ -507,6 +507,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '任意の日のタイムブロックのスケジュールを作成 — 自分で追加するか、AIコーチに計画してもらいましょう。';
 
   @override
+  String get tourHabitsTitle => '予定を習慣に';
+
+  @override
+  String get tourHabitsBody =>
+      'タップしてブロックを追加 — 毎日・特定の曜日・数日ごとに繰り返す設定もできます。繰り返す予定は該当する日に自動で表示されるので、習慣づくりはワンタップ。';
+
+  @override
   String get tourRewardsTitle => '自分にご褒美を';
 
   @override

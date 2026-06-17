@@ -524,6 +524,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Susun jadwal blok-waktu untuk hari mana pun — tambahkan sendiri atau minta AI coach merencanakannya.';
 
   @override
+  String get tourHabitsTitle => 'Ubah rencana jadi kebiasaan';
+
+  @override
+  String get tourHabitsBody =>
+      'Ketuk untuk menambah blok — lalu atur agar berulang setiap hari, di hari tertentu, atau tiap beberapa hari. Rencana berulang otomatis muncul di setiap hari yang cocok, jadi membangun kebiasaan cukup sekali ketuk.';
+
+  @override
   String get tourRewardsTitle => 'Beri dirimu hadiah';
 
   @override
