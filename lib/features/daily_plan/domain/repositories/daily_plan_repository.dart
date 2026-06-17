@@ -34,6 +34,9 @@ abstract interface class DailyPlanRepository {
 
   Future<Result<PlanTemplate>> getTemplate(String id);
 
+  /// All active recurring series — read-only context for the chatbot.
+  Future<Result<List<PlanTemplate>>> activeTemplates();
+
   /// Deletes a series definition (does not touch its already-materialised rows;
   /// callers clear future rows first via [pristineFutureSeriesEntries]).
   Future<Result<void>> deleteTemplate(String id);
