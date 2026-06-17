@@ -3,7 +3,10 @@ import 'package:antimager/features/chatbot/domain/plan_chat_tools.dart';
 import 'package:antimager/features/daily_plan/data/repositories/daily_plan_repository_impl.dart';
 import 'package:antimager/features/daily_plan/domain/services/plan_reminder_service.dart';
 import 'package:antimager/features/daily_plan/domain/usecases/delete_plan_entry.dart';
+import 'package:antimager/features/daily_plan/domain/usecases/delete_plan_template.dart';
+import 'package:antimager/features/daily_plan/domain/usecases/materialize_plan_entries.dart';
 import 'package:antimager/features/daily_plan/domain/usecases/save_plan_entry.dart';
+import 'package:antimager/features/daily_plan/domain/usecases/save_plan_template.dart';
 import 'package:antimager/features/daily_plan/domain/usecases/set_plan_entry_done.dart';
 import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
 import 'package:antimager/features/tasks/domain/entities/task.dart';
@@ -41,6 +44,8 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     repo = DailyPlanRepositoryImpl(db.dailyPlanDao);
     final reminders = PlanReminderService(_NoopScheduler());
+    final materialize =
+        MaterializePlanEntries(repository: repo, reminderService: reminders);
     tools = PlanChatTools(
       dailyPlanRepository: repo,
       savePlanEntry:
@@ -49,6 +54,13 @@ void main() {
           DeletePlanEntry(repository: repo, reminderService: reminders),
       setPlanEntryDone:
           SetPlanEntryDone(repository: repo, reminderService: reminders),
+      savePlanTemplate: SavePlanTemplate(
+        repository: repo,
+        reminderService: reminders,
+        materialize: materialize,
+      ),
+      deletePlanTemplate:
+          DeletePlanTemplate(repository: repo, reminderService: reminders),
       now: () => today,
     );
   });
@@ -151,5 +163,106 @@ void main() {
   test('complete_plan_entry reports a missing id', () async {
     final msg = await tools.execute('complete_plan_entry', {'id': 'nope'});
     expect(msg, contains('No plan entry found'));
+  });
+
+  // ---- Recurring plans (habits) ----
+
+  test('create_plan_entry with a daily repeat creates a recurring habit',
+      () async {
+    final msg = await tools.execute('create_plan_entry', {
+      'start_time': '07:00',
+      'title': 'Stretch',
+      'repeat': 'daily',
+    });
+    expect(msg, contains('repeating'));
+
+    final entry =
+        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single;
+    expect(entry.title, 'Stretch');
+    expect(entry.isRecurring, isTrue);
+    expect((await repo.activeTemplates()).valueOrNull, hasLength(1));
+  });
+
+  test('weekly repeat requires weekdays and reports the schedule', () async {
+    final missing = await tools.execute('create_plan_entry', {
+      'start_time': '07:00',
+      'title': 'Gym',
+      'repeat': 'weekly',
+    });
+    expect(missing, contains('weekday'));
+    expect((await repo.activeTemplates()).valueOrNull, isEmpty);
+
+    final ok = await tools.execute('create_plan_entry', {
+      'start_time': '07:00',
+      'title': 'Gym',
+      'repeat': 'weekly',
+      'weekdays': ['mon', 'wed', 'fri'],
+    });
+    expect(ok, contains('weekly on Mon/Wed/Fri'));
+  });
+
+  test('delete_plan_entry with scope all removes the whole series', () async {
+    await tools.execute('create_plan_entry', {
+      'start_time': '07:00',
+      'title': 'Stretch',
+      'repeat': 'daily',
+    });
+    final id =
+        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single.id;
+
+    final msg = await tools.execute('delete_plan_entry', {
+      'id': id,
+      'scope': 'all',
+    });
+    expect(msg, contains('repeating plan'));
+    expect((await repo.activeTemplates()).valueOrNull, isEmpty);
+    expect(
+      await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first,
+      isEmpty,
+    );
+  });
+
+  test('delete_plan_entry without scope drops only this day of a series',
+      () async {
+    await tools.execute('create_plan_entry', {
+      'start_time': '07:00',
+      'title': 'Stretch',
+      'repeat': 'daily',
+    });
+    final id =
+        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single.id;
+
+    final msg = await tools.execute('delete_plan_entry', {'id': id});
+    expect(msg, contains('this day only'));
+    // The series stays, but today's occurrence is gone and won't come back.
+    expect((await repo.activeTemplates()).valueOrNull, hasLength(1));
+    expect(
+      await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first,
+      isEmpty,
+    );
+  });
+
+  test('update_plan_entry with scope all edits the series', () async {
+    await tools.execute('create_plan_entry', {
+      'start_time': '07:00',
+      'title': 'Stretch',
+      'repeat': 'daily',
+    });
+    final id =
+        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single.id;
+
+    final msg = await tools.execute('update_plan_entry', {
+      'id': id,
+      'title': 'Morning yoga',
+      'scope': 'all',
+    });
+    expect(msg, contains('repeating plan'));
+
+    final entry =
+        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single;
+    expect(entry.title, 'Morning yoga');
+    expect(entry.isRecurring, isTrue);
+    expect((await repo.activeTemplates()).valueOrNull!.single.title,
+        'Morning yoga');
   });
 }

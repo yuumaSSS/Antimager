@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
+import '../constants/app_constants.dart';
+import '../providers/core_providers.dart';
 import '../../features/daily_plan/presentation/providers/daily_plan_providers.dart';
 import '../../features/gamification/presentation/providers/gamification_providers.dart';
 import '../../features/notifications/data/notification_action_handler.dart';
@@ -95,6 +97,17 @@ class AppBootstrap {
     // before the UI reads the streak.
     await container.read(maintainStreakProvider)();
     await container.read(rearmRemindersProvider)();
+    // Materialise recurring plan templates a couple of weeks ahead so their
+    // occurrences exist as real rows before we re-arm plan reminders below.
+    final now = container.read(clockProvider)();
+    final today = DateTime(now.year, now.month, now.day);
+    await container.read(materializePlanEntriesProvider)(
+      today,
+      today.add(
+        const Duration(days: AppConstants.planMaterializeHorizonDays),
+      ),
+      now: now,
+    );
     await container.read(rearmPlanRemindersProvider)();
     // Start the background service while the app is in the foreground (an FGS
     // can't be started from the background on modern Android).

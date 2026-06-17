@@ -126,9 +126,13 @@ class SendChatMessage {
     final rewards = await _rewards.watchRewards().first;
     final redemptions = await _rewards.watchRedemptions().first;
 
-    // Today's plan, so the assistant can read and extend the user's schedule.
+    // Today's plan, so the assistant can read and extend the user's schedule,
+    // plus the recurring "habit" templates (keyed by id) so it can describe and
+    // manage them.
     final today = DateTime(now.year, now.month, now.day);
     final planEntries = (await _plan.entriesForDate(today)).valueOrNull ?? const [];
+    final templates = (await _plan.activeTemplates()).valueOrNull ?? const [];
+    final planTemplates = {for (final t in templates) t.id: t};
 
     // Recently completed tasks (last 7 days) so the model can recap what the
     // user got done. getCompletedHistory is newest-first and capped at 100.
@@ -171,6 +175,7 @@ class SendChatMessage {
       rewards: rewards,
       redemptions: redemptions,
       planEntries: planEntries,
+      planTemplates: planTemplates,
       completedThisWeek: completedThisWeek,
       level: level,
       streakFreezeCost: AppConstants.streakFreezeCost,

@@ -45,6 +45,8 @@ class BackupService {
             snap.userStats == null ? null : _userStatsToJson(snap.userStats!),
         'achievements': snap.achievements.map(_achievementToJson).toList(),
         'planEntries': snap.planEntries.map(_planEntryToJson).toList(),
+        'planTemplates':
+            snap.planTemplates.map(_planTemplateToJson).toList(),
       };
       return success(const JsonEncoder.withIndent('  ').convert(map));
     } catch (e) {
@@ -76,6 +78,8 @@ class BackupService {
             : _userStatsFromJson(decoded['userStats'] as Map<String, dynamic>),
         achievements: _list(decoded['achievements'], _achievementFromJson),
         planEntries: _list(decoded['planEntries'], _planEntryFromJson),
+        planTemplates:
+            _list(decoded['planTemplates'], _planTemplateFromJson),
       );
     } on FormatException {
       return failure(
@@ -216,6 +220,8 @@ class BackupService {
         'done': e.done,
         'colorIndex': e.colorIndex,
         'reminderFired': e.reminderFired,
+        'templateId': e.templateId,
+        'skipped': e.skipped,
         'createdAt': _ms(e.createdAt),
       };
 
@@ -229,6 +235,41 @@ class BackupService {
         done: (j['done'] as bool?) ?? false,
         colorIndex: (j['colorIndex'] as int?) ?? 0,
         reminderFired: (j['reminderFired'] as bool?) ?? false,
+        templateId: j['templateId'] as String?,
+        skipped: (j['skipped'] as bool?) ?? false,
+        createdAt: _dateReq(j['createdAt']),
+      );
+
+  Map<String, dynamic> _planTemplateToJson(PlanTemplateRow t) => {
+        'id': t.id,
+        'startMinute': t.startMinute,
+        'endMinute': t.endMinute,
+        'title': t.title,
+        'note': t.note,
+        'colorIndex': t.colorIndex,
+        'recurrence': t.recurrence,
+        'intervalDays': t.intervalDays,
+        'weekdayMask': t.weekdayMask,
+        'startDate': _ms(t.startDate),
+        'endDate': t.endDate == null ? null : _ms(t.endDate!),
+        'active': t.active,
+        'createdAt': _ms(t.createdAt),
+      };
+
+  PlanTemplateRow _planTemplateFromJson(Map<String, dynamic> j) =>
+      PlanTemplateRow(
+        id: j['id'] as String,
+        startMinute: j['startMinute'] as int,
+        endMinute: j['endMinute'] as int?,
+        title: j['title'] as String,
+        note: j['note'] as String?,
+        colorIndex: (j['colorIndex'] as int?) ?? 0,
+        recurrence: j['recurrence'] as int,
+        intervalDays: (j['intervalDays'] as int?) ?? 1,
+        weekdayMask: (j['weekdayMask'] as int?) ?? 0,
+        startDate: _dateReq(j['startDate']),
+        endDate: j['endDate'] == null ? null : _dateReq(j['endDate']),
+        active: (j['active'] as bool?) ?? true,
         createdAt: _dateReq(j['createdAt']),
       );
 
