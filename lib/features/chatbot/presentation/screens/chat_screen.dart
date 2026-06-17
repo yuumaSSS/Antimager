@@ -31,8 +31,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.dispose();
   }
 
-  void _send() {
-    final text = _input.text;
+  void _send() => _sendText(_input.text);
+
+  void _sendText(String text) {
     if (text.trim().isEmpty) return;
     _input.clear();
     ref.read(chatControllerProvider.notifier).send(text);
@@ -91,11 +92,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               children: [
                 Expanded(
                   child: state.messages.isEmpty
-                      ? EmptyState(
-                          icon: Icons.auto_awesome_rounded,
-                          title: l.askAnythingTitle,
-                          message: l.askAnythingMessage,
-                        )
+                      ? _EmptyChat(onPick: _sendText)
                       : ListView.builder(
                           controller: _scroll,
                           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -110,17 +107,32 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       horizontal: AppSpacing.lg,
                       vertical: AppSpacing.xs,
                     ),
-                    child: Text(
-                      state.error!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            state.error!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.error,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => ref
+                              .read(chatControllerProvider.notifier)
+                              .retry(),
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(l.retry),
+                        ),
+                      ],
                     ),
                   ),
                 _InputBar(
                   controller: _input,
                   sending: state.isSending,
                   onSend: _send,
+                  onStop: () =>
+                      ref.read(chatControllerProvider.notifier).stop(),
                 ),
               ],
             );
@@ -131,16 +143,66 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 }
 
+class _EmptyChat extends StatelessWidget {
+  const _EmptyChat({required this.onPick});
+
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final suggestions = [
+      l.chatSuggestPlan,
+      l.chatSuggestProgress,
+      l.chatSuggestPrioritize,
+    ];
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Expanded(
+          child: EmptyState(
+            icon: Icons.auto_awesome_rounded,
+            title: l.askAnythingTitle,
+            message: l.askAnythingMessage,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final s in suggestions)
+                ActionChip(
+                  label: Text(s),
+                  onPressed: () => onPick(s),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _InputBar extends StatelessWidget {
   const _InputBar({
     required this.controller,
     required this.sending,
     required this.onSend,
+    required this.onStop,
   });
 
   final TextEditingController controller;
   final bool sending;
   final VoidCallback onSend;
+  final VoidCallback onStop;
 
   @override
   Widget build(BuildContext context) {
@@ -166,13 +228,10 @@ class _InputBar extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           sending
-              ? const Padding(
-                  padding: EdgeInsets.all(AppSpacing.md),
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
+              ? IconButton.filled(
+                  onPressed: onStop,
+                  tooltip: AppLocalizations.of(context).stopGenerating,
+                  icon: const Icon(Icons.stop_rounded),
                 )
               : IconButton.filled(
                   onPressed: onSend,

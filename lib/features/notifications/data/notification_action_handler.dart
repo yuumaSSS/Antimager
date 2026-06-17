@@ -141,6 +141,13 @@ class _NoopScheduler implements NotificationScheduler {
   @override
   Future<void> scheduleReminder(Task task, TaskReminder reminder) async {}
   @override
+  Future<void> scheduleAt({
+    required int notificationId,
+    required DateTime when,
+    required String title,
+    required String body,
+  }) async {}
+  @override
   Future<void> showPenaltyNotification(Task task, int penaltyPoints) async {}
   @override
   Future<void> showRewardAvailableNotification(int totalPoints) async {}

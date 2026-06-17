@@ -14,6 +14,7 @@ mixin _$BackupDaoMixin on DatabaseAccessor<AppDatabase> {
   $AchievementUnlocksTable get achievementUnlocks =>
       attachedDatabase.achievementUnlocks;
   $PlanEntriesTable get planEntries => attachedDatabase.planEntries;
+  $PlanTemplatesTable get planTemplates => attachedDatabase.planTemplates;
   BackupDaoManager get managers => BackupDaoManager(this);
 }
 
@@ -42,4 +43,6 @@ class BackupDaoManager {
       );
   $$PlanEntriesTableTableManager get planEntries =>
       $$PlanEntriesTableTableManager(_db.attachedDatabase, _db.planEntries);
+  $$PlanTemplatesTableTableManager get planTemplates =>
+      $$PlanTemplatesTableTableManager(_db.attachedDatabase, _db.planTemplates);
 }

@@ -1,7 +1,10 @@
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/database/app_database.dart';
+import '../../daily_plan/data/repositories/daily_plan_repository_impl.dart';
+import '../../daily_plan/domain/services/plan_reminder_service.dart';
 import 'notification_action_handler.dart';
 
 /// Background-isolate entry point. Must be a top-level function annotated with
@@ -96,8 +99,21 @@ class _ReminderTaskHandler extends TaskHandler {
     ],
   );
 
+  static const _planChannel = AndroidNotificationDetails(
+    'plan_reminders',
+    'Daily Plan Reminders',
+    channelDescription: 'Reminders before a planned time block starts',
+    importance: Importance.high,
+    priority: Priority.high,
+  );
+
   NotificationDetails get _details => const NotificationDetails(
         android: _reminderChannel,
+        iOS: DarwinNotificationDetails(),
+      );
+
+  NotificationDetails get _planDetails => const NotificationDetails(
+        android: _planChannel,
         iOS: DarwinNotificationDetails(),
       );
 
@@ -129,8 +145,9 @@ class _ReminderTaskHandler extends TaskHandler {
   Future<void> _fireDue() async {
     final db = _db;
     if (db == null) return;
+    final now = DateTime.now();
     try {
-      final due = await db.taskDao.dueReminders(DateTime.now());
+      final due = await db.taskDao.dueReminders(now);
       for (final (reminder, task) in due) {
         await _plugin.show(
           reminder.notificationId,
@@ -140,6 +157,40 @@ class _ReminderTaskHandler extends TaskHandler {
           payload: 'task:${task.id}',
         );
         await db.taskDao.deleteReminderById(reminder.id);
+      }
+    } catch (_) {
+      // Best-effort; never throw out of the service loop.
+    }
+    await _firePlanDue(db, now);
+  }
+
+  /// Fires daily-plan reminders (10 min before start) whose time has passed and
+  /// that haven't fired yet, then marks them so they show exactly once. A grace
+  /// window avoids surfacing very stale reminders after a long downtime.
+  Future<void> _firePlanDue(AppDatabase db, DateTime now) async {
+    try {
+      // Ensure today's recurring-template occurrences exist as rows even if the
+      // app was never opened today, so their reminders can fire while killed.
+      final today = DateTime(now.year, now.month, now.day);
+      await DailyPlanRepositoryImpl(db.dailyPlanDao)
+          .materializeForRange(today, today);
+      final pending = await db.dailyPlanDao.pendingReminderEntries();
+      for (final entry in pending) {
+        final start = DateTime(
+          entry.date.year,
+          entry.date.month,
+          entry.date.day,
+        ).add(Duration(minutes: entry.startMinute));
+        final when = start.subtract(AppConstants.planReminderLead);
+        final overdue = now.difference(when);
+        if (overdue.isNegative || overdue > const Duration(hours: 1)) continue;
+        await _plugin.show(
+          PlanReminderService.notificationIdFor(entry.id),
+          entry.title,
+          'Starts in ${AppConstants.planReminderLead.inMinutes} minutes.',
+          _planDetails,
+        );
+        await db.dailyPlanDao.markReminderFired(entry.id);
       }
     } catch (_) {
       // Best-effort; never throw out of the service loop.
