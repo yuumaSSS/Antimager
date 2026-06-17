@@ -312,6 +312,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get askCoachHint => 'Tanya asisten-mu…';
 
   @override
+  String get stopGenerating => 'Hentikan';
+
+  @override
+  String get chatSuggestPlan => 'Rencanakan hariku';
+
+  @override
+  String get chatSuggestProgress => 'Bagaimana progresku?';
+
+  @override
+  String get chatSuggestPrioritize => 'Apa yang harus kuprioritaskan?';
+
+  @override
   String get appearance => 'Tampilan';
 
   @override
