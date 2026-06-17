@@ -2,30 +2,36 @@ import '../../daily_plan/domain/entities/plan_entry.dart';
 import '../../daily_plan/domain/repositories/daily_plan_repository.dart';
 import '../../daily_plan/domain/usecases/delete_plan_entry.dart';
 import '../../daily_plan/domain/usecases/save_plan_entry.dart';
+import '../../daily_plan/domain/usecases/set_plan_entry_done.dart';
 import 'entities/ai_tool.dart';
 
-/// Exposes daily-plan create/update/delete as AI tools and executes them
-/// against the daily-plan use cases (so AI-built plans get their reminders too).
+/// Exposes daily-plan create/update/delete/complete as AI tools and executes
+/// them against the daily-plan use cases (so AI-built plans get their reminders,
+/// and completing one cancels its reminder).
 class PlanChatTools {
   PlanChatTools({
     required DailyPlanRepository dailyPlanRepository,
     required SavePlanEntry savePlanEntry,
     required DeletePlanEntry deletePlanEntry,
+    required SetPlanEntryDone setPlanEntryDone,
     DateTime Function()? now,
   })  : _plan = dailyPlanRepository,
         _saver = savePlanEntry,
         _deleter = deletePlanEntry,
+        _setDone = setPlanEntryDone,
         _now = now ?? DateTime.now;
 
   final DailyPlanRepository _plan;
   final SavePlanEntry _saver;
   final DeletePlanEntry _deleter;
+  final SetPlanEntryDone _setDone;
   final DateTime Function() _now;
 
   static const _names = {
     'create_plan_entry',
     'update_plan_entry',
     'delete_plan_entry',
+    'complete_plan_entry',
   };
 
   /// Tool names this set handles (for routing in `SendChatMessage`).
@@ -92,6 +98,24 @@ class PlanChatTools {
             'required': ['id'],
           },
         ),
+        AiTool(
+          name: 'complete_plan_entry',
+          description:
+              'Mark a plan entry as done (or not). Completing it cancels its '
+              '"10 minutes before" reminder. Use this when the user says they '
+              'finished a scheduled block.',
+          parameters: {
+            'type': 'object',
+            'properties': {
+              'id': {'type': 'string', 'description': 'Id of the entry'},
+              'done': {
+                'type': 'boolean',
+                'description': 'true to mark done (default), false to re-open.',
+              },
+            },
+            'required': ['id'],
+          },
+        ),
       ];
 
   Future<String> execute(String name, Map<String, dynamic> args) async {
@@ -100,6 +124,7 @@ class PlanChatTools {
         'create_plan_entry' => await _create(args),
         'update_plan_entry' => await _update(args),
         'delete_plan_entry' => await _delete(args),
+        'complete_plan_entry' => await _complete(args),
         _ => 'Unknown tool: $name',
       };
     } catch (e) {
@@ -190,6 +215,24 @@ class PlanChatTools {
     return result.fold(
       (f) => 'Could not delete plan entry: ${f.message}',
       (_) => 'Deleted "${current.title}" from the plan.',
+    );
+  }
+
+  Future<String> _complete(Map<String, dynamic> args) async {
+    final id = (args['id'] as String?)?.trim() ?? '';
+    if (id.isEmpty) return 'Cannot complete: id is required.';
+
+    final existing = await _plan.getEntry(id);
+    final current = existing.valueOrNull;
+    if (current == null) return 'No plan entry found with id "$id".';
+
+    final done = args.containsKey('done') ? args['done'] == true : true;
+    final result = await _setDone(id, done);
+    return result.fold(
+      (f) => 'Could not update plan entry: ${f.message}',
+      (_) => done
+          ? 'Marked "${current.title}" done.'
+          : 'Re-opened "${current.title}".',
     );
   }
 

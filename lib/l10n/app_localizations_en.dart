@@ -310,6 +310,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askCoachHint => 'Ask your assistant…';
 
   @override
+  String get stopGenerating => 'Stop';
+
+  @override
+  String get chatSuggestPlan => 'Plan my day';
+
+  @override
+  String get chatSuggestProgress => 'How am I doing?';
+
+  @override
+  String get chatSuggestPrioritize => 'What should I focus on?';
+
+  @override
   String get appearance => 'Appearance';
 
   @override
