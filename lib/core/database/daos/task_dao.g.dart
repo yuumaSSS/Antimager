@@ -6,6 +6,7 @@ part of 'task_dao.dart';
 mixin _$TaskDaoMixin on DatabaseAccessor<AppDatabase> {
   $TasksTable get tasks => attachedDatabase.tasks;
   $RemindersTable get reminders => attachedDatabase.reminders;
+  $SubtasksTable get subtasks => attachedDatabase.subtasks;
   TaskDaoManager get managers => TaskDaoManager(this);
 }
 
@@ -16,4 +17,6 @@ class TaskDaoManager {
       $$TasksTableTableManager(_db.attachedDatabase, _db.tasks);
   $$RemindersTableTableManager get reminders =>
       $$RemindersTableTableManager(_db.attachedDatabase, _db.reminders);
+  $$SubtasksTableTableManager get subtasks =>
+      $$SubtasksTableTableManager(_db.attachedDatabase, _db.subtasks);
 }

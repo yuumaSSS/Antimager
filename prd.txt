@@ -1,5 +1,5 @@
 # PRD — Antimager
-Versi: 0.3 | Terakhir diperbarui: 2026-06-13
+Versi: 0.6 | Terakhir diperbarui: 2026-06-17
 
 > Catatan: dokumen ini sudah disinkronkan dengan implementasi aktual.
 > Bagian §6.5, §6.6, §6.10, dan §11 mencerminkan keputusan teknis final
@@ -132,7 +132,15 @@ Alur hidup task:
 - Notifikasi dikirim sebagai push notification real-time di sistem OS (notification tray Android/iOS)
 - Notifikasi berjalan secara lokal — tidak membutuhkan server, tetap berfungsi tanpa internet
 - Default reminder: 1 jam sebelum deadline
-- User dapat menambahkan hingga 3 waktu reminder per task (custom)
+- User dapat menambahkan hingga 3 waktu reminder per task (custom), **diatur langsung
+  di form task** (date+time picker, harus di masa depan & sebelum deadline). Reminder
+  dijadwalkan ulang saat task diedit
+- **Pengiriman saat app tertutup**: agar reminder tetap muncul walau aplikasi ditutup
+  atau di-swipe dari recents (banyak OEM membuang alarm AlarmManager terjadwal),
+  aplikasi menjalankan **foreground service** (flutter_foreground_task) dengan
+  notifikasi permanen yang memunculkan reminder lewat `show()` — jalur yang sama dan
+  terbukti andal seperti notifikasi overdue. Tetap ada fallback exact/inexact
+  AlarmManager + timer in-app saat app hidup
 - Notifikasi tambahan dikirim saat total poin cukup untuk menukarkan setidaknya satu reward yang belum ditukar
 - Notifikasi penalty dikirim saat task melewati deadline (memberitahu berapa poin yang dikurangi)
 
@@ -145,38 +153,81 @@ Alur hidup task:
 - Provider & model: ditentukan API key yang diinput user — Google Gemini,
   OpenAI, dan Anthropic (Claude); model dipilih dari dropdown (termasuk varian
   lite/mini)
-- Konteks yang diberikan ke AI: seluruh daftar task aktif user (id, judul,
-  kuadran, deadline, poin)
+- Konteks yang diberikan ke AI: tanggal & waktu lokal saat ini (real-time, agar
+  model bisa menalar "hari ini/besok/minggu ini") + seluruh daftar task aktif
+  user (id, judul, kuadran, deadline, poin, reminder kustom, **recurrence,
+  checklist/subtask beserta id-nya, dan flag `[OVERDUE]`**) + **rencana harian
+  hari ini** (blok-waktu) + **progres & statistik** (total poin, streak,
+  ringkasan mingguan, **level/rank, achievement yang terbuka/total + yang
+  terdekat berikutnya, streak freeze yang dimiliki + biayanya, catatan
+  "streak berisiko" bila belum ada task selesai hari ini, dan task selesai 7
+  hari terakhir**) + **daftar reward** (id, nama, biaya, keterjangkauan) dan
+  riwayat penukaran terbaru
 - Contoh pertanyaan yang bisa dijawab:
   - "Tugas mana yang harus saya kerjakan sekarang?"
   - "Berikan rencana kerja saya hari ini"
   - "Apa task paling penting minggu ini?"
-- **Aksi tugas (tool/function calling)**: chatbot dapat membuat, mengedit, dan
-  menghapus task atas perintah user (mis. "tambahkan task X ke Do First 5 poin").
-  Eksekusi memakai use case/repository yang sama dengan UI.
+  - "Berapa streak saya?" / "Reward apa yang sudah bisa saya tukar?" / "Bagaimana progres saya?"
+- **Aksi (tool/function calling)**: chatbot dapat membuat, mengedit, dan menghapus
+  **task** (termasuk mengatur reminder kustom, recurrence, dan checklist) —
+  **menyelesaikan task** (memberi poin, menaikkan streak, membuat occurrence
+  berulang berikutnya, dan membuka achievement) serta **menandai/membuka satu
+  item checklist** — maupun **reward** (buat/edit/hapus + **menukar reward**
+  `redeem_reward`, memotong poin sesuai aturan keterjangkauan), mengelola
+  **rencana harian** (buat/edit/hapus/selesaikan blok-waktu; blok yang dibuat
+  AI ikut mendapat reminder 10 menit sebelum mulai), dan **membeli streak
+  freeze** pakai poin. Eksekusi memakai use case/repository yang sama dengan UI.
+  Selain menukar reward & membeli streak freeze, poin/level/streak/achievement
+  hanya dibaca (read-only) — berubah lewat menyelesaikan task.
 - Chatbot tidak memiliki akses ke riwayat task yang sudah dihapus
+- **Riwayat percakapan tersimpan di perangkat** (tabel lokal) sehingga bertahan
+  setelah app ditutup; tombol **"Percakapan baru"** menghapusnya. Riwayat ini
+  bersifat lokal-device dan **sengaja tidak ikut backup**. Hanya beberapa giliran
+  terakhir yang dikirim ke provider agar biaya token tetap terbatas
+- **UX chat**: state kosong menampilkan **chip saran prompt** yang bisa ditekan;
+  saat balasan sedang diproses tombol kirim berubah jadi **Stop**; saat gagal
+  tersedia tombol **Retry** untuk mengulang giliran terakhir
 - Jika API key belum diisi: chatbot menampilkan pesan panduan untuk mengisi API key di Settings
 - Jika tidak ada koneksi internet: tampilkan pesan error yang jelas, fitur lain tetap berjalan normal
+- **Tampilan balasan**: balasan asisten dirender sebagai Markdown (mis. `**tebal**`,
+  miring, daftar, heading, blok kode, tabel ditampilkan terformat), pesan user tetap
+  teks polos. Gaya huruf meniru Claude — serif untuk balasan asisten, input user,
+  maupun gelembung pesan user — agar nyaman dibaca. **Tahan (long-press) gelembung
+  pesan mana pun untuk menyalin isinya** ke clipboard
 
-### 6.6 Input API Key
+### 6.6 Input & Manajemen API Key
 
-- Tersedia di halaman Settings → AI Coach
-- User memasukkan: provider (dropdown), model (dropdown), API key (text field,
-  karakter disembunyikan). Tidak ada input URL backend — semua on-device.
+- Tersedia di halaman Settings → AI Assistant
+- **Banyak API key tersimpan**: user dapat menyimpan beberapa API key sekaligus,
+  lalu **memilih (set aktif), mengedit, dan menghapus** key yang sudah tersimpan.
+  Tiap key punya label, provider, dan model-nya sendiri (mengganti model di satu
+  key tidak memengaruhi key lain). Memilih sebuah key otomatis mengganti provider
+  & model aktif sesuai key tersebut.
+- Form tambah/edit key: label, provider (dropdown), API key (text field, karakter
+  disembunyikan). Model dipilih di kartu "konfigurasi aktif". Tidak ada input URL
+  backend — semua on-device.
 - Validasi "Test & Save" sebelum simpan: **belum diimplementasikan** (Should
   Have) — saat ini key langsung disimpan
-- API key disimpan di local encrypted storage (flutter_secure_storage) — dikirim
-  hanya ke provider AI yang dipilih
+- API key disimpan di local encrypted storage (flutter_secure_storage) sebagai
+  koleksi terenkripsi — dikirim hanya ke provider AI yang dipilih. Key dari versi
+  lama (satu key tunggal) dimigrasikan otomatis menjadi satu entri aktif.
 - Provider yang didukung: Google Gemini, OpenAI, Anthropic (Claude)
 
-### 6.7 Tutorial Onboarding
+### 6.7 Tutorial Onboarding (Guided Tour)
 
 - Muncul otomatis saat pertama kali aplikasi dibuka
-- Terdiri dari beberapa langkah: pengenalan kuadran, sistem poin & penalty, reward, dan chatbot
-- Bisa dilewati (skip) kapan saja
-- Tersedia tombol "Ulangi Tutorial" di halaman Settings
-- Implementasi: rangkaian halaman intro (PageView) ber-swipe, bukan overlay
-  interaktif yang menyorot elemen UI (penyederhanaan dari rencana awal)
+- Implementasi: **guided tour interaktif in-app** (package `showcaseview`) yang
+  menyorot elemen UI nyata satu per satu — bukan halaman intro terpisah. Tur
+  berpindah antar tab secara otomatis sesuai langkah.
+- Langkah tur: ringkasan poin & streak → matriks Eisenhower (kuadran) → tombol
+  tambah task → agenda & pencarian → bar navigasi → Rencana Harian → Reward
+  Center → AI Assistant → Statistik (kini juga menyebut task berulang/checklist,
+  level/pencapaian, dan streak freeze pada langkah terkait)
+- Bisa dilewati (skip) kapan saja lewat tombol **Skip** di tiap langkah
+- Tersedia tombol "Ulangi Tutorial" di halaman Settings yang menjalankan ulang
+  tur (berpindah ke tab Tasks lalu memulai dari awal)
+- Status onboarding ditandai selesai saat tur dimulai, sehingga skip pun tidak
+  membuat tur muncul lagi di pembukaan berikutnya
 
 ### 6.8 Streak & Statistik
 
@@ -198,8 +249,9 @@ Untuk menjaga aplikasi tetap ringan:
 
 - **SQLite via Drift** (dipilih saat implementasi)
 - Semua data tersimpan di perangkat, tidak ada sinkronisasi cloud
-- Data yang disimpan: tasks, reminders, rewards, riwayat penukaran, total poin,
-  streak, pengaturan user (termasuk provider/model AI)
+- Data yang disimpan: tasks, reminders, subtask, rewards, riwayat penukaran,
+  total poin, streak (+ streak freeze), achievement, rencana harian, riwayat
+  percakapan chatbot, pengaturan user (termasuk provider/model AI)
 
 ---
 
@@ -207,30 +259,38 @@ Untuk menjaga aplikasi tetap ringan:
 
 ```
 App Launch
-  ├── (first time) → Tutorial Onboarding
-  └── Home / Dashboard
+  ├── (first time) → Guided tour interaktif (overlay menyorot UI nyata, bisa di-skip)
+  └── Home / Dashboard (bottom nav 6 tab: Tasks, Plan, Rewards, Coach, Stats, Settings)
         ├── Task Board (Eisenhower Matrix — 4 kuadran)
         │     ├── Tap kuadran → List task di kuadran tersebut
-        │     │     ├── Tap task → Task Detail / Edit
+        │     │     ├── Tap task → Task Detail / Edit (+ checklist, recurring)
+        │     │     ├── Long-press tile → drag & drop pindah kuadran
         │     │     └── FAB (+) → Buat Task Baru
-        │     └── Filter / Sort task
+        │     ├── Ikon Agenda → task aktif dikelompokkan per tenggat
+        │     └── Ikon Cari → pencarian + filter status + sorting
+        ├── Daily Plan (Rencana Harian)
+        │     ├── Date strip mingguan + pemilih tanggal (hari ini / tanggal apa pun)
+        │     ├── Header dengan progress ring; timeline blok-waktu (jam:menit)
+        │     └── FAB (+) → Tambah blok waktu (mulai/selesai, warna, catatan)
         ├── Reward Center
         │     ├── Total poin user (ditampilkan prominent)
         │     ├── Daftar reward yang dibuat user
         │     ├── Tombol tukar reward (disabled jika poin tidak cukup)
         │     ├── Riwayat penukaran (maks. 50 entri)
         │     └── FAB (+) → Buat Reward Baru
-        ├── Chatbot (AI Coach)
-        │     └── Chat interface (tanya jawab + tambah/edit/hapus task)
+        ├── Chatbot (AI Assistant)
+        │     └── Chat interface (tanya jawab + kelola task/reward/rencana harian,
+        │         tukar reward, baca progres; long-press untuk salin pesan)
         ├── Statistics
-        │     ├── Streak harian
+        │     ├── Level/Rank + Achievement; streak harian (+ streak freeze)
         │     ├── Task selesai per hari (7 hari terakhir)
         │     └── Distribusi task per kuadran
         └── Settings
               ├── Pilihan bahasa
               ├── Mode gelap / terang
-              ├── AI Coach (provider + model + API key)
-              ├── Ulangi Tutorial
+              ├── AI Assistant (kelola banyak API key: pilih / edit / hapus; provider + model)
+              ├── Data (export / import backup JSON)
+              ├── Ulangi Tutorial (jalankan ulang guided tour)
               └── Tentang Aplikasi
 ```
 
@@ -253,6 +313,14 @@ App Launch
   - Animasi streak (api/flame yang membesar saat streak naik, seperti Duolingo)
 - **Empty states**: Setiap halaman yang bisa kosong memiliki ilustrasi kecil dan teks panduan
   yang encouraging (bukan hanya teks "Belum ada data")
+- **Liquid glass**: latar ambient tampil di belakang seluruh app — kini berupa
+  **aurora beranimasi** (beberapa wash warna lembut bergaya Gemini: biru→violet→
+  magenta→cyan yang mengapung & "bernafas" pelan, ringan tanpa blur, dan menghormati
+  setelan "reduce motion"); app bar, bottom nav, kartu hero, **snackbar, dan dialog**
+  memakai permukaan frosted (backdrop blur). Warna primer brand: periwinkle `#8F9AFE`.
+- **Input field**: gaya frosted translusen dengan border tipis pastel saat diam yang
+  "mekar" jadi ring primer 2px saat fokus, floating label berwarna primer, dan state
+  error memakai warna danger.
 - **Typography**: Bersih, konsisten, readable — heading bold, body regular, spacing lega
 
 ---
@@ -288,10 +356,12 @@ App Launch
 | Framework      | Flutter (Dart 3)                                       |
 | State Mgmt     | Riverpod                                               |
 | Database       | SQLite via Drift                                       |
-| Notifikasi     | flutter_local_notifications + timezone                 |
+| Notifikasi     | flutter_local_notifications + timezone; flutter_foreground_task (reminder saat app tertutup) |
 | Chatbot AI     | REST langsung on-device ke Gemini / OpenAI / Anthropic |
+| Render balasan | gpt_markdown + google_fonts (Markdown, gaya Claude)    |
 | Secure Storage | flutter_secure_storage                                 |
 | Grafik         | fl_chart                                               |
+| Guided tour    | showcaseview (onboarding interaktif)                   |
 | Ikon / Splash  | flutter_launcher_icons, flutter_native_splash          |
 
 ---
@@ -302,23 +372,57 @@ App Launch
 - Matriks Eisenhower 4 kuadran: buat / edit / pindah / selesai / hapus (§6.1)
 - Sistem poin + penalty deadline (sekali, floor 0) (§6.2)
 - Reward kustom + penukaran, riwayat cap 50 (§6.3)
-- Notifikasi reminder lokal + default 1 jam + hingga 3 reminder + notifikasi penalty (§6.4)
-- Chatbot AI on-device (Gemini/OpenAI/Anthropic) + **bisa tambah/edit/hapus task** (§6.5)
-- Input provider + model + API key di Settings, tersimpan terenkripsi (§6.6)
-- Onboarding (intro pages) + tombol ulangi (§6.7)
+- Notifikasi reminder lokal + default 1 jam + hingga 3 reminder kustom (UI di form
+  task) + notifikasi penalty; **pengiriman saat app tertutup via foreground service** (§6.4)
+- Chatbot AI on-device (Gemini/OpenAI/Anthropic) + **bisa tambah/edit/hapus/
+  selesaikan task (+ checklist & recurrence), kelola reward & menukar reward,
+  kelola rencana harian, beli streak freeze, dan membaca progres/statistik**;
+  **percakapan tersimpan** (bertahan setelah app ditutup, tombol "Percakapan
+  baru", chip saran prompt, tombol Stop/Retry); balasan Markdown + long-press
+  untuk menyalin (§6.5)
+- **Manajemen banyak API key** di Settings (pilih/edit/hapus, model per key),
+  tersimpan terenkripsi (§6.6)
+- Onboarding sebagai **guided tour interaktif (showcaseview)** dengan tombol skip
+  + tombol ulangi di Settings (§6.7)
 - Streak harian + statistik mingguan (bar chart + donut kuadran) (§6.8)
 - Batasan riwayat 100 task / 50 reward (§6.9)
 - Database lokal Drift/SQLite (§6.10)
-- Mode gelap/terang; UI Duolingo-style + efek liquid glass
+- Export / import backup JSON (Settings → Data) — semua tabel konten
+  (task, reminder, subtask, reward, penukaran, user stats, achievement,
+  rencana harian); pengaturan, API key, & riwayat percakapan chatbot
+  dikecualikan (§6.10, §5 Nice to Have)
+- Mode gelap/terang; UI Duolingo-style + efek liquid glass (termasuk snackbar &
+  dialog frosted) di atas latar aurora beranimasi; input field frosted; warna
+  primer periwinkle #8F9AFE
 - Lokalisasi penuh 5 bahasa: English, Indonesia, Mandarin, Jepang, Arab
   (Arab RTL), via flutter_localizations + gen-l10n (§2)
 
+**Tambahan di luar PRD inti (sudah dibangun):**
+- Task berulang (recurring): harian/mingguan/bulanan — occurrence berikutnya
+  dibuat otomatis saat task diselesaikan (deadline & reminder digeser)
+- Subtask/checklist per task (cascade-delete, ikut backup)
+- Pencarian + filter status + sorting task (TaskSearchScreen)
+- Drag & drop untuk memindahkan task antar kuadran
+- Level/Rank dari total poin (LevelService) + badge di dashboard & statistik
+- Sistem Achievement/badge (milestone task/poin/streak) — terbuka otomatis
+  saat tercapai, dengan perayaan; grid di Statistik; ikut backup
+- Tombol aksi "Mark done" & "Snooze 1 jam" di notifikasi reminder (berfungsi
+  walau app ditutup)
+- Tampilan Agenda: task aktif dikelompokkan per tenggat (Terlambat/Hari ini/
+  Besok/Minggu ini/Nanti/Tanpa tenggat)
+- Sound + haptic saat perayaan; animasi flame streak yang membesar mengikuti
+  panjang streak (hormati reduce-motion)
+- Streak freeze: beli pakai poin untuk melindungi streak dari 1 hari terlewat
+- Rencana Harian (Daily Plan): jadwal blok-waktu per hari (jam:menit, waktu
+  mulai/selesai, warna, catatan) — dibuat manual lewat tab "Rencana" (date
+  strip mingguan, timeline visual, progress ring) maupun lewat chatbot
+  (create/update/delete_plan_entry); ikut backup. Tiap blok punya **reminder
+  10 menit sebelum mulai** (notifikasi lokal, tetap jalan saat app ditutup)
+
 **Belum / sebagian (lihat catatan di tiap bagian):**
 - Validasi "Test & Save" API key (§6.6, Should Have) — belum
-- Micro-interaction §8 (confetti, poin "fly up", animasi flame) — belum;
-  saat ini perayaan via snackbar + warna aksen
-- Onboarding overlay interaktif (§6.7) — disederhanakan jadi halaman intro
-- Nice to Have (§5): export JSON/CSV, level/rank — belum
+- Nice to Have (§5): export CSV — belum (export/import JSON sudah ada;
+  level/rank sudah ada)
 
-**Platform:** Android & iOS target produk (Android min API 26); Linux desktop
-untuk dev. Web tidak didukung (SQLite native memakai dart:ffi).
+**Platform:** Android & iOS (Android min API 26, iOS min 14). Web tidak
+didukung (SQLite native memakai dart:ffi).

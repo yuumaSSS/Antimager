@@ -1,48 +1,197 @@
 # Antimager
 
+<p align="center">
+  <img src="lib/assets/Logo_icons.png" width="120" alt="Antimager Icon">
+</p>
+
 > Carpe Diem — gamified task prioritisation with the Eisenhower Matrix.
 
 Antimager helps you decide **what to do first** by sorting tasks into the four
 Eisenhower quadrants, then keeps you motivated with a light gamification layer
-(points, rewards, streaks) and an on-device AI coach. It's **local-first**: all
-your data stays on the device, with no account, no login, and no cloud sync.
+(points, rewards, streaks) and an optional on-device AI assistant. It's
+**local-first**: all your data stays on the device — no account, no login, no
+cloud sync.
 
-Full product spec: [`prd.txt`](prd.txt). Architecture & contributor guide for
-AI assistants: [`CLAUDE.md`](CLAUDE.md).
+## Download & install (Android)
+
+Antimager ships as an Android APK on the **[Releases](../../releases)** page.
+
+1. Open the latest release and, under **Assets**, download
+   `Antimager-v<version>.apk` (if per-architecture builds are provided instead,
+   pick `-arm64-v8a` for most modern phones).
+2. Open the downloaded file on your phone. If asked, allow installing apps from
+   this source (Android may route you to *Settings → Apps → Special access →
+   Install unknown apps*).
+3. Tap **Install**, then open Antimager.
+
+**Requirements:** Android 8.0 (API 26) or newer.
+
+No account and no internet connection are required — everything runs on-device.
+The AI assistant is optional and only needs a key if you want to use it (see
+below).
+
+> **iOS:** there is no prebuilt download. Build from source with Xcode
+> (minimum iOS 14) — see [Build from source](#build-from-source).
 
 ## Features
 
 - **Eisenhower board** — four quadrants (Do First / Schedule / Delegate /
-  Eliminate); create, edit, move, complete, and delete tasks with optional
-  deadlines.
+  Eliminate); create, edit, complete, and delete tasks with optional deadlines.
+  **Drag & drop** a task to move it between quadrants, **search/filter/sort**
+  across everything, and an **agenda** view groups tasks by day (overdue, today,
+  tomorrow, this week…).
+- **Recurring tasks & checklists** — make a task repeat **daily / weekly /
+  monthly** (the next occurrence is created automatically on completion), and
+  break a task down with a **subtask checklist**.
+- **Daily Plan** — build a beautiful **time-blocked schedule** (start/end in
+  hours & minutes, colour, note) for any day, on a weekly date strip with a
+  progress ring and a visual timeline. Plan by hand or let the AI coach do it.
 - **Gamification** — earn 1–10 points per completed task; lose half (rounded
-  down) when a deadline is missed (applied once); points never go below 0.
+  down) when a deadline is missed (applied once); points never go below 0. Climb
+  **levels/ranks** and unlock **achievements** (task, points and streak
+  milestones).
 - **Rewards** — define custom rewards (1–1000 pts) and redeem them; redemption
   history capped at 50.
-- **Reminders** — local notifications (default 1 h before deadline, up to 3
-  custom per task) plus deadline-miss penalty alerts. Works offline.
-- **Streaks & weekly stats** — daily streak, 7-day completion bar chart, and
-  per-quadrant distribution donut.
-- **AI coach** — chat with Gemini / OpenAI / Anthropic (your own API key,
-  on-device). It sees your active tasks and can **create, edit, and delete
-  tasks** for you via tool calling.
+- **Reminders** — local notifications: a default 1 h before the deadline plus
+  up to 3 **custom reminders you set on the task form**, with **"Mark done" and
+  "Snooze 1 h" action buttons** right on the notification, alongside deadline-miss
+  penalty alerts. A lightweight background service keeps reminders firing **even
+  when the app is closed**. Works offline.
+- **Streaks & weekly stats** — daily streak with an animated flame, a buyable
+  **streak freeze** to survive a missed day, plus a 7-day completion bar chart
+  and per-quadrant distribution donut.
+- **Celebrations** — confetti, a checkmark pop, a "+N" points fly-up, and a
+  short sound/haptic when you complete a task.
+- **AI assistant** — chat with Gemini / OpenAI / Anthropic using your own API
+  key, on-device. It sees your active tasks (with reminders, recurrence and
+  checklists), today's plan, and full progress (points, **level/rank, achievements,
+  streak, streak freeze**) and rewards, and can **create, edit, delete and complete
+  tasks, manage checklists & recurrence, build daily-plan blocks, manage and redeem
+  rewards, and buy a streak freeze** for you — and answer questions about your
+  points, streak and stats. The **conversation is saved on-device** (it survives
+  restarts; tap "New conversation" to clear it), with tappable suggested prompts, a
+  **Stop** button while replying and **Retry** on failure. Replies render as
+  Markdown; long-press any message to copy it. Save **multiple API keys** (each with
+  its own provider + model) and select / edit / delete them.
+- **Backup & restore** — export all your data to a portable **JSON** file and
+  import it on another device (**Settings → Data**); device settings, the AI
+  key and the chat history are deliberately excluded.
 - **Polished UI** — Duolingo-inspired depth cards + a "liquid glass" frosted
-  aesthetic, light/dark themes, onboarding tutorial.
+  aesthetic (including frosted snackbars, dialogs and **date/time pickers**) over
+  a softly **animated ambient background**, light/dark themes, and an
+  **interactive first-run guided tour** you can skip or replay.
+- **5 languages** — English, Indonesian, 中文, 日本語, العربية (Arabic renders
+  right-to-left). Pick yours in **Settings → Language**.
 
-## Tech stack
+## Privacy
+
+- **Local-first.** Tasks, rewards, points, streaks, and settings live only on
+  your device. There is no account, server, or cloud sync.
+- **The only outbound network calls are to the AI provider you choose**, and
+  only when you use the assistant — your messages and active-task context are
+  sent directly with your own API key over HTTPS, never to any other server.
+- Your API keys are kept in the device's encrypted secure storage.
+
+## AI assistant setup (optional)
+
+The assistant calls AI providers **directly from your device** — there is no
+server to run. In the app: **Settings → AI Assistant**, add an API key (give it
+a label, pick a provider and model), and select it as active. You provide the
+key; Antimager only sends it to that provider.
+
+- **Multiple keys** — save several keys and **select / edit / delete** them;
+  each remembers its own provider + model, and the active key drives the chat.
+- **Providers** — Google Gemini, OpenAI, Anthropic (Claude).
+- **Models** — selectable per provider (incl. lite/mini variants). A model only
+  works if your key has access to it.
+- **What it can do** — answer questions about your tasks, progress and rewards,
+  and **act via chat**: manage tasks (e.g. *"Add 'Pay electricity' to Do First,
+  6 points, due tomorrow 5pm, repeat monthly, remind me at noon"*, *"Move the
+  report to Schedule"*, *"Add a checklist to the launch task"*), build your
+  **daily plan** (*"Plan my day: deep work 9–11, gym at 6pm"*), manage rewards
+  (*"Create a 'Movie night' reward for 200 points"*, *"Redeem my coffee reward"*),
+  mark things done (*"Complete the gym task"*) or buy a streak freeze, or ask
+  *"How's my streak this week?"*. It reads your stats and can't change points
+  directly — those come from completing tasks.
+- **Where to get a key** — from your chosen provider's own console (Google AI
+  Studio, OpenAI, or Anthropic). Usage is billed by that provider, not by
+  Antimager.
+
+If no key is configured the assistant simply shows a prompt to add one; every
+other feature works without it.
+
+---
+
+## Build from source
+
+For contributors, or to build your own binary.
+
+**Prerequisites:** the [Flutter SDK](https://docs.flutter.dev/get-started/install)
+3.44+ (Dart 3) available on your `PATH`.
+
+```bash
+flutter pub get
+dart run build_runner build      # generate Drift code (after any table/DAO edit)
+flutter run -d android           # on a connected device or emulator
+```
+
+### Android
+
+Build a release APK (output is renamed by version in
+`android/app/build.gradle.kts`):
+
+```bash
+flutter build apk --release
+# output: build/app/outputs/flutter-apk/Antimager-v<version>.apk
+
+flutter build apk --release --split-per-abi
+# output: build/app/outputs/flutter-apk/Antimager-v<version>-<abi>.apk
+#         (e.g. Antimager-v1.0.0-arm64-v8a.apk)
+```
+
+### iOS
+
+iOS builds need macOS with Xcode (minimum iOS 14). Open `ios/Runner.xcworkspace`
+in Xcode to configure signing (Signing & Capabilities → your Apple team), then
+build/archive there, or from the CLI:
+
+```bash
+flutter build ipa --release
+# output: build/ios/ipa/*.ipa  (then distribute via TestFlight / Ad Hoc)
+```
+
+A signing identity / Apple developer account is required to install on a device;
+there is no unsigned sideload equivalent to Android's APK.
+
+Lint, test, and regenerate the splash / icons:
+
+```bash
+flutter analyze
+flutter test
+dart run flutter_native_splash:create
+dart run flutter_launcher_icons
+```
+
+`INTERNET` permission is declared in the main manifest (needed for the AI
+calls); all AI calls use HTTPS, so no cleartext config is required.
+
+### Tech stack
 
 | Layer            | Choice                                            |
 | ---------------- | ------------------------------------------------- |
 | Framework        | Flutter (Dart 3)                                  |
 | State management | Riverpod                                          |
 | Local database   | Drift (SQLite)                                     |
-| Secure storage   | flutter_secure_storage (AI API key)               |
-| Notifications    | flutter_local_notifications + timezone            |
+| Secure storage   | flutter_secure_storage (AI API keys)              |
+| Notifications    | flutter_local_notifications + timezone; flutter_foreground_task (closed-app reminders) |
 | Charts           | fl_chart                                           |
 | AI               | Direct REST to Gemini / OpenAI / Anthropic (no backend) |
+| Chat rendering   | gpt_markdown + google_fonts (Markdown, Claude-like serif) |
+| Backup           | share_plus + file_picker (JSON export / import)   |
+| Onboarding tour  | showcaseview (interactive guided tour)            |
 | Icons / splash   | flutter_launcher_icons, flutter_native_splash     |
 
-## Architecture
+### Architecture
 
 Feature-first **Clean Architecture**. Each feature under `lib/features/<f>/`
 has `domain/` (pure entities, repository contracts, services, use cases),
@@ -51,96 +200,83 @@ has `domain/` (pure entities, repository contracts, services, use cases),
 `lib/core/` (database, theme, error/Result types, providers) and reusable UI in
 `lib/shared/`. See [`CLAUDE.md`](CLAUDE.md) for conventions (the `Result<T>`
 type, single `AppDatabase`, use-case orchestration, the liquid-glass system).
+Full product spec: [`prd.txt`](prd.txt).
 
 ```
 lib/
-├── app/                 # root app + bottom-nav shell + onboarding gate
+├── app/                 # root app + 6-tab bottom-nav shell (hosts the guided tour)
 ├── core/                # database (Drift), theme, constants, error, providers, bootstrap
-├── shared/widgets/      # DepthCard/Button, GlassContainer, EmptyState, …
+├── shared/widgets/      # DepthCard/Button, GlassContainer, glass pickers, EmptyState, …
 └── features/
-    ├── tasks/           # Eisenhower board, CRUD, reminders, overdue penalties
-    ├── gamification/    # points + streak
+    ├── tasks/           # Eisenhower board, CRUD, recurring, subtasks, search, agenda, reminders
+    ├── daily_plan/      # time-blocked daily schedule
+    ├── gamification/    # points, streak, level/rank, streak freeze
+    ├── achievements/    # badge catalogue + unlock tracking
     ├── rewards/         # custom rewards + redemption
     ├── statistics/      # weekly charts
-    ├── chatbot/         # on-device AI coach + task tools
-    ├── settings/        # theme, language, AI provider/model/key
-    └── notifications/   # local notification scheduler
+    ├── chatbot/         # on-device AI assistant + task / reward / plan tools
+    ├── backup/          # JSON export / import of all content tables
+    ├── settings/        # theme, language, AI keys/provider/model, data backup
+    ├── onboarding/      # first-run guided tour
+    └── notifications/   # local notification scheduler + action handlers
 ```
 
-## Getting started
+### Localization
 
-Requires Flutter 3.44+ (installed at `/home/y3/flutter` on this machine).
+Strings live in ARB files under `lib/l10n/` (`app_en.arb` is the template). To
+add or change a string, edit every `app_*.arb` and run `flutter gen-l10n`
+(it also runs on build). Arabic renders right-to-left automatically.
 
-```bash
-flutter pub get
-dart run build_runner build      # generate Drift code (after any table/DAO edit)
-flutter run -d android           # or: -d chrome / -d linux for quick dev
-```
-
-Run a single test file, lint, and regenerate the splash:
-
-```bash
-flutter test test/features/gamification/streak_calculator_test.dart
-flutter analyze
-dart run flutter_native_splash:create
-```
-
-## AI coach setup
-
-The coach calls AI providers **directly from the device** — there is no server
-to run. In the app: **Settings → AI Coach**, pick a provider and model, and
-paste your own API key (stored encrypted via `flutter_secure_storage`, sent only
-to the chosen provider).
-
-- **Providers**: Google Gemini, OpenAI, Anthropic (Claude).
-- **Models**: selectable per provider (incl. lite/mini variants) — see
-  `lib/features/settings/domain/ai_catalog.dart`. A model only works if your key
-  has access to it.
-- **Tools**: the coach can `create_task` / `update_task` / `delete_task` through
-  function calling, e.g. *"Add 'Pay electricity' to Do First, 6 points, due
-  tomorrow 5pm."*
-
-## Build
-
-```bash
-flutter build apk --debug          # or --release
-dart run flutter_launcher_icons    # regenerate launcher icons
-```
-
-`INTERNET` permission is declared in the main manifest (needed for the AI
-calls). All AI calls use HTTPS, so no cleartext config is required.
-
-## Testing
+### Testing
 
 ```bash
 flutter test
 ```
 
-Covered: pure domain logic (streak calculator), Drift-backed integration
-(task completion → points/streak, overdue penalties), the chatbot tool executor
-(create/update/delete against an in-memory DB), and widget render smoke tests.
-Provider AI wire formats can't be tested without real API keys.
+Covered: pure domain logic (streak calculator incl. freezes, level service),
+Drift-backed integration (task completion → points/streak, recurring respawn,
+overdue penalties, daily-plan CRUD, achievement unlocks, buy streak freeze,
+backup round-trip), the chatbot tool executors (task / plan create/update/delete
+against an in-memory DB), and widget render smoke tests. Provider AI wire formats
+can't be tested without real API keys.
 
-## Platform support
+### Platform support
 
-Android and iOS are the product targets (Android min API 26). Linux desktop is
-configured for quick local dev. **Web is intentionally not supported** — the
-native SQLite engine uses `dart:ffi`.
-
-## Localization
-
-Fully localized into **English, Indonesian, Mandarin (中文), Japanese (日本語),
-and Arabic (العربية)** via `flutter_localizations` + gen-l10n (ARB files in
-`lib/l10n/`). Pick the language in **Settings → Language**; Arabic renders
-right-to-left. To add/adjust strings, edit `lib/l10n/app_*.arb` and run
-`flutter gen-l10n`.
+Android and iOS are the product targets (Android min API 26, iOS min 14).
+**Web is intentionally not supported** — the native SQLite engine uses
+`dart:ffi`.
 
 ## Status
 
-Implemented: full task/reward/gamification/stats backend + UI, on-device AI
-coach with task tools, notifications, onboarding, liquid-glass theming, and
-5-language localization.
+Implemented: full task / reward / gamification / stats backend + UI, recurring
+tasks, subtask checklists, search/filter/sort, an agenda view and drag-and-drop
+quadrant moves; a time-blocked **Daily Plan**; levels/ranks and achievements; a
+buyable streak freeze; custom reminders with closed-app delivery (foreground
+service) plus "Mark done"/"Snooze" notification actions; celebratory animations
+(confetti / points fly-up / flame) with sound/haptic; an on-device AI assistant
+with task, reward, daily-plan **and** gamification tools (incl. complete task,
+redeem reward, buy streak freeze) plus progress/stats reading, a **saved
+conversation** (stop/retry, suggested prompts) and multi-key management; JSON
+backup export/import; an interactive guided-tour onboarding; liquid-glass theming (incl. frosted date/time pickers)
+over an animated background; and 5-language localization.
 
-Not yet done (see `prd.txt` §12): celebratory animations
-(confetti / points fly-up / flame), API-key "Test & Save" validation, and the
-nice-to-haves (JSON/CSV export, levels/ranks).
+Not yet done (see [`prd.txt`](prd.txt) §12): API-key "Test & Save" validation,
+and CSV export (JSON export already ships).
+
+## License
+
+Antimager is **source-available but not open source**, under the
+[Antimager Personal-Use License](LICENSE). In short:
+
+- ✅ Install and use the app **free, for personal (non-commercial) use**.
+- ✅ Build from source for yourself, including platforms not distributed here
+  (e.g. iOS).
+- ✅ Share it for free — **as long as you credit and link back to this
+  repository**.
+- ❌ No commercial use of any kind.
+- ❌ No modifications / derivative versions without the author's written
+  permission.
+- ❌ No reverse engineering of compiled builds.
+
+This summary is informational; the [`LICENSE`](LICENSE) file is the binding text.
+For commercial use or permission to modify, contact the author via this repo.

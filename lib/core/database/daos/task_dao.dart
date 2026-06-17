@@ -2,12 +2,13 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../tables/reminder_table.dart';
+import '../tables/subtask_table.dart';
 import '../tables/task_table.dart';
 
 part 'task_dao.g.dart';
 
 /// Data-access object for tasks and their reminders.
-@DriftAccessor(tables: [Tasks, Reminders])
+@DriftAccessor(tables: [Tasks, Reminders, Subtasks])
 class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   TaskDao(super.db);
 
@@ -96,5 +97,59 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
 
   Future<void> deleteRemindersForTask(String taskId) {
     return (delete(reminders)..where((r) => r.taskId.equals(taskId))).go();
+  }
+
+  /// Reminders whose time has arrived (`remindAt <= now`), paired with their
+  /// still-active task. Used by the reminder foreground service to fire
+  /// reminders via `show()` while the app is closed.
+  Future<List<(ReminderRow, TaskRow)>> dueReminders(DateTime now) async {
+    final query = select(reminders).join([
+      innerJoin(tasks, tasks.id.equalsExp(reminders.taskId)),
+    ])
+      ..where(
+        reminders.remindAt.isSmallerOrEqualValue(now) &
+            tasks.status.equals(0), // TaskStatus.active
+      );
+    final rows = await query.get();
+    return rows
+        .map((row) => (row.readTable(reminders), row.readTable(tasks)))
+        .toList();
+  }
+
+  Future<void> deleteReminderById(String id) {
+    return (delete(reminders)..where((r) => r.id.equals(id))).go();
+  }
+
+  // ---- Subtasks ----
+
+  /// Watches a task's subtasks ordered by their manual position.
+  Stream<List<SubtaskRow>> watchSubtasks(String taskId) {
+    return (select(subtasks)
+          ..where((s) => s.taskId.equals(taskId))
+          ..orderBy([(s) => OrderingTerm.asc(s.position)]))
+        .watch();
+  }
+
+  Future<List<SubtaskRow>> subtasksForTask(String taskId) {
+    return (select(subtasks)
+          ..where((s) => s.taskId.equals(taskId))
+          ..orderBy([(s) => OrderingTerm.asc(s.position)]))
+        .get();
+  }
+
+  Future<void> insertSubtask(SubtasksCompanion subtask) =>
+      into(subtasks).insert(subtask);
+
+  Future<void> setSubtaskDone(String id, bool done) {
+    return (update(subtasks)..where((s) => s.id.equals(id)))
+        .write(SubtasksCompanion(done: Value(done)));
+  }
+
+  Future<void> deleteSubtask(String id) {
+    return (delete(subtasks)..where((s) => s.id.equals(id))).go();
+  }
+
+  Future<void> deleteSubtasksForTask(String taskId) {
+    return (delete(subtasks)..where((s) => s.taskId.equals(taskId))).go();
   }
 }

@@ -19,6 +19,7 @@ class GamificationRepositoryImpl implements GamificationRepository {
         currentStreak: row.currentStreak as int,
         longestStreak: row.longestStreak as int,
         lastCompletionDate: row.lastCompletionDate as DateTime?,
+        streakFreezes: row.streakFreezes as int,
       );
 
   @override
@@ -73,6 +74,18 @@ class GamificationRepositoryImpl implements GamificationRepository {
           longestStreak: Value(longestStreak),
           lastCompletionDate: Value(lastCompletionDate),
         ),
+      );
+      return getStats();
+    } catch (e) {
+      return FailureResult(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<UserStats>> setStreakFreezes(int count) async {
+    try {
+      await _dao.updateStats(
+        UserStatsCompanion(streakFreezes: Value(count < 0 ? 0 : count)),
       );
       return getStats();
     } catch (e) {

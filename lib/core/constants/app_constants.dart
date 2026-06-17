@@ -37,7 +37,30 @@ class AppConstants {
   /// Maximum number of user-defined reminders per task.
   static const int maxRemindersPerTask = 3;
 
+  /// How far a reminder is pushed back when "Snooze" is tapped (PRD §6.4).
+  static const Duration reminderSnooze = Duration(hours: 1);
+
+  /// How long before a daily-plan entry's start time its reminder fires.
+  static const Duration planReminderLead = Duration(minutes: 10);
+
+  /// How many days ahead recurring plan templates are pre-materialised into
+  /// real entry rows on app start, so their reminders can be armed in advance.
+  static const int planMaterializeHorizonDays = 14;
+
+  // ---- Streak freeze (gamification follow-up) ----
+  /// Point cost to buy one streak freeze.
+  static const int streakFreezeCost = 50;
+
+  /// Maximum streak freezes a user can stockpile.
+  static const int maxStreakFreezes = 3;
+
   // ---- Statistics (PRD §6.8) ----
   /// Window (in days) for the weekly statistics view.
   static const int weeklyStatsWindowDays = 7;
+
+  // ---- Chatbot (PRD §6.5) ----
+  /// Most recent messages sent to the AI provider per turn. The full
+  /// conversation is kept on-device and shown in the UI, but only this many
+  /// trailing messages are sent so token cost and context size stay bounded.
+  static const int maxChatHistoryMessages = 20;
 }

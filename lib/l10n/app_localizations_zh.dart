@@ -121,6 +121,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get couldNotSaveTask => '无法保存任务';
 
   @override
+  String get copiedToClipboard => '已复制到剪贴板';
+
+  @override
+  String get remindersLabel => '提醒';
+
+  @override
+  String get reminderDefaultNote => '系统始终会在截止时间前 1 小时提醒你。最多可再添加 3 个。';
+
+  @override
+  String get reminderNeedsDeadline => '请先设置截止时间再添加提醒。';
+
+  @override
+  String get addReminder => '添加提醒';
+
+  @override
+  String get removeReminder => '移除提醒';
+
+  @override
+  String get maxRemindersReached => '最多只能添加 3 个自定义提醒。';
+
+  @override
+  String get reminderOutOfRange => '请选择未来且早于截止时间的时间。';
+
+  @override
+  String get deadlineInPast => '截止时间必须在未来。';
+
+  @override
   String get task => '任务';
 
   @override
@@ -277,6 +304,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get askCoachHint => '向助手提问…';
 
   @override
+  String get stopGenerating => '停止';
+
+  @override
+  String get chatSuggestPlan => '规划我的一天';
+
+  @override
+  String get chatSuggestProgress => '我表现如何？';
+
+  @override
+  String get chatSuggestPrioritize => '我应该专注于什么？';
+
+  @override
   String get appearance => '外观';
 
   @override
@@ -301,6 +340,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notConfigured => '尚未配置';
+
+  @override
+  String get dataSection => '数据';
+
+  @override
+  String get exportData => '导出数据';
+
+  @override
+  String get exportDataDesc => '保存所有任务、奖励和进度的备份文件';
+
+  @override
+  String get importData => '导入数据';
+
+  @override
+  String get importDataDesc => '从备份文件恢复全部数据';
+
+  @override
+  String get importWarning => '这将用备份替换当前所有任务、奖励和进度，且无法撤销。是否继续？';
+
+  @override
+  String get importSuccess => '已从备份恢复数据';
 
   @override
   String get help => '帮助';
@@ -351,6 +411,126 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiConfigRemoved => '已移除 AI 配置';
 
   @override
+  String get addApiKey => '添加 API 密钥';
+
+  @override
+  String get editApiKey => '编辑 API 密钥';
+
+  @override
+  String get apiKeyLabel => '标签';
+
+  @override
+  String get apiKeyLabelHint => '例如：个人 OpenAI';
+
+  @override
+  String get apiKeySaved => 'API 密钥已保存';
+
+  @override
+  String get testConnection => '测试连接';
+
+  @override
+  String get testingConnection => '测试中…';
+
+  @override
+  String get apiKeyValid => '连接成功 — 密钥可用';
+
+  @override
+  String get apiKeyDeleted => 'API 密钥已删除';
+
+  @override
+  String get savedApiKeys => '已保存的 API 密钥';
+
+  @override
+  String get noApiKeysTitle => '尚无 API 密钥';
+
+  @override
+  String get noApiKeysMessage => '添加 API 密钥以开始使用 AI 助手。';
+
+  @override
+  String get activeConfiguration => '当前配置';
+
+  @override
+  String get activeKey => '使用中';
+
+  @override
+  String keySelected(String name) {
+    return '正在使用 $name';
+  }
+
+  @override
+  String get deleteApiKeyTitle => '删除 API 密钥';
+
+  @override
+  String deleteApiKeyMessage(String name) {
+    return '删除“$name”？此操作无法撤销。';
+  }
+
+  @override
+  String get removeAllKeysMessage => '这将从本设备移除所有已保存的 API 密钥。';
+
+  @override
+  String get tourSummaryTitle => '积分与连胜';
+
+  @override
+  String get tourSummaryBody => '完成任务即可获得积分，并保持每日连胜。';
+
+  @override
+  String get tourQuadrantsTitle => '艾森豪威尔矩阵';
+
+  @override
+  String get tourQuadrantsBody => '将任务分入四个象限，让你始终知道先做什么。';
+
+  @override
+  String get tourAddTitle => '添加任务';
+
+  @override
+  String get tourAddBody => '点按这里创建任务 — 设置象限、积分和截止时间，设为重复，并添加清单或自定义提醒。';
+
+  @override
+  String get tourOrganizeTitle => '查找与整理';
+
+  @override
+  String get tourOrganizeBody => '打开日程按天查看任务，或在所有任务中搜索和筛选。';
+
+  @override
+  String get tourNavTitle => '探索全部功能';
+
+  @override
+  String get tourNavBody => '在任务、每日计划、奖励、AI 教练、统计和设置之间切换。';
+
+  @override
+  String get tourPlanTitle => '规划你的一天';
+
+  @override
+  String get tourPlanBody => '为任意一天制定时间块日程 — 自己添加，或让 AI 教练为你规划。';
+
+  @override
+  String get tourHabitsTitle => '把计划变成习惯';
+
+  @override
+  String get tourHabitsBody =>
+      '点按添加一个时间块 — 并设为每天、每周特定几天，或每隔几天重复。重复计划会自动出现在每个匹配的日子，养成习惯只需一按。';
+
+  @override
+  String get tourRewardsTitle => '奖励自己';
+
+  @override
+  String get tourRewardsBody => '用你赚取的积分兑换在这里创建的自定义奖励。';
+
+  @override
+  String get tourAssistantTitle => '你的 AI 助手';
+
+  @override
+  String get tourAssistantBody =>
+      '聊天来规划你的一天：创建、编辑和删除任务、奖励和计划块，并询问你的积分、连续打卡和统计。';
+
+  @override
+  String get tourStatsTitle => '追踪你的进度';
+
+  @override
+  String get tourStatsBody => '查看你的等级、成就、连续打卡、每周完成情况和任务分布 — 还能购买连续打卡保护。';
+
+  @override
   String get skip => '跳过';
 
   @override
@@ -382,4 +562,336 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboard4Body => '在“设置”中添加 API 密钥，根据你的真实任务向助手询问接下来该做什么。';
+
+  @override
+  String get navPlan => '计划';
+
+  @override
+  String get dailyPlanTitle => '每日计划';
+
+  @override
+  String get planYesterday => '昨天';
+
+  @override
+  String get planEmptyTitle => '今天还很空';
+
+  @override
+  String get planEmptyHint => '添加时间块来规划你的一天 — 或让 AI 教练帮你制定。';
+
+  @override
+  String planProgressDone(int done, int total) {
+    return '已完成 $done / $total';
+  }
+
+  @override
+  String get addPlanEntry => '添加时间块';
+
+  @override
+  String get editPlanEntry => '编辑时间块';
+
+  @override
+  String get startTimeLabel => '开始';
+
+  @override
+  String get endTimeLabel => '结束';
+
+  @override
+  String get setEndTime => '添加结束时间';
+
+  @override
+  String get clearEndTime => '清除';
+
+  @override
+  String get colorLabel => '颜色';
+
+  @override
+  String get planNoteLabel => '备注（可选）';
+
+  @override
+  String get planDeleteConfirm => '删除这个时间块？';
+
+  @override
+  String get pickDate => '选择日期';
+
+  @override
+  String get planEndBeforeStart => '结束时间必须晚于开始时间。';
+
+  @override
+  String get planTimeInPast => '无法安排已经过去的时间。';
+
+  @override
+  String get planRepeatLabel => '重复';
+
+  @override
+  String get planRepeatNone => '不重复';
+
+  @override
+  String get planRepeatDaily => '每天';
+
+  @override
+  String get planRepeatWeekly => '每周';
+
+  @override
+  String get planRepeatEveryNDays => '每隔几天';
+
+  @override
+  String planRepeatEveryNDaysValue(int count) {
+    return '每 $count 天';
+  }
+
+  @override
+  String get planRepeatNoEnd => '重复，无结束日期';
+
+  @override
+  String planRepeatEndsOn(String date) {
+    return '结束于 $date';
+  }
+
+  @override
+  String get planRepeatSetEnd => '设置结束';
+
+  @override
+  String get planRepeatPickWeekday => '请至少选择一个星期几。';
+
+  @override
+  String get planWeekdayMon => '周一';
+
+  @override
+  String get planWeekdayTue => '周二';
+
+  @override
+  String get planWeekdayWed => '周三';
+
+  @override
+  String get planWeekdayThu => '周四';
+
+  @override
+  String get planWeekdayFri => '周五';
+
+  @override
+  String get planWeekdaySat => '周六';
+
+  @override
+  String get planWeekdaySun => '周日';
+
+  @override
+  String get planEditScopeThis => '仅此事件';
+
+  @override
+  String get planEditScopeAll => '系列中的所有事件';
+
+  @override
+  String get planDeleteScopeThis => '仅删除当天';
+
+  @override
+  String get planDeleteSeries => '删除整个系列';
+
+  @override
+  String get agendaTitle => '日程';
+
+  @override
+  String get agendaToday => '今天';
+
+  @override
+  String get agendaTomorrow => '明天';
+
+  @override
+  String get agendaThisWeek => '本周';
+
+  @override
+  String get agendaLater => '稍后';
+
+  @override
+  String get agendaEmpty => '没有已排期的任务';
+
+  @override
+  String get agendaEmptyHint => '设置了截止时间的任务会按天显示在这里。';
+
+  @override
+  String get streakFreezeTitle => '连续打卡保护';
+
+  @override
+  String get streakFreezeDesc => '保护你的连续记录，抵消一天的中断。';
+
+  @override
+  String streakFreezeOwned(int count) {
+    return '拥有 $count 个';
+  }
+
+  @override
+  String streakFreezeBuy(int cost) {
+    return '购买 · $cost 分';
+  }
+
+  @override
+  String get streakFreezeMax => '已达上限';
+
+  @override
+  String get streakFreezeBought => '已添加连续打卡保护！';
+
+  @override
+  String get notEnoughPointsShort => '积分不足';
+
+  @override
+  String get dropToMove => '拖到某个象限以移动';
+
+  @override
+  String movedToQuadrant(String quadrant) {
+    return '已移动到 $quadrant';
+  }
+
+  @override
+  String get recurrenceLabel => '重复';
+
+  @override
+  String get recurrenceNone => '不重复';
+
+  @override
+  String get recurrenceDaily => '每天';
+
+  @override
+  String get recurrenceWeekly => '每周';
+
+  @override
+  String get recurrenceMonthly => '每月';
+
+  @override
+  String get recurringNote => '完成后会自动创建下一个周期的任务。';
+
+  @override
+  String get subtasksLabel => '清单';
+
+  @override
+  String get addSubtask => '添加项目';
+
+  @override
+  String get subtaskHint => '清单项目';
+
+  @override
+  String get removeSubtask => '删除项目';
+
+  @override
+  String subtaskProgress(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String get searchAndFilter => '搜索与筛选';
+
+  @override
+  String get searchTasksHint => '搜索任务…';
+
+  @override
+  String get noMatchingTasks => '没有匹配的任务';
+
+  @override
+  String get noMatchingTasksHint => '试试其他关键词或筛选条件。';
+
+  @override
+  String get sortLabel => '排序';
+
+  @override
+  String get sortDeadline => '截止时间';
+
+  @override
+  String get sortPoints => '积分';
+
+  @override
+  String get sortRecent => '最新';
+
+  @override
+  String get filterStatus => '状态';
+
+  @override
+  String get filterAll => '全部';
+
+  @override
+  String get statusActiveLabel => '进行中';
+
+  @override
+  String get statusCompletedLabel => '已完成';
+
+  @override
+  String get statusArchivedLabel => '已归档';
+
+  @override
+  String levelTitle(int level) {
+    return '等级 $level';
+  }
+
+  @override
+  String levelProgress(int points, int target, int next) {
+    return '距离等级 $next 还差 $points / $target 分';
+  }
+
+  @override
+  String get maxLevelReached => '已达最高等级！';
+
+  @override
+  String get achievementsTitle => '成就';
+
+  @override
+  String get achievementUnlocked => '解锁成就！';
+
+  @override
+  String get achievementLocked => '未解锁';
+
+  @override
+  String achievementsProgress(int unlocked, int total) {
+    return '已解锁 $unlocked / $total';
+  }
+
+  @override
+  String get achFirstTaskName => '第一步';
+
+  @override
+  String get achFirstTaskDesc => '完成你的第一个任务。';
+
+  @override
+  String get achTenTasksName => '渐入佳境';
+
+  @override
+  String get achTenTasksDesc => '完成 10 个任务。';
+
+  @override
+  String get achFiftyTasksName => '效率机器';
+
+  @override
+  String get achFiftyTasksDesc => '完成 50 个任务。';
+
+  @override
+  String get achHundredTasksName => '百夫长';
+
+  @override
+  String get achHundredTasksDesc => '完成 100 个任务。';
+
+  @override
+  String get achStreak3Name => '渐入状态';
+
+  @override
+  String get achStreak3Desc => '达成 3 天连续打卡。';
+
+  @override
+  String get achStreak7Name => '势不可挡';
+
+  @override
+  String get achStreak7Desc => '达成 7 天连续打卡。';
+
+  @override
+  String get achStreak30Name => '习惯大师';
+
+  @override
+  String get achStreak30Desc => '达成 30 天连续打卡。';
+
+  @override
+  String get achPoints500Name => '积分收藏家';
+
+  @override
+  String get achPoints500Desc => '累计获得 500 分。';
+
+  @override
+  String get achPoints1000Name => '积分囤积者';
+
+  @override
+  String get achPoints1000Desc => '累计获得 1000 分。';
 }
