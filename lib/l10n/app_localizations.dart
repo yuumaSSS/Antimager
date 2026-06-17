@@ -1256,6 +1256,132 @@ abstract class AppLocalizations {
   /// **'You can\'t schedule a time that has already passed.'**
   String get planTimeInPast;
 
+  /// No description provided for @planRepeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get planRepeatLabel;
+
+  /// No description provided for @planRepeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not repeat'**
+  String get planRepeatNone;
+
+  /// No description provided for @planRepeatDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get planRepeatDaily;
+
+  /// No description provided for @planRepeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get planRepeatWeekly;
+
+  /// No description provided for @planRepeatEveryNDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every few days'**
+  String get planRepeatEveryNDays;
+
+  /// No description provided for @planRepeatEveryNDaysValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} days'**
+  String planRepeatEveryNDaysValue(int count);
+
+  /// No description provided for @planRepeatNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats with no end date'**
+  String get planRepeatNoEnd;
+
+  /// No description provided for @planRepeatEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on {date}'**
+  String planRepeatEndsOn(String date);
+
+  /// No description provided for @planRepeatSetEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Set end'**
+  String get planRepeatSetEnd;
+
+  /// No description provided for @planRepeatPickWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one day of the week.'**
+  String get planRepeatPickWeekday;
+
+  /// No description provided for @planWeekdayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get planWeekdayMon;
+
+  /// No description provided for @planWeekdayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get planWeekdayTue;
+
+  /// No description provided for @planWeekdayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get planWeekdayWed;
+
+  /// No description provided for @planWeekdayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get planWeekdayThu;
+
+  /// No description provided for @planWeekdayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get planWeekdayFri;
+
+  /// No description provided for @planWeekdaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get planWeekdaySat;
+
+  /// No description provided for @planWeekdaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get planWeekdaySun;
+
+  /// No description provided for @planEditScopeThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This event only'**
+  String get planEditScopeThis;
+
+  /// No description provided for @planEditScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All events in the series'**
+  String get planEditScopeAll;
+
+  /// No description provided for @planDeleteScopeThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this day only'**
+  String get planDeleteScopeThis;
+
+  /// No description provided for @planDeleteSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the whole series'**
+  String get planDeleteSeries;
+
   /// No description provided for @agendaTitle.
   ///
   /// In en, this message translates to:
