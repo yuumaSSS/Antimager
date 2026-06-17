@@ -103,6 +103,11 @@
   "askAnythingTitle": "尽管问我",
   "askAnythingMessage": "我可以帮你规划一天并管理任务 — 例如“把‘买牛奶’加到立即做，5 分”、“把报告移到计划做”，或“删除健身任务”。",
   "askCoachHint": "向助手提问…",
+  "stopGenerating": "停止",
+  "retry": "重试",
+  "chatSuggestPlan": "规划我的一天",
+  "chatSuggestProgress": "我表现如何？",
+  "chatSuggestPrioritize": "我应该专注于什么？",
 
   "appearance": "外观",
   "language": "语言",

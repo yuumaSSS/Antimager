@@ -103,6 +103,11 @@
   "askAnythingTitle": "なんでも聞いて",
   "askAnythingMessage": "一日の計画やタスク管理ができます — 例：「『牛乳を買う』をすぐやるに5ポイントで追加」「レポートを予定するへ移動」「ジムのタスクを削除」。",
   "askCoachHint": "アシスタントに質問…",
+  "stopGenerating": "停止",
+  "retry": "再試行",
+  "chatSuggestPlan": "今日の計画を立てて",
+  "chatSuggestProgress": "私の調子はどう？",
+  "chatSuggestPrioritize": "何に集中すべき？",
 
   "appearance": "外観",
   "language": "言語",
