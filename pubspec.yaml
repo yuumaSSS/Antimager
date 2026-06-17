@@ -1,5 +1,5 @@
-name: anti_mager
-description: "A new Flutter project."
+name: antimager
+description: "Gamified task prioritisation with the Eisenhower Matrix."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -64,6 +64,17 @@ dependencies:
   # Charts (statistics)
   fl_chart: ^0.69.0
 
+  # Chatbot UI: Markdown rendering for assistant replies + Claude-like fonts
+  gpt_markdown: ^1.1.7
+  google_fonts: ^8.1.0
+
+  # In-app guided tour / feature walkthrough (first-run tutorial)
+  showcaseview: ^4.0.1
+  flutter_foreground_task: ^9.2.2
+
+  # Data backup: export (share a JSON file) / import (pick a JSON file)
+  share_plus: ^10.1.4
+  file_picker: ^8.1.7
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -84,8 +95,8 @@ flutter_launcher_icons:
   image_path: "lib/assets/Logo_icons.png"
   remove_alpha_ios: true
   min_sdk_android: 26
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "lib/assets/Logo_transparent.png"
+  adaptive_icon_background: "#8F9AFE"
+  adaptive_icon_foreground: "lib/assets/Logo_iconst.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -137,14 +148,18 @@ flutter:
 
 flutter_native_splash:
   color: "#FFFFFF"
-  color_dark: "#121212"
+  color_dark: "#000000"
   image: lib/assets/Logo_transparent.png
-  image_dark: lib/assets/Logo_transparent.png
+  image_dark: lib/assets/Logo_transparentd.png
+  branding: lib/assets/Branding_light.png
+  branding_dark: lib/assets/Branding_dark.png
   fullscreen: true
   android_12:
     image: lib/assets/Logo_transparent.png
-    image_dark: lib/assets/Logo_transparent.png
+    image_dark: lib/assets/Logo_transparentd.png
+    branding: lib/assets/Branding_light.png
+    branding_dark: lib/assets/Branding_dark.png
     color: "#FFFFFF"
-    color_dark: "#121212"
+    color_dark: "#000000"
     icon_background_color: "#FFFFFF"
-    icon_background_color_dark: "#121212"
+    icon_background_color_dark: "#000000"

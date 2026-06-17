@@ -7,7 +7,13 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/depth_card.dart';
+import '../../../achievements/domain/achievement_catalog.dart';
+import '../../../achievements/presentation/providers/achievement_providers.dart';
+import '../../../achievements/presentation/screens/achievements_screen.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
+import '../../../gamification/presentation/widgets/level_badge.dart';
+import '../../../gamification/presentation/widgets/streak_freeze_card.dart';
+import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/weekly_statistics.dart';
 import '../providers/statistics_providers.dart';
 import '../widgets/quadrant_donut.dart';
@@ -27,13 +33,26 @@ class StatisticsScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: glassAppBar(title: Text(l.statistics)),
+      appBar: glassAppBar(
+        // Showcase the title (top-anchored, always present) so the tour tooltip
+        // stays inside the safe area rather than spanning the whole body.
+        title: tourStep(
+          context,
+          key: TourKeys.stats,
+          title: l.tourStatsTitle,
+          description: l.tourStatsBody,
+          tooltipPosition: TooltipPosition.bottom,
+          child: Text(l.statistics),
+        ),
+      ),
       body: SafeArea(
         child: AsyncValueView<WeeklyStatistics>(
           value: statsAsync,
           data: (stats) => ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
+              const DepthCard(child: LevelProgressCard()),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
@@ -77,9 +96,10 @@ class StatisticsScreen extends ConsumerWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.md),
+              const StreakFreezeCard(),
               const SizedBox(height: AppSpacing.xl),
-              Text(l.completedLast7Days,
-                  style: theme.textTheme.titleMedium),
+              Text(l.completedLast7Days, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.md),
               DepthCard(child: WeeklyBarChart(data: stats.dailyCompletions)),
               const SizedBox(height: AppSpacing.xl),
@@ -88,9 +108,53 @@ class StatisticsScreen extends ConsumerWidget {
               DepthCard(
                 child: QuadrantDonut(distribution: stats.quadrantDistribution),
               ),
+              const SizedBox(height: AppSpacing.xl),
+              const _AchievementsTile(),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Tappable card linking to the full achievements grid, with a count.
+class _AchievementsTile extends ConsumerWidget {
+  const _AchievementsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
+    final unlocked = ref.watch(unlockedAchievementIdsProvider).length;
+    final total = AchievementCatalog.all.length;
+
+    return DepthCard(
+      borderColor: AppColors.accent,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const AchievementsScreen()),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.emoji_events_rounded, color: AppColors.accent),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.achievementsTitle,
+                    style: theme.textTheme.titleMedium),
+                Text(
+                  l.achievementsProgress(unlocked, total),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded),
+        ],
       ),
     );
   }

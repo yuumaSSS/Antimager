@@ -1,15 +1,17 @@
-import 'package:anti_mager/core/database/app_database.dart';
-import 'package:anti_mager/features/gamification/data/repositories/gamification_repository_impl.dart';
-import 'package:anti_mager/features/gamification/domain/services/streak_calculator.dart';
-import 'package:anti_mager/features/notifications/domain/notification_scheduler.dart';
-import 'package:anti_mager/features/tasks/data/repositories/task_repository_impl.dart';
-import 'package:anti_mager/features/tasks/domain/entities/quadrant.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task_draft.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task_reminder.dart';
-import 'package:anti_mager/features/tasks/domain/entities/task_status.dart';
-import 'package:anti_mager/features/tasks/domain/usecases/complete_task.dart';
-import 'package:anti_mager/features/tasks/domain/usecases/process_overdue_tasks.dart';
+import 'package:antimager/core/database/app_database.dart';
+import 'package:antimager/features/gamification/data/repositories/gamification_repository_impl.dart';
+import 'package:antimager/features/gamification/domain/services/streak_calculator.dart';
+import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
+import 'package:antimager/features/tasks/data/repositories/task_repository_impl.dart';
+import 'package:antimager/features/tasks/domain/entities/quadrant.dart';
+import 'package:antimager/features/tasks/domain/entities/task.dart';
+import 'package:antimager/features/tasks/domain/entities/task_draft.dart';
+import 'package:antimager/features/tasks/domain/entities/task_reminder.dart';
+import 'package:antimager/features/tasks/domain/entities/task_status.dart';
+import 'package:antimager/features/tasks/domain/entities/recurrence.dart';
+import 'package:antimager/features/tasks/domain/usecases/complete_task.dart';
+import 'package:antimager/features/tasks/domain/usecases/create_task.dart';
+import 'package:antimager/features/tasks/domain/usecases/process_overdue_tasks.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,6 +24,13 @@ class _NoopScheduler implements NotificationScheduler {
   Future<void> cancelForTask(String taskId, List<TaskReminder> reminders) async {}
   @override
   Future<void> scheduleReminder(Task task, TaskReminder reminder) async {}
+  @override
+  Future<void> scheduleAt({
+    required int notificationId,
+    required DateTime when,
+    required String title,
+    required String body,
+  }) async {}
   @override
   Future<void> showPenaltyNotification(Task task, int penaltyPoints) async {}
   @override
@@ -56,6 +65,10 @@ void main() {
       gamificationRepository: gamification,
       streakCalculator: const StreakCalculator(),
       notifications: _NoopScheduler(),
+      createTask: CreateTask(
+        taskRepository: tasks,
+        notifications: _NoopScheduler(),
+      ),
     );
 
     final result = await completeTask(taskId, now: DateTime(2026, 6, 13, 10));
@@ -65,6 +78,38 @@ void main() {
     final stats = (await gamification.getStats()).valueOrNull!;
     expect(stats.totalPoints, 7);
     expect(stats.currentStreak, 1);
+  });
+
+  test('completing a recurring task spawns the next occurrence', () async {
+    final created = await tasks.createTask(
+      TaskDraft(
+        title: 'Daily standup',
+        quadrant: Quadrant.schedule,
+        points: 3,
+        deadline: DateTime(2026, 6, 13, 9),
+        recurrence: Recurrence.daily,
+      ),
+    );
+    final taskId = created.valueOrNull!.id;
+
+    final completeTask = CompleteTask(
+      taskRepository: tasks,
+      gamificationRepository: gamification,
+      streakCalculator: const StreakCalculator(),
+      notifications: _NoopScheduler(),
+      createTask: CreateTask(
+        taskRepository: tasks,
+        notifications: _NoopScheduler(),
+      ),
+    );
+    await completeTask(taskId, now: DateTime(2026, 6, 13, 8));
+
+    final active = await tasks.watchByStatus(TaskStatus.active).first;
+    expect(active.length, 1);
+    expect(active.single.title, 'Daily standup');
+    expect(active.single.recurrence, Recurrence.daily);
+    // Deadline shifted forward by one day.
+    expect(active.single.deadline, DateTime(2026, 6, 14, 9));
   });
 
   test('overdue task is penalised once and points floor at zero', () async {

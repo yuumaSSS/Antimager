@@ -5,13 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../onboarding/presentation/tour.dart';
 import '../../../../shared/widgets/points_badge.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
+import '../../../gamification/presentation/widgets/level_badge.dart';
+import '../../../gamification/presentation/widgets/streak_flame.dart';
 import '../../domain/entities/quadrant.dart';
 import '../providers/task_providers.dart';
 import '../widgets/quadrant_card.dart';
 import 'quadrant_tasks_screen.dart';
+import 'task_agenda_screen.dart';
 import 'task_form_screen.dart';
+import 'task_search_screen.dart';
 
 /// The home tab: the Eisenhower matrix board with the 4 quadrants and the
 /// user's points/streak summary (PRD §7 Task Board).
@@ -25,14 +30,63 @@ class TaskBoardScreen extends ConsumerWidget {
     final points = ref.watch(totalPointsProvider);
     final streak = ref.watch(effectiveStreakProvider);
 
+    QuadrantCard quadrantCard(Quadrant q) => QuadrantCard(
+      quadrant: q,
+      count: counts[q] ?? 0,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => QuadrantTasksScreen(quadrant: q)),
+      ),
+    );
+
     return Scaffold(
-      appBar: glassAppBar(title: Text(l.myTasks)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const TaskFormScreen()),
+      appBar: glassAppBar(
+        title: Text(l.myTasks),
+        actions: [
+          tourStep(
+            context,
+            key: TourKeys.organize,
+            title: l.tourOrganizeTitle,
+            description: l.tourOrganizeBody,
+            tooltipPosition: TooltipPosition.bottom,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.event_note_rounded),
+                  tooltip: l.agendaTitle,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const TaskAgendaScreen()),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.search_rounded),
+                  tooltip: l.searchAndFilter,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const TaskSearchScreen()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: tourStep(
+        context,
+        key: TourKeys.addTask,
+        title: l.tourAddTitle,
+        description: l.tourAddBody,
+        // The FAB hugs the bottom edge; force the tooltip above it so it never
+        // overlaps the phone's system navigation bar.
+        tooltipPosition: TooltipPosition.top,
+        targetShape: const StadiumBorder(),
+        child: FloatingActionButton.extended(
+          heroTag: 'fab_task_board',
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const TaskFormScreen())),
+          icon: const Icon(Icons.add),
+          label: Text(l.newTask),
         ),
-        icon: const Icon(Icons.add),
-        label: Text(l.newTask),
       ),
       body: SafeArea(
         child: Padding(
@@ -40,7 +94,15 @@ class TaskBoardScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _SummaryRow(points: points, streak: streak),
+              tourStep(
+                context,
+                key: TourKeys.summary,
+                title: l.tourSummaryTitle,
+                description: l.tourSummaryBody,
+                // Near the top — drop the tooltip below, clear of the app bar.
+                tooltipPosition: TooltipPosition.bottom,
+                child: _SummaryRow(points: points, streak: streak),
+              ),
               const SizedBox(height: AppSpacing.lg),
               Expanded(
                 child: GridView.count(
@@ -50,15 +112,20 @@ class TaskBoardScreen extends ConsumerWidget {
                   childAspectRatio: 0.95,
                   children: [
                     for (final q in Quadrant.values)
-                      QuadrantCard(
-                        quadrant: q,
-                        count: counts[q] ?? 0,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => QuadrantTasksScreen(quadrant: q),
-                          ),
-                        ),
-                      ),
+                      // Showcase one (top-left) card rather than the whole grid:
+                      // a compact target keeps the tooltip clear of the top
+                      // safe area, with the tooltip dropped below it.
+                      if (q == Quadrant.values.first)
+                        tourStep(
+                          context,
+                          key: TourKeys.quadrants,
+                          title: l.tourQuadrantsTitle,
+                          description: l.tourQuadrantsBody,
+                          tooltipPosition: TooltipPosition.bottom,
+                          child: quadrantCard(q),
+                        )
+                      else
+                        quadrantCard(q),
                   ],
                 ),
               ),
@@ -100,8 +167,7 @@ class _SummaryRow extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.local_fire_department_rounded,
-                    size: 18, color: AppColors.streak),
+                StreakFlame(streak: streak, size: 18),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
                   '$streak',
@@ -114,8 +180,7 @@ class _SummaryRow extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          Icon(Icons.auto_awesome_rounded,
-              color: theme.colorScheme.primary.withValues(alpha: 0.7)),
+          const LevelBadge(),
         ],
       ),
     );
