@@ -53,4 +53,10 @@ class AppConstants {
   // ---- Statistics (PRD §6.8) ----
   /// Window (in days) for the weekly statistics view.
   static const int weeklyStatsWindowDays = 7;
+
+  // ---- Chatbot (PRD §6.5) ----
+  /// Most recent messages sent to the AI provider per turn. The full
+  /// conversation is kept on-device and shown in the UI, but only this many
+  /// trailing messages are sent so token cost and context size stay bounded.
+  static const int maxChatHistoryMessages = 20;
 }

@@ -9,6 +9,7 @@ import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 
 import 'daos/achievement_dao.dart';
 import 'daos/backup_dao.dart';
+import 'daos/chat_dao.dart';
 import 'daos/daily_plan_dao.dart';
 import 'daos/reward_dao.dart';
 import 'daos/settings_dao.dart';
@@ -16,6 +17,7 @@ import 'daos/task_dao.dart';
 import 'daos/user_stats_dao.dart';
 import 'tables/achievement_unlock_table.dart';
 import 'tables/app_settings_table.dart';
+import 'tables/chat_message_table.dart';
 import 'tables/plan_entry_table.dart';
 import 'tables/reminder_table.dart';
 import 'tables/reward_table.dart';
@@ -41,6 +43,7 @@ part 'app_database.g.dart';
     AppSettingsTable,
     AchievementUnlocks,
     PlanEntries,
+    ChatMessages,
   ],
   daos: [
     TaskDao,
@@ -50,6 +53,7 @@ part 'app_database.g.dart';
     BackupDao,
     AchievementDao,
     DailyPlanDao,
+    ChatDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -59,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -96,6 +100,10 @@ class AppDatabase extends _$AppDatabase {
           // v7: a 10-minutes-before reminder for plan entries.
           if (from < 7) {
             await m.addColumn(planEntries, planEntries.reminderFired);
+          }
+          // v8: persisted chatbot conversation.
+          if (from < 8) {
+            await m.createTable(chatMessages);
           }
         },
         beforeOpen: (details) async {

@@ -304,6 +304,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get askCoachHint => 'アシスタントに質問…';
 
   @override
+  String get stopGenerating => '停止';
+
+  @override
+  String get chatSuggestPlan => '今日の計画を立てて';
+
+  @override
+  String get chatSuggestProgress => '私の調子はどう？';
+
+  @override
+  String get chatSuggestPrioritize => '何に集中すべき？';
+
+  @override
   String get appearance => '外観';
 
   @override

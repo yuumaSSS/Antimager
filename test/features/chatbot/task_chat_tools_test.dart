@@ -1,5 +1,7 @@
 import 'package:antimager/core/database/app_database.dart';
 import 'package:antimager/features/chatbot/domain/task_chat_tools.dart';
+import 'package:antimager/features/gamification/data/repositories/gamification_repository_impl.dart';
+import 'package:antimager/features/gamification/domain/services/streak_calculator.dart';
 import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
 import 'package:antimager/features/tasks/data/repositories/task_repository_impl.dart';
 import 'package:antimager/features/tasks/domain/entities/quadrant.dart';
@@ -9,6 +11,7 @@ import 'package:antimager/features/tasks/domain/entities/task.dart';
 import 'package:antimager/features/tasks/domain/entities/task_reminder.dart';
 import 'package:antimager/features/tasks/domain/entities/task_status.dart';
 import 'package:antimager/features/tasks/domain/repositories/task_repository.dart';
+import 'package:antimager/features/tasks/domain/usecases/complete_task.dart';
 import 'package:antimager/features/tasks/domain/usecases/create_task.dart';
 import 'package:antimager/features/tasks/domain/usecases/update_task.dart';
 import 'package:drift/native.dart';
@@ -37,19 +40,29 @@ class _NoopScheduler implements NotificationScheduler {
 void main() {
   late AppDatabase db;
   late TaskRepository tasks;
+  late GamificationRepositoryImpl gamification;
   late TaskChatTools tools;
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     tasks = TaskRepositoryImpl(db.taskDao);
+    gamification = GamificationRepositoryImpl(db.userStatsDao);
+    final createTask = CreateTask(
+      taskRepository: tasks,
+      notifications: _NoopScheduler(),
+    );
     tools = TaskChatTools(
-      createTask: CreateTask(
-        taskRepository: tasks,
-        notifications: _NoopScheduler(),
-      ),
+      createTask: createTask,
       updateTask: UpdateTask(
         taskRepository: tasks,
         notifications: _NoopScheduler(),
+      ),
+      completeTask: CompleteTask(
+        taskRepository: tasks,
+        gamificationRepository: gamification,
+        streakCalculator: const StreakCalculator(),
+        notifications: _NoopScheduler(),
+        createTask: createTask,
       ),
       taskRepository: tasks,
     );
@@ -133,6 +146,59 @@ void main() {
     final msg = await tools.execute('delete_task', {'id': id});
     expect(msg, contains('Deleted task'));
     expect(await activeTasks(), isEmpty);
+  });
+
+  test('complete_task marks done, awards points and advances the streak',
+      () async {
+    await tools.execute('create_task', {
+      'title': 'Ship release',
+      'quadrant': 'do_first',
+      'points': 6,
+    });
+    final id = (await activeTasks()).single.id;
+
+    final msg = await tools.execute('complete_task', {'id': id});
+    expect(msg, contains('Completed task'));
+
+    // No longer active; awarded its points; streak advanced.
+    expect(await activeTasks(), isEmpty);
+    final stats = (await gamification.getStats()).valueOrNull!;
+    expect(stats.totalPoints, 6);
+    expect(stats.currentStreak, 1);
+  });
+
+  test('complete_task reports a missing id', () async {
+    final msg = await tools.execute('complete_task', {'id': 'nope'});
+    expect(msg, contains('Could not complete'));
+  });
+
+  test('set_subtask checks off and re-opens a checklist item', () async {
+    await tools.execute('create_task', {
+      'title': 'Groceries',
+      'quadrant': 'do_first',
+      'points': 2,
+      'subtasks': ['Milk', 'Eggs'],
+    });
+    final taskId = (await activeTasks()).single.id;
+    final items = await tasks.watchSubtasks(taskId).first;
+    final milkId = items.firstWhere((s) => s.title == 'Milk').id;
+
+    final msg = await tools.execute('set_subtask', {'id': milkId});
+    expect(msg, contains('Checked off'));
+    expect(
+      (await tasks.watchSubtasks(taskId).first)
+          .firstWhere((s) => s.id == milkId)
+          .done,
+      isTrue,
+    );
+
+    await tools.execute('set_subtask', {'id': milkId, 'done': false});
+    expect(
+      (await tasks.watchSubtasks(taskId).first)
+          .firstWhere((s) => s.id == milkId)
+          .done,
+      isFalse,
+    );
   });
 
   Future<List<DateTime>> customReminderTimes(String taskId) async {

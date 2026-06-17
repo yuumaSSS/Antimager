@@ -307,6 +307,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get askCoachHint => 'اسأل مساعدك…';
 
   @override
+  String get stopGenerating => 'إيقاف';
+
+  @override
+  String get chatSuggestPlan => 'خطّط ليومي';
+
+  @override
+  String get chatSuggestProgress => 'كيف أبلي؟';
+
+  @override
+  String get chatSuggestPrioritize => 'علام يجب أن أركّز؟';
+
+  @override
   String get appearance => 'المظهر';
 
   @override
