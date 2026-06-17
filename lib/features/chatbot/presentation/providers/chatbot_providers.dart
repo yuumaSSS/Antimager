@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/providers/core_providers.dart';
+import '../../../achievements/presentation/providers/achievement_providers.dart';
 import '../../../daily_plan/presentation/providers/daily_plan_providers.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
 import '../../../rewards/presentation/providers/reward_providers.dart';
@@ -10,8 +11,10 @@ import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../../statistics/presentation/providers/statistics_providers.dart';
 import '../../../tasks/presentation/providers/task_providers.dart';
 import '../../data/anthropic_chat_service.dart';
+import '../../data/chat_history_repository.dart';
 import '../../data/gemini_chat_service.dart';
 import '../../data/openai_chat_service.dart';
+import '../../domain/gamification_chat_tools.dart';
 import '../../domain/plan_chat_tools.dart';
 import '../../domain/reward_chat_tools.dart';
 import '../../domain/services/ai_chat_service.dart';
@@ -44,12 +47,26 @@ final aiChatServiceProvider = Provider<AiChatService?>((ref) {
   return provider == null ? null : aiChatServiceFor(provider, client);
 });
 
+/// Persists the chatbot conversation across app restarts.
+final chatHistoryRepositoryProvider = Provider<ChatHistoryRepository>((ref) {
+  return ChatHistoryRepository(ref.watch(databaseProvider).chatDao);
+});
+
 /// Task create/edit/delete tools the chatbot can call.
 final taskChatToolsProvider = Provider<TaskChatTools>((ref) {
   return TaskChatTools(
     createTask: ref.watch(createTaskProvider),
     updateTask: ref.watch(updateTaskProvider),
+    completeTask: ref.watch(completeTaskProvider),
     taskRepository: ref.watch(taskRepositoryProvider),
+    evaluateAchievements: ref.watch(evaluateAchievementsProvider),
+  );
+});
+
+/// Gamification action tools the chatbot can call (e.g. buy a streak freeze).
+final gamificationChatToolsProvider = Provider<GamificationChatTools>((ref) {
+  return GamificationChatTools(
+    buyStreakFreeze: ref.watch(buyStreakFreezeProvider),
   );
 });
 
@@ -61,12 +78,16 @@ final rewardChatToolsProvider = Provider<RewardChatTools>((ref) {
   );
 });
 
-/// Daily-plan create/update/delete tools the chatbot can call.
+/// Daily-plan create/update/delete tools the chatbot can call (including
+/// recurring "habit" plans via the template use cases).
 final planChatToolsProvider = Provider<PlanChatTools>((ref) {
   return PlanChatTools(
     dailyPlanRepository: ref.watch(dailyPlanRepositoryProvider),
     savePlanEntry: ref.watch(savePlanEntryProvider),
     deletePlanEntry: ref.watch(deletePlanEntryProvider),
+    setPlanEntryDone: ref.watch(setPlanEntryDoneProvider),
+    savePlanTemplate: ref.watch(savePlanTemplateProvider),
+    deletePlanTemplate: ref.watch(deletePlanTemplateProvider),
     now: ref.watch(clockProvider),
   );
 });
@@ -83,7 +104,10 @@ final sendChatMessageProvider = Provider<SendChatMessage>((ref) {
     taskTools: ref.watch(taskChatToolsProvider),
     rewardTools: ref.watch(rewardChatToolsProvider),
     planTools: ref.watch(planChatToolsProvider),
+    gamificationTools: ref.watch(gamificationChatToolsProvider),
     dailyPlanRepository: ref.watch(dailyPlanRepositoryProvider),
+    achievementRepository: ref.watch(achievementRepositoryProvider),
+    levelService: ref.watch(levelServiceProvider),
   );
 });
 

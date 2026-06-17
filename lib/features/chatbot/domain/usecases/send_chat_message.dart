@@ -1,15 +1,22 @@
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/result.dart';
+import '../../../achievements/domain/achievement_catalog.dart';
+import '../../../achievements/domain/entities/achievement.dart';
+import '../../../achievements/domain/repositories/achievement_repository.dart';
 import '../../../daily_plan/domain/repositories/daily_plan_repository.dart';
 import '../../../gamification/domain/repositories/gamification_repository.dart';
+import '../../../gamification/domain/services/level_service.dart';
 import '../../../rewards/domain/repositories/reward_repository.dart';
 import '../../../settings/domain/repositories/settings_repository.dart';
 import '../../../statistics/domain/usecases/get_weekly_statistics.dart';
 import '../../../tasks/domain/entities/subtask.dart';
+import '../../../tasks/domain/entities/task.dart';
 import '../../../tasks/domain/entities/task_status.dart';
 import '../../../tasks/domain/repositories/task_repository.dart';
 import '../entities/chat_message.dart';
+import '../gamification_chat_tools.dart';
 import '../plan_chat_tools.dart';
 import '../reward_chat_tools.dart';
 import '../services/ai_chat_service.dart';
@@ -37,7 +44,10 @@ class SendChatMessage {
     required TaskChatTools taskTools,
     required RewardChatTools rewardTools,
     required PlanChatTools planTools,
+    required GamificationChatTools gamificationTools,
     required DailyPlanRepository dailyPlanRepository,
+    required AchievementRepository achievementRepository,
+    LevelService levelService = const LevelService(),
     TaskContextBuilder contextBuilder = const TaskContextBuilder(),
   })  : _settings = settingsRepository,
         _tasks = taskRepository,
@@ -48,7 +58,10 @@ class SendChatMessage {
         _tools = taskTools,
         _rewardChatTools = rewardTools,
         _planChatTools = planTools,
+        _gamificationChatTools = gamificationTools,
         _plan = dailyPlanRepository,
+        _achievements = achievementRepository,
+        _levels = levelService,
         _ctxBuilder = contextBuilder;
 
   final SettingsRepository _settings;
@@ -60,7 +73,10 @@ class SendChatMessage {
   final TaskChatTools _tools;
   final RewardChatTools _rewardChatTools;
   final PlanChatTools _planChatTools;
+  final GamificationChatTools _gamificationChatTools;
   final DailyPlanRepository _plan;
+  final AchievementRepository _achievements;
+  final LevelService _levels;
   final TaskContextBuilder _ctxBuilder;
 
   Future<Result<String>> call(List<ChatMessage> history) async {
@@ -110,9 +126,44 @@ class SendChatMessage {
     final rewards = await _rewards.watchRewards().first;
     final redemptions = await _rewards.watchRedemptions().first;
 
-    // Today's plan, so the assistant can read and extend the user's schedule.
+    // Today's plan, so the assistant can read and extend the user's schedule,
+    // plus the recurring "habit" templates (keyed by id) so it can describe and
+    // manage them.
     final today = DateTime(now.year, now.month, now.day);
     final planEntries = (await _plan.entriesForDate(today)).valueOrNull ?? const [];
+    final templates = (await _plan.activeTemplates()).valueOrNull ?? const [];
+    final planTemplates = {for (final t in templates) t.id: t};
+
+    // Recently completed tasks (last 7 days) so the model can recap what the
+    // user got done. getCompletedHistory is newest-first and capped at 100.
+    final completedHistory =
+        (await _tasks.getCompletedHistory()).valueOrNull ?? const <Task>[];
+    final weekAgo = now.subtract(const Duration(days: 7));
+    final completedThisWeek = completedHistory
+        .where((t) => t.completedAt != null && t.completedAt!.isAfter(weekAgo))
+        .toList();
+
+    // Level + achievements progress (read-only gamification context).
+    final level =
+        stats == null ? null : _levels.levelFor(stats.totalPoints);
+    final unlockedIds = await _achievements.unlockedIds();
+    final nextAchievement = stats == null
+        ? null
+        : _nextAchievementHint(
+            AchievementProgress(
+              tasksCompleted: completedHistory.length,
+              totalPoints: stats.totalPoints,
+              longestStreak: stats.longestStreak,
+            ),
+            unlockedIds,
+          );
+
+    // Whether the streak is already secured today (last completion is today).
+    final last = stats?.lastCompletionDate;
+    final completedToday = last != null &&
+        last.year == now.year &&
+        last.month == now.month &&
+        last.day == now.day;
 
     final context = _ctxBuilder.build(
       activeTasks,
@@ -124,6 +175,14 @@ class SendChatMessage {
       rewards: rewards,
       redemptions: redemptions,
       planEntries: planEntries,
+      planTemplates: planTemplates,
+      completedThisWeek: completedThisWeek,
+      level: level,
+      streakFreezeCost: AppConstants.streakFreezeCost,
+      achievementsUnlocked: unlockedIds.length,
+      achievementsTotal: AchievementCatalog.all.length,
+      nextAchievement: nextAchievement,
+      completedToday: completedToday,
     );
 
     try {
@@ -131,11 +190,12 @@ class SendChatMessage {
         model: model,
         apiKey: apiKey,
         systemContext: context,
-        history: history,
+        history: boundedHistory(history),
         tools: [
           ..._tools.definitions,
           ..._rewardChatTools.definitions,
           ..._planChatTools.definitions,
+          ..._gamificationChatTools.definitions,
         ],
         onToolCall: (name, args) {
           if (_rewardChatTools.toolNames.contains(name)) {
@@ -143,6 +203,9 @@ class SendChatMessage {
           }
           if (_planChatTools.toolNames.contains(name)) {
             return _planChatTools.execute(name, args);
+          }
+          if (GamificationChatTools.toolNames.contains(name)) {
+            return _gamificationChatTools.execute(name, args);
           }
           return _tools.execute(name, args);
         },
@@ -155,5 +218,54 @@ class SendChatMessage {
     } catch (e) {
       return FailureResult(AiProviderFailure(e.toString()));
     }
+  }
+
+  /// Builds a short hint describing the closest still-locked achievement
+  /// (smallest remaining gap), or null if all are unlocked.
+  String? _nextAchievementHint(
+    AchievementProgress progress,
+    Set<String> unlockedIds,
+  ) {
+    AchievementDef? closest;
+    var smallestGap = 1 << 30;
+    for (final def in AchievementCatalog.all) {
+      if (unlockedIds.contains(def.id)) continue;
+      final gap = def.threshold - progress.valueFor(def.metric);
+      if (gap > 0 && gap < smallestGap) {
+        smallestGap = gap;
+        closest = def;
+      }
+    }
+    if (closest == null) return null;
+
+    final current = progress.valueFor(closest.metric);
+    return switch (closest.metric) {
+      AchievementMetric.tasksCompleted =>
+        'complete $smallestGap more task(s) to reach ${closest.threshold} '
+            'completed (currently $current)',
+      AchievementMetric.totalPoints =>
+        'earn $smallestGap more points to reach ${closest.threshold} total '
+            '(currently $current)',
+      AchievementMetric.streak =>
+        'reach a ${closest.threshold}-day streak (best so far $current)',
+    };
+  }
+
+  /// Keeps only the most recent [AppConstants.maxChatHistoryMessages] messages
+  /// so token cost and context size stay bounded as the (persisted) history
+  /// grows. Drops any leading assistant message so the window starts on a user
+  /// turn (some providers require the first message to be from the user).
+  ///
+  /// Pure and static so it can be unit-tested without the use case's many deps.
+  static List<ChatMessage> boundedHistory(List<ChatMessage> history) {
+    var window = history.length <= AppConstants.maxChatHistoryMessages
+        ? history
+        : history.sublist(history.length - AppConstants.maxChatHistoryMessages);
+    var start = 0;
+    while (start < window.length && window[start].role != ChatRole.user) {
+      start++;
+    }
+    if (start > 0) window = window.sublist(start);
+    return window;
   }
 }

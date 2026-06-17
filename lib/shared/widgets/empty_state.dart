@@ -21,6 +21,27 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Scroll-safe: in short viewports (e.g. landscape) the illustration + text
+    // can exceed the available height. Centre when there's room, otherwise let
+    // it scroll instead of overflowing (which looked like it "collided" with
+    // the nav bar).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // When height is unbounded (e.g. placed inside a scroll view) just lay
+        // out the content directly — wrapping it in another scroll view with an
+        // infinite min-height would throw.
+        if (!constraints.hasBoundedHeight) return _buildContent(theme);
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: _buildContent(theme),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildContent(ThemeData theme) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),

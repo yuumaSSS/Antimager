@@ -46,6 +46,10 @@ below).
 - **Daily Plan** — build a beautiful **time-blocked schedule** (start/end in
   hours & minutes, colour, note) for any day, on a weekly date strip with a
   progress ring and a visual timeline. Plan by hand or let the AI coach do it.
+- **Repeating plans & habits** — make a plan block **repeat daily, on chosen
+  weekdays, or every N days** (with an optional end date); it then shows up
+  automatically on every matching day with its own reminder. Edit or delete
+  **just one day or the whole series** — perfect for building habits.
 - **Gamification** — earn 1–10 points per completed task; lose half (rounded
   down) when a deadline is missed (applied once); points never go below 0. Climb
   **levels/ranks** and unlock **achievements** (task, points and streak
@@ -64,15 +68,19 @@ below).
   short sound/haptic when you complete a task.
 - **AI assistant** — chat with Gemini / OpenAI / Anthropic using your own API
   key, on-device. It sees your active tasks (with reminders, recurrence and
-  checklists), today's plan, progress and rewards, and can **create, edit and
-  delete tasks, rewards and daily-plan blocks, set reminders and recurrence,
-  manage checklists, and redeem rewards** for you — and answer questions about
-  your points, streak and stats. Replies render as Markdown; long-press any
-  message to copy it. Save **multiple API keys** (each with its own provider +
-  model) and select / edit / delete them.
+  checklists), today's plan, and full progress (points, **level/rank, achievements,
+  streak, streak freeze**) and rewards, and can **create, edit, delete and complete
+  tasks, manage checklists & recurrence, build daily-plan blocks (including
+  **repeating habits** — daily / chosen weekdays / every N days, edited per-day
+  or across the whole series), manage and redeem rewards, and buy a streak
+  freeze** for you — and answer questions about your points, streak and stats. The **conversation is saved on-device** (it survives
+  restarts; tap "New conversation" to clear it), with tappable suggested prompts, a
+  **Stop** button while replying and **Retry** on failure. Replies render as
+  Markdown; long-press any message to copy it. Save **multiple API keys** (each with
+  its own provider + model) and select / edit / delete them.
 - **Backup & restore** — export all your data to a portable **JSON** file and
-  import it on another device (**Settings → Data**); device settings and the AI
-  key are deliberately excluded.
+  import it on another device (**Settings → Data**); device settings, the AI
+  key and the chat history are deliberately excluded.
 - **Polished UI** — Duolingo-inspired depth cards + a "liquid glass" frosted
   aesthetic (including frosted snackbars, dialogs and **date/time pickers**) over
   a softly **animated ambient background**, light/dark themes, and an
@@ -105,10 +113,13 @@ key; Antimager only sends it to that provider.
   and **act via chat**: manage tasks (e.g. *"Add 'Pay electricity' to Do First,
   6 points, due tomorrow 5pm, repeat monthly, remind me at noon"*, *"Move the
   report to Schedule"*, *"Add a checklist to the launch task"*), build your
-  **daily plan** (*"Plan my day: deep work 9–11, gym at 6pm"*), and manage
-  rewards (*"Create a 'Movie night' reward for 200 points"*, *"Redeem my coffee
-  reward"*), or ask *"How's my streak this week?"*. It reads your stats but can't
-  change points directly — those come from completing tasks.
+  **daily plan** (*"Plan my day: deep work 9–11, gym at 6pm"*) including
+  **repeating habits** (*"Schedule a workout at 7am every Mon/Wed/Fri"*,
+  *"Delete the reading habit entirely"*), manage rewards
+  (*"Create a 'Movie night' reward for 200 points"*, *"Redeem my coffee reward"*),
+  mark things done (*"Complete the gym task"*) or buy a streak freeze, or ask
+  *"How's my streak this week?"*. It reads your stats and can't change points
+  directly — those come from completing tasks.
 - **Where to get a key** — from your chosen provider's own console (Google AI
   Studio, OpenAI, or Anthropic). Usage is billed by that provider, not by
   Antimager.
@@ -205,7 +216,7 @@ lib/
 ├── shared/widgets/      # DepthCard/Button, GlassContainer, glass pickers, EmptyState, …
 └── features/
     ├── tasks/           # Eisenhower board, CRUD, recurring, subtasks, search, agenda, reminders
-    ├── daily_plan/      # time-blocked daily schedule
+    ├── daily_plan/      # time-blocked daily schedule + recurring plans (habits)
     ├── gamification/    # points, streak, level/rank, streak freeze
     ├── achievements/    # badge catalogue + unlock tracking
     ├── rewards/         # custom rewards + redemption
@@ -246,13 +257,15 @@ Android and iOS are the product targets (Android min API 26, iOS min 14).
 
 Implemented: full task / reward / gamification / stats backend + UI, recurring
 tasks, subtask checklists, search/filter/sort, an agenda view and drag-and-drop
-quadrant moves; a time-blocked **Daily Plan**; levels/ranks and achievements; a
+quadrant moves; a time-blocked **Daily Plan** with **repeating plans / habits**
+(daily / weekly / every-N-days, edited per-day or per-series); levels/ranks and achievements; a
 buyable streak freeze; custom reminders with closed-app delivery (foreground
 service) plus "Mark done"/"Snooze" notification actions; celebratory animations
 (confetti / points fly-up / flame) with sound/haptic; an on-device AI assistant
-with task, reward **and** daily-plan tools (incl. redeem) plus progress/stats
-reading and multi-key management; JSON backup export/import; an interactive
-guided-tour onboarding; liquid-glass theming (incl. frosted date/time pickers)
+with task, reward, daily-plan **and** gamification tools (incl. complete task,
+redeem reward, buy streak freeze) plus progress/stats reading, a **saved
+conversation** (stop/retry, suggested prompts) and multi-key management; JSON
+backup export/import; an interactive guided-tour onboarding; liquid-glass theming (incl. frosted date/time pickers)
 over an animated background; and 5-language localization.
 
 Not yet done (see [`prd.txt`](prd.txt) §12): API-key "Test & Save" validation,

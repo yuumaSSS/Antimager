@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../app_database.dart';
 import '../tables/achievement_unlock_table.dart';
 import '../tables/plan_entry_table.dart';
+import '../tables/plan_template_table.dart';
 import '../tables/reminder_table.dart';
 import '../tables/reward_table.dart';
 import '../tables/subtask_table.dart';
@@ -22,6 +23,7 @@ class BackupSnapshot {
     required this.userStats,
     this.achievements = const [],
     this.planEntries = const [],
+    this.planTemplates = const [],
   });
 
   final List<TaskRow> tasks;
@@ -36,6 +38,8 @@ class BackupSnapshot {
   final List<AchievementUnlockRow> achievements;
 
   final List<PlanEntryRow> planEntries;
+
+  final List<PlanTemplateRow> planTemplates;
 }
 
 /// Reads and replaces the whole database for export/import (PRD §6.10 — the app
@@ -55,6 +59,7 @@ class BackupSnapshot {
     UserStats,
     AchievementUnlocks,
     PlanEntries,
+    PlanTemplates,
   ],
 )
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
@@ -73,6 +78,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
           .getSingleOrNull(),
       achievements: await select(achievementUnlocks).get(),
       planEntries: await select(planEntries).get(),
+      planTemplates: await select(planTemplates).get(),
     );
   }
 
@@ -89,6 +95,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
       await delete(userStats).go();
       await delete(achievementUnlocks).go();
       await delete(planEntries).go();
+      await delete(planTemplates).go();
       await delete(tasks).go();
 
       await batch((b) {
@@ -99,6 +106,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(rewardRedemptions, snapshot.redemptions);
         b.insertAll(achievementUnlocks, snapshot.achievements);
         b.insertAll(planEntries, snapshot.planEntries);
+        b.insertAll(planTemplates, snapshot.planTemplates);
         final stats = snapshot.userStats;
         if (stats != null) b.insert(userStats, stats);
       });

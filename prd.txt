@@ -1,5 +1,5 @@
 # PRD — Antimager
-Versi: 0.5 | Terakhir diperbarui: 2026-06-16
+Versi: 0.7 | Terakhir diperbarui: 2026-06-17
 
 > Catatan: dokumen ini sudah disinkronkan dengan implementasi aktual.
 > Bagian §6.5, §6.6, §6.10, dan §11 mencerminkan keputusan teknis final
@@ -155,20 +155,43 @@ Alur hidup task:
   lite/mini)
 - Konteks yang diberikan ke AI: tanggal & waktu lokal saat ini (real-time, agar
   model bisa menalar "hari ini/besok/minggu ini") + seluruh daftar task aktif
-  user (id, judul, kuadran, deadline, poin, reminder kustom) + **progres &
-  statistik** (total poin, streak, ringkasan mingguan) + **daftar reward**
-  (id, nama, biaya, keterjangkauan) dan riwayat penukaran terbaru
+  user (id, judul, kuadran, deadline, poin, reminder kustom, **recurrence,
+  checklist/subtask beserta id-nya, dan flag `[OVERDUE]`**) + **rencana harian
+  hari ini** (blok-waktu; blok yang berasal dari habit ditandai jadwal
+  pengulangannya) + **daftar rencana berulang (habit) yang aktif** + **progres
+  & statistik** (total poin, streak,
+  ringkasan mingguan, **level/rank, achievement yang terbuka/total + yang
+  terdekat berikutnya, streak freeze yang dimiliki + biayanya, catatan
+  "streak berisiko" bila belum ada task selesai hari ini, dan task selesai 7
+  hari terakhir**) + **daftar reward** (id, nama, biaya, keterjangkauan) dan
+  riwayat penukaran terbaru
 - Contoh pertanyaan yang bisa dijawab:
   - "Tugas mana yang harus saya kerjakan sekarang?"
   - "Berikan rencana kerja saya hari ini"
   - "Apa task paling penting minggu ini?"
-  - "Berapa streak saya?" / "Reward apa yang sudah bisa saya tukar?"
+  - "Berapa streak saya?" / "Reward apa yang sudah bisa saya tukar?" / "Bagaimana progres saya?"
 - **Aksi (tool/function calling)**: chatbot dapat membuat, mengedit, dan menghapus
-  **task** (termasuk mengatur reminder kustom) maupun **reward**, serta **menukar
-  reward** (`redeem_reward` — memotong poin, mengikuti aturan keterjangkauan) atas
-  perintah user. Eksekusi memakai use case/repository yang sama dengan UI. Poin &
-  streak hanya bisa dibaca (read-only) — keduanya hanya berubah lewat menyelesaikan task.
+  **task** (termasuk mengatur reminder kustom, recurrence, dan checklist) —
+  **menyelesaikan task** (memberi poin, menaikkan streak, membuat occurrence
+  berulang berikutnya, dan membuka achievement) serta **menandai/membuka satu
+  item checklist** — maupun **reward** (buat/edit/hapus + **menukar reward**
+  `redeem_reward`, memotong poin sesuai aturan keterjangkauan), mengelola
+  **rencana harian** (buat/edit/hapus/selesaikan blok-waktu; blok yang dibuat
+  AI ikut mendapat reminder 10 menit sebelum mulai) — **termasuk membuat
+  rencana berulang/habit** (harian, hari tertentu tiap minggu, atau tiap
+  beberapa hari, dengan tanggal berakhir opsional) dan mengedit/menghapus
+  **hanya satu hari atau seluruh seri** (scope) — dan **membeli streak
+  freeze** pakai poin. Eksekusi memakai use case/repository yang sama dengan UI.
+  Selain menukar reward & membeli streak freeze, poin/level/streak/achievement
+  hanya dibaca (read-only) — berubah lewat menyelesaikan task.
 - Chatbot tidak memiliki akses ke riwayat task yang sudah dihapus
+- **Riwayat percakapan tersimpan di perangkat** (tabel lokal) sehingga bertahan
+  setelah app ditutup; tombol **"Percakapan baru"** menghapusnya. Riwayat ini
+  bersifat lokal-device dan **sengaja tidak ikut backup**. Hanya beberapa giliran
+  terakhir yang dikirim ke provider agar biaya token tetap terbatas
+- **UX chat**: state kosong menampilkan **chip saran prompt** yang bisa ditekan;
+  saat balasan sedang diproses tombol kirim berubah jadi **Stop**; saat gagal
+  tersedia tombol **Retry** untuk mengulang giliran terakhir
 - Jika API key belum diisi: chatbot menampilkan pesan panduan untuk mengisi API key di Settings
 - Jika tidak ada koneksi internet: tampilkan pesan error yang jelas, fitur lain tetap berjalan normal
 - **Tampilan balasan**: balasan asisten dirender sebagai Markdown (mis. `**tebal**`,
@@ -202,8 +225,9 @@ Alur hidup task:
   menyorot elemen UI nyata satu per satu — bukan halaman intro terpisah. Tur
   berpindah antar tab secara otomatis sesuai langkah.
 - Langkah tur: ringkasan poin & streak → matriks Eisenhower (kuadran) → tombol
-  tambah task → agenda & pencarian → bar navigasi → Rencana Harian → Reward
-  Center → AI Assistant → Statistik (kini juga menyebut task berulang/checklist,
+  tambah task → agenda & pencarian → bar navigasi → Rencana Harian → **rencana
+  berulang/habit** (menyorot tombol tambah di tab Rencana) → Reward Center →
+  AI Assistant → Statistik (kini juga menyebut task berulang/checklist,
   level/pencapaian, dan streak freeze pada langkah terkait)
 - Bisa dilewati (skip) kapan saja lewat tombol **Skip** di tiap langkah
 - Tersedia tombol "Ulangi Tutorial" di halaman Settings yang menjalankan ulang
@@ -231,8 +255,10 @@ Untuk menjaga aplikasi tetap ringan:
 
 - **SQLite via Drift** (dipilih saat implementasi)
 - Semua data tersimpan di perangkat, tidak ada sinkronisasi cloud
-- Data yang disimpan: tasks, reminders, rewards, riwayat penukaran, total poin,
-  streak, pengaturan user (termasuk provider/model AI)
+- Data yang disimpan: tasks, reminders, subtask, rewards, riwayat penukaran,
+  total poin, streak (+ streak freeze), achievement, rencana harian (+ template
+  rencana berulang/habit), riwayat percakapan chatbot, pengaturan user
+  (termasuk provider/model AI)
 
 ---
 
@@ -252,7 +278,9 @@ App Launch
         ├── Daily Plan (Rencana Harian)
         │     ├── Date strip mingguan + pemilih tanggal (hari ini / tanggal apa pun)
         │     ├── Header dengan progress ring; timeline blok-waktu (jam:menit)
-        │     └── FAB (+) → Tambah blok waktu (mulai/selesai, warna, catatan)
+        │     ├── FAB (+) → Tambah blok waktu (mulai/selesai, warna, catatan,
+        │     │     + opsi pengulangan: harian / mingguan / tiap N hari + tgl berakhir)
+        │     └── Blok berulang ditandai ikon; edit/hapus menawarkan "hari ini" / "semua"
         ├── Reward Center
         │     ├── Total poin user (ditampilkan prominent)
         │     ├── Daftar reward yang dibuat user
@@ -296,8 +324,9 @@ App Launch
   yang encouraging (bukan hanya teks "Belum ada data")
 - **Liquid glass**: latar ambient tampil di belakang seluruh app — kini berupa
   **aurora beranimasi** (beberapa wash warna lembut bergaya Gemini: biru→violet→
-  magenta→cyan yang mengapung & "bernafas" pelan, ringan tanpa blur, dan menghormati
-  setelan "reduce motion"); app bar, bottom nav, kartu hero, **snackbar, dan dialog**
+  magenta→cyan yang mengapung & "bernafas" dengan gerak lebih hidup namun tetap
+  ringan — laju repaint dibatasi terpisah dari kecepatan gerak — tanpa blur, dan
+  menghormati setelan "reduce motion"); app bar, bottom nav, kartu hero, **snackbar, dan dialog**
   memakai permukaan frosted (backdrop blur). Warna primer brand: periwinkle `#8F9AFE`.
 - **Input field**: gaya frosted translusen dengan border tipis pastel saat diam yang
   "mekar" jadi ring primer 2px saat fokus, floating label berwarna primer, dan state
@@ -355,9 +384,13 @@ App Launch
 - Reward kustom + penukaran, riwayat cap 50 (§6.3)
 - Notifikasi reminder lokal + default 1 jam + hingga 3 reminder kustom (UI di form
   task) + notifikasi penalty; **pengiriman saat app tertutup via foreground service** (§6.4)
-- Chatbot AI on-device (Gemini/OpenAI/Anthropic) + **bisa tambah/edit/hapus task &
-  reward, menukar reward, dan membaca progres/statistik**; balasan Markdown +
-  long-press untuk menyalin (§6.5)
+- Chatbot AI on-device (Gemini/OpenAI/Anthropic) + **bisa tambah/edit/hapus/
+  selesaikan task (+ checklist & recurrence), kelola reward & menukar reward,
+  kelola rencana harian (termasuk **habit berulang** + scope hari/seri), beli
+  streak freeze, dan membaca progres/statistik**;
+  **percakapan tersimpan** (bertahan setelah app ditutup, tombol "Percakapan
+  baru", chip saran prompt, tombol Stop/Retry); balasan Markdown + long-press
+  untuk menyalin (§6.5)
 - **Manajemen banyak API key** di Settings (pilih/edit/hapus, model per key),
   tersimpan terenkripsi (§6.6)
 - Onboarding sebagai **guided tour interaktif (showcaseview)** dengan tombol skip
@@ -367,7 +400,8 @@ App Launch
 - Database lokal Drift/SQLite (§6.10)
 - Export / import backup JSON (Settings → Data) — semua tabel konten
   (task, reminder, subtask, reward, penukaran, user stats, achievement,
-  rencana harian); pengaturan & API key dikecualikan (§6.10, §5 Nice to Have)
+  rencana harian + template rencana berulang/habit); pengaturan, API key,
+  & riwayat percakapan chatbot dikecualikan (§6.10, §5 Nice to Have)
 - Mode gelap/terang; UI Duolingo-style + efek liquid glass (termasuk snackbar &
   dialog frosted) di atas latar aurora beranimasi; input field frosted; warna
   primer periwinkle #8F9AFE
@@ -395,6 +429,13 @@ App Launch
   strip mingguan, timeline visual, progress ring) maupun lewat chatbot
   (create/update/delete_plan_entry); ikut backup. Tiap blok punya **reminder
   10 menit sebelum mulai** (notifikasi lokal, tetap jalan saat app ditutup)
+- **Rencana berulang / habit**: sebuah blok bisa diatur berulang **harian,
+  hari tertentu tiap minggu, atau tiap beberapa hari** (dengan tanggal berakhir
+  opsional) lalu muncul otomatis di tiap hari yang cocok — disimpan sebagai
+  template lalu dimaterialisasi jadi blok biasa (reminder, tandai selesai,
+  progress ring tetap berlaku). Edit/hapus menawarkan **"hari ini saja" atau
+  "seluruh seri"**. Bisa dibuat & dikelola dari UI maupun chatbot; template
+  ikut backup
 
 **Belum / sebagian (lihat catatan di tiap bagian):**
 - Validasi "Test & Save" API key (§6.6, Should Have) — belum
