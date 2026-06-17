@@ -304,6 +304,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get askCoachHint => '向助手提问…';
 
   @override
+  String get stopGenerating => '停止';
+
+  @override
+  String get chatSuggestPlan => '规划我的一天';
+
+  @override
+  String get chatSuggestProgress => '我表现如何？';
+
+  @override
+  String get chatSuggestPrioritize => '我应该专注于什么？';
+
+  @override
   String get appearance => '外观';
 
   @override
@@ -596,6 +608,76 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get planEndBeforeStart => '结束时间必须晚于开始时间。';
+
+  @override
+  String get planTimeInPast => '无法安排已经过去的时间。';
+
+  @override
+  String get planRepeatLabel => '重复';
+
+  @override
+  String get planRepeatNone => '不重复';
+
+  @override
+  String get planRepeatDaily => '每天';
+
+  @override
+  String get planRepeatWeekly => '每周';
+
+  @override
+  String get planRepeatEveryNDays => '每隔几天';
+
+  @override
+  String planRepeatEveryNDaysValue(int count) {
+    return '每 $count 天';
+  }
+
+  @override
+  String get planRepeatNoEnd => '重复，无结束日期';
+
+  @override
+  String planRepeatEndsOn(String date) {
+    return '结束于 $date';
+  }
+
+  @override
+  String get planRepeatSetEnd => '设置结束';
+
+  @override
+  String get planRepeatPickWeekday => '请至少选择一个星期几。';
+
+  @override
+  String get planWeekdayMon => '周一';
+
+  @override
+  String get planWeekdayTue => '周二';
+
+  @override
+  String get planWeekdayWed => '周三';
+
+  @override
+  String get planWeekdayThu => '周四';
+
+  @override
+  String get planWeekdayFri => '周五';
+
+  @override
+  String get planWeekdaySat => '周六';
+
+  @override
+  String get planWeekdaySun => '周日';
+
+  @override
+  String get planEditScopeThis => '仅此事件';
+
+  @override
+  String get planEditScopeAll => '系列中的所有事件';
+
+  @override
+  String get planDeleteScopeThis => '仅删除当天';
+
+  @override
+  String get planDeleteSeries => '删除整个系列';
 
   @override
   String get agendaTitle => '日程';

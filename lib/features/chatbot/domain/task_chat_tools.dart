@@ -1,27 +1,39 @@
 import '../../../core/constants/app_constants.dart';
+import '../../achievements/domain/usecases/evaluate_achievements.dart';
 import '../../tasks/domain/entities/quadrant.dart';
 import '../../tasks/domain/entities/recurrence.dart';
 import '../../tasks/domain/entities/task_draft.dart';
 import '../../tasks/domain/repositories/task_repository.dart';
+import '../../tasks/domain/usecases/complete_task.dart';
 import '../../tasks/domain/usecases/create_task.dart';
 import '../../tasks/domain/usecases/update_task.dart';
 import 'entities/ai_tool.dart';
 
-/// Exposes task create/update/delete as AI tools and executes them against the
-/// task layer (PRD §6.5). Create/update go through their use cases so reminders
-/// are scheduled and rescheduled; delete goes through the repository.
+/// Exposes task create/update/delete/complete as AI tools and executes them
+/// against the task layer (PRD §6.5). Create/update/complete go through their
+/// use cases so points, streaks and reminders stay in sync; delete goes through
+/// the repository.
 class TaskChatTools {
   TaskChatTools({
     required CreateTask createTask,
     required UpdateTask updateTask,
+    required CompleteTask completeTask,
     required TaskRepository taskRepository,
+    EvaluateAchievements? evaluateAchievements,
   })  : _creator = createTask,
         _updater = updateTask,
-        _tasks = taskRepository;
+        _completer = completeTask,
+        _tasks = taskRepository,
+        _evaluator = evaluateAchievements;
 
   final CreateTask _creator;
   final UpdateTask _updater;
+  final CompleteTask _completer;
   final TaskRepository _tasks;
+
+  /// Optional: when set, runs after a successful completion so newly earned
+  /// achievements are persisted (mirrors the UI completion sites).
+  final EvaluateAchievements? _evaluator;
 
   static const _quadrantValues = 'do_first, schedule, delegate, eliminate';
   static const _recurrenceValues = 'none, daily, weekly, monthly';
@@ -134,6 +146,46 @@ class TaskChatTools {
             'required': ['id'],
           },
         ),
+        AiTool(
+          name: 'complete_task',
+          description:
+              'Mark a task as completed. This awards its points, advances the '
+              'daily streak, clears its reminders, and (for a recurring task) '
+              'spawns the next occurrence. Use this when the user says they '
+              'finished or did a task — do not delete it instead.',
+          parameters: {
+            'type': 'object',
+            'properties': {
+              'id': {
+                'type': 'string',
+                'description': 'Id of the task to complete',
+              },
+            },
+            'required': ['id'],
+          },
+        ),
+        AiTool(
+          name: 'set_subtask',
+          description:
+              'Check off (or re-open) a single checklist item on a task. Use '
+              'the subtask id shown next to the item in the task list. To add, '
+              'rename, or remove checklist items instead, use update_task\'s '
+              '"subtasks" field.',
+          parameters: {
+            'type': 'object',
+            'properties': {
+              'id': {
+                'type': 'string',
+                'description': 'Id of the subtask (checklist item)',
+              },
+              'done': {
+                'type': 'boolean',
+                'description': 'true to check it off (default), false to re-open.',
+              },
+            },
+            'required': ['id'],
+          },
+        ),
       ];
 
   /// Dispatches a tool call to the matching handler. Returns a short result
@@ -144,6 +196,8 @@ class TaskChatTools {
         'create_task' => await _create(args),
         'update_task' => await _update(args),
         'delete_task' => await _delete(args),
+        'complete_task' => await _complete(args),
+        'set_subtask' => await _setSubtask(args),
         _ => 'Unknown tool: $name',
       };
     } catch (e) {
@@ -265,6 +319,34 @@ class TaskChatTools {
     return result.fold(
       (f) => 'Could not delete task: ${f.message}',
       (_) => 'Deleted task "${current.title}".',
+    );
+  }
+
+  Future<String> _complete(Map<String, dynamic> args) async {
+    final id = (args['id'] as String?)?.trim() ?? '';
+    if (id.isEmpty) return 'Cannot complete: id is required.';
+
+    final result = await _completer(id);
+    if (result.valueOrNull == null) {
+      return 'Could not complete task: ${result.failureOrNull?.message}';
+    }
+
+    // Persist any newly earned achievements (best-effort; ignore failures).
+    await _evaluator?.call();
+
+    final t = result.valueOrNull!;
+    return 'Completed task "${t.title}" — awarded ${t.points} points.';
+  }
+
+  Future<String> _setSubtask(Map<String, dynamic> args) async {
+    final id = (args['id'] as String?)?.trim() ?? '';
+    if (id.isEmpty) return 'Cannot update subtask: id is required.';
+
+    final done = args.containsKey('done') ? args['done'] == true : true;
+    final result = await _tasks.setSubtaskDone(id, done);
+    return result.fold(
+      (f) => 'Could not update subtask: ${f.message}',
+      (_) => done ? 'Checked off the item.' : 'Re-opened the item.',
     );
   }
 

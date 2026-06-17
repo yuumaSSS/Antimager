@@ -30,15 +30,16 @@ class AppTheme {
     );
 
     return base.copyWith(
-      // Consistent, lightweight route motion everywhere. iOS keeps the native
-      // Cupertino transition so the edge swipe-back gesture still works.
+      // Instant route changes everywhere — no fade/scale/slide, which feels
+      // smoother (and avoids re-blurring the frosted app bars mid-transition).
+      // iOS keeps the native Cupertino transition so edge swipe-back still works.
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeScalePageTransitionsBuilder(),
-          TargetPlatform.fuchsia: FadeScalePageTransitionsBuilder(),
-          TargetPlatform.linux: FadeScalePageTransitionsBuilder(),
-          TargetPlatform.windows: FadeScalePageTransitionsBuilder(),
-          TargetPlatform.macOS: FadeScalePageTransitionsBuilder(),
+          TargetPlatform.android: NoPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: NoPageTransitionsBuilder(),
+          TargetPlatform.linux: NoPageTransitionsBuilder(),
+          TargetPlatform.windows: NoPageTransitionsBuilder(),
+          TargetPlatform.macOS: NoPageTransitionsBuilder(),
         },
       ),
       appBarTheme: AppBarTheme(
