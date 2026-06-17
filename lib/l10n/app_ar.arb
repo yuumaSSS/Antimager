@@ -103,6 +103,11 @@
   "askAnythingTitle": "اسألني أي شيء",
   "askAnythingMessage": "يمكنني تخطيط يومك وإدارة المهام — مثل: «أضِف ‹شراء الحليب› إلى افعلها أولاً، 5 نقاط»، «انقل التقرير إلى الجدولة»، أو «احذف مهمة النادي».",
   "askCoachHint": "اسأل مساعدك…",
+  "stopGenerating": "إيقاف",
+  "retry": "إعادة المحاولة",
+  "chatSuggestPlan": "خطّط ليومي",
+  "chatSuggestProgress": "كيف أبلي؟",
+  "chatSuggestPrioritize": "علام يجب أن أركّز؟",
 
   "appearance": "المظهر",
   "language": "اللغة",
@@ -266,5 +271,6 @@
   "planNoteLabel": "ملاحظة (اختياري)",
   "planDeleteConfirm": "حذف هذه الفترة الزمنية؟",
   "pickDate": "اختر التاريخ",
-  "planEndBeforeStart": "يجب أن يكون وقت الانتهاء بعد وقت البدء."
+  "planEndBeforeStart": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
+  "planTimeInPast": "لا يمكنك جدولة وقت قد مضى."
 }

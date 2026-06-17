@@ -310,6 +310,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askCoachHint => 'Ask your assistant…';
 
   @override
+  String get stopGenerating => 'Stop';
+
+  @override
+  String get chatSuggestPlan => 'Plan my day';
+
+  @override
+  String get chatSuggestProgress => 'How am I doing?';
+
+  @override
+  String get chatSuggestPrioritize => 'What should I focus on?';
+
+  @override
   String get appearance => 'Appearance';
 
   @override
@@ -620,6 +632,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planEndBeforeStart => 'End time must be after the start time.';
+
+  @override
+  String get planTimeInPast =>
+      'You can\'t schedule a time that has already passed.';
 
   @override
   String get agendaTitle => 'Agenda';
