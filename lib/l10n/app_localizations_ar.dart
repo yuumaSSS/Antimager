@@ -220,6 +220,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String rewardDeleted(String name) {
+    return 'تم حذف «$name».';
+  }
+
+  @override
   String get deleteRewardTitle => 'حذف المكافأة؟';
 
   @override
@@ -245,6 +250,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String costValue(int cost) {
     return '$cost نقطة';
+  }
+
+  @override
+  String get pointsUnit => 'نقطة';
+
+  @override
+  String costRange(int min, int max) {
+    return 'أدخل $min–$max نقطة';
   }
 
   @override
@@ -518,13 +531,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'ابنِ جدول فترات زمنية لأي يوم — أضفها بنفسك أو اطلب من مدرب الذكاء الاصطناعي تخطيطها.';
 
   @override
-  String get tourHabitsTitle => 'حوّل الخطط إلى عادات';
-
-  @override
-  String get tourHabitsBody =>
-      'انقر لإضافة فترة — واضبطها لتتكرر يوميًا، في أيام محددة من الأسبوع، أو كل بضعة أيام. تظهر الخطط المتكررة تلقائيًا في كل يوم مطابق، فبناء العادات يصبح بنقرة واحدة.';
-
-  @override
   String get tourRewardsTitle => 'كافئ نفسك';
 
   @override
@@ -638,73 +644,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planTimeInPast => 'لا يمكنك جدولة وقت قد مضى.';
-
-  @override
-  String get planRepeatLabel => 'تكرار';
-
-  @override
-  String get planRepeatNone => 'بدون تكرار';
-
-  @override
-  String get planRepeatDaily => 'يوميًا';
-
-  @override
-  String get planRepeatWeekly => 'أسبوعيًا';
-
-  @override
-  String get planRepeatEveryNDays => 'كل بضعة أيام';
-
-  @override
-  String planRepeatEveryNDaysValue(int count) {
-    return 'كل $count يوم';
-  }
-
-  @override
-  String get planRepeatNoEnd => 'يتكرر بدون تاريخ انتهاء';
-
-  @override
-  String planRepeatEndsOn(String date) {
-    return 'ينتهي في $date';
-  }
-
-  @override
-  String get planRepeatSetEnd => 'تعيين النهاية';
-
-  @override
-  String get planRepeatPickWeekday => 'اختر يومًا واحدًا على الأقل من الأسبوع.';
-
-  @override
-  String get planWeekdayMon => 'الإثنين';
-
-  @override
-  String get planWeekdayTue => 'الثلاثاء';
-
-  @override
-  String get planWeekdayWed => 'الأربعاء';
-
-  @override
-  String get planWeekdayThu => 'الخميس';
-
-  @override
-  String get planWeekdayFri => 'الجمعة';
-
-  @override
-  String get planWeekdaySat => 'السبت';
-
-  @override
-  String get planWeekdaySun => 'الأحد';
-
-  @override
-  String get planEditScopeThis => 'هذا الحدث فقط';
-
-  @override
-  String get planEditScopeAll => 'كل الأحداث في السلسلة';
-
-  @override
-  String get planDeleteScopeThis => 'حذف هذا اليوم فقط';
-
-  @override
-  String get planDeleteSeries => 'حذف السلسلة بأكملها';
 
   @override
   String get agendaTitle => 'الأجندة';
@@ -915,4 +854,93 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get achPoints1000Desc => 'اجمع 1000 نقطة إجمالًا.';
+
+  @override
+  String get planRepeatLabel => 'تكرار';
+
+  @override
+  String get planRepeatNone => 'لا يتكرر';
+
+  @override
+  String get planRepeatDaily => 'يوميًا';
+
+  @override
+  String get planRepeatWeekly => 'أسبوعيًا';
+
+  @override
+  String get planRepeatMonthly => 'شهريًا';
+
+  @override
+  String planRepeatEveryDays(Object count) {
+    return 'كل $count يوم';
+  }
+
+  @override
+  String planRepeatEveryWeeks(Object count) {
+    return 'كل $count أسبوع';
+  }
+
+  @override
+  String planRepeatEveryMonths(Object count) {
+    return 'كل $count شهر';
+  }
+
+  @override
+  String get planWeekdayMon => 'اثنين';
+
+  @override
+  String get planWeekdayTue => 'ثلاثاء';
+
+  @override
+  String get planWeekdayWed => 'أربعاء';
+
+  @override
+  String get planWeekdayThu => 'خميس';
+
+  @override
+  String get planWeekdayFri => 'جمعة';
+
+  @override
+  String get planWeekdaySat => 'سبت';
+
+  @override
+  String get planWeekdaySun => 'أحد';
+
+  @override
+  String get planRepeatPickWeekday => 'اختر يومًا واحدًا على الأقل من الأسبوع.';
+
+  @override
+  String get planRepeatNoEnd => 'يتكرر بدون تاريخ انتهاء';
+
+  @override
+  String planRepeatEndsOn(Object date) {
+    return 'ينتهي في $date';
+  }
+
+  @override
+  String get planRepeatSetEnd => 'تعيين النهاية';
+
+  @override
+  String get planEditScopeTitle => 'تعديل خطة متكررة';
+
+  @override
+  String get planEditScopeThis => 'هذا الحدث فقط';
+
+  @override
+  String get planEditScopeFollowing => 'هذا الحدث وما يليه';
+
+  @override
+  String get planEditScopeAll => 'كل الأحداث';
+
+  @override
+  String get planDeleteScopeTitle => 'حذف خطة متكررة';
+
+  @override
+  String get planDeleteScopeThis => 'حذف هذا اليوم فقط';
+
+  @override
+  String get planDeleteScopeFollowing => 'حذف هذا وما يليه';
+
+  @override
+  String get planDeleteSeries => 'حذف السلسلة بأكملها';
 }
