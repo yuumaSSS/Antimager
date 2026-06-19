@@ -383,8 +383,11 @@ class TaskContextBuilder {
         final status = r.isAffordableWith(totalPoints)
             ? 'affordable now'
             : 'needs ${r.shortfallFrom(totalPoints)} more points';
+        final desc = (r.description == null || r.description!.isEmpty)
+            ? ''
+            : ' | description: "${r.description}"';
         buffer.writeln(
-          '- id: ${r.id} | "${r.name}" | costs ${r.cost} points — $status',
+          '- id: ${r.id} | "${r.name}" | costs ${r.cost} points$desc — $status',
         );
       }
     }
