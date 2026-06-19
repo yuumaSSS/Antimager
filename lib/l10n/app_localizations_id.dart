@@ -524,13 +524,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Susun jadwal blok-waktu untuk hari mana pun — tambahkan sendiri atau minta AI coach merencanakannya.';
 
   @override
-  String get tourHabitsTitle => 'Ubah rencana jadi kebiasaan';
-
-  @override
-  String get tourHabitsBody =>
-      'Ketuk untuk menambah blok — lalu atur agar berulang setiap hari, di hari tertentu, atau tiap beberapa hari. Rencana berulang otomatis muncul di setiap hari yang cocok, jadi membangun kebiasaan cukup sekali ketuk.';
-
-  @override
   String get tourRewardsTitle => 'Beri dirimu hadiah';
 
   @override
@@ -645,73 +638,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get planTimeInPast =>
       'Tidak bisa menjadwalkan waktu yang sudah lewat.';
-
-  @override
-  String get planRepeatLabel => 'Ulangi';
-
-  @override
-  String get planRepeatNone => 'Tidak berulang';
-
-  @override
-  String get planRepeatDaily => 'Setiap hari';
-
-  @override
-  String get planRepeatWeekly => 'Mingguan';
-
-  @override
-  String get planRepeatEveryNDays => 'Tiap beberapa hari';
-
-  @override
-  String planRepeatEveryNDaysValue(int count) {
-    return 'Setiap $count hari';
-  }
-
-  @override
-  String get planRepeatNoEnd => 'Berulang tanpa batas akhir';
-
-  @override
-  String planRepeatEndsOn(String date) {
-    return 'Berakhir pada $date';
-  }
-
-  @override
-  String get planRepeatSetEnd => 'Atur akhir';
-
-  @override
-  String get planRepeatPickWeekday => 'Pilih minimal satu hari dalam seminggu.';
-
-  @override
-  String get planWeekdayMon => 'Sen';
-
-  @override
-  String get planWeekdayTue => 'Sel';
-
-  @override
-  String get planWeekdayWed => 'Rab';
-
-  @override
-  String get planWeekdayThu => 'Kam';
-
-  @override
-  String get planWeekdayFri => 'Jum';
-
-  @override
-  String get planWeekdaySat => 'Sab';
-
-  @override
-  String get planWeekdaySun => 'Min';
-
-  @override
-  String get planEditScopeThis => 'Hanya acara ini';
-
-  @override
-  String get planEditScopeAll => 'Semua acara dalam seri';
-
-  @override
-  String get planDeleteScopeThis => 'Hapus hari ini saja';
-
-  @override
-  String get planDeleteSeries => 'Hapus seluruh seri';
 
   @override
   String get agendaTitle => 'Agenda';
@@ -924,4 +850,93 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get achPoints1000Desc => 'Kumpulkan total 1000 poin.';
+
+  @override
+  String get planRepeatLabel => 'Ulangi';
+
+  @override
+  String get planRepeatNone => 'Tidak berulang';
+
+  @override
+  String get planRepeatDaily => 'Harian';
+
+  @override
+  String get planRepeatWeekly => 'Mingguan';
+
+  @override
+  String get planRepeatMonthly => 'Bulanan';
+
+  @override
+  String planRepeatEveryDays(Object count) {
+    return 'Setiap $count hari';
+  }
+
+  @override
+  String planRepeatEveryWeeks(Object count) {
+    return 'Setiap $count minggu';
+  }
+
+  @override
+  String planRepeatEveryMonths(Object count) {
+    return 'Setiap $count bulan';
+  }
+
+  @override
+  String get planWeekdayMon => 'Sen';
+
+  @override
+  String get planWeekdayTue => 'Sel';
+
+  @override
+  String get planWeekdayWed => 'Rab';
+
+  @override
+  String get planWeekdayThu => 'Kam';
+
+  @override
+  String get planWeekdayFri => 'Jum';
+
+  @override
+  String get planWeekdaySat => 'Sab';
+
+  @override
+  String get planWeekdaySun => 'Min';
+
+  @override
+  String get planRepeatPickWeekday => 'Pilih minimal satu hari dalam seminggu.';
+
+  @override
+  String get planRepeatNoEnd => 'Berulang tanpa tanggal akhir';
+
+  @override
+  String planRepeatEndsOn(Object date) {
+    return 'Berakhir pada $date';
+  }
+
+  @override
+  String get planRepeatSetEnd => 'Atur akhir';
+
+  @override
+  String get planEditScopeTitle => 'Ubah jadwal berulang';
+
+  @override
+  String get planEditScopeThis => 'Hanya acara ini';
+
+  @override
+  String get planEditScopeFollowing => 'Acara ini dan berikutnya';
+
+  @override
+  String get planEditScopeAll => 'Semua acara';
+
+  @override
+  String get planDeleteScopeTitle => 'Hapus jadwal berulang';
+
+  @override
+  String get planDeleteScopeThis => 'Hapus hari ini saja';
+
+  @override
+  String get planDeleteScopeFollowing => 'Hapus ini dan berikutnya';
+
+  @override
+  String get planDeleteSeries => 'Hapus seluruh rangkaian';
 }

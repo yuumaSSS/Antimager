@@ -2,23 +2,27 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../tables/plan_entry_table.dart';
-import '../tables/plan_template_table.dart';
+import '../tables/plan_occurrence_override_table.dart';
+import '../tables/plan_series_table.dart';
 
 part 'daily_plan_dao.g.dart';
 
-/// Data-access object for daily-plan entries and recurring templates.
-@DriftAccessor(tables: [PlanEntries, PlanTemplates])
+/// Data-access object for daily-plan entries, recurring series and their
+/// per-occurrence overrides.
+@DriftAccessor(tables: [PlanEntries, PlanSeries, PlanOccurrenceOverrides])
 class DailyPlanDao extends DatabaseAccessor<AppDatabase>
     with _$DailyPlanDaoMixin {
   DailyPlanDao(super.db);
 
   DateTime _dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  /// Watches a day's (non-skipped) entries ordered by start time, then creation.
+  // ---- One-off entries ----
+
+  /// Watches a day's entries ordered by start time, then creation.
   Stream<List<PlanEntryRow>> watchForDate(DateTime date) {
     final day = _dayOnly(date);
     return (select(planEntries)
-          ..where((e) => e.date.equals(day) & e.skipped.equals(false))
+          ..where((e) => e.date.equals(day))
           ..orderBy([
             (e) => OrderingTerm.asc(e.startMinute),
             (e) => OrderingTerm.asc(e.createdAt),
@@ -29,7 +33,7 @@ class DailyPlanDao extends DatabaseAccessor<AppDatabase>
   Future<List<PlanEntryRow>> getForDate(DateTime date) {
     final day = _dayOnly(date);
     return (select(planEntries)
-          ..where((e) => e.date.equals(day) & e.skipped.equals(false))
+          ..where((e) => e.date.equals(day))
           ..orderBy([(e) => OrderingTerm.asc(e.startMinute)]))
         .get();
   }
@@ -41,19 +45,16 @@ class DailyPlanDao extends DatabaseAccessor<AppDatabase>
   Future<List<PlanEntryRow>> getFrom(DateTime day) {
     final from = _dayOnly(day);
     return (select(planEntries)
-          ..where((e) =>
-              e.date.isBiggerOrEqualValue(from) & e.skipped.equals(false)))
+          ..where((e) => e.date.isBiggerOrEqualValue(from)))
         .get();
   }
 
-  /// Entries whose reminder hasn't fired yet, aren't done and aren't skipped —
-  /// the candidate set the background poller checks against the clock.
+  /// Entries whose reminder hasn't fired yet and aren't done — the candidate set
+  /// the background poller checks against the clock.
   Future<List<PlanEntryRow>> pendingReminderEntries() {
     return (select(planEntries)
           ..where((e) =>
-              e.done.equals(false) &
-              e.reminderFired.equals(false) &
-              e.skipped.equals(false)))
+              e.done.equals(false) & e.reminderFired.equals(false)))
         .get();
   }
 
@@ -73,78 +74,85 @@ class DailyPlanDao extends DatabaseAccessor<AppDatabase>
         .write(PlanEntriesCompanion(done: Value(done)));
   }
 
-  /// Tombstones a single occurrence ("delete this day only") so it disappears
-  /// from the UI but materialisation won't recreate it.
-  Future<void> skipEntry(String id) {
-    return (update(planEntries)..where((e) => e.id.equals(id)))
-        .write(const PlanEntriesCompanion(skipped: Value(true)));
-  }
-
   Future<int> deleteEntry(String id) =>
       (delete(planEntries)..where((e) => e.id.equals(id))).go();
 
-  // ---- Recurring templates ----
+  // ---- Recurring series ----
 
-  Future<void> insertTemplate(PlanTemplatesCompanion template) =>
-      into(planTemplates).insert(template);
-
-  Future<bool> updateTemplate(PlanTemplateRow template) =>
-      update(planTemplates).replace(template);
-
-  Future<PlanTemplateRow?> findTemplateById(String id) =>
-      (select(planTemplates)..where((t) => t.id.equals(id))).getSingleOrNull();
-
-  Future<List<PlanTemplateRow>> activeTemplates() =>
-      (select(planTemplates)..where((t) => t.active.equals(true))).get();
-
-  Stream<List<PlanTemplateRow>> watchTemplates() =>
-      (select(planTemplates)
-            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+  Stream<List<PlanSeriesRow>> watchActiveSeries() =>
+      (select(planSeries)
+            ..where((s) => s.active.equals(true))
+            ..orderBy([(s) => OrderingTerm.asc(s.startMinute)]))
           .watch();
 
-  Future<int> deleteTemplate(String id) =>
-      (delete(planTemplates)..where((t) => t.id.equals(id))).go();
+  Future<List<PlanSeriesRow>> activeSeries() =>
+      (select(planSeries)..where((s) => s.active.equals(true))).get();
 
-  /// Whether an entry already exists for [templateId] on [date] (date-only).
-  /// Includes skipped tombstones so materialisation stays a no-op for them.
-  Future<bool> hasEntryForTemplateOnDate(String templateId, DateTime date) async {
-    final day = _dayOnly(date);
-    final row = await (select(planEntries)
-          ..where((e) => e.templateId.equals(templateId) & e.date.equals(day))
-          ..limit(1))
-        .getSingleOrNull();
-    return row != null;
+  Future<PlanSeriesRow?> findSeriesById(String id) =>
+      (select(planSeries)..where((s) => s.id.equals(id))).getSingleOrNull();
+
+  Future<void> insertSeries(PlanSeriesCompanion series) =>
+      into(planSeries).insert(series);
+
+  Future<bool> updateSeries(PlanSeriesRow series) =>
+      update(planSeries).replace(series);
+
+  /// Deletes a series together with all of its per-occurrence overrides,
+  /// atomically. Returns the number of series rows removed (0 or 1).
+  Future<int> deleteSeries(String id) {
+    return transaction(() async {
+      await (delete(planOccurrenceOverrides)..where((o) => o.seriesId.equals(id)))
+          .go();
+      return (delete(planSeries)..where((s) => s.id.equals(id))).go();
+    });
   }
 
-  /// Future occurrences of a series that are still "pristine" (not done, not
-  /// skipped) on or after [fromDay] — the rows a series edit/delete may discard
-  /// so they re-materialise fresh, leaving past and completed days as history.
-  Future<List<PlanEntryRow>> pristineFutureSeriesEntries(
-    String templateId,
-    DateTime fromDay,
-  ) {
-    final from = _dayOnly(fromDay);
-    return (select(planEntries)
-          ..where((e) =>
-              e.templateId.equals(templateId) &
-              e.date.isBiggerOrEqualValue(from) &
-              e.done.equals(false) &
-              e.skipped.equals(false)))
+  // ---- Per-occurrence overrides ----
+
+  Stream<List<PlanOccurrenceOverrideRow>> watchOverridesForDate(DateTime date) {
+    final day = _dayOnly(date);
+    return (select(planOccurrenceOverrides)
+          ..where((o) => o.originalDate.equals(day)))
+        .watch();
+  }
+
+  Future<List<PlanOccurrenceOverrideRow>> overridesForDate(DateTime date) {
+    final day = _dayOnly(date);
+    return (select(planOccurrenceOverrides)
+          ..where((o) => o.originalDate.equals(day)))
         .get();
   }
 
-  /// Deletes the [pristineFutureSeriesEntries] of a series.
-  Future<int> deletePristineFutureSeriesEntries(
-    String templateId,
-    DateTime fromDay,
+  Future<PlanOccurrenceOverrideRow?> findOverride(
+    String seriesId,
+    DateTime date,
   ) {
-    final from = _dayOnly(fromDay);
-    return (delete(planEntries)
-          ..where((e) =>
-              e.templateId.equals(templateId) &
-              e.date.isBiggerOrEqualValue(from) &
-              e.done.equals(false) &
-              e.skipped.equals(false)))
+    final day = _dayOnly(date);
+    return (select(planOccurrenceOverrides)
+          ..where((o) => o.seriesId.equals(seriesId) &
+              o.originalDate.equals(day)))
+        .getSingleOrNull();
+  }
+
+  Future<void> insertOverride(PlanOccurrenceOverridesCompanion override) =>
+      into(planOccurrenceOverrides).insert(override);
+
+  /// Removes a series' overrides on or after [fromDate] (date-only) — used when
+  /// a series is truncated or split so stale future exceptions don't linger.
+  Future<int> clearOverridesFrom(String seriesId, DateTime fromDate) {
+    final from = _dayOnly(fromDate);
+    return (delete(planOccurrenceOverrides)
+          ..where((o) =>
+              o.seriesId.equals(seriesId) &
+              o.originalDate.isBiggerOrEqualValue(from)))
         .go();
+  }
+
+  Future<void> writeOverride(
+    String id,
+    PlanOccurrenceOverridesCompanion changes,
+  ) {
+    return (update(planOccurrenceOverrides)..where((o) => o.id.equals(id)))
+        .write(changes);
   }
 }

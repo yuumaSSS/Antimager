@@ -3,10 +3,9 @@ import 'package:antimager/features/chatbot/domain/plan_chat_tools.dart';
 import 'package:antimager/features/daily_plan/data/repositories/daily_plan_repository_impl.dart';
 import 'package:antimager/features/daily_plan/domain/services/plan_reminder_service.dart';
 import 'package:antimager/features/daily_plan/domain/usecases/delete_plan_entry.dart';
-import 'package:antimager/features/daily_plan/domain/usecases/delete_plan_template.dart';
-import 'package:antimager/features/daily_plan/domain/usecases/materialize_plan_entries.dart';
+import 'package:antimager/features/daily_plan/domain/usecases/delete_plan_series.dart';
 import 'package:antimager/features/daily_plan/domain/usecases/save_plan_entry.dart';
-import 'package:antimager/features/daily_plan/domain/usecases/save_plan_template.dart';
+import 'package:antimager/features/daily_plan/domain/usecases/save_plan_series.dart';
 import 'package:antimager/features/daily_plan/domain/usecases/set_plan_entry_done.dart';
 import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
 import 'package:antimager/features/tasks/domain/entities/task.dart';
@@ -44,8 +43,6 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     repo = DailyPlanRepositoryImpl(db.dailyPlanDao);
     final reminders = PlanReminderService(_NoopScheduler());
-    final materialize =
-        MaterializePlanEntries(repository: repo, reminderService: reminders);
     tools = PlanChatTools(
       dailyPlanRepository: repo,
       savePlanEntry:
@@ -54,13 +51,8 @@ void main() {
           DeletePlanEntry(repository: repo, reminderService: reminders),
       setPlanEntryDone:
           SetPlanEntryDone(repository: repo, reminderService: reminders),
-      savePlanTemplate: SavePlanTemplate(
-        repository: repo,
-        reminderService: reminders,
-        materialize: materialize,
-      ),
-      deletePlanTemplate:
-          DeletePlanTemplate(repository: repo, reminderService: reminders),
+      savePlanSeries: SavePlanSeries(repository: repo),
+      deletePlanSeries: DeletePlanSeries(repository: repo),
       now: () => today,
     );
   });
@@ -167,6 +159,8 @@ void main() {
 
   // ---- Recurring plans (habits) ----
 
+  final day = DateTime(2026, 6, 16); // the date-only of `today`
+
   test('create_plan_entry with a daily repeat creates a recurring habit',
       () async {
     final msg = await tools.execute('create_plan_entry', {
@@ -176,11 +170,10 @@ void main() {
     });
     expect(msg, contains('repeating'));
 
-    final entry =
-        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single;
+    final entry = (await repo.watchEntriesForDate(day).first).single;
     expect(entry.title, 'Stretch');
     expect(entry.isRecurring, isTrue);
-    expect((await repo.activeTemplates()).valueOrNull, hasLength(1));
+    expect((await repo.activeSeries()).valueOrNull, hasLength(1));
   });
 
   test('weekly repeat requires weekdays and reports the schedule', () async {
@@ -190,7 +183,7 @@ void main() {
       'repeat': 'weekly',
     });
     expect(missing, contains('weekday'));
-    expect((await repo.activeTemplates()).valueOrNull, isEmpty);
+    expect((await repo.activeSeries()).valueOrNull, isEmpty);
 
     final ok = await tools.execute('create_plan_entry', {
       'start_time': '07:00',
@@ -198,58 +191,56 @@ void main() {
       'repeat': 'weekly',
       'weekdays': ['mon', 'wed', 'fri'],
     });
-    expect(ok, contains('weekly on Mon/Wed/Fri'));
+    expect(ok, contains('Mon/Wed/Fri'));
   });
 
-  test('delete_plan_entry with scope all removes the whole series', () async {
-    await tools.execute('create_plan_entry', {
-      'start_time': '07:00',
-      'title': 'Stretch',
-      'repeat': 'daily',
-    });
-    final id =
-        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single.id;
+  test('delete_plan_entry scope all removes the whole series', () async {
+    await tools.execute('create_plan_entry',
+        {'start_time': '07:00', 'title': 'Stretch', 'repeat': 'daily'});
+    final id = (await repo.watchEntriesForDate(day).first).single.id;
 
-    final msg = await tools.execute('delete_plan_entry', {
-      'id': id,
-      'scope': 'all',
-    });
-    expect(msg, contains('repeating plan'));
-    expect((await repo.activeTemplates()).valueOrNull, isEmpty);
-    expect(
-      await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first,
-      isEmpty,
-    );
+    final msg = await tools.execute('delete_plan_entry', {'id': id, 'scope': 'all'});
+    expect(msg, contains('entirely'));
+    expect((await repo.activeSeries()).valueOrNull, isEmpty);
+    expect(await repo.watchEntriesForDate(day).first, isEmpty);
   });
 
-  test('delete_plan_entry without scope drops only this day of a series',
-      () async {
-    await tools.execute('create_plan_entry', {
-      'start_time': '07:00',
-      'title': 'Stretch',
-      'repeat': 'daily',
-    });
-    final id =
-        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single.id;
+  test('delete_plan_entry without scope drops only this day', () async {
+    await tools.execute('create_plan_entry',
+        {'start_time': '07:00', 'title': 'Stretch', 'repeat': 'daily'});
+    final id = (await repo.watchEntriesForDate(day).first).single.id;
 
     final msg = await tools.execute('delete_plan_entry', {'id': id});
     expect(msg, contains('this day only'));
-    // The series stays, but today's occurrence is gone and won't come back.
-    expect((await repo.activeTemplates()).valueOrNull, hasLength(1));
+    expect((await repo.activeSeries()).valueOrNull, hasLength(1));
+    expect(await repo.watchEntriesForDate(day).first, isEmpty);
+    // Tomorrow still occurs.
     expect(
-      await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first,
+      await repo.watchEntriesForDate(day.add(const Duration(days: 1))).first,
+      isNotEmpty,
+    );
+  });
+
+  test('delete_plan_entry scope following ends the series from the day',
+      () async {
+    await tools.execute('create_plan_entry',
+        {'start_time': '07:00', 'title': 'Stretch', 'repeat': 'daily'});
+    final id = (await repo.watchEntriesForDate(day).first).single.id;
+
+    await tools.execute('delete_plan_entry', {'id': id, 'scope': 'following'});
+    expect(await repo.watchEntriesForDate(day).first, isEmpty);
+    // The day before the series start has nothing either; the prior occurrence
+    // (yesterday) would remain, but the series started today, so it's empty.
+    expect(
+      await repo.watchEntriesForDate(day.add(const Duration(days: 5))).first,
       isEmpty,
     );
   });
 
-  test('update_plan_entry with scope all edits the series', () async {
-    await tools.execute('create_plan_entry', {
-      'start_time': '07:00',
-      'title': 'Stretch',
-      'repeat': 'daily',
-    });
-    final id =
-        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single.id;
+  test('update_plan_entry scope all edits the series', () async {
+    await tools.execute('create_plan_entry',
+        {'start_time': '07:00', 'title': 'Stretch', 'repeat': 'daily'});
+    final id = (await repo.watchEntriesForDate(day).first).single.id;
 
     final msg = await tools.execute('update_plan_entry', {
       'id': id,
@@ -257,12 +248,24 @@ void main() {
       'scope': 'all',
     });
     expect(msg, contains('repeating plan'));
-
-    final entry =
-        (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single;
+    final entry = (await repo.watchEntriesForDate(day).first).single;
     expect(entry.title, 'Morning yoga');
     expect(entry.isRecurring, isTrue);
-    expect((await repo.activeTemplates()).valueOrNull!.single.title,
-        'Morning yoga');
+    expect((await repo.activeSeries()).valueOrNull!.single.title, 'Morning yoga');
+  });
+
+  test('update_plan_entry this_day overrides only that day', () async {
+    await tools.execute('create_plan_entry',
+        {'start_time': '07:00', 'title': 'Stretch', 'repeat': 'daily'});
+    final id = (await repo.watchEntriesForDate(day).first).single.id;
+
+    await tools.execute('update_plan_entry', {'id': id, 'title': 'Just today'});
+    expect((await repo.watchEntriesForDate(day).first).single.title, 'Just today');
+    expect(
+      (await repo.watchEntriesForDate(day.add(const Duration(days: 1))).first)
+          .single
+          .title,
+      'Stretch',
+    );
   });
 }

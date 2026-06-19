@@ -1,11 +1,11 @@
 import '../../daily_plan/domain/entities/plan_entry.dart';
-import '../../daily_plan/domain/entities/plan_recurrence.dart';
-import '../../daily_plan/domain/entities/plan_template.dart';
+import '../../daily_plan/domain/entities/plan_series.dart';
+import '../../daily_plan/domain/entities/recurrence_rule.dart';
 import '../../daily_plan/domain/repositories/daily_plan_repository.dart';
 import '../../daily_plan/domain/usecases/delete_plan_entry.dart';
-import '../../daily_plan/domain/usecases/delete_plan_template.dart';
+import '../../daily_plan/domain/usecases/delete_plan_series.dart';
 import '../../daily_plan/domain/usecases/save_plan_entry.dart';
-import '../../daily_plan/domain/usecases/save_plan_template.dart';
+import '../../daily_plan/domain/usecases/save_plan_series.dart';
 import '../../daily_plan/domain/usecases/set_plan_entry_done.dart';
 import 'entities/ai_tool.dart';
 
@@ -13,33 +13,33 @@ import 'entities/ai_tool.dart';
 /// them against the daily-plan use cases (so AI-built plans get their reminders,
 /// and completing one cancels its reminder).
 ///
-/// A plan can repeat: when `create_plan_entry` is given a `repeat`, it creates a
-/// recurring series ("habit") via [SavePlanTemplate] instead of a one-off entry.
-/// `update_plan_entry`/`delete_plan_entry` take a `scope` so the model can act on
-/// just one day or the whole series (mirroring the app's own edit/delete UI).
+/// A plan can repeat: `create_plan_entry` with a `repeat` creates a recurring
+/// `PlanSeries` instead of a one-off entry. `update_plan_entry`/
+/// `delete_plan_entry` take a `scope` (this_day / following / all) so the model
+/// can act on one occurrence or the series — mirroring the app's own UI.
 class PlanChatTools {
   PlanChatTools({
     required DailyPlanRepository dailyPlanRepository,
     required SavePlanEntry savePlanEntry,
     required DeletePlanEntry deletePlanEntry,
     required SetPlanEntryDone setPlanEntryDone,
-    required SavePlanTemplate savePlanTemplate,
-    required DeletePlanTemplate deletePlanTemplate,
+    required SavePlanSeries savePlanSeries,
+    required DeletePlanSeries deletePlanSeries,
     DateTime Function()? now,
   })  : _plan = dailyPlanRepository,
         _saver = savePlanEntry,
         _deleter = deletePlanEntry,
         _setDone = setPlanEntryDone,
-        _saveTemplate = savePlanTemplate,
-        _deleteTemplate = deletePlanTemplate,
+        _saveSeries = savePlanSeries,
+        _deleteSeries = deletePlanSeries,
         _now = now ?? DateTime.now;
 
   final DailyPlanRepository _plan;
   final SavePlanEntry _saver;
   final DeletePlanEntry _deleter;
   final SetPlanEntryDone _setDone;
-  final SavePlanTemplate _saveTemplate;
-  final DeletePlanTemplate _deleteTemplate;
+  final SavePlanSeries _saveSeries;
+  final DeletePlanSeries _deleteSeries;
   final DateTime Function() _now;
 
   static const _names = {
@@ -49,37 +49,41 @@ class PlanChatTools {
     'complete_plan_entry',
   };
 
-  /// Tool names this set handles (for routing in `SendChatMessage`).
   Set<String> get toolNames => _names;
 
   static const _repeatDescription =
       'How the plan repeats: "none" (a one-off block, the default), "daily", '
-      '"weekly" (needs "weekdays"), or "every_n_days" (needs "interval_days"). '
-      'A repeating plan becomes a habit that shows up automatically on every '
+      '"weekly" (needs "weekdays"), or "monthly" (on the start date\'s day). A '
+      'repeating plan becomes a habit that shows up automatically on every '
       'matching day.';
 
   static const _weekdaysDescription =
-      'For weekly repeats: the days it occurs, as an array of three-letter '
-      'names (mon, tue, wed, thu, fri, sat, sun).';
+      'For weekly repeats: the days it occurs, as three-letter names '
+      '(mon, tue, wed, thu, fri, sat, sun).';
+
+  static const _intervalDescription =
+      'Repeat every N periods: with "daily" every N days, "weekly" every N '
+      'weeks, "monthly" every N months. Default 1.';
 
   static const _scopeDescription =
-      'For an entry that belongs to a repeating series: "this_day" (default) '
-      'affects only this occurrence; "all" affects the whole series.';
+      'For an entry in a repeating series: "this_day" (default) affects only '
+      'this occurrence; "following" affects this and all later ones; "all" '
+      'affects the whole series.';
 
   List<AiTool> get definitions => [
         AiTool(
           name: 'create_plan_entry',
           description:
-              'Add a time block to a day\'s plan (a scheduled activity), '
-              'optionally repeating it as a habit.',
+              'Add a time block to a day\'s plan, optionally repeating it as a '
+              'habit.',
           parameters: {
             'type': 'object',
             'properties': {
               'date': {
                 'type': 'string',
                 'description':
-                    'Plan day as YYYY-MM-DD. Defaults to today if omitted. For '
-                    'a repeating plan this is the day the series starts.',
+                    'Plan day as YYYY-MM-DD. Defaults to today. For a repeating '
+                    'plan this is the day the series starts.',
               },
               'start_time': {
                 'type': 'string',
@@ -97,7 +101,7 @@ class PlanChatTools {
               },
               'repeat': {
                 'type': 'string',
-                'enum': ['none', 'daily', 'weekly', 'every_n_days'],
+                'enum': ['none', 'daily', 'weekly', 'monthly'],
                 'description': _repeatDescription,
               },
               'weekdays': {
@@ -105,16 +109,14 @@ class PlanChatTools {
                 'items': {'type': 'string'},
                 'description': _weekdaysDescription,
               },
-              'interval_days': {
+              'interval': {
                 'type': 'integer',
-                'description':
-                    'For "every_n_days": repeat every N days (>= 1).',
+                'description': _intervalDescription,
               },
               'end_date': {
                 'type': 'string',
                 'description':
-                    'Optional last day of a repeating plan as YYYY-MM-DD '
-                    '(omit for no end).',
+                    'Optional last day of a repeating plan as YYYY-MM-DD.',
               },
             },
             'required': ['start_time', 'title'],
@@ -124,8 +126,8 @@ class PlanChatTools {
           name: 'update_plan_entry',
           description:
               'Edit a plan entry. Only the provided fields change. For a '
-              'repeating plan, set "scope" to choose this day or the whole '
-              'series.',
+              'repeating plan, set "scope" to choose this day, this and '
+              'following, or the whole series.',
           parameters: {
             'type': 'object',
             'properties': {
@@ -140,29 +142,29 @@ class PlanChatTools {
               'color': {'type': 'integer', 'description': '0-7'},
               'scope': {
                 'type': 'string',
-                'enum': ['this_day', 'all'],
+                'enum': ['this_day', 'following', 'all'],
                 'description': _scopeDescription,
               },
               'repeat': {
                 'type': 'string',
-                'enum': ['none', 'daily', 'weekly', 'every_n_days'],
+                'enum': ['none', 'daily', 'weekly', 'monthly'],
                 'description':
-                    'With scope "all": change how the series repeats. $_repeatDescription',
+                    'With scope "all"/"following": change how it repeats. $_repeatDescription',
               },
               'weekdays': {
                 'type': 'array',
                 'items': {'type': 'string'},
                 'description': _weekdaysDescription,
               },
-              'interval_days': {
+              'interval': {
                 'type': 'integer',
-                'description': 'For "every_n_days": repeat every N days (>= 1).',
+                'description': _intervalDescription,
               },
               'end_date': {
                 'type': 'string',
                 'description':
-                    'With scope "all": last day as YYYY-MM-DD, or empty string '
-                    'to remove the end date.',
+                    'With scope "all"/"following": last day as YYYY-MM-DD, or '
+                    'empty string to remove the end date.',
               },
             },
             'required': ['id'],
@@ -172,14 +174,14 @@ class PlanChatTools {
           name: 'delete_plan_entry',
           description:
               'Delete a plan entry. For a repeating plan, "scope" picks a '
-              'single day or the whole series.',
+              'single day, this and following, or the whole series.',
           parameters: {
             'type': 'object',
             'properties': {
               'id': {'type': 'string', 'description': 'Id of the entry'},
               'scope': {
                 'type': 'string',
-                'enum': ['this_day', 'all'],
+                'enum': ['this_day', 'following', 'all'],
                 'description': _scopeDescription,
               },
             },
@@ -190,8 +192,8 @@ class PlanChatTools {
           name: 'complete_plan_entry',
           description:
               'Mark a plan entry as done (or not). Completing it cancels its '
-              '"10 minutes before" reminder. Use this when the user says they '
-              'finished a scheduled block.',
+              '"10 minutes before" reminder. Use when the user finishes a '
+              'scheduled block.',
           parameters: {
             'type': 'object',
             'properties': {
@@ -234,33 +236,38 @@ class PlanChatTools {
         end == null) {
       return 'Cannot create: end_time must be HH:mm (24-hour).';
     }
+    if (end != null && end <= start) {
+      return 'Cannot create: end_time must be after start_time.';
+    }
 
     final date = _parseDate(args['date']) ?? _today();
-    final repeat = _parseRepeat(args['repeat']);
+    final freq = _parseRepeat(args['repeat']);
 
-    // A repeating plan becomes a recurring template (habit).
-    if (repeat != null) {
-      final weekdayMask = _weekdayMask(args['weekdays']);
-      if (repeat == PlanRecurrence.weekly && weekdayMask == 0) {
+    // A repeating plan becomes a recurring series (habit).
+    if (freq != null) {
+      final mask = _weekdayMask(args['weekdays']);
+      if (freq == PlanFrequency.weekly && mask == 0) {
         return 'Cannot create: weekly repeats need at least one weekday in '
             '"weekdays".';
       }
-      final draft = PlanTemplateDraft(
+      final draft = PlanSeriesDraft(
         startMinute: start,
         endMinute: end,
         title: title,
         note: _parseString(args['note']),
         colorIndex: _parseColor(args['color']),
-        recurrence: repeat,
-        intervalDays: _parseInterval(args['interval_days']),
-        weekdayMask: weekdayMask,
-        startDate: date,
-        endDate: _parseDate(args['end_date']),
+        rule: RecurrenceRule(
+          frequency: freq,
+          interval: _parseInterval(args['interval']),
+          weekdayMask: mask,
+          startDate: date,
+          until: _parseDate(args['end_date']),
+        ),
       );
-      final result = await _saveTemplate.create(draft, now: _now());
+      final result = await _saveSeries.create(draft);
       return result.fold(
         (f) => 'Could not create repeating plan: ${f.message}',
-        (t) => 'Created repeating plan "${t.title}" (${_describe(t)}).',
+        (s) => 'Created repeating plan "${s.title}" (${_scheduleText(s.rule)}).',
       );
     }
 
@@ -272,7 +279,6 @@ class PlanChatTools {
       note: _parseString(args['note']),
       colorIndex: _parseColor(args['color']),
     );
-
     final result = await _saver.create(draft);
     return result.fold(
       (f) => 'Could not create plan entry: ${f.message}',
@@ -284,10 +290,15 @@ class PlanChatTools {
     final id = (args['id'] as String?)?.trim() ?? '';
     if (id.isEmpty) return 'Cannot update: id is required.';
 
-    final existing = await _plan.getEntry(id);
-    final current = existing.valueOrNull;
+    final current = (await _plan.getEntry(id)).valueOrNull;
     if (current == null) return 'No plan entry found with id "$id".';
 
+    final scope = (args['scope'] as String?)?.trim();
+    if (current.isRecurring && (scope == 'all' || scope == 'following')) {
+      return _updateSeries(current, scope!, args);
+    }
+
+    // Single-occurrence override (recurring this_day) or a one-off edit.
     int? start;
     if (args.containsKey('start_time')) {
       start = _parseTime(args['start_time']);
@@ -302,19 +313,6 @@ class PlanChatTools {
       if (end == null) return 'Cannot update: end_time must be HH:mm.';
     }
 
-    // Editing the whole series (only meaningful for a recurring occurrence).
-    final scopeAll = (args['scope'] as String?)?.trim() == 'all';
-    if (scopeAll && current.isRecurring) {
-      return _updateSeries(
-        current.templateId!,
-        args: args,
-        start: start,
-        hasEnd: hasEnd,
-        clearEnd: clearEnd,
-        end: end,
-      );
-    }
-
     final updated = current.copyWith(
       startMinute: start,
       endMinute: hasEnd ? () => clearEnd ? null : end : null,
@@ -325,7 +323,6 @@ class PlanChatTools {
       colorIndex:
           args.containsKey('color') ? _parseColor(args['color']) : null,
     );
-
     final result = await _saver.update(updated);
     return result.fold(
       (f) => 'Could not update plan entry: ${f.message}',
@@ -334,53 +331,105 @@ class PlanChatTools {
   }
 
   Future<String> _updateSeries(
-    String templateId, {
-    required Map<String, dynamic> args,
-    required int? start,
-    required bool hasEnd,
-    required bool clearEnd,
-    required int? end,
-  }) async {
-    final templateResult = await _plan.getTemplate(templateId);
-    final template = templateResult.valueOrNull;
-    if (template == null) {
+    PlanEntry occurrence,
+    String scope,
+    Map<String, dynamic> args,
+  ) async {
+    final series = (await _plan.getSeries(occurrence.seriesId!)).valueOrNull;
+    if (series == null) {
       return 'This plan is no longer part of a repeating series.';
     }
 
-    final repeat = _parseRepeat(args['repeat']);
-    final recurrence = repeat ?? template.recurrence;
-    var weekdayMask = template.weekdayMask;
-    if (args.containsKey('weekdays')) weekdayMask = _weekdayMask(args['weekdays']);
-    if (recurrence == PlanRecurrence.weekly && weekdayMask == 0) {
-      return 'Cannot update: weekly repeats need at least one weekday.';
+    // Content (series defaults overridden by any provided args).
+    final title = args.containsKey('title')
+        ? (_parseString(args['title']) ?? series.title)
+        : series.title;
+    final note =
+        args.containsKey('note') ? _parseString(args['note']) : series.note;
+    final colorIndex = args.containsKey('color')
+        ? _parseColor(args['color'])
+        : series.colorIndex;
+    var start = series.startMinute;
+    if (args.containsKey('start_time')) {
+      final s = _parseTime(args['start_time']);
+      if (s == null) return 'Cannot update: start_time must be HH:mm.';
+      start = s;
+    }
+    int? end = series.endMinute;
+    if (args.containsKey('end_time')) {
+      final raw = (args['end_time'] as String?)?.trim() ?? '';
+      if (raw.isEmpty) {
+        end = null;
+      } else {
+        end = _parseTime(args['end_time']);
+        if (end == null) return 'Cannot update: end_time must be HH:mm.';
+      }
+    }
+    if (end != null && end <= start) {
+      return 'Cannot update: end_time must be after start_time.';
     }
 
-    final hasEndDate = args.containsKey('end_date');
-    final endDateRaw = (args['end_date'] as String?)?.trim() ?? '';
-    final clearEndDate = hasEndDate && endDateRaw.isEmpty;
+    // Rule (series rule, with any provided schedule args applied).
+    final freq = _parseRepeat(args['repeat']) ?? series.rule.frequency;
+    final interval = args.containsKey('interval')
+        ? _parseInterval(args['interval'])
+        : series.rule.interval;
+    final mask = args.containsKey('weekdays')
+        ? _weekdayMask(args['weekdays'])
+        : series.rule.weekdayMask;
+    if (freq == PlanFrequency.weekly && mask == 0) {
+      return 'Cannot update: weekly repeats need at least one weekday.';
+    }
+    final until = args.containsKey('end_date')
+        ? _parseDate(args['end_date'])
+        : series.rule.until;
 
-    final updated = template.copyWith(
-      startMinute: start,
-      endMinute: hasEnd ? () => clearEnd ? null : end : null,
-      title: args.containsKey('title')
-          ? (_parseString(args['title']) ?? template.title)
-          : null,
-      note: args.containsKey('note') ? () => _parseString(args['note']) : null,
-      colorIndex:
-          args.containsKey('color') ? _parseColor(args['color']) : null,
-      recurrence: recurrence,
-      intervalDays:
-          args.containsKey('interval_days') ? _parseInterval(args['interval_days']) : null,
-      weekdayMask: weekdayMask,
-      endDate: hasEndDate
-          ? () => clearEndDate ? null : _parseDate(args['end_date'])
-          : null,
+    if (scope == 'all') {
+      final updated = series.copyWith(
+        startMinute: start,
+        endMinute: () => end,
+        title: title,
+        note: () => note,
+        colorIndex: colorIndex,
+        rule: RecurrenceRule(
+          frequency: freq,
+          interval: interval,
+          weekdayMask: mask,
+          startDate: series.rule.startDate,
+          until: until,
+        ),
+      );
+      final result = await _saveSeries.update(updated);
+      return result.fold(
+        (f) => 'Could not update repeating plan: ${f.message}',
+        (s) => 'Updated repeating plan "${s.title}" (${_scheduleText(s.rule)}).',
+      );
+    }
+
+    // following
+    final from = occurrence.occurrenceDate ?? occurrence.date;
+    final result = await _saveSeries.splitFrom(
+      original: series,
+      fromDate: from,
+      newPart: PlanSeriesDraft(
+        startMinute: start,
+        endMinute: end,
+        title: title,
+        note: note,
+        colorIndex: colorIndex,
+        rule: RecurrenceRule(
+          frequency: freq,
+          interval: interval,
+          weekdayMask: mask,
+          startDate: from,
+          until: until,
+        ),
+      ),
     );
-
-    final result = await _saveTemplate.update(updated, now: _now());
     return result.fold(
       (f) => 'Could not update repeating plan: ${f.message}',
-      (t) => 'Updated repeating plan "${t.title}" (${_describe(t)}).',
+      (s) => 'Updated this and following occurrences of "${s.title}" '
+          '(${_scheduleText(s.rule)}).',
     );
   }
 
@@ -388,29 +437,38 @@ class PlanChatTools {
     final id = (args['id'] as String?)?.trim() ?? '';
     if (id.isEmpty) return 'Cannot delete: id is required.';
 
-    final existing = await _plan.getEntry(id);
-    final current = existing.valueOrNull;
+    final current = (await _plan.getEntry(id)).valueOrNull;
     if (current == null) return 'No plan entry found with id "$id".';
 
-    final scopeAll = (args['scope'] as String?)?.trim() == 'all';
-
-    if (current.isRecurring && scopeAll) {
-      final result = await _deleteTemplate.call(current.templateId!, now: _now());
+    if (current.isRecurring) {
+      final scope = (args['scope'] as String?)?.trim();
+      if (scope == 'all') {
+        final result = await _deleteSeries.all(current.seriesId!);
+        return result.fold(
+          (f) => 'Could not delete the repeating plan: ${f.message}',
+          (_) => 'Deleted the repeating plan "${current.title}" entirely.',
+        );
+      }
+      if (scope == 'following') {
+        final from = current.occurrenceDate ?? current.date;
+        final result = await _deleteSeries.endFrom(current.seriesId!, from);
+        return result.fold(
+          (f) => 'Could not update the repeating plan: ${f.message}',
+          (_) => 'Removed "${current.title}" from this day onward.',
+        );
+      }
+      // this_day (default): cancel just this occurrence.
+      final result = await _deleter.call(id);
       return result.fold(
-        (f) => 'Could not delete the repeating plan: ${f.message}',
-        (_) => 'Deleted the repeating plan "${current.title}" and its upcoming '
-            'occurrences.',
+        (f) => 'Could not delete plan entry: ${f.message}',
+        (_) => 'Removed "${current.title}" from this day only.',
       );
     }
 
-    // A single occurrence of a series is tombstoned so it doesn't reappear;
-    // a one-off entry is removed outright.
-    final result = await _deleter.call(id, skipOnly: current.isRecurring);
+    final result = await _deleter.call(id);
     return result.fold(
       (f) => 'Could not delete plan entry: ${f.message}',
-      (_) => current.isRecurring
-          ? 'Removed "${current.title}" from this day only.'
-          : 'Deleted "${current.title}" from the plan.',
+      (_) => 'Deleted "${current.title}" from the plan.',
     );
   }
 
@@ -418,8 +476,7 @@ class PlanChatTools {
     final id = (args['id'] as String?)?.trim() ?? '';
     if (id.isEmpty) return 'Cannot complete: id is required.';
 
-    final existing = await _plan.getEntry(id);
-    final current = existing.valueOrNull;
+    final current = (await _plan.getEntry(id)).valueOrNull;
     if (current == null) return 'No plan entry found with id "$id".';
 
     final done = args.containsKey('done') ? args['done'] == true : true;
@@ -432,15 +489,19 @@ class PlanChatTools {
     );
   }
 
-  /// Human-readable summary of a template's schedule, for tool replies.
-  String _describe(PlanTemplate t) {
-    final schedule = switch (t.recurrence) {
-      PlanRecurrence.daily => 'every day',
-      PlanRecurrence.weekly => 'weekly on ${_weekdayNamesFor(t.weekdayMask)}',
-      PlanRecurrence.everyNDays => 'every ${t.intervalDays} days',
+  /// Human-readable schedule summary for tool replies.
+  String _scheduleText(RecurrenceRule r) {
+    final every = r.interval > 1 ? '${r.interval} ' : '';
+    final base = switch (r.frequency) {
+      PlanFrequency.daily =>
+        r.interval > 1 ? 'every $every days' : 'every day',
+      PlanFrequency.weekly =>
+        'every ${every}week(s) on ${_weekdayNamesFor(r.weekdayMask)}',
+      PlanFrequency.monthly =>
+        r.interval > 1 ? 'every $every months' : 'every month',
     };
-    final end = t.endDate == null ? '' : ' until ${_date(t.endDate!)}';
-    return 'repeats $schedule$end';
+    final end = r.until == null ? '' : ' until ${_date(r.until!)}';
+    return 'repeats $base$end';
   }
 
   DateTime _today() {
@@ -455,7 +516,6 @@ class PlanChatTools {
     return d == null ? null : DateTime(d.year, d.month, d.day);
   }
 
-  /// Parses an `HH:mm` (24-hour) string into minutes from midnight.
   int? _parseTime(Object? value) {
     final s = (value as String?)?.trim();
     if (s == null || s.isEmpty) return null;
@@ -484,14 +544,12 @@ class PlanChatTools {
     return v < 0 ? 0 : v % 8;
   }
 
-  /// Maps a `repeat` argument to a recurrence, or null for "none"/absent.
-  PlanRecurrence? _parseRepeat(Object? value) {
+  PlanFrequency? _parseRepeat(Object? value) {
     final s = (value as String?)?.trim().toLowerCase();
     return switch (s) {
-      'daily' => PlanRecurrence.daily,
-      'weekly' => PlanRecurrence.weekly,
-      'every_n_days' || 'everyndays' || 'every-n-days' =>
-        PlanRecurrence.everyNDays,
+      'daily' => PlanFrequency.daily,
+      'weekly' => PlanFrequency.weekly,
+      'monthly' => PlanFrequency.monthly,
       _ => null,
     };
   }
@@ -506,25 +564,16 @@ class PlanChatTools {
     return v < 1 ? 1 : v;
   }
 
-  static const _weekdayNames = [
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-    'Sun',
-  ];
+  static const _weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-  /// Parses a list of weekday tokens (names or 1-7) into a Mon..Sun bitmask.
   int _weekdayMask(Object? value) {
     if (value is! List) return 0;
-    var mask = 0;
+    final weekdays = <int>{};
     for (final item in value) {
       final wd = _parseWeekday(item);
-      if (wd != null) mask |= 1 << (wd - 1);
+      if (wd != null) weekdays.add(wd);
     }
-    return mask;
+    return RecurrenceRule.maskFromWeekdays(weekdays);
   }
 
   int? _parseWeekday(Object? value) {
@@ -553,7 +602,6 @@ class PlanChatTools {
     return days.isEmpty ? 'no days' : days.join('/');
   }
 
-  /// Date-only `yyyy-mm-dd`.
   String _date(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
