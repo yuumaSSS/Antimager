@@ -8,17 +8,17 @@ import '../../../../shared/widgets/depth_button.dart';
 import '../../../../shared/widgets/glass.dart';
 import '../../../../shared/widgets/glass_pickers.dart';
 import '../../domain/entities/plan_entry.dart';
-import '../../domain/entities/plan_recurrence.dart';
-import '../../domain/entities/plan_template.dart';
+import '../../domain/entities/plan_series.dart';
+import '../../domain/entities/recurrence_rule.dart';
 import '../plan_palette.dart';
 import '../providers/daily_plan_providers.dart';
 
-/// Repeat options surfaced in the form. `none` is a one-off entry; the rest map
-/// to a `PlanRecurrence` for a recurring template.
-enum _RepeatMode { none, daily, weekly, everyNDays }
+/// Repeat options offered on the form. `none` is a one-off entry; the rest map
+/// to a [PlanFrequency] for a recurring [PlanSeries].
+enum _Repeat { none, daily, weekly, monthly }
 
-/// Scope of an edit on a recurring occurrence.
-enum _EditScope { thisDay, all }
+/// Scope of an edit applied to a recurring occurrence.
+enum _EditScope { thisDay, following, all }
 
 /// Opens the glass bottom sheet to create or edit a plan entry on [date].
 Future<void> showPlanEntryFormSheet(
@@ -29,7 +29,6 @@ Future<void> showPlanEntryFormSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    // Keep the sheet below the status bar even when the keyboard makes it tall.
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (_) => _PlanEntryFormSheet(date: date, existing: existing),
@@ -56,22 +55,21 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
   bool _saving = false;
 
   // Recurrence state.
-  _RepeatMode _repeat = _RepeatMode.none;
+  late _Repeat _repeat;
+  int _interval = 1;
   final Set<int> _weekdays = {}; // 1..7 (Mon..Sun)
-  int _interval = 2;
   DateTime? _endDate;
 
-  /// The series this entry belongs to (loaded when editing a recurring
-  /// occurrence), so "all events" edits can target the template.
-  PlanTemplate? _template;
+  /// The series an edited recurring occurrence belongs to (loaded async), so
+  /// "all"/"following" edits can target it.
+  PlanSeries? _series;
 
   bool get _isEditing => widget.existing != null;
 
   bool get _isRecurringEntry => widget.existing?.isRecurring ?? false;
 
   /// Earliest minute-of-day that may be scheduled: the current time when the
-  /// plan is for today, otherwise 0 (any time on a future day). Keeps the plan
-  /// consistent with the clock — you can't schedule something already past.
+  /// plan is for today, otherwise 0.
   int get _minMinute {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -83,7 +81,6 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
   @override
   void initState() {
     super.initState();
-    // Default weekly selection to the viewed day's weekday.
     _weekdays.add(widget.date.weekday);
     final e = widget.existing;
     if (e != null) {
@@ -92,51 +89,38 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
       _startMinute = e.startMinute;
       _endMinute = e.endMinute;
       _colorIndex = e.colorIndex;
-      if (e.isRecurring) _loadTemplate(e.templateId!);
+      _repeat = e.isRecurring ? _Repeat.daily : _Repeat.none;
+      if (e.isRecurring && e.seriesId != null) _loadSeries(e.seriesId!);
     } else {
-      // Default to the next round half-hour, never before the minimum.
+      _repeat = _Repeat.none;
       final now = DateTime.now();
       final slot = (((now.hour * 60 + now.minute) + 29) ~/ 30) * 30;
       _startMinute = slot.clamp(_minMinute, 23 * 60 + 59);
     }
   }
 
-  /// Loads the series definition for a recurring occurrence so the repeat
-  /// controls reflect (and can edit) the whole series.
-  Future<void> _loadTemplate(String templateId) async {
+  /// Loads the series for an edited recurring occurrence so the repeat controls
+  /// reflect (and can edit) the whole series.
+  Future<void> _loadSeries(String seriesId) async {
     final result =
-        await ref.read(dailyPlanRepositoryProvider).getTemplate(templateId);
-    if (!mounted) return;
-    final template = result.valueOrNull;
-    if (template == null) return;
+        await ref.read(dailyPlanRepositoryProvider).getSeries(seriesId);
+    final series = result.valueOrNull;
+    if (!mounted || series == null) return;
     setState(() {
-      _template = template;
-      _repeat = switch (template.recurrence) {
-        PlanRecurrence.daily => _RepeatMode.daily,
-        PlanRecurrence.weekly => _RepeatMode.weekly,
-        PlanRecurrence.everyNDays => _RepeatMode.everyNDays,
+      _series = series;
+      _repeat = switch (series.rule.frequency) {
+        PlanFrequency.daily => _Repeat.daily,
+        PlanFrequency.weekly => _Repeat.weekly,
+        PlanFrequency.monthly => _Repeat.monthly,
       };
-      _interval = template.intervalDays;
-      _endDate = template.endDate;
-      if (template.recurrence == PlanRecurrence.weekly) {
+      _interval = series.rule.interval;
+      _endDate = series.rule.until;
+      if (series.rule.frequency == PlanFrequency.weekly) {
         _weekdays
           ..clear()
-          ..addAll(_weekdaysFromMask(template.weekdayMask));
+          ..addAll(series.rule.weekdays);
       }
     });
-  }
-
-  static Set<int> _weekdaysFromMask(int mask) => {
-        for (var i = 0; i < 7; i++)
-          if (mask & (1 << i) != 0) i + 1,
-      };
-
-  int get _weekdayMask {
-    var mask = 0;
-    for (final wd in _weekdays) {
-      mask |= 1 << (wd - 1);
-    }
-    return mask;
   }
 
   @override
@@ -163,7 +147,6 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
     }
     setState(() {
       _startMinute = minutes;
-      // Keep end after start.
       if (_endMinute != null && _endMinute! <= _startMinute) _endMinute = null;
     });
   }
@@ -178,9 +161,34 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
     setState(() => _endMinute = timeOfDayToMinutes(picked));
   }
 
+  /// Builds the recurrence rule from the current controls, anchored at [start].
+  RecurrenceRule _buildRule(DateTime start) {
+    return switch (_repeat) {
+      _Repeat.weekly => RecurrenceRule(
+          frequency: PlanFrequency.weekly,
+          interval: _interval,
+          weekdayMask: RecurrenceRule.maskFromWeekdays(_weekdays),
+          startDate: start,
+          until: _endDate,
+        ),
+      _Repeat.monthly => RecurrenceRule(
+          frequency: PlanFrequency.monthly,
+          interval: _interval,
+          startDate: start,
+          until: _endDate,
+        ),
+      _ => RecurrenceRule(
+          frequency: PlanFrequency.daily,
+          interval: _interval,
+          startDate: start,
+          until: _endDate,
+        ),
+    };
+  }
+
   Future<void> _save() async {
-    final title = _title.text.trim();
     final l = AppLocalizations.of(context);
+    final title = _title.text.trim();
     if (title.isEmpty) {
       showGlassSnackBar(context, l.titleRequired, kind: GlassSnackKind.error);
       return;
@@ -190,44 +198,50 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
       return;
     }
     if (_endMinute != null && _endMinute! <= _startMinute) {
-      showGlassSnackBar(
-        context,
-        l.planEndBeforeStart,
-        kind: GlassSnackKind.error,
-      );
+      showGlassSnackBar(context, l.planEndBeforeStart,
+          kind: GlassSnackKind.error);
       return;
     }
-    if (_repeat == _RepeatMode.weekly && _weekdays.isEmpty) {
-      showGlassSnackBar(
-        context,
-        l.planRepeatPickWeekday,
-        kind: GlassSnackKind.error,
-      );
+    if (_repeat == _Repeat.weekly && _weekdays.isEmpty) {
+      showGlassSnackBar(context, l.planRepeatPickWeekday,
+          kind: GlassSnackKind.error);
       return;
     }
 
-    // Editing a recurring occurrence: ask whether to apply to this day or all.
+    // Editing an occurrence of a recurring series: ask the scope.
     if (_isRecurringEntry) {
-      final scope = await _askEditScope();
-      if (scope == null || !mounted) return;
-      if (scope == _EditScope.all) {
-        // Make sure the series is loaded so we update it (not create a new one).
-        if (_template == null) await _loadTemplate(widget.existing!.templateId!);
-        if (!mounted) return;
-        await _saveSeries(title);
+      if (_series == null) await _loadSeries(widget.existing!.seriesId!);
+      if (!mounted) return;
+      if (_series == null) {
+        showGlassSnackBar(context, l.somethingWrong,
+            kind: GlassSnackKind.error);
         return;
       }
-      // "This day only" falls through to a plain single-row update below.
-    }
-
-    final note = _note.text.trim().isEmpty ? null : _note.text.trim();
-
-    // A new (or one-off) entry set to repeat creates a series instead.
-    if (!_isRecurringEntry && _repeat != _RepeatMode.none) {
-      await _saveSeries(title, replacingEntryId: widget.existing?.id);
+      final scope = await _askEditScope();
+      if (scope == null || !mounted) return;
+      switch (scope) {
+        case _EditScope.thisDay:
+          await _saveThisDay(title);
+        case _EditScope.following:
+          await _saveFollowing(title);
+        case _EditScope.all:
+          await _saveAll(title);
+      }
       return;
     }
 
+    // New or one-off: a chosen repeat creates a series; otherwise a one-off.
+    if (_repeat == _Repeat.none) {
+      await _saveOneOff(title);
+    } else {
+      await _saveNewSeries(title, replacingEntryId: widget.existing?.id);
+    }
+  }
+
+  String? get _noteOrNull =>
+      _note.text.trim().isEmpty ? null : _note.text.trim();
+
+  Future<void> _saveOneOff(String title) async {
     setState(() => _saving = true);
     final save = ref.read(savePlanEntryProvider);
     final result = _isEditing
@@ -236,7 +250,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
               startMinute: _startMinute,
               endMinute: () => _endMinute,
               title: title,
-              note: () => note,
+              note: () => _noteOrNull,
               colorIndex: _colorIndex,
             ),
           )
@@ -246,67 +260,81 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
               startMinute: _startMinute,
               endMinute: _endMinute,
               title: title,
-              note: note,
+              note: _noteOrNull,
               colorIndex: _colorIndex,
             ),
           );
-
-    if (!mounted) return;
-    setState(() => _saving = false);
-    result.fold(
-      (f) => showGlassSnackBar(context, f.message, kind: GlassSnackKind.error),
-      (_) => Navigator.of(context).pop(),
-    );
+    _finish(result);
   }
 
-  PlanRecurrence get _recurrence => switch (_repeat) {
-        _RepeatMode.weekly => PlanRecurrence.weekly,
-        _RepeatMode.everyNDays => PlanRecurrence.everyNDays,
-        _ => PlanRecurrence.daily,
-      };
-
-  /// Creates or updates the recurring series behind this entry. When
-  /// [replacingEntryId] is given (a one-off being turned into a habit), that
-  /// original single row is removed after the series is created.
-  Future<void> _saveSeries(String title, {String? replacingEntryId}) async {
+  Future<void> _saveThisDay(String title) async {
     setState(() => _saving = true);
-    final note = _note.text.trim().isEmpty ? null : _note.text.trim();
-    final save = ref.read(savePlanTemplateProvider);
-    final existingTemplate = _template;
+    final result = await ref.read(savePlanEntryProvider).update(
+          widget.existing!.copyWith(
+            startMinute: _startMinute,
+            endMinute: () => _endMinute,
+            title: title,
+            note: () => _noteOrNull,
+            colorIndex: _colorIndex,
+          ),
+        );
+    _finish(result);
+  }
 
-    final result = existingTemplate != null
-        ? await save.update(
-            existingTemplate.copyWith(
-              startMinute: _startMinute,
-              endMinute: () => _endMinute,
-              title: title,
-              note: () => note,
-              colorIndex: _colorIndex,
-              recurrence: _recurrence,
-              intervalDays: _interval,
-              weekdayMask: _weekdayMask,
-              endDate: () => _endDate,
-            ),
-          )
-        : await save.create(
-            PlanTemplateDraft(
-              startMinute: _startMinute,
-              endMinute: _endMinute,
-              title: title,
-              note: note,
-              colorIndex: _colorIndex,
-              recurrence: _recurrence,
-              intervalDays: _interval,
-              weekdayMask: _weekdayMask,
-              startDate: widget.date,
-              endDate: _endDate,
-            ),
-          );
+  Future<void> _saveAll(String title) async {
+    setState(() => _saving = true);
+    final series = _series!;
+    final result = await ref.read(savePlanSeriesProvider).update(
+          series.copyWith(
+            startMinute: _startMinute,
+            endMinute: () => _endMinute,
+            title: title,
+            note: () => _noteOrNull,
+            colorIndex: _colorIndex,
+            // Keep the original start anchor; only the schedule shape changes.
+            rule: _buildRule(series.rule.startDate),
+          ),
+        );
+    _finish(result);
+  }
 
+  Future<void> _saveFollowing(String title) async {
+    setState(() => _saving = true);
+    final from = widget.existing!.occurrenceDate ?? widget.date;
+    final result = await ref.read(savePlanSeriesProvider).splitFrom(
+          original: _series!,
+          fromDate: from,
+          newPart: PlanSeriesDraft(
+            startMinute: _startMinute,
+            endMinute: _endMinute,
+            title: title,
+            note: _noteOrNull,
+            colorIndex: _colorIndex,
+            rule: _buildRule(from),
+          ),
+        );
+    _finish(result);
+  }
+
+  Future<void> _saveNewSeries(String title, {String? replacingEntryId}) async {
+    setState(() => _saving = true);
+    final result = await ref.read(savePlanSeriesProvider).create(
+          PlanSeriesDraft(
+            startMinute: _startMinute,
+            endMinute: _endMinute,
+            title: title,
+            note: _noteOrNull,
+            colorIndex: _colorIndex,
+            rule: _buildRule(widget.date),
+          ),
+        );
     if (result is! FailureResult && replacingEntryId != null) {
       await ref.read(deletePlanEntryProvider).call(replacingEntryId);
     }
+    _finish(result);
+  }
 
+  void _finish(Result result) {
     if (!mounted) return;
     setState(() => _saving = false);
     result.fold(
@@ -328,10 +356,24 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(l.planEditScopeTitle,
+                        style: Theme.of(context).textTheme.titleSmall),
+                  ),
+                ),
                 ListTile(
                   leading: const Icon(Icons.today_rounded),
                   title: Text(l.planEditScopeThis),
                   onTap: () => Navigator.of(context).pop(_EditScope.thisDay),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.fast_forward_rounded),
+                  title: Text(l.planEditScopeFollowing),
+                  onTap: () => Navigator.of(context).pop(_EditScope.following),
                 ),
                 ListTile(
                   leading: const Icon(Icons.repeat_rounded),
@@ -356,126 +398,6 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
     if (picked == null) return;
     setState(() => _endDate = DateTime(picked.year, picked.month, picked.day));
   }
-
-  /// The "Repeat" block: a frequency chooser plus the controls each mode needs
-  /// (weekday chips for weekly, an interval stepper for every-N-days) and an
-  /// optional end date. Turns a one-off entry into a recurring habit.
-  Widget _buildRepeatSection(
-    ThemeData theme,
-    AppLocalizations l,
-    Color accent,
-  ) {
-    final weekdayLabels = [
-      l.planWeekdayMon,
-      l.planWeekdayTue,
-      l.planWeekdayWed,
-      l.planWeekdayThu,
-      l.planWeekdayFri,
-      l.planWeekdaySat,
-      l.planWeekdaySun,
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.repeat_rounded, size: 18, color: accent),
-            const SizedBox(width: AppSpacing.sm),
-            Text(l.planRepeatLabel, style: theme.textTheme.titleSmall),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          children: [
-            for (final mode in _RepeatMode.values)
-              ChoiceChip(
-                label: Text(_repeatLabel(l, mode)),
-                selected: _repeat == mode,
-                onSelected: (_) => setState(() => _repeat = mode),
-              ),
-          ],
-        ),
-        if (_repeat == _RepeatMode.weekly) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            children: [
-              for (var wd = 1; wd <= 7; wd++)
-                FilterChip(
-                  label: Text(weekdayLabels[wd - 1]),
-                  selected: _weekdays.contains(wd),
-                  onSelected: (sel) => setState(() {
-                    sel ? _weekdays.add(wd) : _weekdays.remove(wd);
-                  }),
-                ),
-            ],
-          ),
-        ],
-        if (_repeat == _RepeatMode.everyNDays) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Text(l.planRepeatEveryNDaysValue(_interval)),
-              const Spacer(),
-              IconButton(
-                icon: const Icon(Icons.remove_circle_outline_rounded),
-                onPressed: _interval > 1
-                    ? () => setState(() => _interval--)
-                    : null,
-              ),
-              Text('$_interval',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800)),
-              IconButton(
-                icon: const Icon(Icons.add_circle_outline_rounded),
-                onPressed: _interval < 30
-                    ? () => setState(() => _interval++)
-                    : null,
-              ),
-            ],
-          ),
-        ],
-        if (_repeat != _RepeatMode.none) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              Icon(Icons.event_available_rounded, size: 18, color: accent),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  _endDate == null
-                      ? l.planRepeatNoEnd
-                      : l.planRepeatEndsOn(_formatDate(_endDate!)),
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ),
-              if (_endDate != null)
-                IconButton(
-                  icon: const Icon(Icons.clear_rounded, size: 18),
-                  onPressed: () => setState(() => _endDate = null),
-                ),
-              TextButton(
-                onPressed: _pickEndDate,
-                child: Text(l.planRepeatSetEnd),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  String _repeatLabel(AppLocalizations l, _RepeatMode mode) => switch (mode) {
-        _RepeatMode.none => l.planRepeatNone,
-        _RepeatMode.daily => l.planRepeatDaily,
-        _RepeatMode.weekly => l.planRepeatWeekly,
-        _RepeatMode.everyNDays => l.planRepeatEveryNDays,
-      };
-
-  static String _formatDate(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   @override
   Widget build(BuildContext context) {
@@ -504,9 +426,8 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.onSurfaceVariant.withValues(
-                        alpha: 0.4,
-                      ),
+                      color: theme.colorScheme.onSurfaceVariant
+                          .withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -514,9 +435,8 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   _isEditing ? l.editPlanEntry : l.addPlanEntry,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: theme.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 TextField(
@@ -580,11 +500,8 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
                             ),
                           ),
                           child: i == _colorIndex
-                              ? const Icon(
-                                  Icons.check_rounded,
-                                  size: 18,
-                                  color: Colors.white,
-                                )
+                              ? const Icon(Icons.check_rounded,
+                                  size: 18, color: Colors.white)
                               : null,
                         ),
                       ),
@@ -598,7 +515,21 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
                   decoration: InputDecoration(labelText: l.planNoteLabel),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                _buildRepeatSection(theme, l, accent),
+                _RepeatSection(
+                  repeat: _repeat,
+                  interval: _interval,
+                  weekdays: _weekdays,
+                  endDate: _endDate,
+                  accent: accent,
+                  allowNone: !_isRecurringEntry,
+                  onRepeatChanged: (r) => setState(() => _repeat = r),
+                  onIntervalChanged: (v) => setState(() => _interval = v),
+                  onWeekdayToggled: (wd, sel) => setState(() {
+                    sel ? _weekdays.add(wd) : _weekdays.remove(wd);
+                  }),
+                  onPickEnd: _pickEndDate,
+                  onClearEnd: () => setState(() => _endDate = null),
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 DepthButton(
                   label: l.save,
@@ -611,6 +542,161 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The "Repeat" block: a frequency chooser plus the controls each mode needs
+/// (an interval stepper, weekday chips for weekly) and an optional end date.
+class _RepeatSection extends StatelessWidget {
+  const _RepeatSection({
+    required this.repeat,
+    required this.interval,
+    required this.weekdays,
+    required this.endDate,
+    required this.accent,
+    required this.allowNone,
+    required this.onRepeatChanged,
+    required this.onIntervalChanged,
+    required this.onWeekdayToggled,
+    required this.onPickEnd,
+    required this.onClearEnd,
+  });
+
+  final _Repeat repeat;
+  final int interval;
+  final Set<int> weekdays;
+  final DateTime? endDate;
+  final Color accent;
+  final bool allowNone;
+  final ValueChanged<_Repeat> onRepeatChanged;
+  final ValueChanged<int> onIntervalChanged;
+  final void Function(int weekday, bool selected) onWeekdayToggled;
+  final VoidCallback onPickEnd;
+  final VoidCallback onClearEnd;
+
+  static String _label(AppLocalizations l, _Repeat mode) => switch (mode) {
+        _Repeat.none => l.planRepeatNone,
+        _Repeat.daily => l.planRepeatDaily,
+        _Repeat.weekly => l.planRepeatWeekly,
+        _Repeat.monthly => l.planRepeatMonthly,
+      };
+
+  static String _intervalLabel(AppLocalizations l, _Repeat mode, int n) =>
+      switch (mode) {
+        _Repeat.weekly => l.planRepeatEveryWeeks(n),
+        _Repeat.monthly => l.planRepeatEveryMonths(n),
+        _ => l.planRepeatEveryDays(n),
+      };
+
+  static String _fmtDate(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
+    final modes = [
+      if (allowNone) _Repeat.none,
+      _Repeat.daily,
+      _Repeat.weekly,
+      _Repeat.monthly,
+    ];
+    final weekdayLabels = [
+      l.planWeekdayMon,
+      l.planWeekdayTue,
+      l.planWeekdayWed,
+      l.planWeekdayThu,
+      l.planWeekdayFri,
+      l.planWeekdaySat,
+      l.planWeekdaySun,
+    ];
+    final repeating = repeat != _Repeat.none;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.repeat_rounded, size: 18, color: accent),
+            const SizedBox(width: AppSpacing.sm),
+            Text(l.planRepeatLabel, style: theme.textTheme.titleSmall),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          children: [
+            for (final mode in modes)
+              ChoiceChip(
+                label: Text(_label(l, mode)),
+                selected: repeat == mode,
+                onSelected: (_) => onRepeatChanged(mode),
+              ),
+          ],
+        ),
+        if (repeating) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: Text(_intervalLabel(l, repeat, interval)),
+              ),
+              IconButton(
+                icon: const Icon(Icons.remove_circle_outline_rounded),
+                onPressed:
+                    interval > 1 ? () => onIntervalChanged(interval - 1) : null,
+              ),
+              Text('$interval',
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800)),
+              IconButton(
+                icon: const Icon(Icons.add_circle_outline_rounded),
+                onPressed: interval < 30
+                    ? () => onIntervalChanged(interval + 1)
+                    : null,
+              ),
+            ],
+          ),
+        ],
+        if (repeat == _Repeat.weekly) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            children: [
+              for (var wd = 1; wd <= 7; wd++)
+                FilterChip(
+                  label: Text(weekdayLabels[wd - 1]),
+                  selected: weekdays.contains(wd),
+                  onSelected: (sel) => onWeekdayToggled(wd, sel),
+                ),
+            ],
+          ),
+        ],
+        if (repeating) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              Icon(Icons.event_available_rounded, size: 18, color: accent),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  endDate == null
+                      ? l.planRepeatNoEnd
+                      : l.planRepeatEndsOn(_fmtDate(endDate!)),
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              if (endDate != null)
+                IconButton(
+                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  onPressed: onClearEnd,
+                ),
+              TextButton(onPressed: onPickEnd, child: Text(l.planRepeatSetEnd)),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
@@ -657,9 +743,8 @@ class _TimeField extends StatelessWidget {
                 Text(label, style: theme.textTheme.labelSmall),
                 Text(
                   value,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ],
             ),

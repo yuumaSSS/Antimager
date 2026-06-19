@@ -505,13 +505,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourPlanBody => '为任意一天制定时间块日程 — 自己添加，或让 AI 教练为你规划。';
 
   @override
-  String get tourHabitsTitle => '把计划变成习惯';
-
-  @override
-  String get tourHabitsBody =>
-      '点按添加一个时间块 — 并设为每天、每周特定几天，或每隔几天重复。重复计划会自动出现在每个匹配的日子，养成习惯只需一按。';
-
-  @override
   String get tourRewardsTitle => '奖励自己';
 
   @override
@@ -618,73 +611,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get planTimeInPast => '无法安排已经过去的时间。';
-
-  @override
-  String get planRepeatLabel => '重复';
-
-  @override
-  String get planRepeatNone => '不重复';
-
-  @override
-  String get planRepeatDaily => '每天';
-
-  @override
-  String get planRepeatWeekly => '每周';
-
-  @override
-  String get planRepeatEveryNDays => '每隔几天';
-
-  @override
-  String planRepeatEveryNDaysValue(int count) {
-    return '每 $count 天';
-  }
-
-  @override
-  String get planRepeatNoEnd => '重复，无结束日期';
-
-  @override
-  String planRepeatEndsOn(String date) {
-    return '结束于 $date';
-  }
-
-  @override
-  String get planRepeatSetEnd => '设置结束';
-
-  @override
-  String get planRepeatPickWeekday => '请至少选择一个星期几。';
-
-  @override
-  String get planWeekdayMon => '周一';
-
-  @override
-  String get planWeekdayTue => '周二';
-
-  @override
-  String get planWeekdayWed => '周三';
-
-  @override
-  String get planWeekdayThu => '周四';
-
-  @override
-  String get planWeekdayFri => '周五';
-
-  @override
-  String get planWeekdaySat => '周六';
-
-  @override
-  String get planWeekdaySun => '周日';
-
-  @override
-  String get planEditScopeThis => '仅此事件';
-
-  @override
-  String get planEditScopeAll => '系列中的所有事件';
-
-  @override
-  String get planDeleteScopeThis => '仅删除当天';
-
-  @override
-  String get planDeleteSeries => '删除整个系列';
 
   @override
   String get agendaTitle => '日程';
@@ -894,4 +820,93 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get achPoints1000Desc => '累计获得 1000 分。';
+
+  @override
+  String get planRepeatLabel => '重复';
+
+  @override
+  String get planRepeatNone => '不重复';
+
+  @override
+  String get planRepeatDaily => '每天';
+
+  @override
+  String get planRepeatWeekly => '每周';
+
+  @override
+  String get planRepeatMonthly => '每月';
+
+  @override
+  String planRepeatEveryDays(Object count) {
+    return '每 $count 天';
+  }
+
+  @override
+  String planRepeatEveryWeeks(Object count) {
+    return '每 $count 周';
+  }
+
+  @override
+  String planRepeatEveryMonths(Object count) {
+    return '每 $count 个月';
+  }
+
+  @override
+  String get planWeekdayMon => '一';
+
+  @override
+  String get planWeekdayTue => '二';
+
+  @override
+  String get planWeekdayWed => '三';
+
+  @override
+  String get planWeekdayThu => '四';
+
+  @override
+  String get planWeekdayFri => '五';
+
+  @override
+  String get planWeekdaySat => '六';
+
+  @override
+  String get planWeekdaySun => '日';
+
+  @override
+  String get planRepeatPickWeekday => '请至少选择一周中的一天。';
+
+  @override
+  String get planRepeatNoEnd => '无结束日期重复';
+
+  @override
+  String planRepeatEndsOn(Object date) {
+    return '结束于 $date';
+  }
+
+  @override
+  String get planRepeatSetEnd => '设置结束';
+
+  @override
+  String get planEditScopeTitle => '编辑重复计划';
+
+  @override
+  String get planEditScopeThis => '仅此事件';
+
+  @override
+  String get planEditScopeFollowing => '此事件及后续';
+
+  @override
+  String get planEditScopeAll => '所有事件';
+
+  @override
+  String get planDeleteScopeTitle => '删除重复计划';
+
+  @override
+  String get planDeleteScopeThis => '仅删除当天';
+
+  @override
+  String get planDeleteScopeFollowing => '删除此项及后续';
+
+  @override
+  String get planDeleteSeries => '删除整个系列';
 }

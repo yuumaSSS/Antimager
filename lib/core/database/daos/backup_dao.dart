@@ -3,7 +3,8 @@ import 'package:drift/drift.dart';
 import '../app_database.dart';
 import '../tables/achievement_unlock_table.dart';
 import '../tables/plan_entry_table.dart';
-import '../tables/plan_template_table.dart';
+import '../tables/plan_occurrence_override_table.dart';
+import '../tables/plan_series_table.dart';
 import '../tables/reminder_table.dart';
 import '../tables/reward_table.dart';
 import '../tables/subtask_table.dart';
@@ -23,7 +24,8 @@ class BackupSnapshot {
     required this.userStats,
     this.achievements = const [],
     this.planEntries = const [],
-    this.planTemplates = const [],
+    this.planSeries = const [],
+    this.planOverrides = const [],
   });
 
   final List<TaskRow> tasks;
@@ -39,7 +41,9 @@ class BackupSnapshot {
 
   final List<PlanEntryRow> planEntries;
 
-  final List<PlanTemplateRow> planTemplates;
+  final List<PlanSeriesRow> planSeries;
+
+  final List<PlanOccurrenceOverrideRow> planOverrides;
 }
 
 /// Reads and replaces the whole database for export/import (PRD §6.10 — the app
@@ -59,7 +63,8 @@ class BackupSnapshot {
     UserStats,
     AchievementUnlocks,
     PlanEntries,
-    PlanTemplates,
+    PlanSeries,
+    PlanOccurrenceOverrides,
   ],
 )
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
@@ -78,7 +83,8 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
           .getSingleOrNull(),
       achievements: await select(achievementUnlocks).get(),
       planEntries: await select(planEntries).get(),
-      planTemplates: await select(planTemplates).get(),
+      planSeries: await select(planSeries).get(),
+      planOverrides: await select(planOccurrenceOverrides).get(),
     );
   }
 
@@ -94,8 +100,9 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
       await delete(rewards).go();
       await delete(userStats).go();
       await delete(achievementUnlocks).go();
+      await delete(planOccurrenceOverrides).go();
+      await delete(planSeries).go();
       await delete(planEntries).go();
-      await delete(planTemplates).go();
       await delete(tasks).go();
 
       await batch((b) {
@@ -106,7 +113,8 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(rewardRedemptions, snapshot.redemptions);
         b.insertAll(achievementUnlocks, snapshot.achievements);
         b.insertAll(planEntries, snapshot.planEntries);
-        b.insertAll(planTemplates, snapshot.planTemplates);
+        b.insertAll(planSeries, snapshot.planSeries);
+        b.insertAll(planOccurrenceOverrides, snapshot.planOverrides);
         final stats = snapshot.userStats;
         if (stats != null) b.insert(userStats, stats);
       });

@@ -19,7 +19,8 @@ import 'tables/achievement_unlock_table.dart';
 import 'tables/app_settings_table.dart';
 import 'tables/chat_message_table.dart';
 import 'tables/plan_entry_table.dart';
-import 'tables/plan_template_table.dart';
+import 'tables/plan_occurrence_override_table.dart';
+import 'tables/plan_series_table.dart';
 import 'tables/reminder_table.dart';
 import 'tables/reward_table.dart';
 import 'tables/subtask_table.dart';
@@ -44,7 +45,8 @@ part 'app_database.g.dart';
     AppSettingsTable,
     AchievementUnlocks,
     PlanEntries,
-    PlanTemplates,
+    PlanSeries,
+    PlanOccurrenceOverrides,
     ChatMessages,
   ],
   daos: [
@@ -65,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -109,10 +111,47 @@ class AppDatabase extends _$AppDatabase {
           }
           // v9: recurring daily-plan templates (habits) plus the link/tombstone
           // columns on PlanEntries for the rows they materialise into.
+          // (Removed again in v10; this block is kept for upgrade ordering.)
           if (from < 9) {
-            await m.createTable(planTemplates);
-            await m.addColumn(planEntries, planEntries.templateId);
-            await m.addColumn(planEntries, planEntries.skipped);
+            await customStatement('''
+              CREATE TABLE IF NOT EXISTS plan_templates (
+                id TEXT NOT NULL PRIMARY KEY,
+                start_minute INTEGER NOT NULL,
+                end_minute INTEGER,
+                title TEXT NOT NULL,
+                note TEXT,
+                color_index INTEGER NOT NULL DEFAULT 0,
+                recurrence INTEGER NOT NULL,
+                interval_days INTEGER NOT NULL DEFAULT 1,
+                weekday_mask INTEGER NOT NULL DEFAULT 0,
+                start_date INTEGER NOT NULL,
+                end_date INTEGER,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at INTEGER NOT NULL
+              )''');
+            await customStatement(
+                'ALTER TABLE plan_entries ADD COLUMN template_id TEXT');
+            await customStatement(
+                'ALTER TABLE plan_entries ADD COLUMN skipped INTEGER NOT NULL '
+                'DEFAULT 0');
+          }
+          // v10: removed the recurring daily-plan ("habit") feature. Drop the
+          // templates table and the link/tombstone columns on PlanEntries.
+          // Already-materialised occurrences stay as ordinary one-off entries;
+          // tombstoned ("this day only" deletions) rows are discarded.
+          if (from < 10) {
+            await customStatement(
+                'DELETE FROM plan_entries WHERE skipped = 1');
+            await m.deleteTable('plan_templates');
+            // ignore: experimental_member_use
+            await m.alterTable(TableMigration(planEntries));
+          }
+          // v11: recurring daily plans done right — a `PlanSeries` rule plus
+          // sparse per-occurrence `PlanOccurrenceOverrides`. Occurrences are
+          // computed on read; only deviations are stored.
+          if (from < 11) {
+            await m.createTable(planSeries);
+            await m.createTable(planOccurrenceOverrides);
           }
         },
         beforeOpen: (details) async {

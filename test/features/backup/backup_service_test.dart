@@ -83,25 +83,39 @@ void main() {
             done: false,
             colorIndex: 2,
             reminderFired: false,
-            templateId: 'tpl1',
-            skipped: false,
             createdAt: now,
           ),
         ],
-        planTemplates: [
-          PlanTemplateRow(
-            id: 'tpl1',
-            startMinute: 540,
-            endMinute: 600,
+        planSeries: [
+          PlanSeriesRow(
+            id: 'ser1',
+            startMinute: 420,
+            endMinute: 480,
             title: 'Morning workout',
             note: null,
             colorIndex: 2,
-            recurrence: 1, // weekly
-            intervalDays: 1,
+            frequency: 1, // weekly
+            interval: 2,
             weekdayMask: 0x15, // Mon/Wed/Fri
             startDate: now,
-            endDate: null,
+            untilDate: null,
             active: true,
+            createdAt: now,
+          ),
+        ],
+        planOverrides: [
+          PlanOccurrenceOverrideRow(
+            id: 'ovr1',
+            seriesId: 'ser1',
+            originalDate: now,
+            cancelled: false,
+            done: true,
+            reminderFired: true,
+            startMinute: null,
+            endMinute: null,
+            title: 'Long workout',
+            note: null,
+            colorIndex: null,
             createdAt: now,
           ),
         ],
@@ -132,12 +146,15 @@ void main() {
     expect(snap.planEntries.single.title, 'Deep work');
     expect(snap.planEntries.single.startMinute, 540);
     expect(snap.planEntries.single.endMinute, 600);
-    expect(snap.planEntries.single.templateId, 'tpl1');
-    expect(snap.planEntries.single.skipped, isFalse);
-    expect(snap.planTemplates.single.title, 'Morning workout');
-    expect(snap.planTemplates.single.recurrence, 1);
-    expect(snap.planTemplates.single.weekdayMask, 0x15);
-    expect(snap.planTemplates.single.startDate, now);
+    expect(snap.planSeries.single.title, 'Morning workout');
+    expect(snap.planSeries.single.frequency, 1);
+    expect(snap.planSeries.single.interval, 2);
+    expect(snap.planSeries.single.weekdayMask, 0x15);
+    expect(snap.planSeries.single.startDate, now);
+    expect(snap.planOverrides.single.seriesId, 'ser1');
+    expect(snap.planOverrides.single.done, isTrue);
+    expect(snap.planOverrides.single.reminderFired, isTrue);
+    expect(snap.planOverrides.single.title, 'Long workout');
     expect(snap.rewards.single.name, 'Coffee');
     expect(snap.redemptions.single.cost, 10);
     expect(snap.userStats!.totalPoints, 55);

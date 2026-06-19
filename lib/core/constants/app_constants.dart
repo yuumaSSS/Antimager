@@ -43,9 +43,10 @@ class AppConstants {
   /// How long before a daily-plan entry's start time its reminder fires.
   static const Duration planReminderLead = Duration(minutes: 10);
 
-  /// How many days ahead recurring plan templates are pre-materialised into
-  /// real entry rows on app start, so their reminders can be armed in advance.
-  static const int planMaterializeHorizonDays = 14;
+  /// Catch-up window: the background poller still fires a plan reminder if it
+  /// runs up to this long after the reminder's moment (e.g. after downtime),
+  /// but not older — avoids surfacing very stale reminders.
+  static const Duration planReminderGrace = Duration(hours: 1);
 
   // ---- Streak freeze (gamification follow-up) ----
   /// Point cost to buy one streak freeze.
