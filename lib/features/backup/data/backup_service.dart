@@ -45,8 +45,8 @@ class BackupService {
             snap.userStats == null ? null : _userStatsToJson(snap.userStats!),
         'achievements': snap.achievements.map(_achievementToJson).toList(),
         'planEntries': snap.planEntries.map(_planEntryToJson).toList(),
-        'planTemplates':
-            snap.planTemplates.map(_planTemplateToJson).toList(),
+        'planSeries': snap.planSeries.map(_planSeriesToJson).toList(),
+        'planOverrides': snap.planOverrides.map(_planOverrideToJson).toList(),
       };
       return success(const JsonEncoder.withIndent('  ').convert(map));
     } catch (e) {
@@ -78,8 +78,8 @@ class BackupService {
             : _userStatsFromJson(decoded['userStats'] as Map<String, dynamic>),
         achievements: _list(decoded['achievements'], _achievementFromJson),
         planEntries: _list(decoded['planEntries'], _planEntryFromJson),
-        planTemplates:
-            _list(decoded['planTemplates'], _planTemplateFromJson),
+        planSeries: _list(decoded['planSeries'], _planSeriesFromJson),
+        planOverrides: _list(decoded['planOverrides'], _planOverrideFromJson),
       );
     } on FormatException {
       return failure(
@@ -220,8 +220,6 @@ class BackupService {
         'done': e.done,
         'colorIndex': e.colorIndex,
         'reminderFired': e.reminderFired,
-        'templateId': e.templateId,
-        'skipped': e.skipped,
         'createdAt': _ms(e.createdAt),
       };
 
@@ -235,41 +233,69 @@ class BackupService {
         done: (j['done'] as bool?) ?? false,
         colorIndex: (j['colorIndex'] as int?) ?? 0,
         reminderFired: (j['reminderFired'] as bool?) ?? false,
-        templateId: j['templateId'] as String?,
-        skipped: (j['skipped'] as bool?) ?? false,
         createdAt: _dateReq(j['createdAt']),
       );
 
-  Map<String, dynamic> _planTemplateToJson(PlanTemplateRow t) => {
-        'id': t.id,
-        'startMinute': t.startMinute,
-        'endMinute': t.endMinute,
-        'title': t.title,
-        'note': t.note,
-        'colorIndex': t.colorIndex,
-        'recurrence': t.recurrence,
-        'intervalDays': t.intervalDays,
-        'weekdayMask': t.weekdayMask,
-        'startDate': _ms(t.startDate),
-        'endDate': t.endDate == null ? null : _ms(t.endDate!),
-        'active': t.active,
-        'createdAt': _ms(t.createdAt),
+  Map<String, dynamic> _planSeriesToJson(PlanSeriesRow s) => {
+        'id': s.id,
+        'startMinute': s.startMinute,
+        'endMinute': s.endMinute,
+        'title': s.title,
+        'note': s.note,
+        'colorIndex': s.colorIndex,
+        'frequency': s.frequency,
+        'interval': s.interval,
+        'weekdayMask': s.weekdayMask,
+        'startDate': _ms(s.startDate),
+        'untilDate': s.untilDate == null ? null : _ms(s.untilDate!),
+        'active': s.active,
+        'createdAt': _ms(s.createdAt),
       };
 
-  PlanTemplateRow _planTemplateFromJson(Map<String, dynamic> j) =>
-      PlanTemplateRow(
+  PlanSeriesRow _planSeriesFromJson(Map<String, dynamic> j) => PlanSeriesRow(
         id: j['id'] as String,
         startMinute: j['startMinute'] as int,
         endMinute: j['endMinute'] as int?,
         title: j['title'] as String,
         note: j['note'] as String?,
         colorIndex: (j['colorIndex'] as int?) ?? 0,
-        recurrence: j['recurrence'] as int,
-        intervalDays: (j['intervalDays'] as int?) ?? 1,
+        frequency: j['frequency'] as int,
+        interval: (j['interval'] as int?) ?? 1,
         weekdayMask: (j['weekdayMask'] as int?) ?? 0,
         startDate: _dateReq(j['startDate']),
-        endDate: j['endDate'] == null ? null : _dateReq(j['endDate']),
+        untilDate: _date(j['untilDate']),
         active: (j['active'] as bool?) ?? true,
+        createdAt: _dateReq(j['createdAt']),
+      );
+
+  Map<String, dynamic> _planOverrideToJson(PlanOccurrenceOverrideRow o) => {
+        'id': o.id,
+        'seriesId': o.seriesId,
+        'originalDate': _ms(o.originalDate),
+        'cancelled': o.cancelled,
+        'done': o.done,
+        'reminderFired': o.reminderFired,
+        'startMinute': o.startMinute,
+        'endMinute': o.endMinute,
+        'title': o.title,
+        'note': o.note,
+        'colorIndex': o.colorIndex,
+        'createdAt': _ms(o.createdAt),
+      };
+
+  PlanOccurrenceOverrideRow _planOverrideFromJson(Map<String, dynamic> j) =>
+      PlanOccurrenceOverrideRow(
+        id: j['id'] as String,
+        seriesId: j['seriesId'] as String,
+        originalDate: _dateReq(j['originalDate']),
+        cancelled: (j['cancelled'] as bool?) ?? false,
+        done: (j['done'] as bool?) ?? false,
+        reminderFired: (j['reminderFired'] as bool?) ?? false,
+        startMinute: j['startMinute'] as int?,
+        endMinute: j['endMinute'] as int?,
+        title: j['title'] as String?,
+        note: j['note'] as String?,
+        colorIndex: j['colorIndex'] as int?,
         createdAt: _dateReq(j['createdAt']),
       );
 

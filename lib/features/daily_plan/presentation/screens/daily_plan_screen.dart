@@ -27,9 +27,6 @@ class DailyPlanScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final date = ref.watch(selectedPlanDateProvider);
-    // Make sure recurring habits are materialised for the viewed day before it
-    // renders (no-op once done); the entries stream then includes them.
-    ref.watch(planMaterializationProvider(date));
     final entriesAsync = ref.watch(planEntriesProvider(date));
 
     return Scaffold(
@@ -50,19 +47,11 @@ class DailyPlanScreen extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: tourStep(
-        context,
-        key: TourKeys.habits,
-        title: l.tourHabitsTitle,
-        description: l.tourHabitsBody,
-        tooltipPosition: TooltipPosition.top,
-        targetShape: const StadiumBorder(),
-        child: FloatingActionButton.extended(
-          heroTag: 'fab_daily_plan',
-          onPressed: () => showPlanEntryFormSheet(context, date: date),
-          icon: const Icon(Icons.add),
-          label: Text(l.addPlanEntry),
-        ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_daily_plan',
+        onPressed: () => showPlanEntryFormSheet(context, date: date),
+        icon: const Icon(Icons.add),
+        label: Text(l.addPlanEntry),
       ),
       body: SafeArea(
         child: Column(
@@ -168,23 +157,25 @@ class _PlanBody extends ConsumerWidget {
     PlanEntry entry,
   ) async {
     final l = AppLocalizations.of(context);
+
     if (entry.isRecurring) {
-      // Recurring occurrence: ask whether to drop just this day or the series.
+      // Recurring occurrence: ask whether to drop this day, this and following,
+      // or the whole series.
       final scope = await showModalBottomSheet<_DeleteScope>(
         context: context,
         backgroundColor: Colors.transparent,
-        builder: (_) => _DeleteScopeSheet(title: entry.title),
+        builder: (_) => const _DeleteScopeSheet(),
       );
       if (scope == null || !context.mounted) return;
+      final seriesId = entry.seriesId!;
+      final date = entry.occurrenceDate ?? entry.date;
       switch (scope) {
         case _DeleteScope.thisDay:
-          await ref
-              .read(deletePlanEntryProvider)
-              .call(entry.id, skipOnly: true);
+          await ref.read(deletePlanEntryProvider).call(entry.id);
+        case _DeleteScope.following:
+          await ref.read(deletePlanSeriesProvider).endFrom(seriesId, date);
         case _DeleteScope.series:
-          await ref
-              .read(deletePlanTemplateProvider)
-              .call(entry.templateId!);
+          await ref.read(deletePlanSeriesProvider).all(seriesId);
       }
       return;
     }
@@ -204,14 +195,11 @@ class _PlanBody extends ConsumerWidget {
 
 enum _EntryAction { edit, delete }
 
-enum _DeleteScope { thisDay, series }
+enum _DeleteScope { thisDay, following, series }
 
-/// Asks whether to delete a single occurrence of a recurring plan or the whole
-/// series.
+/// Asks how far a delete on a recurring occurrence should reach.
 class _DeleteScopeSheet extends StatelessWidget {
-  const _DeleteScopeSheet({required this.title});
-
-  final String title;
+  const _DeleteScopeSheet();
 
   @override
   Widget build(BuildContext context) {
@@ -224,10 +212,30 @@ class _DeleteScopeSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    l.planDeleteScopeTitle,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+              ),
               ListTile(
                 leading: const Icon(Icons.event_busy_rounded),
                 title: Text(l.planDeleteScopeThis),
                 onTap: () => Navigator.of(context).pop(_DeleteScope.thisDay),
+              ),
+              ListTile(
+                leading: const Icon(Icons.fast_forward_rounded),
+                title: Text(l.planDeleteScopeFollowing),
+                onTap: () => Navigator.of(context).pop(_DeleteScope.following),
               ),
               ListTile(
                 leading: const Icon(Icons.delete_sweep_rounded),

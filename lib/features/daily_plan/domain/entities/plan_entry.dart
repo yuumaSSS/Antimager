@@ -14,8 +14,8 @@ class PlanEntry {
     this.done = false,
     this.colorIndex = 0,
     this.reminderFired = false,
-    this.templateId,
-    this.skipped = false,
+    this.seriesId,
+    this.occurrenceDate,
     required this.createdAt,
   });
 
@@ -40,15 +40,16 @@ class PlanEntry {
   /// Whether the 10-minutes-before reminder has already fired.
   final bool reminderFired;
 
-  /// Id of the recurring `PlanTemplate` this row was materialised from, or null
-  /// for a manual one-off entry.
-  final String? templateId;
+  /// Non-null when this entry is a computed occurrence of a recurring
+  /// [PlanSeries] (its [id] is then a synthetic `OccurrenceRef` id); null for an
+  /// ordinary one-off entry stored in `PlanEntries`.
+  final String? seriesId;
 
-  /// Whether this occurrence was skipped ("delete this day only"); hidden in UI.
-  final bool skipped;
+  /// The occurrence date for a recurring entry (date-only); null for one-offs.
+  final DateTime? occurrenceDate;
 
-  /// Whether this entry belongs to a recurring series.
-  bool get isRecurring => templateId != null;
+  /// Whether this entry comes from a recurring series.
+  bool get isRecurring => seriesId != null;
 
   final DateTime createdAt;
 
@@ -60,7 +61,6 @@ class PlanEntry {
     bool? done,
     int? colorIndex,
     bool? reminderFired,
-    bool? skipped,
   }) {
     return PlanEntry(
       id: id,
@@ -72,8 +72,8 @@ class PlanEntry {
       done: done ?? this.done,
       colorIndex: colorIndex ?? this.colorIndex,
       reminderFired: reminderFired ?? this.reminderFired,
-      templateId: templateId,
-      skipped: skipped ?? this.skipped,
+      seriesId: seriesId,
+      occurrenceDate: occurrenceDate,
       createdAt: createdAt,
     );
   }

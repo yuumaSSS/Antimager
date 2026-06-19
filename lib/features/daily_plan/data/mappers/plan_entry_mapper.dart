@@ -13,8 +13,6 @@ extension PlanEntryRowMapper on PlanEntryRow {
         done: done,
         colorIndex: colorIndex,
         reminderFired: reminderFired,
-        templateId: templateId,
-        skipped: skipped,
         createdAt: createdAt,
       );
 }
@@ -30,8 +28,6 @@ extension PlanEntryDomainMapper on PlanEntry {
         done: done,
         colorIndex: colorIndex,
         reminderFired: reminderFired,
-        templateId: templateId,
-        skipped: skipped,
         createdAt: createdAt,
       );
 }
