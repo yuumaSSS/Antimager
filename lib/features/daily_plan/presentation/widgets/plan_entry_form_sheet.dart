@@ -187,6 +187,8 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
   }
 
   Future<void> _save() async {
+    // Drop the keyboard first so the sheet can animate cleanly back down.
+    FocusScope.of(context).unfocus();
     final l = AppLocalizations.of(context);
     final title = _title.text.trim();
     if (title.isEmpty) {
@@ -208,33 +210,41 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
       return;
     }
 
-    // Editing an occurrence of a recurring series: ask the scope.
-    if (_isRecurringEntry) {
-      if (_series == null) await _loadSeries(widget.existing!.seriesId!);
-      if (!mounted) return;
-      if (_series == null) {
-        showGlassSnackBar(context, l.somethingWrong,
-            kind: GlassSnackKind.error);
+    try {
+      // Editing an occurrence of a recurring series: ask the scope.
+      if (_isRecurringEntry) {
+        if (_series == null) await _loadSeries(widget.existing!.seriesId!);
+        if (!mounted) return;
+        if (_series == null) {
+          showGlassSnackBar(context, l.somethingWrong,
+              kind: GlassSnackKind.error);
+          return;
+        }
+        final scope = await _askEditScope();
+        if (scope == null || !mounted) return;
+        switch (scope) {
+          case _EditScope.thisDay:
+            await _saveThisDay(title);
+          case _EditScope.following:
+            await _saveFollowing(title);
+          case _EditScope.all:
+            await _saveAll(title);
+        }
         return;
       }
-      final scope = await _askEditScope();
-      if (scope == null || !mounted) return;
-      switch (scope) {
-        case _EditScope.thisDay:
-          await _saveThisDay(title);
-        case _EditScope.following:
-          await _saveFollowing(title);
-        case _EditScope.all:
-          await _saveAll(title);
-      }
-      return;
-    }
 
-    // New or one-off: a chosen repeat creates a series; otherwise a one-off.
-    if (_repeat == _Repeat.none) {
-      await _saveOneOff(title);
-    } else {
-      await _saveNewSeries(title, replacingEntryId: widget.existing?.id);
+      // New or one-off: a chosen repeat creates a series; otherwise a one-off.
+      if (_repeat == _Repeat.none) {
+        await _saveOneOff(title);
+      } else {
+        await _saveNewSeries(title, replacingEntryId: widget.existing?.id);
+      }
+    } catch (_) {
+      // Never leave the button stuck disabled / the sheet stuck open on a
+      // thrown error — reset and surface it.
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showGlassSnackBar(context, l.somethingWrong, kind: GlassSnackKind.error);
     }
   }
 
