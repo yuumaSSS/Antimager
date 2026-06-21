@@ -946,4 +946,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planDeleteSeries => 'シリーズ全体を削除';
+
+  @override
+  String get planLocationLabel => '場所';
+
+  @override
+  String get planLocationAdd => '場所を追加';
+
+  @override
+  String get planLocationClear => '場所を削除';
+
+  @override
+  String get planLocationPickTitle => '場所を選択';
+
+  @override
+  String get planLocationNameHint => '場所の名前または住所';
+
+  @override
+  String get planLocationTapHint => '地図をタップしてピンを置く';
+
+  @override
+  String get planLocationUseCurrent => '現在地';
+
+  @override
+  String get planLocationConfirm => 'この場所を使う';
+
+  @override
+  String get planLocationPermissionDenied => '位置情報の権限が拒否されました。';
+
+  @override
+  String get planLocationServiceOff => '位置情報サービスがオフです。';
+
+  @override
+  String get planLocationError => '現在地を取得できませんでした。';
 }

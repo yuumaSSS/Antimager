@@ -963,4 +963,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planDeleteSeries => 'حذف السلسلة بأكملها';
+
+  @override
+  String get planLocationLabel => 'الموقع';
+
+  @override
+  String get planLocationAdd => 'إضافة موقع';
+
+  @override
+  String get planLocationClear => 'إزالة الموقع';
+
+  @override
+  String get planLocationPickTitle => 'اختيار الموقع';
+
+  @override
+  String get planLocationNameHint => 'اسم المكان أو العنوان';
+
+  @override
+  String get planLocationTapHint => 'انقر على الخريطة لوضع دبوس';
+
+  @override
+  String get planLocationUseCurrent => 'موقعي';
+
+  @override
+  String get planLocationConfirm => 'استخدام هذا الموقع';
+
+  @override
+  String get planLocationPermissionDenied => 'تم رفض إذن الموقع.';
+
+  @override
+  String get planLocationServiceOff => 'خدمات الموقع متوقفة.';
+
+  @override
+  String get planLocationError => 'تعذر الحصول على موقعك.';
 }

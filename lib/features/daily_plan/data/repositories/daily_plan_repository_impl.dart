@@ -10,6 +10,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/utils/result.dart';
 import '../../domain/entities/occurrence_ref.dart';
 import '../../domain/entities/plan_entry.dart';
+import '../../domain/entities/plan_location.dart';
 import '../../domain/entities/plan_series.dart';
 import '../../domain/entities/recurrence_rule.dart';
 import '../../domain/repositories/daily_plan_repository.dart';
@@ -124,6 +125,15 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
       done: o?.done ?? false,
       colorIndex: o?.colorIndex ?? s.colorIndex,
       reminderFired: o?.reminderFired ?? false,
+      // A non-null override latitude replaces the series location for this day;
+      // otherwise the occurrence inherits the series' own location.
+      location: o?.latitude != null
+          ? PlanLocation(
+              latitude: o!.latitude!,
+              longitude: o.longitude!,
+              name: o.locationName,
+            )
+          : s.location,
       seriesId: s.id,
       occurrenceDate: day,
       createdAt: s.createdAt,
@@ -195,6 +205,9 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
           title: draft.title.trim(),
           note: Value(draft.note),
           colorIndex: Value(draft.colorIndex),
+          latitude: Value(draft.location?.latitude),
+          longitude: Value(draft.location?.longitude),
+          locationName: Value(draft.location?.name),
           createdAt: DateTime.now(),
         ),
       );
@@ -224,6 +237,9 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
         title: Value(entry.title.trim()),
         note: Value(entry.note),
         colorIndex: Value(entry.colorIndex),
+        latitude: Value(entry.location?.latitude),
+        longitude: Value(entry.location?.longitude),
+        locationName: Value(entry.location?.name),
       );
       return upsert.fold(FailureResult.new, (_) => Success(entry));
     }
@@ -277,6 +293,9 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
     Value<String?> title = const Value.absent(),
     Value<String?> note = const Value.absent(),
     Value<int?> colorIndex = const Value.absent(),
+    Value<double?> latitude = const Value.absent(),
+    Value<double?> longitude = const Value.absent(),
+    Value<String?> locationName = const Value.absent(),
   }) async {
     try {
       final existing = await _dao.findOverride(ref.seriesId, ref.date);
@@ -290,6 +309,9 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
         title: title,
         note: note,
         colorIndex: colorIndex,
+        latitude: latitude,
+        longitude: longitude,
+        locationName: locationName,
       );
       if (existing == null) {
         await _dao.insertOverride(
@@ -306,6 +328,9 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
             title: changes.title,
             note: changes.note,
             colorIndex: changes.colorIndex,
+            latitude: changes.latitude,
+            longitude: changes.longitude,
+            locationName: changes.locationName,
           ),
         );
       } else {
@@ -363,6 +388,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
       title: draft.title.trim(),
       note: draft.note,
       colorIndex: draft.colorIndex,
+      location: draft.location,
       rule: _normalizeRule(draft.rule),
       createdAt: DateTime.now(),
     );
@@ -450,6 +476,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
         title: newPart.title,
         note: () => newPart.note,
         colorIndex: newPart.colorIndex,
+        location: () => newPart.location,
         rule: newPart.rule.copyWith(startDate: original.rule.startDate),
       );
       return updateSeries(whole);

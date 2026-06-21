@@ -1,6 +1,7 @@
 import 'package:antimager/core/database/app_database.dart';
 import 'package:antimager/features/daily_plan/data/repositories/daily_plan_repository_impl.dart';
 import 'package:antimager/features/daily_plan/domain/entities/plan_entry.dart';
+import 'package:antimager/features/daily_plan/domain/entities/plan_location.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,6 +45,28 @@ void main() {
         date: day, startMinute: 600, endMinute: 600, title: 'Bad'));
     expect(result.isFailure, isTrue);
     expect(await repo.watchEntriesForDate(day).first, isEmpty);
+  });
+
+  test('persists a location and clears it on update', () async {
+    final created = await repo.addEntry(PlanEntryDraft(
+      date: day,
+      startMinute: 540,
+      title: 'Standup',
+      location: const PlanLocation(
+          latitude: -6.2, longitude: 106.8, name: 'Office'),
+    ));
+    final entry = created.valueOrNull!;
+    expect(entry.location?.name, 'Office');
+    expect(entry.location?.latitude, -6.2);
+
+    // Reload from storage to confirm it round-trips through the columns.
+    final loaded = (await repo.watchEntriesForDate(day).first).single;
+    expect(loaded.location?.longitude, 106.8);
+
+    // Updating with a null location clears it.
+    await repo.updateEntry(loaded.copyWith(location: () => null));
+    final cleared = (await repo.watchEntriesForDate(day).first).single;
+    expect(cleared.location, isNull);
   });
 
   test('toggles done and deletes', () async {

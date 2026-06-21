@@ -313,5 +313,17 @@
   "planDeleteScopeTitle": "繰り返し予定を削除",
   "planDeleteScopeThis": "この日のみ削除",
   "planDeleteScopeFollowing": "この日以降を削除",
-  "planDeleteSeries": "シリーズ全体を削除"
+  "planDeleteSeries": "シリーズ全体を削除",
+
+  "planLocationLabel": "場所",
+  "planLocationAdd": "場所を追加",
+  "planLocationClear": "場所を削除",
+  "planLocationPickTitle": "場所を選択",
+  "planLocationNameHint": "場所の名前または住所",
+  "planLocationTapHint": "地図をタップしてピンを置く",
+  "planLocationUseCurrent": "現在地",
+  "planLocationConfirm": "この場所を使う",
+  "planLocationPermissionDenied": "位置情報の権限が拒否されました。",
+  "planLocationServiceOff": "位置情報サービスがオフです。",
+  "planLocationError": "現在地を取得できませんでした。"
 }
