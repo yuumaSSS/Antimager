@@ -1,11 +1,23 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Release signing config, kept out of version control. Create android/key.properties
+// (gitignored) with keyAlias / keyPassword / storeFile / storePassword to sign the
+// release build; without it, release falls back to the debug keys (see buildTypes).
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
 android {
-    namespace = "com.example.anti_mager"
+    namespace = "dev.yuumasss.antimager"
     // Pinned to 36: file_picker's flutter_plugin_android_lifecycle requires
     // apps that depend on it to compile against Android API 36+ (Flutter's
     // default compileSdkVersion is still 34). Only affects compile-time APIs;
@@ -21,8 +33,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.antimager"
+        applicationId = "dev.yuumasss.antimager"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // PRD §2: minimum Android 8.0 (API 26).
@@ -30,21 +41,28 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
 
-        // Google Maps SDK key for the daily-plan location picker. Read from the
-        // MAPS_API_KEY gradle property (e.g. in ~/.gradle/gradle.properties or
-        // -PMAPS_API_KEY=...) or the MAPS_API_KEY env var; defaults to empty so
-        // debug builds compile without one (the map just renders blank).
-        manifestPlaceholders["MAPS_API_KEY"] =
-            (project.findProperty("MAPS_API_KEY") as String?)
-                ?: System.getenv("MAPS_API_KEY") ?: ""
+    signingConfigs {
+        create("release") {
+            if (keystorePropertiesFile.exists()) {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sign with the real release key when key.properties exists; otherwise
+            // fall back to the debug keys so `flutter run --release` still works.
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 

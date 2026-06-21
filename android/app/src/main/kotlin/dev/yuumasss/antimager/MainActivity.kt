@@ -1,4 +1,4 @@
-package com.example.anti_mager
+package dev.yuumasss.antimager
 
 import io.flutter.embedding.android.FlutterActivity
 
