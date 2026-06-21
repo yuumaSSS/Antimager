@@ -14,13 +14,15 @@ class RewardTile extends StatelessWidget {
     required this.reward,
     required this.totalPoints,
     required this.onRedeem,
-    required this.onLongPress,
+    required this.onEdit,
+    required this.onDelete,
   });
 
   final Reward reward;
   final int totalPoints;
   final VoidCallback onRedeem;
-  final VoidCallback onLongPress;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,7 @@ class RewardTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: GestureDetector(
-        onLongPress: onLongPress,
+        onLongPress: onEdit,
         child: DepthCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,14 +44,43 @@ class RewardTile extends StatelessWidget {
                   Expanded(
                     child: Text(reward.name, style: theme.textTheme.titleMedium),
                   ),
-                  Row(
-                    children: [
-                      const Icon(Icons.star_rounded,
-                          size: 18, color: AppColors.accent),
-                      const SizedBox(width: 2),
-                      Text('${reward.cost}',
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(color: AppColors.accent)),
+                  const Icon(Icons.star_rounded,
+                      size: 18, color: AppColors.accent),
+                  const SizedBox(width: 2),
+                  Text('${reward.cost}',
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(color: AppColors.accent)),
+                  PopupMenuButton<String>(
+                    icon: const Icon(Icons.more_vert_rounded),
+                    tooltip: l.edit,
+                    onSelected: (value) {
+                      if (value == 'edit') {
+                        onEdit();
+                      } else if (value == 'delete') {
+                        onDelete();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.edit_rounded, size: 20),
+                            const SizedBox(width: AppSpacing.md),
+                            Text(l.edit),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.delete_outline_rounded, size: 20),
+                            const SizedBox(width: AppSpacing.md),
+                            Text(l.delete),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ],

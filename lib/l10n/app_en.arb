@@ -79,6 +79,8 @@
   "@needMore": { "placeholders": { "points": { "type": "int" } } },
   "rewardRedeemed": "Enjoy! \"{name}\" redeemed.",
   "@rewardRedeemed": { "placeholders": { "name": { "type": "String" } } },
+  "rewardDeleted": "\"{name}\" deleted.",
+  "@rewardDeleted": { "placeholders": { "name": { "type": "String" } } },
   "deleteRewardTitle": "Delete reward?",
   "deleteRewardMessage": "This removes \"{name}\".",
   "@deleteRewardMessage": { "placeholders": { "name": { "type": "String" } } },
@@ -90,6 +92,9 @@
   "cost": "Cost",
   "costValue": "{cost} pts",
   "@costValue": { "placeholders": { "cost": { "type": "int" } } },
+  "pointsUnit": "pts",
+  "costRange": "Enter {min}–{max} points",
+  "@costRange": { "placeholders": { "min": { "type": "int" }, "max": { "type": "int" } } },
   "createReward": "Create Reward",
   "couldNotSaveReward": "Could not save reward",
 

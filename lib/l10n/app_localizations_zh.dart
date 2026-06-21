@@ -218,6 +218,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String rewardDeleted(String name) {
+    return '已删除“$name”。';
+  }
+
+  @override
   String get deleteRewardTitle => '删除奖励？';
 
   @override
@@ -243,6 +248,14 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String costValue(int cost) {
     return '$cost 积分';
+  }
+
+  @override
+  String get pointsUnit => '积分';
+
+  @override
+  String costRange(int min, int max) {
+    return '请输入 $min–$max 积分';
   }
 
   @override

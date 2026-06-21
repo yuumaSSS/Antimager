@@ -72,6 +72,7 @@
   "redeem": "兑换",
   "needMore": "还差 {points} 积分",
   "rewardRedeemed": "尽情享受！已兑换“{name}”。",
+  "rewardDeleted": "已删除“{name}”。",
   "deleteRewardTitle": "删除奖励？",
   "deleteRewardMessage": "这将删除“{name}”。",
 
@@ -81,6 +82,8 @@
   "nameRequired": "名称为必填项",
   "cost": "所需积分",
   "costValue": "{cost} 积分",
+  "pointsUnit": "积分",
+  "costRange": "请输入 {min}–{max} 积分",
   "createReward": "创建奖励",
   "couldNotSaveReward": "无法保存奖励",
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../shared/widgets/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,7 +26,7 @@ class _RewardFormScreenState extends ConsumerState<RewardFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _description;
-  late double _cost;
+  late final TextEditingController _cost;
   bool _saving = false;
 
   bool get _isEditing => widget.existing != null;
@@ -36,14 +37,26 @@ class _RewardFormScreenState extends ConsumerState<RewardFormScreen> {
     _name = TextEditingController(text: widget.existing?.name ?? '');
     _description =
         TextEditingController(text: widget.existing?.description ?? '');
-    _cost = (widget.existing?.cost ?? 50).toDouble();
+    _cost = TextEditingController(text: '${widget.existing?.cost ?? 50}');
   }
 
   @override
   void dispose() {
     _name.dispose();
     _description.dispose();
+    _cost.dispose();
     super.dispose();
+  }
+
+  /// Nudge the cost field by [delta], clamping to the allowed range.
+  void _adjustCost(int delta) {
+    final current = int.tryParse(_cost.text.trim()) ?? AppConstants.minRewardCost;
+    final next = (current + delta).clamp(
+      AppConstants.minRewardCost,
+      AppConstants.maxRewardCost,
+    );
+    _cost.text = '$next';
+    _cost.selection = TextSelection.collapsed(offset: _cost.text.length);
   }
 
   @override
@@ -78,22 +91,55 @@ class _RewardFormScreenState extends ConsumerState<RewardFormScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
+              Text(l.cost, style: theme.textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
-                  Text(l.cost, style: theme.textTheme.titleMedium),
-                  const Spacer(),
-                  Text(l.costValue(_cost.round()),
+                  IconButton.filledTonal(
+                    onPressed: () => _adjustCost(-10),
+                    icon: const Icon(Icons.remove_rounded),
+                    tooltip: '-10',
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _cost,
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge
-                          ?.copyWith(color: AppColors.accent)),
+                          ?.copyWith(color: AppColors.accent),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(4),
+                      ],
+                      decoration: InputDecoration(
+                        suffixText: l.pointsUnit,
+                        helperText: l.costRange(
+                          AppConstants.minRewardCost,
+                          AppConstants.maxRewardCost,
+                        ),
+                      ),
+                      validator: (v) {
+                        final c = int.tryParse(v?.trim() ?? '');
+                        if (c == null ||
+                            c < AppConstants.minRewardCost ||
+                            c > AppConstants.maxRewardCost) {
+                          return l.costRange(
+                            AppConstants.minRewardCost,
+                            AppConstants.maxRewardCost,
+                          );
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  IconButton.filledTonal(
+                    onPressed: () => _adjustCost(10),
+                    icon: const Icon(Icons.add_rounded),
+                    tooltip: '+10',
+                  ),
                 ],
-              ),
-              Slider(
-                value: _cost,
-                min: AppConstants.minRewardCost.toDouble(),
-                max: AppConstants.maxRewardCost.toDouble(),
-                divisions: 100,
-                label: '${_cost.round()}',
-                onChanged: (v) => setState(() => _cost = v),
               ),
               const SizedBox(height: AppSpacing.xxl),
               DepthButton(
@@ -115,7 +161,7 @@ class _RewardFormScreenState extends ConsumerState<RewardFormScreen> {
     final repo = ref.read(rewardRepositoryProvider);
     final description =
         _description.text.trim().isEmpty ? null : _description.text.trim();
-    final cost = _cost.round();
+    final cost = int.parse(_cost.text.trim());
 
     final success = await () async {
       if (_isEditing) {
