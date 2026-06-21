@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 import '../l10n/app_localizations.dart';
+import 'widgets/nav_wheel.dart';
 import '../features/chatbot/presentation/screens/chat_screen.dart';
 import '../features/daily_plan/presentation/screens/daily_plan_screen.dart';
 import '../features/onboarding/presentation/tour.dart';
@@ -14,11 +15,13 @@ import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/statistics/presentation/screens/statistics_screen.dart';
 import '../features/tasks/presentation/screens/task_board_screen.dart';
 
-/// Root navigation shell with a 5-tab bottom navigation bar (PRD §7).
+/// Root navigation shell with a **horizontal wheel** of tabs at the bottom
+/// (PRD §7). The wheel scrolls so all six destinations fit comfortably no
+/// matter how many screens there are — the centred item is the active tab.
 ///
 /// Uses an [IndexedStack] so each tab keeps its scroll position and state when
 /// switching. Hosts the [ShowCaseWidget] for the first-run guided tour, which
-/// highlights real UI (summary, quadrants, add button, nav bar) in place of a
+/// highlights real UI (summary, quadrants, add button, nav wheel) in place of a
 /// separate tutorial screen.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key});
@@ -68,9 +71,13 @@ class _Shell extends ConsumerStatefulWidget {
 class _ShellState extends ConsumerState<_Shell> {
   int _index = 0;
 
+  /// Drives the horizontal nav wheel; the centred item is the active tab.
+  final FixedExtentScrollController _wheel =
+      FixedExtentScrollController(initialItem: 0);
+
   /// Indices that have been visited and therefore built. Tabs are built lazily
   /// on first visit (then kept alive by the [IndexedStack]) so cold start only
-  /// builds the first tab instead of all five at once.
+  /// builds the first tab instead of all six at once.
   final Set<int> _built = {0};
 
   static const _tabs = <Widget>[
@@ -99,6 +106,31 @@ class _ShellState extends ConsumerState<_Shell> {
     });
   }
 
+  @override
+  void dispose() {
+    _wheel.dispose();
+    super.dispose();
+  }
+
+  /// Selects [index], lazily building its tab, and keeps the wheel centred on
+  /// it. [animate] scrolls the wheel (for external/tour-driven changes); the
+  /// wheel's own `onSelectedItemChanged` passes false to avoid a feedback loop.
+  void _select(int index, {bool animate = true}) {
+    if (index != _index) {
+      setState(() {
+        _index = index;
+        _built.add(index);
+      });
+    }
+    if (animate && _wheel.hasClients && _wheel.selectedItem != index) {
+      _wheel.animateToItem(
+        index,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
   void _startTour() {
     if (!mounted) return;
     // The tour spans every tab, so build them all up front — that mounts each
@@ -108,6 +140,7 @@ class _ShellState extends ConsumerState<_Shell> {
       _built.addAll({for (var i = 0; i < _tabs.length; i++) i});
       _index = 0;
     });
+    if (_wheel.hasClients) _wheel.jumpToItem(0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ShowCaseWidget.of(context).startShowCase(TourKeys.all);
     });
@@ -124,9 +157,7 @@ class _ShellState extends ConsumerState<_Shell> {
 
     // The tour drives the visible tab as it steps across screens.
     ref.listen(tourTabProvider, (_, tab) {
-      if (tab != null && tab != _index && mounted) {
-        setState(() => _index = tab);
-      }
+      if (tab != null && tab != _index && mounted) _select(tab);
     });
 
     return Scaffold(
@@ -137,65 +168,61 @@ class _ShellState extends ConsumerState<_Shell> {
             _built.contains(i) ? _tabs[i] : const SizedBox.shrink(),
         ],
       ),
-      bottomNavigationBar: tourStep(
-        context,
-        key: TourKeys.nav,
-        title: l.tourNavTitle,
-        description: l.tourNavBody,
-        // Sits at the very bottom — keep the tooltip above the system nav bar.
-        tooltipPosition: TooltipPosition.top,
-        targetPadding: EdgeInsets.zero,
-        targetShape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        ),
-        child: _GlassNavBar(
-          child: NavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() {
-              _index = i;
-              _built.add(i);
-            }),
-            destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.grid_view_outlined),
-            selectedIcon: const Icon(Icons.grid_view_rounded),
-            label: l.navTasks,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.event_note_outlined),
-            selectedIcon: const Icon(Icons.event_note_rounded),
-            label: l.navPlan,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.card_giftcard_outlined),
-            selectedIcon: const Icon(Icons.card_giftcard_rounded),
-            label: l.navRewards,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.chat_bubble_outline_rounded),
-            selectedIcon: const Icon(Icons.chat_bubble_rounded),
-            label: l.navCoach,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.insights_outlined),
-            selectedIcon: const Icon(Icons.insights_rounded),
-            label: l.navStats,
-          ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings_rounded),
-              label: l.navSettings,
+      // A slim, centred floating pill — only ~3 tabs are visible at once; the
+      // rest scroll/curve in. NavWheelDock keeps it short (it must not expand
+      // into the body) and centred.
+      bottomNavigationBar: NavWheelDock(
+        child: tourStep(
+          context,
+          key: TourKeys.nav,
+          title: l.tourNavTitle,
+          description: l.tourNavBody,
+          tooltipPosition: TooltipPosition.top,
+          targetPadding: const EdgeInsets.all(6),
+          targetShape: const StadiumBorder(),
+          child: _GlassNavBar(
+            child: NavWheel(
+              controller: _wheel,
+              selectedIndex: _index,
+              destinations: _destinations(l),
+              onSelected: _select,
             ),
-            ],
           ),
         ),
       ),
     );
   }
+
+  static List<NavWheelDestination> _destinations(AppLocalizations l) => [
+        NavWheelDestination(
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view_rounded,
+            label: l.navTasks),
+        NavWheelDestination(
+            icon: Icons.event_note_outlined,
+            selectedIcon: Icons.event_note_rounded,
+            label: l.navPlan),
+        NavWheelDestination(
+            icon: Icons.card_giftcard_outlined,
+            selectedIcon: Icons.card_giftcard_rounded,
+            label: l.navRewards),
+        NavWheelDestination(
+            icon: Icons.chat_bubble_outline_rounded,
+            selectedIcon: Icons.chat_bubble_rounded,
+            label: l.navCoach),
+        NavWheelDestination(
+            icon: Icons.insights_outlined,
+            selectedIcon: Icons.insights_rounded,
+            label: l.navStats),
+        NavWheelDestination(
+            icon: Icons.settings_outlined,
+            selectedIcon: Icons.settings_rounded,
+            label: l.navSettings),
+      ];
 }
 
-/// Frosted-glass surface for the bottom navigation bar (rounded top, blurred
-/// content behind it).
+/// Frosted-glass **pill** for the floating navigation wheel — fully rounded,
+/// blurred content behind it, sized to its child.
 class _GlassNavBar extends StatelessWidget {
   const _GlassNavBar({required this.child});
 
@@ -204,31 +231,44 @@ class _GlassNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    const radius = BorderRadius.vertical(top: Radius.circular(26));
+    final radius = BorderRadius.circular(NavWheel.height / 2);
 
-    return ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.white.withValues(alpha: dark ? 0.12 : 0.6),
-                Colors.white.withValues(alpha: dark ? 0.04 : 0.32),
-              ],
-            ),
-            border: Border(
-              top: BorderSide(
+    return DecoratedBox(
+      // Outer layer carries the drop shadow (it would be clipped if it sat
+      // inside the ClipRRect below).
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? 0.32 : 0.12),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withValues(alpha: dark ? 0.12 : 0.6),
+                  Colors.white.withValues(alpha: dark ? 0.04 : 0.32),
+                ],
+              ),
+              // Uniform border so it's safe to combine with a rounded radius.
+              border: Border.all(
                 color: Colors.white.withValues(alpha: dark ? 0.16 : 0.7),
                 width: 1,
               ),
             ),
+            child: child,
           ),
-          child: child,
         ),
       ),
     );

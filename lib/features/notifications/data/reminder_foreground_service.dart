@@ -169,11 +169,6 @@ class _ReminderTaskHandler extends TaskHandler {
   /// window avoids surfacing very stale reminders after a long downtime.
   Future<void> _firePlanDue(AppDatabase db, DateTime now) async {
     try {
-      // Ensure today's recurring-template occurrences exist as rows even if the
-      // app was never opened today, so their reminders can fire while killed.
-      final today = DateTime(now.year, now.month, now.day);
-      await DailyPlanRepositoryImpl(db.dailyPlanDao)
-          .materializeForRange(today, today);
       final pending = await db.dailyPlanDao.pendingReminderEntries();
       for (final entry in pending) {
         final start = DateTime(
@@ -183,7 +178,9 @@ class _ReminderTaskHandler extends TaskHandler {
         ).add(Duration(minutes: entry.startMinute));
         final when = start.subtract(AppConstants.planReminderLead);
         final overdue = now.difference(when);
-        if (overdue.isNegative || overdue > const Duration(hours: 1)) continue;
+        if (overdue.isNegative || overdue > AppConstants.planReminderGrace) {
+          continue;
+        }
         await _plugin.show(
           PlanReminderService.notificationIdFor(entry.id),
           entry.title,
@@ -191,6 +188,25 @@ class _ReminderTaskHandler extends TaskHandler {
           _planDetails,
         );
         await db.dailyPlanDao.markReminderFired(entry.id);
+      }
+    } catch (_) {
+      // Best-effort; never throw out of the service loop.
+    }
+
+    // Recurring-series occurrences: computed from the active series (no
+    // pre-scheduled rows), fired once via a per-occurrence override flag. This
+    // is the delivery path for recurring plan reminders.
+    try {
+      final repo = DailyPlanRepositoryImpl(db.dailyPlanDao);
+      final due = (await repo.dueRecurringReminders(now)).valueOrNull ?? const [];
+      for (final occ in due) {
+        await _plugin.show(
+          PlanReminderService.notificationIdFor(occ.id),
+          occ.title,
+          'Starts in ${AppConstants.planReminderLead.inMinutes} minutes.',
+          _planDetails,
+        );
+        await repo.markRecurringReminderFired(occ.id);
       }
     } catch (_) {
       // Best-effort; never throw out of the service loop.

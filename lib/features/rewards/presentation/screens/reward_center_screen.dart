@@ -110,7 +110,8 @@ class RewardCenterScreen extends ConsumerWidget {
                           reward: reward,
                           totalPoints: points,
                           onRedeem: () => _redeem(context, ref, reward),
-                          onLongPress: () => _rewardMenu(context, ref, reward),
+                          onEdit: () => _editReward(context, reward),
+                          onDelete: () => _deleteReward(context, ref, reward),
                         ),
                       const SizedBox(height: 80),
                     ],
@@ -146,49 +147,42 @@ class RewardCenterScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _rewardMenu(
+  void _editReward(BuildContext context, Reward reward) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => RewardFormScreen(existing: reward)),
+    );
+  }
+
+  Future<void> _deleteReward(
     BuildContext context,
     WidgetRef ref,
     Reward reward,
   ) async {
     final l = AppLocalizations.of(context);
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.edit_rounded),
-              title: Text(l.edit),
-              onTap: () => Navigator.pop(context, 'edit'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.delete_outline_rounded),
-              title: Text(l.delete),
-              onTap: () => Navigator.pop(context, 'delete'),
-            ),
-          ],
-        ),
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l.deleteRewardTitle,
+      message: l.deleteRewardMessage(reward.name),
+      confirmLabel: l.delete,
+      destructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+
+    final result = await ref.read(rewardRepositoryProvider).deleteReward(
+          reward.id,
+        );
+    if (!context.mounted) return;
+    result.fold(
+      (failure) => showGlassSnackBar(
+        context,
+        failure.message,
+        kind: GlassSnackKind.error,
+      ),
+      (_) => showGlassSnackBar(
+        context,
+        l.rewardDeleted(reward.name),
+        kind: GlassSnackKind.success,
       ),
     );
-    if (!context.mounted) return;
-
-    if (action == 'edit') {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => RewardFormScreen(existing: reward)),
-      );
-    } else if (action == 'delete') {
-      final confirmed = await showConfirmDialog(
-        context,
-        title: l.deleteRewardTitle,
-        message: l.deleteRewardMessage(reward.name),
-        confirmLabel: l.delete,
-        destructive: true,
-      );
-      if (confirmed) {
-        await ref.read(rewardRepositoryProvider).deleteReward(reward.id);
-      }
-    }
   }
 }

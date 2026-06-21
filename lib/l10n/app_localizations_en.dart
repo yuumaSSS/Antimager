@@ -222,6 +222,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String rewardDeleted(String name) {
+    return '\"$name\" deleted.';
+  }
+
+  @override
   String get deleteRewardTitle => 'Delete reward?';
 
   @override
@@ -247,6 +252,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String costValue(int cost) {
     return '$cost pts';
+  }
+
+  @override
+  String get pointsUnit => 'pts';
+
+  @override
+  String costRange(int min, int max) {
+    return 'Enter $min–$max points';
   }
 
   @override
@@ -522,13 +535,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Build a time-blocked schedule for any day — add blocks yourself or ask the AI coach to plan it for you.';
 
   @override
-  String get tourHabitsTitle => 'Turn plans into habits';
-
-  @override
-  String get tourHabitsBody =>
-      'Tap to add a block — and set it to repeat daily, on certain weekdays, or every few days. Repeating plans show up automatically each matching day, so building habits takes one tap.';
-
-  @override
   String get tourRewardsTitle => 'Reward yourself';
 
   @override
@@ -643,73 +649,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planTimeInPast =>
       'You can\'t schedule a time that has already passed.';
-
-  @override
-  String get planRepeatLabel => 'Repeat';
-
-  @override
-  String get planRepeatNone => 'Does not repeat';
-
-  @override
-  String get planRepeatDaily => 'Daily';
-
-  @override
-  String get planRepeatWeekly => 'Weekly';
-
-  @override
-  String get planRepeatEveryNDays => 'Every few days';
-
-  @override
-  String planRepeatEveryNDaysValue(int count) {
-    return 'Every $count days';
-  }
-
-  @override
-  String get planRepeatNoEnd => 'Repeats with no end date';
-
-  @override
-  String planRepeatEndsOn(String date) {
-    return 'Ends on $date';
-  }
-
-  @override
-  String get planRepeatSetEnd => 'Set end';
-
-  @override
-  String get planRepeatPickWeekday => 'Pick at least one day of the week.';
-
-  @override
-  String get planWeekdayMon => 'Mon';
-
-  @override
-  String get planWeekdayTue => 'Tue';
-
-  @override
-  String get planWeekdayWed => 'Wed';
-
-  @override
-  String get planWeekdayThu => 'Thu';
-
-  @override
-  String get planWeekdayFri => 'Fri';
-
-  @override
-  String get planWeekdaySat => 'Sat';
-
-  @override
-  String get planWeekdaySun => 'Sun';
-
-  @override
-  String get planEditScopeThis => 'This event only';
-
-  @override
-  String get planEditScopeAll => 'All events in the series';
-
-  @override
-  String get planDeleteScopeThis => 'Delete this day only';
-
-  @override
-  String get planDeleteSeries => 'Delete the whole series';
 
   @override
   String get agendaTitle => 'Agenda';
@@ -921,4 +860,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get achPoints1000Desc => 'Earn 1000 total points.';
+
+  @override
+  String get planRepeatLabel => 'Repeat';
+
+  @override
+  String get planRepeatNone => 'Does not repeat';
+
+  @override
+  String get planRepeatDaily => 'Daily';
+
+  @override
+  String get planRepeatWeekly => 'Weekly';
+
+  @override
+  String get planRepeatMonthly => 'Monthly';
+
+  @override
+  String planRepeatEveryDays(Object count) {
+    return 'Every $count day(s)';
+  }
+
+  @override
+  String planRepeatEveryWeeks(Object count) {
+    return 'Every $count week(s)';
+  }
+
+  @override
+  String planRepeatEveryMonths(Object count) {
+    return 'Every $count month(s)';
+  }
+
+  @override
+  String get planWeekdayMon => 'Mon';
+
+  @override
+  String get planWeekdayTue => 'Tue';
+
+  @override
+  String get planWeekdayWed => 'Wed';
+
+  @override
+  String get planWeekdayThu => 'Thu';
+
+  @override
+  String get planWeekdayFri => 'Fri';
+
+  @override
+  String get planWeekdaySat => 'Sat';
+
+  @override
+  String get planWeekdaySun => 'Sun';
+
+  @override
+  String get planRepeatPickWeekday => 'Pick at least one day of the week.';
+
+  @override
+  String get planRepeatNoEnd => 'Repeats with no end date';
+
+  @override
+  String planRepeatEndsOn(Object date) {
+    return 'Ends on $date';
+  }
+
+  @override
+  String get planRepeatSetEnd => 'Set end';
+
+  @override
+  String get planEditScopeTitle => 'Edit recurring plan';
+
+  @override
+  String get planEditScopeThis => 'This event only';
+
+  @override
+  String get planEditScopeFollowing => 'This and following events';
+
+  @override
+  String get planEditScopeAll => 'All events';
+
+  @override
+  String get planDeleteScopeTitle => 'Delete recurring plan';
+
+  @override
+  String get planDeleteScopeThis => 'Delete this day only';
+
+  @override
+  String get planDeleteScopeFollowing => 'Delete this and following';
+
+  @override
+  String get planDeleteSeries => 'Delete the whole series';
 }

@@ -1,6 +1,6 @@
 import '../../../daily_plan/domain/entities/plan_entry.dart';
-import '../../../daily_plan/domain/entities/plan_recurrence.dart';
-import '../../../daily_plan/domain/entities/plan_template.dart';
+import '../../../daily_plan/domain/entities/plan_series.dart';
+import '../../../daily_plan/domain/entities/recurrence_rule.dart';
 import '../../../gamification/domain/entities/user_stats.dart';
 import '../../../gamification/domain/services/level_service.dart';
 import '../../../rewards/domain/entities/reward.dart';
@@ -62,7 +62,7 @@ class TaskContextBuilder {
     List<Reward> rewards = const [],
     List<RewardRedemption> redemptions = const [],
     List<PlanEntry> planEntries = const [],
-    Map<String, PlanTemplate> planTemplates = const {},
+    List<PlanSeries> planSeries = const [],
     List<Task> completedThisWeek = const [],
     LevelInfo? level,
     int streakFreezeCost = 0,
@@ -123,16 +123,15 @@ class TaskContextBuilder {
       ..writeln(
         'A plan can repeat as a habit. Pass create_plan_entry a "repeat" of '
         '"daily", "weekly" (with a "weekdays" array like ["mon","wed","fri"]), '
-        'or "every_n_days" (with "interval_days"), plus an optional "end_date" '
-        '(YYYY-MM-DD). A repeating plan then shows up automatically on every '
-        'matching day. When the user wants something to happen regularly — every '
-        'day, on certain weekdays, or every few days — create it as a repeating '
-        'plan instead of adding it day by day. An entry that comes from a '
-        'repeating plan is marked "repeats: …" below. To edit or delete such an '
-        'entry, set "scope": "this_day" changes only that day, "all" changes the '
-        'whole series (with scope "all" you may also change "repeat"/"weekdays"/'
-        '"interval_days"/"end_date"). Use scope "all" only when the user means '
-        'the whole habit.',
+        'or "monthly", an optional "interval" (every N days/weeks/months) and '
+        'optional "end_date" (YYYY-MM-DD). A repeating plan then shows up '
+        'automatically on every matching day. When the user wants something '
+        'regular — every day, on certain weekdays, or monthly — create it as a '
+        'repeating plan instead of adding it day by day. An entry from a '
+        'repeating plan is marked "(repeats)" below and the active habits are '
+        'listed separately. To edit or delete such an entry, set "scope": '
+        '"this_day" changes only that day, "following" changes this and all '
+        'later days, "all" changes the whole series.',
       )
       ..writeln()
       ..writeln(
@@ -155,8 +154,8 @@ class TaskContextBuilder {
       ..writeln();
 
     _writeTasks(buffer, activeTasks, customReminders, subtasks, now);
-    _writePlan(buffer, planEntries, planTemplates);
-    _writeHabits(buffer, planTemplates, now);
+    _writePlan(buffer, planEntries);
+    _writeHabits(buffer, planSeries);
     _writeCompleted(buffer, completedThisWeek);
     _writeProgress(
       buffer,
@@ -177,7 +176,6 @@ class TaskContextBuilder {
   void _writePlan(
     StringBuffer buffer,
     List<PlanEntry> planEntries,
-    Map<String, PlanTemplate> templates,
   ) {
     if (planEntries.isEmpty) {
       buffer
@@ -192,9 +190,7 @@ class TaskContextBuilder {
           : _hm(e.startMinute);
       final note = (e.note == null || e.note!.isEmpty) ? '' : ' — ${e.note}';
       final status = e.done ? ' [done]' : '';
-      final template = e.templateId == null ? null : templates[e.templateId];
-      final repeats =
-          template == null ? '' : ' | repeats: ${_scheduleOf(template)}';
+      final repeats = e.isRecurring ? ' (repeats)' : '';
       buffer.writeln(
         '- id: ${e.id} | $time | "${e.title}"$note$status$repeats',
       );
@@ -202,48 +198,38 @@ class TaskContextBuilder {
     buffer.writeln();
   }
 
-  /// Lists the user's recurring plans (habits) so the assistant can discuss and
-  /// manage them even on a day none of them occur. Edits/deletes still go
-  /// through the matching plan entry above with scope "all".
-  void _writeHabits(
-    StringBuffer buffer,
-    Map<String, PlanTemplate> templates,
-    DateTime now,
-  ) {
-    final active = templates.values.where((t) => t.active).toList();
-    if (active.isEmpty) return;
-    active.sort((a, b) => a.startMinute.compareTo(b.startMinute));
-
+  /// Lists the user's active recurring plans (habits) with their schedule, so
+  /// the assistant can discuss and manage them even on a day none occur. Edits/
+  /// deletes still go through the matching plan entry with a "scope".
+  void _writeHabits(StringBuffer buffer, List<PlanSeries> series) {
+    if (series.isEmpty) return;
+    final sorted = [...series]
+      ..sort((a, b) => a.startMinute.compareTo(b.startMinute));
     buffer.writeln('Recurring plans (habits):');
-    for (final t in active) {
-      final time = t.endMinute != null
-          ? '${_hm(t.startMinute)}–${_hm(t.endMinute!)}'
-          : _hm(t.startMinute);
-      buffer.writeln('- "${t.title}" | $time | ${_scheduleOf(t)}');
+    for (final s in sorted) {
+      final time = s.endMinute != null
+          ? '${_hm(s.startMinute)}–${_hm(s.endMinute!)}'
+          : _hm(s.startMinute);
+      buffer.writeln('- "${s.title}" | $time | ${_scheduleOf(s.rule)}');
     }
     buffer.writeln();
   }
 
-  /// Human summary of a template's schedule, e.g. "weekly on Mon/Wed until …".
-  String _scheduleOf(PlanTemplate t) {
-    final base = switch (t.recurrence) {
-      PlanRecurrence.daily => 'every day',
-      PlanRecurrence.weekly => 'weekly on ${_weekdayMaskNames(t.weekdayMask)}',
-      PlanRecurrence.everyNDays => 'every ${t.intervalDays} days',
+  /// Human summary of a rule, e.g. "weekly on Mon/Wed until 2026-12-31".
+  String _scheduleOf(RecurrenceRule r) {
+    final n = r.interval;
+    final base = switch (r.frequency) {
+      PlanFrequency.daily => n > 1 ? 'every $n days' : 'every day',
+      PlanFrequency.weekly => n > 1
+          ? 'every $n weeks on ${_weekdayMaskNames(r.weekdayMask)}'
+          : 'weekly on ${_weekdayMaskNames(r.weekdayMask)}',
+      PlanFrequency.monthly => n > 1 ? 'every $n months' : 'every month',
     };
-    final end = t.endDate == null ? '' : ' until ${_date(t.endDate!)}';
+    final end = r.until == null ? '' : ' until ${_date(r.until!)}';
     return '$base$end';
   }
 
-  static const _weekdayAbbrev = [
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-    'Sun',
-  ];
+  static const _weekdayAbbrev = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   String _weekdayMaskNames(int mask) {
     final days = [
@@ -397,8 +383,11 @@ class TaskContextBuilder {
         final status = r.isAffordableWith(totalPoints)
             ? 'affordable now'
             : 'needs ${r.shortfallFrom(totalPoints)} more points';
+        final desc = (r.description == null || r.description!.isEmpty)
+            ? ''
+            : ' | description: "${r.description}"';
         buffer.writeln(
-          '- id: ${r.id} | "${r.name}" | costs ${r.cost} points — $status',
+          '- id: ${r.id} | "${r.name}" | costs ${r.cost} points$desc — $status',
         );
       }
     }
