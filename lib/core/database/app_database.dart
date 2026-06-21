@@ -67,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -152,6 +152,22 @@ class AppDatabase extends _$AppDatabase {
           if (from < 11) {
             await m.createTable(planSeries);
             await m.createTable(planOccurrenceOverrides);
+          }
+          // v12: optional location (latitude/longitude/name) on daily-plan
+          // entries, recurring series and per-occurrence overrides.
+          if (from < 12) {
+            await m.addColumn(planEntries, planEntries.latitude);
+            await m.addColumn(planEntries, planEntries.longitude);
+            await m.addColumn(planEntries, planEntries.locationName);
+            await m.addColumn(planSeries, planSeries.latitude);
+            await m.addColumn(planSeries, planSeries.longitude);
+            await m.addColumn(planSeries, planSeries.locationName);
+            await m.addColumn(
+                planOccurrenceOverrides, planOccurrenceOverrides.latitude);
+            await m.addColumn(
+                planOccurrenceOverrides, planOccurrenceOverrides.longitude);
+            await m.addColumn(planOccurrenceOverrides,
+                planOccurrenceOverrides.locationName);
           }
         },
         beforeOpen: (details) async {

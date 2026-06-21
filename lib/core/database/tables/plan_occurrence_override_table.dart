@@ -36,6 +36,13 @@ class PlanOccurrenceOverrides extends Table {
   TextColumn get note => text().nullable()();
   IntColumn get colorIndex => integer().nullable()();
 
+  /// Per-occurrence location override. [latitude] null means "inherit the
+  /// series location" (consistent with the other content columns); a non-null
+  /// [latitude] replaces it for this day only.
+  RealColumn get latitude => real().nullable()();
+  RealColumn get longitude => real().nullable()();
+  TextColumn get locationName => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
 
   @override

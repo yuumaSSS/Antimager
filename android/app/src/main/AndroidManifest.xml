@@ -16,10 +16,23 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
 
+    <!-- Daily-plan location: pick a place on the map / use the current location
+         (google_maps_flutter + geolocator). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
     <application
         android:label="Antimager"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+
+        <!-- Google Maps SDK key for the daily-plan location picker. Supplied via
+             the MAPS_API_KEY manifest placeholder (set it in android/app/
+             build.gradle.kts, e.g. from a local gradle property or env var).
+             Without a key the map renders blank but picking still works. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

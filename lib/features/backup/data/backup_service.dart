@@ -108,6 +108,9 @@ class BackupService {
           .toList();
 
   static int? _ms(DateTime? d) => d?.millisecondsSinceEpoch;
+
+  /// Reads a JSON number as a double (it may decode as int or double, or null).
+  static double? _num(dynamic v) => (v as num?)?.toDouble();
   static DateTime? _date(dynamic v) =>
       v == null ? null : DateTime.fromMillisecondsSinceEpoch(v as int);
   static DateTime _dateReq(dynamic v) =>
@@ -220,6 +223,9 @@ class BackupService {
         'done': e.done,
         'colorIndex': e.colorIndex,
         'reminderFired': e.reminderFired,
+        'latitude': e.latitude,
+        'longitude': e.longitude,
+        'locationName': e.locationName,
         'createdAt': _ms(e.createdAt),
       };
 
@@ -233,6 +239,9 @@ class BackupService {
         done: (j['done'] as bool?) ?? false,
         colorIndex: (j['colorIndex'] as int?) ?? 0,
         reminderFired: (j['reminderFired'] as bool?) ?? false,
+        latitude: _num(j['latitude']),
+        longitude: _num(j['longitude']),
+        locationName: j['locationName'] as String?,
         createdAt: _dateReq(j['createdAt']),
       );
 
@@ -243,6 +252,9 @@ class BackupService {
         'title': s.title,
         'note': s.note,
         'colorIndex': s.colorIndex,
+        'latitude': s.latitude,
+        'longitude': s.longitude,
+        'locationName': s.locationName,
         'frequency': s.frequency,
         'interval': s.interval,
         'weekdayMask': s.weekdayMask,
@@ -259,6 +271,9 @@ class BackupService {
         title: j['title'] as String,
         note: j['note'] as String?,
         colorIndex: (j['colorIndex'] as int?) ?? 0,
+        latitude: _num(j['latitude']),
+        longitude: _num(j['longitude']),
+        locationName: j['locationName'] as String?,
         frequency: j['frequency'] as int,
         interval: (j['interval'] as int?) ?? 1,
         weekdayMask: (j['weekdayMask'] as int?) ?? 0,
@@ -280,6 +295,9 @@ class BackupService {
         'title': o.title,
         'note': o.note,
         'colorIndex': o.colorIndex,
+        'latitude': o.latitude,
+        'longitude': o.longitude,
+        'locationName': o.locationName,
         'createdAt': _ms(o.createdAt),
       };
 
@@ -296,6 +314,9 @@ class BackupService {
         title: j['title'] as String?,
         note: j['note'] as String?,
         colorIndex: j['colorIndex'] as int?,
+        latitude: _num(j['latitude']),
+        longitude: _num(j['longitude']),
+        locationName: j['locationName'] as String?,
         createdAt: _dateReq(j['createdAt']),
       );
 

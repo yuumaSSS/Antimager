@@ -1,4 +1,5 @@
 import '../../daily_plan/domain/entities/plan_entry.dart';
+import '../../daily_plan/domain/entities/plan_location.dart';
 import '../../daily_plan/domain/entities/plan_series.dart';
 import '../../daily_plan/domain/entities/recurrence_rule.dart';
 import '../../daily_plan/domain/repositories/daily_plan_repository.dart';
@@ -70,6 +71,19 @@ class PlanChatTools {
       'this occurrence; "following" affects this and all later ones; "all" '
       'affects the whole series.';
 
+  static const _locationNameDescription =
+      'Optional place name or address for this block (e.g. "Gym", "Central '
+      'Park"). Shown to the user; on update, pass an empty string to remove the '
+      'location.';
+
+  static const _latitudeDescription =
+      'Optional latitude of the location (decimal degrees). Provide together '
+      'with "longitude" so the block can be shown on the map.';
+
+  static const _longitudeDescription =
+      'Optional longitude of the location (decimal degrees), paired with '
+      '"latitude".';
+
   List<AiTool> get definitions => [
         AiTool(
           name: 'create_plan_entry',
@@ -98,6 +112,18 @@ class PlanChatTools {
               'color': {
                 'type': 'integer',
                 'description': 'Optional accent colour index 0-7.',
+              },
+              'location_name': {
+                'type': 'string',
+                'description': _locationNameDescription,
+              },
+              'latitude': {
+                'type': 'number',
+                'description': _latitudeDescription,
+              },
+              'longitude': {
+                'type': 'number',
+                'description': _longitudeDescription,
               },
               'repeat': {
                 'type': 'string',
@@ -140,6 +166,18 @@ class PlanChatTools {
               'title': {'type': 'string'},
               'note': {'type': 'string'},
               'color': {'type': 'integer', 'description': '0-7'},
+              'location_name': {
+                'type': 'string',
+                'description': _locationNameDescription,
+              },
+              'latitude': {
+                'type': 'number',
+                'description': _latitudeDescription,
+              },
+              'longitude': {
+                'type': 'number',
+                'description': _longitudeDescription,
+              },
               'scope': {
                 'type': 'string',
                 'enum': ['this_day', 'following', 'all'],
@@ -256,6 +294,7 @@ class PlanChatTools {
         title: title,
         note: _parseString(args['note']),
         colorIndex: _parseColor(args['color']),
+        location: _parseLocation(args),
         rule: RecurrenceRule(
           frequency: freq,
           interval: _parseInterval(args['interval']),
@@ -278,6 +317,7 @@ class PlanChatTools {
       title: title,
       note: _parseString(args['note']),
       colorIndex: _parseColor(args['color']),
+      location: _parseLocation(args),
     );
     final result = await _saver.create(draft);
     return result.fold(
@@ -322,6 +362,7 @@ class PlanChatTools {
       note: args.containsKey('note') ? () => _parseString(args['note']) : null,
       colorIndex:
           args.containsKey('color') ? _parseColor(args['color']) : null,
+      location: _locationChange(args, current.location),
     );
     final result = await _saver.update(updated);
     return result.fold(
@@ -384,6 +425,10 @@ class PlanChatTools {
         ? _parseDate(args['end_date'])
         : series.rule.until;
 
+    // Resolve the location: a location change wins, otherwise keep the series'.
+    final locChange = _locationChange(args, series.location);
+    final location = locChange != null ? locChange() : series.location;
+
     if (scope == 'all') {
       final updated = series.copyWith(
         startMinute: start,
@@ -391,6 +436,7 @@ class PlanChatTools {
         title: title,
         note: () => note,
         colorIndex: colorIndex,
+        location: () => location,
         rule: RecurrenceRule(
           frequency: freq,
           interval: interval,
@@ -417,6 +463,7 @@ class PlanChatTools {
         title: title,
         note: note,
         colorIndex: colorIndex,
+        location: location,
         rule: RecurrenceRule(
           frequency: freq,
           interval: interval,
@@ -542,6 +589,48 @@ class PlanChatTools {
       _ => 0,
     };
     return v < 0 ? 0 : v % 8;
+  }
+
+  double? _parseDouble(Object? value) => switch (value) {
+        final double d => d,
+        final int i => i.toDouble(),
+        final String s => double.tryParse(s.trim()),
+        _ => null,
+      };
+
+  /// Builds a [PlanLocation] from create args. Needs both coordinates — a name
+  /// alone can't be placed on the map — so returns null otherwise.
+  PlanLocation? _parseLocation(Map<String, dynamic> args) {
+    final lat = _parseDouble(args['latitude']);
+    final lng = _parseDouble(args['longitude']);
+    if (lat == null || lng == null) return null;
+    return PlanLocation(
+      latitude: lat,
+      longitude: lng,
+      name: _parseString(args['location_name']),
+    );
+  }
+
+  /// Computes the location change for an update from [current]:
+  /// returns null to keep it unchanged (no location args given), a closure that
+  /// yields the new location, or one that clears it. A name-only change keeps
+  /// the existing coordinates; clearing happens when an empty name is sent with
+  /// no usable coordinates.
+  PlanLocation? Function()? _locationChange(
+    Map<String, dynamic> args,
+    PlanLocation? current,
+  ) {
+    final hasAny = args.containsKey('location_name') ||
+        args.containsKey('latitude') ||
+        args.containsKey('longitude');
+    if (!hasAny) return null;
+    final name = args.containsKey('location_name')
+        ? _parseString(args['location_name'])
+        : current?.name;
+    final lat = _parseDouble(args['latitude']) ?? current?.latitude;
+    final lng = _parseDouble(args['longitude']) ?? current?.longitude;
+    if (lat == null || lng == null) return () => null;
+    return () => PlanLocation(latitude: lat, longitude: lng, name: name);
   }
 
   PlanFrequency? _parseRepeat(Object? value) {
