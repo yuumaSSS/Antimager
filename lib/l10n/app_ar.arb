@@ -127,6 +127,17 @@
   "importDataDesc": "استعد كل شيء من ملف نسخة احتياطية",
   "importWarning": "سيؤدي هذا إلى استبدال جميع المهام والمكافآت والتقدم الحالي بالنسخة الاحتياطية. لا يمكن التراجع. هل تريد المتابعة؟",
   "importSuccess": "تمت استعادة البيانات من النسخة الاحتياطية",
+  "exportChooseMethod": "كيف تريد التصدير؟",
+  "saveToDevice": "حفظ على الجهاز",
+  "saveToDeviceDesc": "اختر مجلدًا على هذا الجهاز",
+  "shareBackup": "مشاركة",
+  "shareBackupDesc": "إرسال إلى تطبيق آخر (Drive، البريد، …)",
+  "exportSavedTo": "تم حفظ النسخة الاحتياطية في {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
   "help": "المساعدة",
   "replayTutorial": "إعادة الشرح",
   "aboutTagline": "Antimager · Carpe Diem",

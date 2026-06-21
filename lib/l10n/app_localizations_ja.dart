@@ -376,6 +376,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importSuccess => 'バックアップからデータを復元しました';
 
   @override
+  String get exportChooseMethod => 'どの方法でエクスポートしますか？';
+
+  @override
+  String get saveToDevice => '端末に保存';
+
+  @override
+  String get saveToDeviceDesc => 'この端末のフォルダを選択';
+
+  @override
+  String get shareBackup => '共有';
+
+  @override
+  String get shareBackupDesc => '他のアプリに送る（ドライブ、メールなど）';
+
+  @override
+  String exportSavedTo(String path) {
+    return 'バックアップを $path に保存しました';
+  }
+
+  @override
   String get help => 'ヘルプ';
 
   @override

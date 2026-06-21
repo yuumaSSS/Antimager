@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -18,6 +19,9 @@ import '../../../tasks/presentation/providers/task_providers.dart';
 import '../../domain/entities/app_settings.dart';
 import '../providers/settings_providers.dart';
 import 'api_key_screen.dart';
+
+/// How a backup export is delivered: saved to a local folder or shared out.
+enum _ExportMethod { device, share }
 
 /// Settings: theme, language, AI key, and replay tutorial (PRD §7).
 class SettingsScreen extends ConsumerWidget {
@@ -136,24 +140,114 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  /// Exports all data to a JSON file and opens the OS share sheet so the user
-  /// can save it (Files, Drive, etc.).
+  /// Exports all data to a JSON file. Asks the user whether to save it to a
+  /// folder on this device or hand it to the OS share sheet (Drive, email, …).
   Future<void> _exportData(BuildContext context, WidgetRef ref) async {
     final loc = AppLocalizations.of(context);
+    final method = await _chooseExportMethod(context);
+    if (method == null || !context.mounted) return;
+
     final result = await ref.read(backupServiceProvider).export();
     if (!context.mounted) return;
     switch (result) {
       case FailureResult(:final failure):
         showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error);
       case Success(:final value):
-        final dir = await getTemporaryDirectory();
         final stamp = DateTime.now().toIso8601String().split('T').first;
-        final file = File('${dir.path}/antimager-backup-$stamp.json');
-        await file.writeAsString(value);
-        await Share.shareXFiles([
-          XFile(file.path, mimeType: 'application/json'),
-        ], subject: loc.exportData);
+        final fileName = 'antimager-backup-$stamp.json';
+        if (method == _ExportMethod.device) {
+          await _saveToDevice(context, value, fileName);
+        } else {
+          await _shareBackup(context, value, fileName, loc.exportData);
+        }
     }
+  }
+
+  /// Writes [content] to a user-chosen folder via the system "Save as" dialog.
+  Future<void> _saveToDevice(
+    BuildContext context,
+    String content,
+    String fileName,
+  ) async {
+    final loc = AppLocalizations.of(context);
+    final savedPath = await FilePicker.platform.saveFile(
+      dialogTitle: loc.saveToDevice,
+      fileName: fileName,
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+      bytes: utf8.encode(content),
+    );
+    if (savedPath == null || !context.mounted) return;
+    showGlassSnackBar(
+      context,
+      loc.exportSavedTo(savedPath),
+      kind: GlassSnackKind.success,
+    );
+  }
+
+  /// Writes [content] to a temp file and opens the OS share sheet.
+  Future<void> _shareBackup(
+    BuildContext context,
+    String content,
+    String fileName,
+    String subject,
+  ) async {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$fileName');
+    await file.writeAsString(content);
+    await Share.shareXFiles([
+      XFile(file.path, mimeType: 'application/json'),
+    ], subject: subject);
+  }
+
+  /// Bottom-sheet chooser: save locally vs. share.
+  Future<_ExportMethod?> _chooseExportMethod(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    return showModalBottomSheet<_ExportMethod>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: GlassContainer(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                    AppSpacing.md,
+                    0,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      loc.exportChooseMethod,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.folder_rounded),
+                  title: Text(loc.saveToDevice),
+                  subtitle: Text(loc.saveToDeviceDesc),
+                  onTap: () =>
+                      Navigator.of(context).pop(_ExportMethod.device),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.share_rounded),
+                  title: Text(loc.shareBackup),
+                  subtitle: Text(loc.shareBackupDesc),
+                  onTap: () => Navigator.of(context).pop(_ExportMethod.share),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// Lets the user pick a backup file and restores it, replacing all data.

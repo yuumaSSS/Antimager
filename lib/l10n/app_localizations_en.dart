@@ -384,6 +384,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importSuccess => 'Data restored from backup';
 
   @override
+  String get exportChooseMethod => 'How do you want to export?';
+
+  @override
+  String get saveToDevice => 'Save to device';
+
+  @override
+  String get saveToDeviceDesc => 'Pick a folder on this device';
+
+  @override
+  String get shareBackup => 'Share';
+
+  @override
+  String get shareBackupDesc => 'Send to another app (Drive, email, …)';
+
+  @override
+  String exportSavedTo(String path) {
+    return 'Backup saved to $path';
+  }
+
+  @override
   String get help => 'Help';
 
   @override

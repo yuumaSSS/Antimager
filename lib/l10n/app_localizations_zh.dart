@@ -376,6 +376,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importSuccess => '已从备份恢复数据';
 
   @override
+  String get exportChooseMethod => '你想如何导出？';
+
+  @override
+  String get saveToDevice => '保存到设备';
+
+  @override
+  String get saveToDeviceDesc => '选择此设备上的文件夹';
+
+  @override
+  String get shareBackup => '分享';
+
+  @override
+  String get shareBackupDesc => '发送到其他应用（云盘、邮件……）';
+
+  @override
+  String exportSavedTo(String path) {
+    return '备份已保存到 $path';
+  }
+
+  @override
   String get help => '帮助';
 
   @override
