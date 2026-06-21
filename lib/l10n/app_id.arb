@@ -127,6 +127,17 @@
   "importDataDesc": "Pulihkan semuanya dari file cadangan",
   "importWarning": "Ini akan mengganti semua task, reward, dan progres saat ini dengan data cadangan. Tidak bisa dibatalkan. Lanjutkan?",
   "importSuccess": "Data dipulihkan dari cadangan",
+  "exportChooseMethod": "Bagaimana cara mengekspor?",
+  "saveToDevice": "Simpan ke perangkat",
+  "saveToDeviceDesc": "Pilih folder di perangkat ini",
+  "shareBackup": "Bagikan",
+  "shareBackupDesc": "Kirim ke aplikasi lain (Drive, email, …)",
+  "exportSavedTo": "Cadangan disimpan di {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
   "help": "Bantuan",
   "replayTutorial": "Ulangi tutorial",
   "aboutTagline": "Antimager · Carpe Diem",

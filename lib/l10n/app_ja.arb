@@ -127,6 +127,17 @@
   "importDataDesc": "バックアップファイルからすべて復元",
   "importWarning": "現在のすべてのタスク・報酬・進捗をバックアップで置き換えます。元に戻せません。続行しますか？",
   "importSuccess": "バックアップからデータを復元しました",
+  "exportChooseMethod": "どの方法でエクスポートしますか？",
+  "saveToDevice": "端末に保存",
+  "saveToDeviceDesc": "この端末のフォルダを選択",
+  "shareBackup": "共有",
+  "shareBackupDesc": "他のアプリに送る（ドライブ、メールなど）",
+  "exportSavedTo": "バックアップを {path} に保存しました",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
   "help": "ヘルプ",
   "replayTutorial": "チュートリアルをもう一度",
   "aboutTagline": "Antimager · Carpe Diem",
