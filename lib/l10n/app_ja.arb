@@ -72,6 +72,7 @@
   "redeem": "交換",
   "needMore": "あと {points} ポイント",
   "rewardRedeemed": "お楽しみください！「{name}」を交換しました。",
+  "rewardDeleted": "「{name}」を削除しました。",
   "deleteRewardTitle": "ごほうびを削除しますか？",
   "deleteRewardMessage": "「{name}」を削除します。",
 
@@ -81,6 +82,8 @@
   "nameRequired": "名前は必須です",
   "cost": "必要ポイント",
   "costValue": "{cost} ポイント",
+  "pointsUnit": "ポイント",
+  "costRange": "{min}〜{max} ポイントを入力",
   "createReward": "ごほうびを作成",
   "couldNotSaveReward": "ごほうびを保存できませんでした",
 

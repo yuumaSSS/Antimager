@@ -494,6 +494,12 @@ abstract class AppLocalizations {
   /// **'Enjoy! \"{name}\" redeemed.'**
   String rewardRedeemed(String name);
 
+  /// No description provided for @rewardDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" deleted.'**
+  String rewardDeleted(String name);
+
   /// No description provided for @deleteRewardTitle.
   ///
   /// In en, this message translates to:
@@ -541,6 +547,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{cost} pts'**
   String costValue(int cost);
+
+  /// No description provided for @pointsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'pts'**
+  String get pointsUnit;
+
+  /// No description provided for @costRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {min}–{max} points'**
+  String costRange(int min, int max);
 
   /// No description provided for @createReward.
   ///
