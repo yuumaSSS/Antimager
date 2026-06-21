@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -9,13 +10,13 @@ import '../../../../shared/widgets/depth_button.dart';
 import '../../../../shared/widgets/glass.dart';
 import '../../domain/entities/plan_location.dart';
 
-/// Full-screen Google Maps picker for a plan entry's location.
+/// Full-screen OpenStreetMap picker for a plan entry's location.
 ///
-/// Tap anywhere (or drag the pin) to drop the marker, optionally "use my
-/// location" to centre on the device, and type or auto-fill a name (reverse
-/// geocoded). Returns the chosen [PlanLocation] via `Navigator.pop`, or null if
-/// cancelled. Requires a Google Maps API key in the Android manifest — without
-/// one the map tiles stay blank but coordinate picking still works.
+/// Uses `flutter_map` with OpenStreetMap tiles — no API key, no billing. Tap
+/// anywhere to drop the pin, optionally "use my location" to centre on the
+/// device, and type or auto-fill a name (reverse geocoded via the platform
+/// geocoder). Returns the chosen [PlanLocation] via `Navigator.pop`, or null if
+/// cancelled.
 class LocationPickerScreen extends StatefulWidget {
   const LocationPickerScreen({super.key, this.initial});
 
@@ -31,7 +32,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   /// the project's home region — at a city zoom).
   static const _fallback = LatLng(-6.2088, 106.8456);
 
-  GoogleMapController? _controller;
+  final _mapController = MapController();
   final _name = TextEditingController();
   LatLng? _picked;
   bool _locating = false;
@@ -50,7 +51,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   @override
   void dispose() {
     _name.dispose();
-    _controller?.dispose();
+    _mapController.dispose();
     super.dispose();
   }
 
@@ -107,7 +108,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       final here = LatLng(pos.latitude, pos.longitude);
       if (!mounted) return;
       setState(() => _picked = here);
-      await _controller?.animateCamera(CameraUpdate.newLatLngZoom(here, 16));
+      _mapController.move(here, 16);
       await _reverseGeocode(here);
     } catch (_) {
       _toast(l.planLocationError, error: true);
@@ -151,26 +152,43 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       appBar: AppBar(title: Text(l.planLocationPickTitle)),
       body: Stack(
         children: [
-          GoogleMap(
-            initialCameraPosition: CameraPosition(
-              target: _start,
-              zoom: _picked != null ? 16 : 11,
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: _start,
+              initialZoom: _picked != null ? 16 : 11,
+              onTap: (_, point) => _onTap(point),
             ),
-            onMapCreated: (c) => _controller = c,
-            onTap: _onTap,
-            myLocationButtonEnabled: false,
-            myLocationEnabled: false,
-            zoomControlsEnabled: false,
-            markers: picked == null
-                ? const {}
-                : {
+            children: [
+              TileLayer(
+                urlTemplate:
+                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'dev.yuumasss.antimager',
+              ),
+              if (picked != null)
+                MarkerLayer(
+                  markers: [
                     Marker(
-                      markerId: const MarkerId('picked'),
-                      position: picked,
-                      draggable: true,
-                      onDragEnd: _onTap,
+                      point: picked,
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.topCenter,
+                      child: Icon(
+                        Icons.place,
+                        size: 40,
+                        color: theme.colorScheme.primary,
+                      ),
                     ),
-                  },
+                  ],
+                ),
+              // OpenStreetMap licence requires visible attribution.
+              const RichAttributionWidget(
+                showFlutterMapAttribution: false,
+                attributions: [
+                  TextSourceAttribution('OpenStreetMap contributors'),
+                ],
+              ),
+            ],
           ),
           // Name field + hint at the top.
           Positioned(
