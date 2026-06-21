@@ -30,6 +30,14 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Google Maps SDK key for the daily-plan location picker. Read from the
+        // MAPS_API_KEY gradle property (e.g. in ~/.gradle/gradle.properties or
+        // -PMAPS_API_KEY=...) or the MAPS_API_KEY env var; defaults to empty so
+        // debug builds compile without one (the map just renders blank).
+        manifestPlaceholders["MAPS_API_KEY"] =
+            (project.findProperty("MAPS_API_KEY") as String?)
+                ?: System.getenv("MAPS_API_KEY") ?: ""
     }
 
     buildTypes {

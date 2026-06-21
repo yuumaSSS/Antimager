@@ -8,10 +8,12 @@ import '../../../../shared/widgets/depth_button.dart';
 import '../../../../shared/widgets/glass.dart';
 import '../../../../shared/widgets/glass_pickers.dart';
 import '../../domain/entities/plan_entry.dart';
+import '../../domain/entities/plan_location.dart';
 import '../../domain/entities/plan_series.dart';
 import '../../domain/entities/recurrence_rule.dart';
 import '../plan_palette.dart';
 import '../providers/daily_plan_providers.dart';
+import '../screens/location_picker_screen.dart';
 
 /// Repeat options offered on the form. `none` is a one-off entry; the rest map
 /// to a [PlanFrequency] for a recurring [PlanSeries].
@@ -52,6 +54,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
   late int _startMinute;
   int? _endMinute;
   int _colorIndex = 0;
+  PlanLocation? _location;
   bool _saving = false;
 
   // Recurrence state.
@@ -89,6 +92,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
       _startMinute = e.startMinute;
       _endMinute = e.endMinute;
       _colorIndex = e.colorIndex;
+      _location = e.location;
       _repeat = e.isRecurring ? _Repeat.daily : _Repeat.none;
       if (e.isRecurring && e.seriesId != null) _loadSeries(e.seriesId!);
     } else {
@@ -262,6 +266,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
               title: title,
               note: () => _noteOrNull,
               colorIndex: _colorIndex,
+              location: () => _location,
             ),
           )
         : await save.create(
@@ -272,6 +277,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
               title: title,
               note: _noteOrNull,
               colorIndex: _colorIndex,
+              location: _location,
             ),
           );
     _finish(result);
@@ -286,6 +292,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
             title: title,
             note: () => _noteOrNull,
             colorIndex: _colorIndex,
+            location: () => _location,
           ),
         );
     _finish(result);
@@ -301,6 +308,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
             title: title,
             note: () => _noteOrNull,
             colorIndex: _colorIndex,
+            location: () => _location,
             // Keep the original start anchor; only the schedule shape changes.
             rule: _buildRule(series.rule.startDate),
           ),
@@ -320,6 +328,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
             title: title,
             note: _noteOrNull,
             colorIndex: _colorIndex,
+            location: _location,
             rule: _buildRule(from),
           ),
         );
@@ -335,6 +344,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
             title: title,
             note: _noteOrNull,
             colorIndex: _colorIndex,
+            location: _location,
             rule: _buildRule(widget.date),
           ),
         );
@@ -396,6 +406,17 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
         ),
       ),
     );
+  }
+
+  Future<void> _pickLocation() async {
+    FocusScope.of(context).unfocus();
+    final picked = await Navigator.of(context).push<PlanLocation>(
+      MaterialPageRoute(
+        builder: (_) => LocationPickerScreen(initial: _location),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _location = picked);
   }
 
   Future<void> _pickEndDate() async {
@@ -523,6 +544,13 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 2,
                   decoration: InputDecoration(labelText: l.planNoteLabel),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                _LocationSection(
+                  location: _location,
+                  accent: accent,
+                  onPick: _pickLocation,
+                  onClear: () => setState(() => _location = null),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 _RepeatSection(
@@ -706,6 +734,97 @@ class _RepeatSection extends StatelessWidget {
             ],
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// The "Location" block: a header plus either an "add location" button or a
+/// chip showing the chosen place (tap to change, clear to remove).
+class _LocationSection extends StatelessWidget {
+  const _LocationSection({
+    required this.location,
+    required this.accent,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  final PlanLocation? location;
+  final Color accent;
+  final VoidCallback onPick;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
+    final loc = location;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.place_rounded, size: 18, color: accent),
+            const SizedBox(width: AppSpacing.sm),
+            Text(l.planLocationLabel, style: theme.textTheme.titleSmall),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (loc == null)
+          OutlinedButton.icon(
+            onPressed: onPick,
+            icon: const Icon(Icons.add_location_alt_rounded, size: 18),
+            label: Text(l.planLocationAdd),
+          )
+        else
+          InkWell(
+            onTap: onPick,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                border:
+                    Border.all(color: accent.withValues(alpha: 0.5), width: 1.4),
+                color: accent.withValues(alpha: 0.08),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.place_rounded, size: 18, color: accent),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          loc.label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        if (loc.name != null && loc.name!.trim().isNotEmpty)
+                          Text(
+                            loc.coordinates,
+                            style: theme.textTheme.labelSmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l.planLocationClear,
+                    icon: const Icon(Icons.clear_rounded, size: 18),
+                    onPressed: onClear,
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

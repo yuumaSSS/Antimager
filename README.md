@@ -46,6 +46,13 @@ below).
 - **Daily Plan** — build a beautiful **time-blocked schedule** (start/end in
   hours & minutes, colour, note) for any day, on a weekly date strip with a
   progress ring and a visual timeline. Plan by hand or let the AI coach do it.
+- **Plan locations (Google Maps)** — give any plan block a **place**: pick a
+  point on an interactive **Google Map** (drag the pin or tap *My location* to
+  use GPS), and the address fills in automatically (reverse-geocoded, editable).
+  The location shows on the timeline card, travels in your backup, and is part
+  of the chatbot context so the assistant can set it too. *(Needs a Google Maps
+  API key — see [Google Maps setup](#google-maps-setup); without one the map
+  tiles are blank but picking still works.)*
 - **Repeating plans & habits** — make a plan block **repeat daily, weekly on
   chosen weekdays, or monthly** — every N days/weeks/months, with an optional
   end date (like Google Calendar). It then shows up automatically on every
@@ -185,6 +192,29 @@ dart run flutter_launcher_icons
 `INTERNET` permission is declared in the main manifest (needed for the AI
 calls); all AI calls use HTTPS, so no cleartext config is required.
 
+### Google Maps setup
+
+The **daily-plan location picker** uses the Google Maps SDK, which needs an API
+key (enable *Maps SDK for Android* / *Maps SDK for iOS* — and *Geocoding API*
+for address lookup — in the [Google Cloud console](https://console.cloud.google.com/google/maps-apis)).
+The app builds and runs **without** a key — the map tiles just render blank
+while pin-dropping, GPS and reverse-geocoding still work — so a key is only
+needed to see the actual map.
+
+- **Android** — the manifest reads the key from a `MAPS_API_KEY` placeholder
+  (`android/app/build.gradle.kts`). Supply it without committing it, e.g. add
+  `MAPS_API_KEY=your_key` to `~/.gradle/gradle.properties`, pass
+  `flutter build apk --dart-define-from-file` … or simply
+  `flutter run -PMAPS_API_KEY=your_key`, or set a `MAPS_API_KEY` env var.
+- **iOS** — `AppDelegate.swift` already calls `GMSServices.provideAPIKey(...)`,
+  reading the key from the `GMSApiKey` Info.plist entry, which is fed by a
+  `MAPS_API_KEY` build setting (define it in an xcconfig / `-PMAPS_API_KEY`, or
+  just replace `$(MAPS_API_KEY)` in `ios/Runner/Info.plist`). The location
+  permission string is already in the plist.
+
+Location permissions (`ACCESS_FINE_LOCATION` / `NSLocationWhenInUseUsageDescription`)
+are declared for the **My location** button and are requested at runtime.
+
 ### Tech stack
 
 | Layer            | Choice                                            |
@@ -198,6 +228,7 @@ calls); all AI calls use HTTPS, so no cleartext config is required.
 | AI               | Direct REST to Gemini / OpenAI / Anthropic (no backend) |
 | Chat rendering   | gpt_markdown + google_fonts (Markdown, Claude-like serif) |
 | Backup           | share_plus + file_picker (JSON export / import)   |
+| Maps / location  | google_maps_flutter + geolocator + geocoding (daily-plan locations) |
 | Onboarding tour  | showcaseview (interactive guided tour)            |
 | Icons / splash   | flutter_launcher_icons, flutter_native_splash     |
 
@@ -219,7 +250,7 @@ lib/
 ├── shared/widgets/      # DepthCard/Button, GlassContainer, glass pickers, EmptyState, …
 └── features/
     ├── tasks/           # Eisenhower board, CRUD, recurring, subtasks, search, agenda, reminders
-    ├── daily_plan/      # time-blocked daily schedule + recurring plans (habits)
+    ├── daily_plan/      # time-blocked daily schedule + recurring plans (habits) + map locations
     ├── gamification/    # points, streak, level/rank, streak freeze
     ├── achievements/    # badge catalogue + unlock tracking
     ├── rewards/         # custom rewards + redemption
@@ -262,7 +293,8 @@ Implemented: full task / reward / gamification / stats backend + UI, recurring
 tasks, subtask checklists, search/filter/sort, an agenda view and drag-and-drop
 quadrant moves; a time-blocked **Daily Plan** with **repeating plans / habits**
 (daily / weekly on chosen weekdays / monthly, every N periods, edited for this
-day / this-and-following / the whole series); levels/ranks and achievements; a
+day / this-and-following / the whole series) and **Google Maps locations** per
+block; levels/ranks and achievements; a
 buyable streak freeze; custom reminders with closed-app delivery (foreground
 service) plus "Mark done"/"Snooze" notification actions; celebratory animations
 (confetti / points fly-up / flame) with sound/haptic; an on-device AI assistant

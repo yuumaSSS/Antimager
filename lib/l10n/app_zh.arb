@@ -313,5 +313,17 @@
   "planDeleteScopeTitle": "删除重复计划",
   "planDeleteScopeThis": "仅删除当天",
   "planDeleteScopeFollowing": "删除此项及后续",
-  "planDeleteSeries": "删除整个系列"
+  "planDeleteSeries": "删除整个系列",
+
+  "planLocationLabel": "位置",
+  "planLocationAdd": "添加位置",
+  "planLocationClear": "移除位置",
+  "planLocationPickTitle": "选择位置",
+  "planLocationNameHint": "地点名称或地址",
+  "planLocationTapHint": "点击地图放置图钉",
+  "planLocationUseCurrent": "我的位置",
+  "planLocationConfirm": "使用此位置",
+  "planLocationPermissionDenied": "位置权限被拒绝。",
+  "planLocationServiceOff": "位置服务已关闭。",
+  "planLocationError": "无法获取你的位置。"
 }
