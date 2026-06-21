@@ -218,6 +218,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String rewardDeleted(String name) {
+    return '「$name」を削除しました。';
+  }
+
+  @override
   String get deleteRewardTitle => 'ごほうびを削除しますか？';
 
   @override
@@ -243,6 +248,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String costValue(int cost) {
     return '$cost ポイント';
+  }
+
+  @override
+  String get pointsUnit => 'ポイント';
+
+  @override
+  String costRange(int min, int max) {
+    return '$min〜$max ポイントを入力';
   }
 
   @override

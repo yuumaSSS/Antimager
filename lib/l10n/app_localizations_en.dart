@@ -222,6 +222,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String rewardDeleted(String name) {
+    return '\"$name\" deleted.';
+  }
+
+  @override
   String get deleteRewardTitle => 'Delete reward?';
 
   @override
@@ -247,6 +252,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String costValue(int cost) {
     return '$cost pts';
+  }
+
+  @override
+  String get pointsUnit => 'pts';
+
+  @override
+  String costRange(int min, int max) {
+    return 'Enter $min–$max points';
   }
 
   @override
