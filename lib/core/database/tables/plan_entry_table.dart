@@ -33,6 +33,13 @@ class PlanEntries extends Table {
   BoolColumn get reminderFired =>
       boolean().withDefault(const Constant(false))();
 
+  /// Optional location: latitude/longitude of the place this block happens, and
+  /// a human-readable [locationName] (reverse-geocoded address or typed label).
+  /// All null when no location was set.
+  RealColumn get latitude => real().nullable()();
+  RealColumn get longitude => real().nullable()();
+  TextColumn get locationName => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
 
   @override

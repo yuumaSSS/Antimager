@@ -313,5 +313,17 @@
   "planDeleteScopeTitle": "حذف خطة متكررة",
   "planDeleteScopeThis": "حذف هذا اليوم فقط",
   "planDeleteScopeFollowing": "حذف هذا وما يليه",
-  "planDeleteSeries": "حذف السلسلة بأكملها"
+  "planDeleteSeries": "حذف السلسلة بأكملها",
+
+  "planLocationLabel": "الموقع",
+  "planLocationAdd": "إضافة موقع",
+  "planLocationClear": "إزالة الموقع",
+  "planLocationPickTitle": "اختيار الموقع",
+  "planLocationNameHint": "اسم المكان أو العنوان",
+  "planLocationTapHint": "انقر على الخريطة لوضع دبوس",
+  "planLocationUseCurrent": "موقعي",
+  "planLocationConfirm": "استخدام هذا الموقع",
+  "planLocationPermissionDenied": "تم رفض إذن الموقع.",
+  "planLocationServiceOff": "خدمات الموقع متوقفة.",
+  "planLocationError": "تعذر الحصول على موقعك."
 }

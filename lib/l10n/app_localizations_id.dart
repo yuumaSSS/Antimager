@@ -972,4 +972,37 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get planDeleteSeries => 'Hapus seluruh rangkaian';
+
+  @override
+  String get planLocationLabel => 'Lokasi';
+
+  @override
+  String get planLocationAdd => 'Tambah lokasi';
+
+  @override
+  String get planLocationClear => 'Hapus lokasi';
+
+  @override
+  String get planLocationPickTitle => 'Pilih lokasi';
+
+  @override
+  String get planLocationNameHint => 'Nama tempat atau alamat';
+
+  @override
+  String get planLocationTapHint => 'Ketuk peta untuk menaruh pin';
+
+  @override
+  String get planLocationUseCurrent => 'Lokasi saya';
+
+  @override
+  String get planLocationConfirm => 'Gunakan lokasi ini';
+
+  @override
+  String get planLocationPermissionDenied => 'Izin lokasi ditolak.';
+
+  @override
+  String get planLocationServiceOff => 'Layanan lokasi dimatikan.';
+
+  @override
+  String get planLocationError => 'Tidak bisa mendapatkan lokasi Anda.';
 }

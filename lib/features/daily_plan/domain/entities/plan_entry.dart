@@ -1,3 +1,5 @@
+import 'plan_location.dart';
+
 /// A single time-blocked entry in a day's plan (daily-plan feature).
 ///
 /// Immutable, framework-free. Times are minutes-from-midnight (0..1439) so the
@@ -14,6 +16,7 @@ class PlanEntry {
     this.done = false,
     this.colorIndex = 0,
     this.reminderFired = false,
+    this.location,
     this.seriesId,
     this.occurrenceDate,
     required this.createdAt,
@@ -40,6 +43,9 @@ class PlanEntry {
   /// Whether the 10-minutes-before reminder has already fired.
   final bool reminderFired;
 
+  /// Optional place where this block happens; null when no location was set.
+  final PlanLocation? location;
+
   /// Non-null when this entry is a computed occurrence of a recurring
   /// [PlanSeries] (its [id] is then a synthetic `OccurrenceRef` id); null for an
   /// ordinary one-off entry stored in `PlanEntries`.
@@ -61,6 +67,7 @@ class PlanEntry {
     bool? done,
     int? colorIndex,
     bool? reminderFired,
+    PlanLocation? Function()? location,
   }) {
     return PlanEntry(
       id: id,
@@ -72,6 +79,7 @@ class PlanEntry {
       done: done ?? this.done,
       colorIndex: colorIndex ?? this.colorIndex,
       reminderFired: reminderFired ?? this.reminderFired,
+      location: location != null ? location() : this.location,
       seriesId: seriesId,
       occurrenceDate: occurrenceDate,
       createdAt: createdAt,
@@ -88,6 +96,7 @@ class PlanEntryDraft {
     required this.title,
     this.note,
     this.colorIndex = 0,
+    this.location,
   });
 
   final DateTime date;
@@ -96,4 +105,5 @@ class PlanEntryDraft {
   final String title;
   final String? note;
   final int colorIndex;
+  final PlanLocation? location;
 }

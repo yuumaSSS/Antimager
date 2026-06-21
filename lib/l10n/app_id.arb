@@ -332,5 +332,17 @@
   "planDeleteScopeTitle": "Hapus jadwal berulang",
   "planDeleteScopeThis": "Hapus hari ini saja",
   "planDeleteScopeFollowing": "Hapus ini dan berikutnya",
-  "planDeleteSeries": "Hapus seluruh rangkaian"
+  "planDeleteSeries": "Hapus seluruh rangkaian",
+
+  "planLocationLabel": "Lokasi",
+  "planLocationAdd": "Tambah lokasi",
+  "planLocationClear": "Hapus lokasi",
+  "planLocationPickTitle": "Pilih lokasi",
+  "planLocationNameHint": "Nama tempat atau alamat",
+  "planLocationTapHint": "Ketuk peta untuk menaruh pin",
+  "planLocationUseCurrent": "Lokasi saya",
+  "planLocationConfirm": "Gunakan lokasi ini",
+  "planLocationPermissionDenied": "Izin lokasi ditolak.",
+  "planLocationServiceOff": "Layanan lokasi dimatikan.",
+  "planLocationError": "Tidak bisa mendapatkan lokasi Anda."
 }

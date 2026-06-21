@@ -2,6 +2,16 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
+		<!-- Google Maps SDK key for the daily-plan location picker, read by
+		     AppDelegate. Populated from the MAPS_API_KEY build setting (e.g. an
+		     xcconfig or -PMAPS_API_KEY); empty when unset so the build still
+		     works (the map just renders blank). -->
+		<key>GMSApiKey</key>
+		<string>$(MAPS_API_KEY)</string>
+		<!-- Daily-plan location picker: shown when the app asks for the device
+		     location ("My location" on the map). -->
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Antimager uses your location to set where a daily-plan block happens.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
