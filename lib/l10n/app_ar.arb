@@ -72,6 +72,7 @@
   "redeem": "استبدال",
   "needMore": "تحتاج {points} أكثر",
   "rewardRedeemed": "استمتع! تم استبدال «{name}».",
+  "rewardDeleted": "تم حذف «{name}».",
   "deleteRewardTitle": "حذف المكافأة؟",
   "deleteRewardMessage": "سيؤدي هذا إلى حذف «{name}».",
 
@@ -81,6 +82,8 @@
   "nameRequired": "الاسم مطلوب",
   "cost": "التكلفة",
   "costValue": "{cost} نقطة",
+  "pointsUnit": "نقطة",
+  "costRange": "أدخل {min}–{max} نقطة",
   "createReward": "إنشاء مكافأة",
   "couldNotSaveReward": "تعذّر حفظ المكافأة",
 

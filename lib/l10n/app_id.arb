@@ -72,6 +72,7 @@
   "redeem": "Tukar",
   "needMore": "Kurang {points} lagi",
   "rewardRedeemed": "Selamat menikmati! \"{name}\" ditukar.",
+  "rewardDeleted": "\"{name}\" dihapus.",
   "deleteRewardTitle": "Hapus hadiah?",
   "deleteRewardMessage": "Ini menghapus \"{name}\".",
 
@@ -81,6 +82,8 @@
   "nameRequired": "Nama wajib diisi",
   "cost": "Biaya",
   "costValue": "{cost} poin",
+  "pointsUnit": "poin",
+  "costRange": "Masukkan {min}–{max} poin",
   "createReward": "Buat Hadiah",
   "couldNotSaveReward": "Gagal menyimpan hadiah",
 
