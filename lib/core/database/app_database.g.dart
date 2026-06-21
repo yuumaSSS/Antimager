@@ -3453,32 +3453,6 @@ class $PlanEntriesTable extends PlanEntries
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _templateIdMeta = const VerificationMeta(
-    'templateId',
-  );
-  @override
-  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
-    'template_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _skippedMeta = const VerificationMeta(
-    'skipped',
-  );
-  @override
-  late final GeneratedColumn<bool> skipped = GeneratedColumn<bool>(
-    'skipped',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("skipped" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3501,8 +3475,6 @@ class $PlanEntriesTable extends PlanEntries
     done,
     colorIndex,
     reminderFired,
-    templateId,
-    skipped,
     createdAt,
   ];
   @override
@@ -3582,18 +3554,6 @@ class $PlanEntriesTable extends PlanEntries
         ),
       );
     }
-    if (data.containsKey('template_id')) {
-      context.handle(
-        _templateIdMeta,
-        templateId.isAcceptableOrUnknown(data['template_id']!, _templateIdMeta),
-      );
-    }
-    if (data.containsKey('skipped')) {
-      context.handle(
-        _skippedMeta,
-        skipped.isAcceptableOrUnknown(data['skipped']!, _skippedMeta),
-      );
-    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3647,14 +3607,6 @@ class $PlanEntriesTable extends PlanEntries
         DriftSqlType.bool,
         data['${effectivePrefix}reminder_fired'],
       )!,
-      templateId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}template_id'],
-      ),
-      skipped: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}skipped'],
-      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3690,15 +3642,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
   /// background poller so the reminder shows exactly once; reset when the entry
   /// is edited.
   final bool reminderFired;
-
-  /// Set when this row was materialised from a recurring `PlanTemplates` series;
-  /// null for a manually created one-off entry. Used to target a single
-  /// occurrence vs. its whole series, and to dedupe materialisation.
-  final String? templateId;
-
-  /// Tombstone for "delete this day only" on a recurring occurrence: the row is
-  /// kept (so materialisation won't recreate it) but hidden from the UI.
-  final bool skipped;
   final DateTime createdAt;
   const PlanEntryRow({
     required this.id,
@@ -3710,8 +3653,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     required this.done,
     required this.colorIndex,
     required this.reminderFired,
-    this.templateId,
-    required this.skipped,
     required this.createdAt,
   });
   @override
@@ -3730,10 +3671,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     map['done'] = Variable<bool>(done);
     map['color_index'] = Variable<int>(colorIndex);
     map['reminder_fired'] = Variable<bool>(reminderFired);
-    if (!nullToAbsent || templateId != null) {
-      map['template_id'] = Variable<String>(templateId);
-    }
-    map['skipped'] = Variable<bool>(skipped);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -3751,10 +3688,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       done: Value(done),
       colorIndex: Value(colorIndex),
       reminderFired: Value(reminderFired),
-      templateId: templateId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(templateId),
-      skipped: Value(skipped),
       createdAt: Value(createdAt),
     );
   }
@@ -3774,8 +3707,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       done: serializer.fromJson<bool>(json['done']),
       colorIndex: serializer.fromJson<int>(json['colorIndex']),
       reminderFired: serializer.fromJson<bool>(json['reminderFired']),
-      templateId: serializer.fromJson<String?>(json['templateId']),
-      skipped: serializer.fromJson<bool>(json['skipped']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3792,8 +3723,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       'done': serializer.toJson<bool>(done),
       'colorIndex': serializer.toJson<int>(colorIndex),
       'reminderFired': serializer.toJson<bool>(reminderFired),
-      'templateId': serializer.toJson<String?>(templateId),
-      'skipped': serializer.toJson<bool>(skipped),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3808,8 +3737,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     bool? done,
     int? colorIndex,
     bool? reminderFired,
-    Value<String?> templateId = const Value.absent(),
-    bool? skipped,
     DateTime? createdAt,
   }) => PlanEntryRow(
     id: id ?? this.id,
@@ -3821,8 +3748,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     done: done ?? this.done,
     colorIndex: colorIndex ?? this.colorIndex,
     reminderFired: reminderFired ?? this.reminderFired,
-    templateId: templateId.present ? templateId.value : this.templateId,
-    skipped: skipped ?? this.skipped,
     createdAt: createdAt ?? this.createdAt,
   );
   PlanEntryRow copyWithCompanion(PlanEntriesCompanion data) {
@@ -3842,10 +3767,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       reminderFired: data.reminderFired.present
           ? data.reminderFired.value
           : this.reminderFired,
-      templateId: data.templateId.present
-          ? data.templateId.value
-          : this.templateId,
-      skipped: data.skipped.present ? data.skipped.value : this.skipped,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3862,8 +3783,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
           ..write('done: $done, ')
           ..write('colorIndex: $colorIndex, ')
           ..write('reminderFired: $reminderFired, ')
-          ..write('templateId: $templateId, ')
-          ..write('skipped: $skipped, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3880,8 +3799,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     done,
     colorIndex,
     reminderFired,
-    templateId,
-    skipped,
     createdAt,
   );
   @override
@@ -3897,8 +3814,6 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
           other.done == this.done &&
           other.colorIndex == this.colorIndex &&
           other.reminderFired == this.reminderFired &&
-          other.templateId == this.templateId &&
-          other.skipped == this.skipped &&
           other.createdAt == this.createdAt);
 }
 
@@ -3912,8 +3827,6 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
   final Value<bool> done;
   final Value<int> colorIndex;
   final Value<bool> reminderFired;
-  final Value<String?> templateId;
-  final Value<bool> skipped;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PlanEntriesCompanion({
@@ -3926,8 +3839,6 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     this.done = const Value.absent(),
     this.colorIndex = const Value.absent(),
     this.reminderFired = const Value.absent(),
-    this.templateId = const Value.absent(),
-    this.skipped = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3941,8 +3852,6 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     this.done = const Value.absent(),
     this.colorIndex = const Value.absent(),
     this.reminderFired = const Value.absent(),
-    this.templateId = const Value.absent(),
-    this.skipped = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3960,8 +3869,6 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     Expression<bool>? done,
     Expression<int>? colorIndex,
     Expression<bool>? reminderFired,
-    Expression<String>? templateId,
-    Expression<bool>? skipped,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -3975,8 +3882,6 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
       if (done != null) 'done': done,
       if (colorIndex != null) 'color_index': colorIndex,
       if (reminderFired != null) 'reminder_fired': reminderFired,
-      if (templateId != null) 'template_id': templateId,
-      if (skipped != null) 'skipped': skipped,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3992,8 +3897,6 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     Value<bool>? done,
     Value<int>? colorIndex,
     Value<bool>? reminderFired,
-    Value<String?>? templateId,
-    Value<bool>? skipped,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -4007,8 +3910,6 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
       done: done ?? this.done,
       colorIndex: colorIndex ?? this.colorIndex,
       reminderFired: reminderFired ?? this.reminderFired,
-      templateId: templateId ?? this.templateId,
-      skipped: skipped ?? this.skipped,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -4044,12 +3945,6 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     if (reminderFired.present) {
       map['reminder_fired'] = Variable<bool>(reminderFired.value);
     }
-    if (templateId.present) {
-      map['template_id'] = Variable<String>(templateId.value);
-    }
-    if (skipped.present) {
-      map['skipped'] = Variable<bool>(skipped.value);
-    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4071,8 +3966,6 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
           ..write('done: $done, ')
           ..write('colorIndex: $colorIndex, ')
           ..write('reminderFired: $reminderFired, ')
-          ..write('templateId: $templateId, ')
-          ..write('skipped: $skipped, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -4080,12 +3973,12 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
   }
 }
 
-class $PlanTemplatesTable extends PlanTemplates
-    with TableInfo<$PlanTemplatesTable, PlanTemplateRow> {
+class $PlanSeriesTable extends PlanSeries
+    with TableInfo<$PlanSeriesTable, PlanSeriesRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PlanTemplatesTable(this.attachedDatabase, [this._alias]);
+  $PlanSeriesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -4151,23 +4044,23 @@ class $PlanTemplatesTable extends PlanTemplates
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _recurrenceMeta = const VerificationMeta(
-    'recurrence',
+  static const VerificationMeta _frequencyMeta = const VerificationMeta(
+    'frequency',
   );
   @override
-  late final GeneratedColumn<int> recurrence = GeneratedColumn<int>(
-    'recurrence',
+  late final GeneratedColumn<int> frequency = GeneratedColumn<int>(
+    'frequency',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _intervalDaysMeta = const VerificationMeta(
-    'intervalDays',
+  static const VerificationMeta _intervalMeta = const VerificationMeta(
+    'interval',
   );
   @override
-  late final GeneratedColumn<int> intervalDays = GeneratedColumn<int>(
-    'interval_days',
+  late final GeneratedColumn<int> interval = GeneratedColumn<int>(
+    'interval',
     aliasedName,
     false,
     type: DriftSqlType.int,
@@ -4197,12 +4090,12 @@ class $PlanTemplatesTable extends PlanTemplates
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _endDateMeta = const VerificationMeta(
-    'endDate',
+  static const VerificationMeta _untilDateMeta = const VerificationMeta(
+    'untilDate',
   );
   @override
-  late final GeneratedColumn<DateTime> endDate = GeneratedColumn<DateTime>(
-    'end_date',
+  late final GeneratedColumn<DateTime> untilDate = GeneratedColumn<DateTime>(
+    'until_date',
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
@@ -4240,11 +4133,11 @@ class $PlanTemplatesTable extends PlanTemplates
     title,
     note,
     colorIndex,
-    recurrence,
-    intervalDays,
+    frequency,
+    interval,
     weekdayMask,
     startDate,
-    endDate,
+    untilDate,
     active,
     createdAt,
   ];
@@ -4252,10 +4145,10 @@ class $PlanTemplatesTable extends PlanTemplates
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'plan_templates';
+  static const String $name = 'plan_series';
   @override
   VerificationContext validateIntegrity(
-    Insertable<PlanTemplateRow> instance, {
+    Insertable<PlanSeriesRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -4302,21 +4195,18 @@ class $PlanTemplatesTable extends PlanTemplates
         colorIndex.isAcceptableOrUnknown(data['color_index']!, _colorIndexMeta),
       );
     }
-    if (data.containsKey('recurrence')) {
+    if (data.containsKey('frequency')) {
       context.handle(
-        _recurrenceMeta,
-        recurrence.isAcceptableOrUnknown(data['recurrence']!, _recurrenceMeta),
+        _frequencyMeta,
+        frequency.isAcceptableOrUnknown(data['frequency']!, _frequencyMeta),
       );
     } else if (isInserting) {
-      context.missing(_recurrenceMeta);
+      context.missing(_frequencyMeta);
     }
-    if (data.containsKey('interval_days')) {
+    if (data.containsKey('interval')) {
       context.handle(
-        _intervalDaysMeta,
-        intervalDays.isAcceptableOrUnknown(
-          data['interval_days']!,
-          _intervalDaysMeta,
-        ),
+        _intervalMeta,
+        interval.isAcceptableOrUnknown(data['interval']!, _intervalMeta),
       );
     }
     if (data.containsKey('weekday_mask')) {
@@ -4336,10 +4226,10 @@ class $PlanTemplatesTable extends PlanTemplates
     } else if (isInserting) {
       context.missing(_startDateMeta);
     }
-    if (data.containsKey('end_date')) {
+    if (data.containsKey('until_date')) {
       context.handle(
-        _endDateMeta,
-        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+        _untilDateMeta,
+        untilDate.isAcceptableOrUnknown(data['until_date']!, _untilDateMeta),
       );
     }
     if (data.containsKey('active')) {
@@ -4362,9 +4252,9 @@ class $PlanTemplatesTable extends PlanTemplates
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  PlanTemplateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  PlanSeriesRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PlanTemplateRow(
+    return PlanSeriesRow(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -4389,13 +4279,13 @@ class $PlanTemplatesTable extends PlanTemplates
         DriftSqlType.int,
         data['${effectivePrefix}color_index'],
       )!,
-      recurrence: attachedDatabase.typeMapping.read(
+      frequency: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}recurrence'],
+        data['${effectivePrefix}frequency'],
       )!,
-      intervalDays: attachedDatabase.typeMapping.read(
+      interval: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}interval_days'],
+        data['${effectivePrefix}interval'],
       )!,
       weekdayMask: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -4405,9 +4295,9 @@ class $PlanTemplatesTable extends PlanTemplates
         DriftSqlType.dateTime,
         data['${effectivePrefix}start_date'],
       )!,
-      endDate: attachedDatabase.typeMapping.read(
+      untilDate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
-        data['${effectivePrefix}end_date'],
+        data['${effectivePrefix}until_date'],
       ),
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -4421,12 +4311,12 @@ class $PlanTemplatesTable extends PlanTemplates
   }
 
   @override
-  $PlanTemplatesTable createAlias(String alias) {
-    return $PlanTemplatesTable(attachedDatabase, alias);
+  $PlanSeriesTable createAlias(String alias) {
+    return $PlanSeriesTable(attachedDatabase, alias);
   }
 }
 
-class PlanTemplateRow extends DataClass implements Insertable<PlanTemplateRow> {
+class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
   final String id;
 
   /// Start time as minutes from midnight (0..1439).
@@ -4437,42 +4327,41 @@ class PlanTemplateRow extends DataClass implements Insertable<PlanTemplateRow> {
   final String title;
   final String? note;
 
-  /// Index into the pastel accent palette used to colour generated entries.
+  /// Index into the pastel accent palette used to colour generated occurrences.
   final int colorIndex;
 
-  /// Index of the `PlanRecurrence` enum (daily / weekly / everyNDays). Persisted
-  /// by index, so the enum's order must not change.
-  final int recurrence;
+  /// Index of the `PlanFrequency` enum (daily / weekly / monthly). Persisted by
+  /// index, so the enum's order must not change.
+  final int frequency;
 
-  /// Period for the `everyNDays` recurrence (>= 1). Ignored otherwise.
-  final int intervalDays;
+  /// Repeat every `interval` periods (days / weeks / months). >= 1.
+  final int interval;
 
-  /// Bitmask of weekdays for the `weekly` recurrence: bit `i` set means the
-  /// series occurs on weekday `i + 1` (Mon = bit 0 … Sun = bit 6). 0 otherwise.
+  /// Bitmask of weekdays for the `weekly` frequency: bit `i` set means weekday
+  /// `i + 1` (Mon = bit 0 … Sun = bit 6). 0 for daily/monthly.
   final int weekdayMask;
 
-  /// First day the series can appear (date-only). Also the phase anchor for the
-  /// `everyNDays` recurrence.
+  /// First day the series can occur (date-only) and the anchor for counting.
   final DateTime startDate;
 
-  /// Optional inclusive last day (date-only); null means it repeats forever.
-  final DateTime? endDate;
+  /// Optional inclusive last day (date-only); null repeats forever.
+  final DateTime? untilDate;
 
   /// Whether the series is still generating occurrences.
   final bool active;
   final DateTime createdAt;
-  const PlanTemplateRow({
+  const PlanSeriesRow({
     required this.id,
     required this.startMinute,
     this.endMinute,
     required this.title,
     this.note,
     required this.colorIndex,
-    required this.recurrence,
-    required this.intervalDays,
+    required this.frequency,
+    required this.interval,
     required this.weekdayMask,
     required this.startDate,
-    this.endDate,
+    this.untilDate,
     required this.active,
     required this.createdAt,
   });
@@ -4489,20 +4378,20 @@ class PlanTemplateRow extends DataClass implements Insertable<PlanTemplateRow> {
       map['note'] = Variable<String>(note);
     }
     map['color_index'] = Variable<int>(colorIndex);
-    map['recurrence'] = Variable<int>(recurrence);
-    map['interval_days'] = Variable<int>(intervalDays);
+    map['frequency'] = Variable<int>(frequency);
+    map['interval'] = Variable<int>(interval);
     map['weekday_mask'] = Variable<int>(weekdayMask);
     map['start_date'] = Variable<DateTime>(startDate);
-    if (!nullToAbsent || endDate != null) {
-      map['end_date'] = Variable<DateTime>(endDate);
+    if (!nullToAbsent || untilDate != null) {
+      map['until_date'] = Variable<DateTime>(untilDate);
     }
     map['active'] = Variable<bool>(active);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
 
-  PlanTemplatesCompanion toCompanion(bool nullToAbsent) {
-    return PlanTemplatesCompanion(
+  PlanSeriesCompanion toCompanion(bool nullToAbsent) {
+    return PlanSeriesCompanion(
       id: Value(id),
       startMinute: Value(startMinute),
       endMinute: endMinute == null && nullToAbsent
@@ -4511,35 +4400,35 @@ class PlanTemplateRow extends DataClass implements Insertable<PlanTemplateRow> {
       title: Value(title),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       colorIndex: Value(colorIndex),
-      recurrence: Value(recurrence),
-      intervalDays: Value(intervalDays),
+      frequency: Value(frequency),
+      interval: Value(interval),
       weekdayMask: Value(weekdayMask),
       startDate: Value(startDate),
-      endDate: endDate == null && nullToAbsent
+      untilDate: untilDate == null && nullToAbsent
           ? const Value.absent()
-          : Value(endDate),
+          : Value(untilDate),
       active: Value(active),
       createdAt: Value(createdAt),
     );
   }
 
-  factory PlanTemplateRow.fromJson(
+  factory PlanSeriesRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PlanTemplateRow(
+    return PlanSeriesRow(
       id: serializer.fromJson<String>(json['id']),
       startMinute: serializer.fromJson<int>(json['startMinute']),
       endMinute: serializer.fromJson<int?>(json['endMinute']),
       title: serializer.fromJson<String>(json['title']),
       note: serializer.fromJson<String?>(json['note']),
       colorIndex: serializer.fromJson<int>(json['colorIndex']),
-      recurrence: serializer.fromJson<int>(json['recurrence']),
-      intervalDays: serializer.fromJson<int>(json['intervalDays']),
+      frequency: serializer.fromJson<int>(json['frequency']),
+      interval: serializer.fromJson<int>(json['interval']),
       weekdayMask: serializer.fromJson<int>(json['weekdayMask']),
       startDate: serializer.fromJson<DateTime>(json['startDate']),
-      endDate: serializer.fromJson<DateTime?>(json['endDate']),
+      untilDate: serializer.fromJson<DateTime?>(json['untilDate']),
       active: serializer.fromJson<bool>(json['active']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -4554,47 +4443,47 @@ class PlanTemplateRow extends DataClass implements Insertable<PlanTemplateRow> {
       'title': serializer.toJson<String>(title),
       'note': serializer.toJson<String?>(note),
       'colorIndex': serializer.toJson<int>(colorIndex),
-      'recurrence': serializer.toJson<int>(recurrence),
-      'intervalDays': serializer.toJson<int>(intervalDays),
+      'frequency': serializer.toJson<int>(frequency),
+      'interval': serializer.toJson<int>(interval),
       'weekdayMask': serializer.toJson<int>(weekdayMask),
       'startDate': serializer.toJson<DateTime>(startDate),
-      'endDate': serializer.toJson<DateTime?>(endDate),
+      'untilDate': serializer.toJson<DateTime?>(untilDate),
       'active': serializer.toJson<bool>(active),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
-  PlanTemplateRow copyWith({
+  PlanSeriesRow copyWith({
     String? id,
     int? startMinute,
     Value<int?> endMinute = const Value.absent(),
     String? title,
     Value<String?> note = const Value.absent(),
     int? colorIndex,
-    int? recurrence,
-    int? intervalDays,
+    int? frequency,
+    int? interval,
     int? weekdayMask,
     DateTime? startDate,
-    Value<DateTime?> endDate = const Value.absent(),
+    Value<DateTime?> untilDate = const Value.absent(),
     bool? active,
     DateTime? createdAt,
-  }) => PlanTemplateRow(
+  }) => PlanSeriesRow(
     id: id ?? this.id,
     startMinute: startMinute ?? this.startMinute,
     endMinute: endMinute.present ? endMinute.value : this.endMinute,
     title: title ?? this.title,
     note: note.present ? note.value : this.note,
     colorIndex: colorIndex ?? this.colorIndex,
-    recurrence: recurrence ?? this.recurrence,
-    intervalDays: intervalDays ?? this.intervalDays,
+    frequency: frequency ?? this.frequency,
+    interval: interval ?? this.interval,
     weekdayMask: weekdayMask ?? this.weekdayMask,
     startDate: startDate ?? this.startDate,
-    endDate: endDate.present ? endDate.value : this.endDate,
+    untilDate: untilDate.present ? untilDate.value : this.untilDate,
     active: active ?? this.active,
     createdAt: createdAt ?? this.createdAt,
   );
-  PlanTemplateRow copyWithCompanion(PlanTemplatesCompanion data) {
-    return PlanTemplateRow(
+  PlanSeriesRow copyWithCompanion(PlanSeriesCompanion data) {
+    return PlanSeriesRow(
       id: data.id.present ? data.id.value : this.id,
       startMinute: data.startMinute.present
           ? data.startMinute.value
@@ -4605,17 +4494,13 @@ class PlanTemplateRow extends DataClass implements Insertable<PlanTemplateRow> {
       colorIndex: data.colorIndex.present
           ? data.colorIndex.value
           : this.colorIndex,
-      recurrence: data.recurrence.present
-          ? data.recurrence.value
-          : this.recurrence,
-      intervalDays: data.intervalDays.present
-          ? data.intervalDays.value
-          : this.intervalDays,
+      frequency: data.frequency.present ? data.frequency.value : this.frequency,
+      interval: data.interval.present ? data.interval.value : this.interval,
       weekdayMask: data.weekdayMask.present
           ? data.weekdayMask.value
           : this.weekdayMask,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
-      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      untilDate: data.untilDate.present ? data.untilDate.value : this.untilDate,
       active: data.active.present ? data.active.value : this.active,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -4623,18 +4508,18 @@ class PlanTemplateRow extends DataClass implements Insertable<PlanTemplateRow> {
 
   @override
   String toString() {
-    return (StringBuffer('PlanTemplateRow(')
+    return (StringBuffer('PlanSeriesRow(')
           ..write('id: $id, ')
           ..write('startMinute: $startMinute, ')
           ..write('endMinute: $endMinute, ')
           ..write('title: $title, ')
           ..write('note: $note, ')
           ..write('colorIndex: $colorIndex, ')
-          ..write('recurrence: $recurrence, ')
-          ..write('intervalDays: $intervalDays, ')
+          ..write('frequency: $frequency, ')
+          ..write('interval: $interval, ')
           ..write('weekdayMask: $weekdayMask, ')
           ..write('startDate: $startDate, ')
-          ..write('endDate: $endDate, ')
+          ..write('untilDate: $untilDate, ')
           ..write('active: $active, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -4649,97 +4534,97 @@ class PlanTemplateRow extends DataClass implements Insertable<PlanTemplateRow> {
     title,
     note,
     colorIndex,
-    recurrence,
-    intervalDays,
+    frequency,
+    interval,
     weekdayMask,
     startDate,
-    endDate,
+    untilDate,
     active,
     createdAt,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PlanTemplateRow &&
+      (other is PlanSeriesRow &&
           other.id == this.id &&
           other.startMinute == this.startMinute &&
           other.endMinute == this.endMinute &&
           other.title == this.title &&
           other.note == this.note &&
           other.colorIndex == this.colorIndex &&
-          other.recurrence == this.recurrence &&
-          other.intervalDays == this.intervalDays &&
+          other.frequency == this.frequency &&
+          other.interval == this.interval &&
           other.weekdayMask == this.weekdayMask &&
           other.startDate == this.startDate &&
-          other.endDate == this.endDate &&
+          other.untilDate == this.untilDate &&
           other.active == this.active &&
           other.createdAt == this.createdAt);
 }
 
-class PlanTemplatesCompanion extends UpdateCompanion<PlanTemplateRow> {
+class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
   final Value<String> id;
   final Value<int> startMinute;
   final Value<int?> endMinute;
   final Value<String> title;
   final Value<String?> note;
   final Value<int> colorIndex;
-  final Value<int> recurrence;
-  final Value<int> intervalDays;
+  final Value<int> frequency;
+  final Value<int> interval;
   final Value<int> weekdayMask;
   final Value<DateTime> startDate;
-  final Value<DateTime?> endDate;
+  final Value<DateTime?> untilDate;
   final Value<bool> active;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
-  const PlanTemplatesCompanion({
+  const PlanSeriesCompanion({
     this.id = const Value.absent(),
     this.startMinute = const Value.absent(),
     this.endMinute = const Value.absent(),
     this.title = const Value.absent(),
     this.note = const Value.absent(),
     this.colorIndex = const Value.absent(),
-    this.recurrence = const Value.absent(),
-    this.intervalDays = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.interval = const Value.absent(),
     this.weekdayMask = const Value.absent(),
     this.startDate = const Value.absent(),
-    this.endDate = const Value.absent(),
+    this.untilDate = const Value.absent(),
     this.active = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  PlanTemplatesCompanion.insert({
+  PlanSeriesCompanion.insert({
     required String id,
     required int startMinute,
     this.endMinute = const Value.absent(),
     required String title,
     this.note = const Value.absent(),
     this.colorIndex = const Value.absent(),
-    required int recurrence,
-    this.intervalDays = const Value.absent(),
+    required int frequency,
+    this.interval = const Value.absent(),
     this.weekdayMask = const Value.absent(),
     required DateTime startDate,
-    this.endDate = const Value.absent(),
+    this.untilDate = const Value.absent(),
     this.active = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        startMinute = Value(startMinute),
        title = Value(title),
-       recurrence = Value(recurrence),
+       frequency = Value(frequency),
        startDate = Value(startDate),
        createdAt = Value(createdAt);
-  static Insertable<PlanTemplateRow> custom({
+  static Insertable<PlanSeriesRow> custom({
     Expression<String>? id,
     Expression<int>? startMinute,
     Expression<int>? endMinute,
     Expression<String>? title,
     Expression<String>? note,
     Expression<int>? colorIndex,
-    Expression<int>? recurrence,
-    Expression<int>? intervalDays,
+    Expression<int>? frequency,
+    Expression<int>? interval,
     Expression<int>? weekdayMask,
     Expression<DateTime>? startDate,
-    Expression<DateTime>? endDate,
+    Expression<DateTime>? untilDate,
     Expression<bool>? active,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
@@ -4751,45 +4636,45 @@ class PlanTemplatesCompanion extends UpdateCompanion<PlanTemplateRow> {
       if (title != null) 'title': title,
       if (note != null) 'note': note,
       if (colorIndex != null) 'color_index': colorIndex,
-      if (recurrence != null) 'recurrence': recurrence,
-      if (intervalDays != null) 'interval_days': intervalDays,
+      if (frequency != null) 'frequency': frequency,
+      if (interval != null) 'interval': interval,
       if (weekdayMask != null) 'weekday_mask': weekdayMask,
       if (startDate != null) 'start_date': startDate,
-      if (endDate != null) 'end_date': endDate,
+      if (untilDate != null) 'until_date': untilDate,
       if (active != null) 'active': active,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  PlanTemplatesCompanion copyWith({
+  PlanSeriesCompanion copyWith({
     Value<String>? id,
     Value<int>? startMinute,
     Value<int?>? endMinute,
     Value<String>? title,
     Value<String?>? note,
     Value<int>? colorIndex,
-    Value<int>? recurrence,
-    Value<int>? intervalDays,
+    Value<int>? frequency,
+    Value<int>? interval,
     Value<int>? weekdayMask,
     Value<DateTime>? startDate,
-    Value<DateTime?>? endDate,
+    Value<DateTime?>? untilDate,
     Value<bool>? active,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
-    return PlanTemplatesCompanion(
+    return PlanSeriesCompanion(
       id: id ?? this.id,
       startMinute: startMinute ?? this.startMinute,
       endMinute: endMinute ?? this.endMinute,
       title: title ?? this.title,
       note: note ?? this.note,
       colorIndex: colorIndex ?? this.colorIndex,
-      recurrence: recurrence ?? this.recurrence,
-      intervalDays: intervalDays ?? this.intervalDays,
+      frequency: frequency ?? this.frequency,
+      interval: interval ?? this.interval,
       weekdayMask: weekdayMask ?? this.weekdayMask,
       startDate: startDate ?? this.startDate,
-      endDate: endDate ?? this.endDate,
+      untilDate: untilDate ?? this.untilDate,
       active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
@@ -4817,11 +4702,11 @@ class PlanTemplatesCompanion extends UpdateCompanion<PlanTemplateRow> {
     if (colorIndex.present) {
       map['color_index'] = Variable<int>(colorIndex.value);
     }
-    if (recurrence.present) {
-      map['recurrence'] = Variable<int>(recurrence.value);
+    if (frequency.present) {
+      map['frequency'] = Variable<int>(frequency.value);
     }
-    if (intervalDays.present) {
-      map['interval_days'] = Variable<int>(intervalDays.value);
+    if (interval.present) {
+      map['interval'] = Variable<int>(interval.value);
     }
     if (weekdayMask.present) {
       map['weekday_mask'] = Variable<int>(weekdayMask.value);
@@ -4829,8 +4714,8 @@ class PlanTemplatesCompanion extends UpdateCompanion<PlanTemplateRow> {
     if (startDate.present) {
       map['start_date'] = Variable<DateTime>(startDate.value);
     }
-    if (endDate.present) {
-      map['end_date'] = Variable<DateTime>(endDate.value);
+    if (untilDate.present) {
+      map['until_date'] = Variable<DateTime>(untilDate.value);
     }
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
@@ -4846,19 +4731,762 @@ class PlanTemplatesCompanion extends UpdateCompanion<PlanTemplateRow> {
 
   @override
   String toString() {
-    return (StringBuffer('PlanTemplatesCompanion(')
+    return (StringBuffer('PlanSeriesCompanion(')
           ..write('id: $id, ')
           ..write('startMinute: $startMinute, ')
           ..write('endMinute: $endMinute, ')
           ..write('title: $title, ')
           ..write('note: $note, ')
           ..write('colorIndex: $colorIndex, ')
-          ..write('recurrence: $recurrence, ')
-          ..write('intervalDays: $intervalDays, ')
+          ..write('frequency: $frequency, ')
+          ..write('interval: $interval, ')
           ..write('weekdayMask: $weekdayMask, ')
           ..write('startDate: $startDate, ')
-          ..write('endDate: $endDate, ')
+          ..write('untilDate: $untilDate, ')
           ..write('active: $active, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlanOccurrenceOverridesTable extends PlanOccurrenceOverrides
+    with TableInfo<$PlanOccurrenceOverridesTable, PlanOccurrenceOverrideRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlanOccurrenceOverridesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seriesIdMeta = const VerificationMeta(
+    'seriesId',
+  );
+  @override
+  late final GeneratedColumn<String> seriesId = GeneratedColumn<String>(
+    'series_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalDateMeta = const VerificationMeta(
+    'originalDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> originalDate = GeneratedColumn<DateTime>(
+    'original_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cancelledMeta = const VerificationMeta(
+    'cancelled',
+  );
+  @override
+  late final GeneratedColumn<bool> cancelled = GeneratedColumn<bool>(
+    'cancelled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("cancelled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _doneMeta = const VerificationMeta('done');
+  @override
+  late final GeneratedColumn<bool> done = GeneratedColumn<bool>(
+    'done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _reminderFiredMeta = const VerificationMeta(
+    'reminderFired',
+  );
+  @override
+  late final GeneratedColumn<bool> reminderFired = GeneratedColumn<bool>(
+    'reminder_fired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminder_fired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _startMinuteMeta = const VerificationMeta(
+    'startMinute',
+  );
+  @override
+  late final GeneratedColumn<int> startMinute = GeneratedColumn<int>(
+    'start_minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endMinuteMeta = const VerificationMeta(
+    'endMinute',
+  );
+  @override
+  late final GeneratedColumn<int> endMinute = GeneratedColumn<int>(
+    'end_minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorIndexMeta = const VerificationMeta(
+    'colorIndex',
+  );
+  @override
+  late final GeneratedColumn<int> colorIndex = GeneratedColumn<int>(
+    'color_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    seriesId,
+    originalDate,
+    cancelled,
+    done,
+    reminderFired,
+    startMinute,
+    endMinute,
+    title,
+    note,
+    colorIndex,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plan_occurrence_overrides';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlanOccurrenceOverrideRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('series_id')) {
+      context.handle(
+        _seriesIdMeta,
+        seriesId.isAcceptableOrUnknown(data['series_id']!, _seriesIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seriesIdMeta);
+    }
+    if (data.containsKey('original_date')) {
+      context.handle(
+        _originalDateMeta,
+        originalDate.isAcceptableOrUnknown(
+          data['original_date']!,
+          _originalDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalDateMeta);
+    }
+    if (data.containsKey('cancelled')) {
+      context.handle(
+        _cancelledMeta,
+        cancelled.isAcceptableOrUnknown(data['cancelled']!, _cancelledMeta),
+      );
+    }
+    if (data.containsKey('done')) {
+      context.handle(
+        _doneMeta,
+        done.isAcceptableOrUnknown(data['done']!, _doneMeta),
+      );
+    }
+    if (data.containsKey('reminder_fired')) {
+      context.handle(
+        _reminderFiredMeta,
+        reminderFired.isAcceptableOrUnknown(
+          data['reminder_fired']!,
+          _reminderFiredMeta,
+        ),
+      );
+    }
+    if (data.containsKey('start_minute')) {
+      context.handle(
+        _startMinuteMeta,
+        startMinute.isAcceptableOrUnknown(
+          data['start_minute']!,
+          _startMinuteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('end_minute')) {
+      context.handle(
+        _endMinuteMeta,
+        endMinute.isAcceptableOrUnknown(data['end_minute']!, _endMinuteMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('color_index')) {
+      context.handle(
+        _colorIndexMeta,
+        colorIndex.isAcceptableOrUnknown(data['color_index']!, _colorIndexMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {seriesId, originalDate},
+  ];
+  @override
+  PlanOccurrenceOverrideRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlanOccurrenceOverrideRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      seriesId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}series_id'],
+      )!,
+      originalDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}original_date'],
+      )!,
+      cancelled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}cancelled'],
+      )!,
+      done: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}done'],
+      )!,
+      reminderFired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminder_fired'],
+      )!,
+      startMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_minute'],
+      ),
+      endMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_minute'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      colorIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color_index'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PlanOccurrenceOverridesTable createAlias(String alias) {
+    return $PlanOccurrenceOverridesTable(attachedDatabase, alias);
+  }
+}
+
+class PlanOccurrenceOverrideRow extends DataClass
+    implements Insertable<PlanOccurrenceOverrideRow> {
+  final String id;
+
+  /// The `PlanSeries` this overrides. Deleting a series clears its overrides in
+  /// the same transaction (see `DailyPlanDao.deleteSeries`).
+  final String seriesId;
+
+  /// The original occurrence date this row overrides (date-only).
+  final DateTime originalDate;
+
+  /// "Delete this day only": the occurrence is hidden but the series continues.
+  final bool cancelled;
+
+  /// Per-occurrence completion state.
+  final bool done;
+
+  /// Whether this occurrence's reminder has already fired (set by the poller).
+  final bool reminderFired;
+  final int? startMinute;
+  final int? endMinute;
+  final String? title;
+  final String? note;
+  final int? colorIndex;
+  final DateTime createdAt;
+  const PlanOccurrenceOverrideRow({
+    required this.id,
+    required this.seriesId,
+    required this.originalDate,
+    required this.cancelled,
+    required this.done,
+    required this.reminderFired,
+    this.startMinute,
+    this.endMinute,
+    this.title,
+    this.note,
+    this.colorIndex,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['series_id'] = Variable<String>(seriesId);
+    map['original_date'] = Variable<DateTime>(originalDate);
+    map['cancelled'] = Variable<bool>(cancelled);
+    map['done'] = Variable<bool>(done);
+    map['reminder_fired'] = Variable<bool>(reminderFired);
+    if (!nullToAbsent || startMinute != null) {
+      map['start_minute'] = Variable<int>(startMinute);
+    }
+    if (!nullToAbsent || endMinute != null) {
+      map['end_minute'] = Variable<int>(endMinute);
+    }
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || colorIndex != null) {
+      map['color_index'] = Variable<int>(colorIndex);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PlanOccurrenceOverridesCompanion toCompanion(bool nullToAbsent) {
+    return PlanOccurrenceOverridesCompanion(
+      id: Value(id),
+      seriesId: Value(seriesId),
+      originalDate: Value(originalDate),
+      cancelled: Value(cancelled),
+      done: Value(done),
+      reminderFired: Value(reminderFired),
+      startMinute: startMinute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startMinute),
+      endMinute: endMinute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endMinute),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      colorIndex: colorIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorIndex),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PlanOccurrenceOverrideRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlanOccurrenceOverrideRow(
+      id: serializer.fromJson<String>(json['id']),
+      seriesId: serializer.fromJson<String>(json['seriesId']),
+      originalDate: serializer.fromJson<DateTime>(json['originalDate']),
+      cancelled: serializer.fromJson<bool>(json['cancelled']),
+      done: serializer.fromJson<bool>(json['done']),
+      reminderFired: serializer.fromJson<bool>(json['reminderFired']),
+      startMinute: serializer.fromJson<int?>(json['startMinute']),
+      endMinute: serializer.fromJson<int?>(json['endMinute']),
+      title: serializer.fromJson<String?>(json['title']),
+      note: serializer.fromJson<String?>(json['note']),
+      colorIndex: serializer.fromJson<int?>(json['colorIndex']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'seriesId': serializer.toJson<String>(seriesId),
+      'originalDate': serializer.toJson<DateTime>(originalDate),
+      'cancelled': serializer.toJson<bool>(cancelled),
+      'done': serializer.toJson<bool>(done),
+      'reminderFired': serializer.toJson<bool>(reminderFired),
+      'startMinute': serializer.toJson<int?>(startMinute),
+      'endMinute': serializer.toJson<int?>(endMinute),
+      'title': serializer.toJson<String?>(title),
+      'note': serializer.toJson<String?>(note),
+      'colorIndex': serializer.toJson<int?>(colorIndex),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PlanOccurrenceOverrideRow copyWith({
+    String? id,
+    String? seriesId,
+    DateTime? originalDate,
+    bool? cancelled,
+    bool? done,
+    bool? reminderFired,
+    Value<int?> startMinute = const Value.absent(),
+    Value<int?> endMinute = const Value.absent(),
+    Value<String?> title = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    Value<int?> colorIndex = const Value.absent(),
+    DateTime? createdAt,
+  }) => PlanOccurrenceOverrideRow(
+    id: id ?? this.id,
+    seriesId: seriesId ?? this.seriesId,
+    originalDate: originalDate ?? this.originalDate,
+    cancelled: cancelled ?? this.cancelled,
+    done: done ?? this.done,
+    reminderFired: reminderFired ?? this.reminderFired,
+    startMinute: startMinute.present ? startMinute.value : this.startMinute,
+    endMinute: endMinute.present ? endMinute.value : this.endMinute,
+    title: title.present ? title.value : this.title,
+    note: note.present ? note.value : this.note,
+    colorIndex: colorIndex.present ? colorIndex.value : this.colorIndex,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PlanOccurrenceOverrideRow copyWithCompanion(
+    PlanOccurrenceOverridesCompanion data,
+  ) {
+    return PlanOccurrenceOverrideRow(
+      id: data.id.present ? data.id.value : this.id,
+      seriesId: data.seriesId.present ? data.seriesId.value : this.seriesId,
+      originalDate: data.originalDate.present
+          ? data.originalDate.value
+          : this.originalDate,
+      cancelled: data.cancelled.present ? data.cancelled.value : this.cancelled,
+      done: data.done.present ? data.done.value : this.done,
+      reminderFired: data.reminderFired.present
+          ? data.reminderFired.value
+          : this.reminderFired,
+      startMinute: data.startMinute.present
+          ? data.startMinute.value
+          : this.startMinute,
+      endMinute: data.endMinute.present ? data.endMinute.value : this.endMinute,
+      title: data.title.present ? data.title.value : this.title,
+      note: data.note.present ? data.note.value : this.note,
+      colorIndex: data.colorIndex.present
+          ? data.colorIndex.value
+          : this.colorIndex,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanOccurrenceOverrideRow(')
+          ..write('id: $id, ')
+          ..write('seriesId: $seriesId, ')
+          ..write('originalDate: $originalDate, ')
+          ..write('cancelled: $cancelled, ')
+          ..write('done: $done, ')
+          ..write('reminderFired: $reminderFired, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('colorIndex: $colorIndex, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    seriesId,
+    originalDate,
+    cancelled,
+    done,
+    reminderFired,
+    startMinute,
+    endMinute,
+    title,
+    note,
+    colorIndex,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlanOccurrenceOverrideRow &&
+          other.id == this.id &&
+          other.seriesId == this.seriesId &&
+          other.originalDate == this.originalDate &&
+          other.cancelled == this.cancelled &&
+          other.done == this.done &&
+          other.reminderFired == this.reminderFired &&
+          other.startMinute == this.startMinute &&
+          other.endMinute == this.endMinute &&
+          other.title == this.title &&
+          other.note == this.note &&
+          other.colorIndex == this.colorIndex &&
+          other.createdAt == this.createdAt);
+}
+
+class PlanOccurrenceOverridesCompanion
+    extends UpdateCompanion<PlanOccurrenceOverrideRow> {
+  final Value<String> id;
+  final Value<String> seriesId;
+  final Value<DateTime> originalDate;
+  final Value<bool> cancelled;
+  final Value<bool> done;
+  final Value<bool> reminderFired;
+  final Value<int?> startMinute;
+  final Value<int?> endMinute;
+  final Value<String?> title;
+  final Value<String?> note;
+  final Value<int?> colorIndex;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const PlanOccurrenceOverridesCompanion({
+    this.id = const Value.absent(),
+    this.seriesId = const Value.absent(),
+    this.originalDate = const Value.absent(),
+    this.cancelled = const Value.absent(),
+    this.done = const Value.absent(),
+    this.reminderFired = const Value.absent(),
+    this.startMinute = const Value.absent(),
+    this.endMinute = const Value.absent(),
+    this.title = const Value.absent(),
+    this.note = const Value.absent(),
+    this.colorIndex = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlanOccurrenceOverridesCompanion.insert({
+    required String id,
+    required String seriesId,
+    required DateTime originalDate,
+    this.cancelled = const Value.absent(),
+    this.done = const Value.absent(),
+    this.reminderFired = const Value.absent(),
+    this.startMinute = const Value.absent(),
+    this.endMinute = const Value.absent(),
+    this.title = const Value.absent(),
+    this.note = const Value.absent(),
+    this.colorIndex = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       seriesId = Value(seriesId),
+       originalDate = Value(originalDate),
+       createdAt = Value(createdAt);
+  static Insertable<PlanOccurrenceOverrideRow> custom({
+    Expression<String>? id,
+    Expression<String>? seriesId,
+    Expression<DateTime>? originalDate,
+    Expression<bool>? cancelled,
+    Expression<bool>? done,
+    Expression<bool>? reminderFired,
+    Expression<int>? startMinute,
+    Expression<int>? endMinute,
+    Expression<String>? title,
+    Expression<String>? note,
+    Expression<int>? colorIndex,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (seriesId != null) 'series_id': seriesId,
+      if (originalDate != null) 'original_date': originalDate,
+      if (cancelled != null) 'cancelled': cancelled,
+      if (done != null) 'done': done,
+      if (reminderFired != null) 'reminder_fired': reminderFired,
+      if (startMinute != null) 'start_minute': startMinute,
+      if (endMinute != null) 'end_minute': endMinute,
+      if (title != null) 'title': title,
+      if (note != null) 'note': note,
+      if (colorIndex != null) 'color_index': colorIndex,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlanOccurrenceOverridesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? seriesId,
+    Value<DateTime>? originalDate,
+    Value<bool>? cancelled,
+    Value<bool>? done,
+    Value<bool>? reminderFired,
+    Value<int?>? startMinute,
+    Value<int?>? endMinute,
+    Value<String?>? title,
+    Value<String?>? note,
+    Value<int?>? colorIndex,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PlanOccurrenceOverridesCompanion(
+      id: id ?? this.id,
+      seriesId: seriesId ?? this.seriesId,
+      originalDate: originalDate ?? this.originalDate,
+      cancelled: cancelled ?? this.cancelled,
+      done: done ?? this.done,
+      reminderFired: reminderFired ?? this.reminderFired,
+      startMinute: startMinute ?? this.startMinute,
+      endMinute: endMinute ?? this.endMinute,
+      title: title ?? this.title,
+      note: note ?? this.note,
+      colorIndex: colorIndex ?? this.colorIndex,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (seriesId.present) {
+      map['series_id'] = Variable<String>(seriesId.value);
+    }
+    if (originalDate.present) {
+      map['original_date'] = Variable<DateTime>(originalDate.value);
+    }
+    if (cancelled.present) {
+      map['cancelled'] = Variable<bool>(cancelled.value);
+    }
+    if (done.present) {
+      map['done'] = Variable<bool>(done.value);
+    }
+    if (reminderFired.present) {
+      map['reminder_fired'] = Variable<bool>(reminderFired.value);
+    }
+    if (startMinute.present) {
+      map['start_minute'] = Variable<int>(startMinute.value);
+    }
+    if (endMinute.present) {
+      map['end_minute'] = Variable<int>(endMinute.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (colorIndex.present) {
+      map['color_index'] = Variable<int>(colorIndex.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanOccurrenceOverridesCompanion(')
+          ..write('id: $id, ')
+          ..write('seriesId: $seriesId, ')
+          ..write('originalDate: $originalDate, ')
+          ..write('cancelled: $cancelled, ')
+          ..write('done: $done, ')
+          ..write('reminderFired: $reminderFired, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('colorIndex: $colorIndex, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5182,7 +5810,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AchievementUnlocksTable achievementUnlocks =
       $AchievementUnlocksTable(this);
   late final $PlanEntriesTable planEntries = $PlanEntriesTable(this);
-  late final $PlanTemplatesTable planTemplates = $PlanTemplatesTable(this);
+  late final $PlanSeriesTable planSeries = $PlanSeriesTable(this);
+  late final $PlanOccurrenceOverridesTable planOccurrenceOverrides =
+      $PlanOccurrenceOverridesTable(this);
   late final $ChatMessagesTable chatMessages = $ChatMessagesTable(this);
   late final TaskDao taskDao = TaskDao(this as AppDatabase);
   late final RewardDao rewardDao = RewardDao(this as AppDatabase);
@@ -5208,7 +5838,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appSettingsTable,
     achievementUnlocks,
     planEntries,
-    planTemplates,
+    planSeries,
+    planOccurrenceOverrides,
     chatMessages,
   ];
 }
@@ -6995,8 +7626,6 @@ typedef $$PlanEntriesTableCreateCompanionBuilder =
       Value<bool> done,
       Value<int> colorIndex,
       Value<bool> reminderFired,
-      Value<String?> templateId,
-      Value<bool> skipped,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -7011,8 +7640,6 @@ typedef $$PlanEntriesTableUpdateCompanionBuilder =
       Value<bool> done,
       Value<int> colorIndex,
       Value<bool> reminderFired,
-      Value<String?> templateId,
-      Value<bool> skipped,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -7068,16 +7695,6 @@ class $$PlanEntriesTableFilterComposer
 
   ColumnFilters<bool> get reminderFired => $composableBuilder(
     column: $table.reminderFired,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get templateId => $composableBuilder(
-    column: $table.templateId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get skipped => $composableBuilder(
-    column: $table.skipped,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7141,16 +7758,6 @@ class $$PlanEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get templateId => $composableBuilder(
-    column: $table.templateId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get skipped => $composableBuilder(
-    column: $table.skipped,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -7199,14 +7806,6 @@ class $$PlanEntriesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get templateId => $composableBuilder(
-    column: $table.templateId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<bool> get skipped =>
-      $composableBuilder(column: $table.skipped, builder: (column) => column);
-
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -7251,8 +7850,6 @@ class $$PlanEntriesTableTableManager
                 Value<bool> done = const Value.absent(),
                 Value<int> colorIndex = const Value.absent(),
                 Value<bool> reminderFired = const Value.absent(),
-                Value<String?> templateId = const Value.absent(),
-                Value<bool> skipped = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlanEntriesCompanion(
@@ -7265,8 +7862,6 @@ class $$PlanEntriesTableTableManager
                 done: done,
                 colorIndex: colorIndex,
                 reminderFired: reminderFired,
-                templateId: templateId,
-                skipped: skipped,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -7281,8 +7876,6 @@ class $$PlanEntriesTableTableManager
                 Value<bool> done = const Value.absent(),
                 Value<int> colorIndex = const Value.absent(),
                 Value<bool> reminderFired = const Value.absent(),
-                Value<String?> templateId = const Value.absent(),
-                Value<bool> skipped = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => PlanEntriesCompanion.insert(
@@ -7295,8 +7888,6 @@ class $$PlanEntriesTableTableManager
                 done: done,
                 colorIndex: colorIndex,
                 reminderFired: reminderFired,
-                templateId: templateId,
-                skipped: skipped,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -7325,44 +7916,44 @@ typedef $$PlanEntriesTableProcessedTableManager =
       PlanEntryRow,
       PrefetchHooks Function()
     >;
-typedef $$PlanTemplatesTableCreateCompanionBuilder =
-    PlanTemplatesCompanion Function({
+typedef $$PlanSeriesTableCreateCompanionBuilder =
+    PlanSeriesCompanion Function({
       required String id,
       required int startMinute,
       Value<int?> endMinute,
       required String title,
       Value<String?> note,
       Value<int> colorIndex,
-      required int recurrence,
-      Value<int> intervalDays,
+      required int frequency,
+      Value<int> interval,
       Value<int> weekdayMask,
       required DateTime startDate,
-      Value<DateTime?> endDate,
+      Value<DateTime?> untilDate,
       Value<bool> active,
       required DateTime createdAt,
       Value<int> rowid,
     });
-typedef $$PlanTemplatesTableUpdateCompanionBuilder =
-    PlanTemplatesCompanion Function({
+typedef $$PlanSeriesTableUpdateCompanionBuilder =
+    PlanSeriesCompanion Function({
       Value<String> id,
       Value<int> startMinute,
       Value<int?> endMinute,
       Value<String> title,
       Value<String?> note,
       Value<int> colorIndex,
-      Value<int> recurrence,
-      Value<int> intervalDays,
+      Value<int> frequency,
+      Value<int> interval,
       Value<int> weekdayMask,
       Value<DateTime> startDate,
-      Value<DateTime?> endDate,
+      Value<DateTime?> untilDate,
       Value<bool> active,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
 
-class $$PlanTemplatesTableFilterComposer
-    extends Composer<_$AppDatabase, $PlanTemplatesTable> {
-  $$PlanTemplatesTableFilterComposer({
+class $$PlanSeriesTableFilterComposer
+    extends Composer<_$AppDatabase, $PlanSeriesTable> {
+  $$PlanSeriesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7399,13 +7990,13 @@ class $$PlanTemplatesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get recurrence => $composableBuilder(
-    column: $table.recurrence,
+  ColumnFilters<int> get frequency => $composableBuilder(
+    column: $table.frequency,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get intervalDays => $composableBuilder(
-    column: $table.intervalDays,
+  ColumnFilters<int> get interval => $composableBuilder(
+    column: $table.interval,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7419,8 +8010,8 @@ class $$PlanTemplatesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get endDate => $composableBuilder(
-    column: $table.endDate,
+  ColumnFilters<DateTime> get untilDate => $composableBuilder(
+    column: $table.untilDate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7435,9 +8026,9 @@ class $$PlanTemplatesTableFilterComposer
   );
 }
 
-class $$PlanTemplatesTableOrderingComposer
-    extends Composer<_$AppDatabase, $PlanTemplatesTable> {
-  $$PlanTemplatesTableOrderingComposer({
+class $$PlanSeriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlanSeriesTable> {
+  $$PlanSeriesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7474,13 +8065,13 @@ class $$PlanTemplatesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get recurrence => $composableBuilder(
-    column: $table.recurrence,
+  ColumnOrderings<int> get frequency => $composableBuilder(
+    column: $table.frequency,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get intervalDays => $composableBuilder(
-    column: $table.intervalDays,
+  ColumnOrderings<int> get interval => $composableBuilder(
+    column: $table.interval,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7494,8 +8085,8 @@ class $$PlanTemplatesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get endDate => $composableBuilder(
-    column: $table.endDate,
+  ColumnOrderings<DateTime> get untilDate => $composableBuilder(
+    column: $table.untilDate,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7510,9 +8101,9 @@ class $$PlanTemplatesTableOrderingComposer
   );
 }
 
-class $$PlanTemplatesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PlanTemplatesTable> {
-  $$PlanTemplatesTableAnnotationComposer({
+class $$PlanSeriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlanSeriesTable> {
+  $$PlanSeriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7541,15 +8132,11 @@ class $$PlanTemplatesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get recurrence => $composableBuilder(
-    column: $table.recurrence,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => column);
 
-  GeneratedColumn<int> get intervalDays => $composableBuilder(
-    column: $table.intervalDays,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get interval =>
+      $composableBuilder(column: $table.interval, builder: (column) => column);
 
   GeneratedColumn<int> get weekdayMask => $composableBuilder(
     column: $table.weekdayMask,
@@ -7559,8 +8146,8 @@ class $$PlanTemplatesTableAnnotationComposer
   GeneratedColumn<DateTime> get startDate =>
       $composableBuilder(column: $table.startDate, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get endDate =>
-      $composableBuilder(column: $table.endDate, builder: (column) => column);
+  GeneratedColumn<DateTime> get untilDate =>
+      $composableBuilder(column: $table.untilDate, builder: (column) => column);
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
@@ -7569,35 +8156,35 @@ class $$PlanTemplatesTableAnnotationComposer
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$PlanTemplatesTableTableManager
+class $$PlanSeriesTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $PlanTemplatesTable,
-          PlanTemplateRow,
-          $$PlanTemplatesTableFilterComposer,
-          $$PlanTemplatesTableOrderingComposer,
-          $$PlanTemplatesTableAnnotationComposer,
-          $$PlanTemplatesTableCreateCompanionBuilder,
-          $$PlanTemplatesTableUpdateCompanionBuilder,
+          $PlanSeriesTable,
+          PlanSeriesRow,
+          $$PlanSeriesTableFilterComposer,
+          $$PlanSeriesTableOrderingComposer,
+          $$PlanSeriesTableAnnotationComposer,
+          $$PlanSeriesTableCreateCompanionBuilder,
+          $$PlanSeriesTableUpdateCompanionBuilder,
           (
-            PlanTemplateRow,
-            BaseReferences<_$AppDatabase, $PlanTemplatesTable, PlanTemplateRow>,
+            PlanSeriesRow,
+            BaseReferences<_$AppDatabase, $PlanSeriesTable, PlanSeriesRow>,
           ),
-          PlanTemplateRow,
+          PlanSeriesRow,
           PrefetchHooks Function()
         > {
-  $$PlanTemplatesTableTableManager(_$AppDatabase db, $PlanTemplatesTable table)
+  $$PlanSeriesTableTableManager(_$AppDatabase db, $PlanSeriesTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$PlanTemplatesTableFilterComposer($db: db, $table: table),
+              $$PlanSeriesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$PlanTemplatesTableOrderingComposer($db: db, $table: table),
+              $$PlanSeriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$PlanTemplatesTableAnnotationComposer($db: db, $table: table),
+              $$PlanSeriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -7606,26 +8193,26 @@ class $$PlanTemplatesTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> colorIndex = const Value.absent(),
-                Value<int> recurrence = const Value.absent(),
-                Value<int> intervalDays = const Value.absent(),
+                Value<int> frequency = const Value.absent(),
+                Value<int> interval = const Value.absent(),
                 Value<int> weekdayMask = const Value.absent(),
                 Value<DateTime> startDate = const Value.absent(),
-                Value<DateTime?> endDate = const Value.absent(),
+                Value<DateTime?> untilDate = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => PlanTemplatesCompanion(
+              }) => PlanSeriesCompanion(
                 id: id,
                 startMinute: startMinute,
                 endMinute: endMinute,
                 title: title,
                 note: note,
                 colorIndex: colorIndex,
-                recurrence: recurrence,
-                intervalDays: intervalDays,
+                frequency: frequency,
+                interval: interval,
                 weekdayMask: weekdayMask,
                 startDate: startDate,
-                endDate: endDate,
+                untilDate: untilDate,
                 active: active,
                 createdAt: createdAt,
                 rowid: rowid,
@@ -7638,26 +8225,26 @@ class $$PlanTemplatesTableTableManager
                 required String title,
                 Value<String?> note = const Value.absent(),
                 Value<int> colorIndex = const Value.absent(),
-                required int recurrence,
-                Value<int> intervalDays = const Value.absent(),
+                required int frequency,
+                Value<int> interval = const Value.absent(),
                 Value<int> weekdayMask = const Value.absent(),
                 required DateTime startDate,
-                Value<DateTime?> endDate = const Value.absent(),
+                Value<DateTime?> untilDate = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
-              }) => PlanTemplatesCompanion.insert(
+              }) => PlanSeriesCompanion.insert(
                 id: id,
                 startMinute: startMinute,
                 endMinute: endMinute,
                 title: title,
                 note: note,
                 colorIndex: colorIndex,
-                recurrence: recurrence,
-                intervalDays: intervalDays,
+                frequency: frequency,
+                interval: interval,
                 weekdayMask: weekdayMask,
                 startDate: startDate,
-                endDate: endDate,
+                untilDate: untilDate,
                 active: active,
                 createdAt: createdAt,
                 rowid: rowid,
@@ -7670,21 +8257,381 @@ class $$PlanTemplatesTableTableManager
       );
 }
 
-typedef $$PlanTemplatesTableProcessedTableManager =
+typedef $$PlanSeriesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $PlanTemplatesTable,
-      PlanTemplateRow,
-      $$PlanTemplatesTableFilterComposer,
-      $$PlanTemplatesTableOrderingComposer,
-      $$PlanTemplatesTableAnnotationComposer,
-      $$PlanTemplatesTableCreateCompanionBuilder,
-      $$PlanTemplatesTableUpdateCompanionBuilder,
+      $PlanSeriesTable,
+      PlanSeriesRow,
+      $$PlanSeriesTableFilterComposer,
+      $$PlanSeriesTableOrderingComposer,
+      $$PlanSeriesTableAnnotationComposer,
+      $$PlanSeriesTableCreateCompanionBuilder,
+      $$PlanSeriesTableUpdateCompanionBuilder,
       (
-        PlanTemplateRow,
-        BaseReferences<_$AppDatabase, $PlanTemplatesTable, PlanTemplateRow>,
+        PlanSeriesRow,
+        BaseReferences<_$AppDatabase, $PlanSeriesTable, PlanSeriesRow>,
       ),
-      PlanTemplateRow,
+      PlanSeriesRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PlanOccurrenceOverridesTableCreateCompanionBuilder =
+    PlanOccurrenceOverridesCompanion Function({
+      required String id,
+      required String seriesId,
+      required DateTime originalDate,
+      Value<bool> cancelled,
+      Value<bool> done,
+      Value<bool> reminderFired,
+      Value<int?> startMinute,
+      Value<int?> endMinute,
+      Value<String?> title,
+      Value<String?> note,
+      Value<int?> colorIndex,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$PlanOccurrenceOverridesTableUpdateCompanionBuilder =
+    PlanOccurrenceOverridesCompanion Function({
+      Value<String> id,
+      Value<String> seriesId,
+      Value<DateTime> originalDate,
+      Value<bool> cancelled,
+      Value<bool> done,
+      Value<bool> reminderFired,
+      Value<int?> startMinute,
+      Value<int?> endMinute,
+      Value<String?> title,
+      Value<String?> note,
+      Value<int?> colorIndex,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$PlanOccurrenceOverridesTableFilterComposer
+    extends Composer<_$AppDatabase, $PlanOccurrenceOverridesTable> {
+  $$PlanOccurrenceOverridesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get seriesId => $composableBuilder(
+    column: $table.seriesId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get originalDate => $composableBuilder(
+    column: $table.originalDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get cancelled => $composableBuilder(
+    column: $table.cancelled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reminderFired => $composableBuilder(
+    column: $table.reminderFired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get colorIndex => $composableBuilder(
+    column: $table.colorIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlanOccurrenceOverridesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlanOccurrenceOverridesTable> {
+  $$PlanOccurrenceOverridesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get seriesId => $composableBuilder(
+    column: $table.seriesId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get originalDate => $composableBuilder(
+    column: $table.originalDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get cancelled => $composableBuilder(
+    column: $table.cancelled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reminderFired => $composableBuilder(
+    column: $table.reminderFired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get colorIndex => $composableBuilder(
+    column: $table.colorIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlanOccurrenceOverridesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlanOccurrenceOverridesTable> {
+  $$PlanOccurrenceOverridesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get seriesId =>
+      $composableBuilder(column: $table.seriesId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get originalDate => $composableBuilder(
+    column: $table.originalDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get cancelled =>
+      $composableBuilder(column: $table.cancelled, builder: (column) => column);
+
+  GeneratedColumn<bool> get done =>
+      $composableBuilder(column: $table.done, builder: (column) => column);
+
+  GeneratedColumn<bool> get reminderFired => $composableBuilder(
+    column: $table.reminderFired,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endMinute =>
+      $composableBuilder(column: $table.endMinute, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get colorIndex => $composableBuilder(
+    column: $table.colorIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PlanOccurrenceOverridesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlanOccurrenceOverridesTable,
+          PlanOccurrenceOverrideRow,
+          $$PlanOccurrenceOverridesTableFilterComposer,
+          $$PlanOccurrenceOverridesTableOrderingComposer,
+          $$PlanOccurrenceOverridesTableAnnotationComposer,
+          $$PlanOccurrenceOverridesTableCreateCompanionBuilder,
+          $$PlanOccurrenceOverridesTableUpdateCompanionBuilder,
+          (
+            PlanOccurrenceOverrideRow,
+            BaseReferences<
+              _$AppDatabase,
+              $PlanOccurrenceOverridesTable,
+              PlanOccurrenceOverrideRow
+            >,
+          ),
+          PlanOccurrenceOverrideRow,
+          PrefetchHooks Function()
+        > {
+  $$PlanOccurrenceOverridesTableTableManager(
+    _$AppDatabase db,
+    $PlanOccurrenceOverridesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlanOccurrenceOverridesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$PlanOccurrenceOverridesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PlanOccurrenceOverridesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> seriesId = const Value.absent(),
+                Value<DateTime> originalDate = const Value.absent(),
+                Value<bool> cancelled = const Value.absent(),
+                Value<bool> done = const Value.absent(),
+                Value<bool> reminderFired = const Value.absent(),
+                Value<int?> startMinute = const Value.absent(),
+                Value<int?> endMinute = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int?> colorIndex = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlanOccurrenceOverridesCompanion(
+                id: id,
+                seriesId: seriesId,
+                originalDate: originalDate,
+                cancelled: cancelled,
+                done: done,
+                reminderFired: reminderFired,
+                startMinute: startMinute,
+                endMinute: endMinute,
+                title: title,
+                note: note,
+                colorIndex: colorIndex,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String seriesId,
+                required DateTime originalDate,
+                Value<bool> cancelled = const Value.absent(),
+                Value<bool> done = const Value.absent(),
+                Value<bool> reminderFired = const Value.absent(),
+                Value<int?> startMinute = const Value.absent(),
+                Value<int?> endMinute = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int?> colorIndex = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PlanOccurrenceOverridesCompanion.insert(
+                id: id,
+                seriesId: seriesId,
+                originalDate: originalDate,
+                cancelled: cancelled,
+                done: done,
+                reminderFired: reminderFired,
+                startMinute: startMinute,
+                endMinute: endMinute,
+                title: title,
+                note: note,
+                colorIndex: colorIndex,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlanOccurrenceOverridesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlanOccurrenceOverridesTable,
+      PlanOccurrenceOverrideRow,
+      $$PlanOccurrenceOverridesTableFilterComposer,
+      $$PlanOccurrenceOverridesTableOrderingComposer,
+      $$PlanOccurrenceOverridesTableAnnotationComposer,
+      $$PlanOccurrenceOverridesTableCreateCompanionBuilder,
+      $$PlanOccurrenceOverridesTableUpdateCompanionBuilder,
+      (
+        PlanOccurrenceOverrideRow,
+        BaseReferences<
+          _$AppDatabase,
+          $PlanOccurrenceOverridesTable,
+          PlanOccurrenceOverrideRow
+        >,
+      ),
+      PlanOccurrenceOverrideRow,
       PrefetchHooks Function()
     >;
 typedef $$ChatMessagesTableCreateCompanionBuilder =
@@ -7884,8 +8831,13 @@ class $AppDatabaseManager {
       $$AchievementUnlocksTableTableManager(_db, _db.achievementUnlocks);
   $$PlanEntriesTableTableManager get planEntries =>
       $$PlanEntriesTableTableManager(_db, _db.planEntries);
-  $$PlanTemplatesTableTableManager get planTemplates =>
-      $$PlanTemplatesTableTableManager(_db, _db.planTemplates);
+  $$PlanSeriesTableTableManager get planSeries =>
+      $$PlanSeriesTableTableManager(_db, _db.planSeries);
+  $$PlanOccurrenceOverridesTableTableManager get planOccurrenceOverrides =>
+      $$PlanOccurrenceOverridesTableTableManager(
+        _db,
+        _db.planOccurrenceOverrides,
+      );
   $$ChatMessagesTableTableManager get chatMessages =>
       $$ChatMessagesTableTableManager(_db, _db.chatMessages);
 }

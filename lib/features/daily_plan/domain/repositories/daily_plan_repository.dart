@@ -1,65 +1,83 @@
 import '../../../../core/utils/result.dart';
 import '../entities/plan_entry.dart';
-import '../entities/plan_template.dart';
+import '../entities/plan_series.dart';
 
 /// Contract for daily-plan persistence and queries.
+///
+/// A day's entries are the union of one-off [PlanEntry]s stored directly and
+/// the occurrences of recurring [PlanSeries] computed on read. Recurring
+/// occurrences carry a synthetic `OccurrenceRef` id and a non-null
+/// [PlanEntry.seriesId]; the id-based mutations below ([setDone], [updateEntry],
+/// [deleteEntry], [getEntry]) detect that and act on the occurrence's override
+/// rather than a real row.
 abstract interface class DailyPlanRepository {
-  /// Streams a day's entries ordered by start time.
+  /// Streams a day's entries (one-off + recurring occurrences), ordered by
+  /// start time.
   Stream<List<PlanEntry>> watchEntriesForDate(DateTime date);
 
   /// One-shot read of a day's entries (used by the chatbot context).
   Future<Result<List<PlanEntry>>> entriesForDate(DateTime date);
 
-  /// Entries on or after [day] — used to re-arm reminders on app start.
+  /// One-off entries on or after [day] — used to re-arm reminders on app start.
   Future<Result<List<PlanEntry>>> upcomingEntries(DateTime day);
 
   Future<Result<PlanEntry>> addEntry(PlanEntryDraft draft);
 
+  /// Updates a one-off entry, or — for a recurring occurrence id — writes a
+  /// single-day content override.
   Future<Result<PlanEntry>> updateEntry(PlanEntry entry);
 
+  /// Marks an entry done. For a recurring occurrence id this stores the done
+  /// state on that occurrence's override.
   Future<Result<void>> setDone(String id, bool done);
 
+  /// Deletes a one-off entry, or — for a recurring occurrence id — cancels just
+  /// that occurrence ("delete this day only"); the series continues.
   Future<Result<void>> deleteEntry(String id);
-
-  /// Tombstones one recurring occurrence ("delete this day only").
-  Future<Result<void>> skipEntry(String id);
 
   Future<Result<PlanEntry>> getEntry(String id);
 
-  // ---- Recurring templates ("habits") ----
+  // ---- Recurring series ----
 
-  Future<Result<PlanTemplate>> addTemplate(PlanTemplateDraft draft);
+  /// Streams the active recurring series (for the chatbot context / UI).
+  Stream<List<PlanSeries>> watchActiveSeries();
 
-  Future<Result<PlanTemplate>> updateTemplate(PlanTemplate template);
+  /// One-shot read of the active recurring series.
+  Future<Result<List<PlanSeries>>> activeSeries();
 
-  Future<Result<PlanTemplate>> getTemplate(String id);
+  Future<Result<PlanSeries>> getSeries(String id);
 
-  /// All active recurring series — read-only context for the chatbot.
-  Future<Result<List<PlanTemplate>>> activeTemplates();
+  Future<Result<PlanSeries>> addSeries(PlanSeriesDraft draft);
 
-  /// Deletes a series definition (does not touch its already-materialised rows;
-  /// callers clear future rows first via [pristineFutureSeriesEntries]).
-  Future<Result<void>> deleteTemplate(String id);
+  Future<Result<PlanSeries>> updateSeries(PlanSeries series);
 
-  /// Pristine (not done, not skipped) future occurrences of a series on or
-  /// after [fromDay] — the rows a series edit/delete may discard.
-  Future<Result<List<PlanEntry>>> pristineFutureSeriesEntries(
-    String templateId,
-    DateTime fromDay,
-  );
+  /// Deletes a series and all its per-occurrence overrides (cascade).
+  Future<Result<void>> deleteSeries(String id);
 
-  /// Discards the [pristineFutureSeriesEntries] of a series so they can be
-  /// re-materialised (used by series edit) or dropped (series delete).
-  Future<Result<void>> clearPristineFutureSeriesEntries(
-    String templateId,
-    DateTime fromDay,
-  );
+  /// Ends a series on [lastDay] ("delete this and following"): sets the rule's
+  /// `until` to [lastDay] and clears any overrides after it. Deletes the series
+  /// outright if [lastDay] falls before its start.
+  Future<Result<void>> endSeries(String seriesId, DateTime lastDay);
 
-  /// Materialises every active template's occurrences across `[fromDay, toDay]`
-  /// into real entry rows, skipping any `(template, day)` that already has a row.
-  /// Returns just the rows it created, so the caller can arm their reminders.
-  Future<Result<List<PlanEntry>>> materializeForRange(
-    DateTime fromDay,
-    DateTime toDay,
-  );
+  /// Splits a series at [fromDate] ("edit this and following"): truncates
+  /// [original] to end the day before [fromDate], clears its overrides from
+  /// [fromDate] on, and creates a new series ([newPart]) starting on [fromDate].
+  /// If [fromDate] is on or before the original start, the whole series is
+  /// updated in place instead. Returns the series that now covers [fromDate].
+  Future<Result<PlanSeries>> splitSeries({
+    required PlanSeries original,
+    required DateTime fromDate,
+    required PlanSeriesDraft newPart,
+  });
+
+  // ---- Recurring reminders (delivered by the background poller) ----
+
+  /// Recurring occurrences whose "10 minutes before" reminder is due at [now]
+  /// (within the catch-up grace), excluding cancelled, done, or already-fired
+  /// ones. Computed from the active series — there are no pre-scheduled rows.
+  Future<Result<List<PlanEntry>>> dueRecurringReminders(DateTime now);
+
+  /// Marks a recurring occurrence's reminder as fired (so it shows once), given
+  /// its synthetic occurrence id.
+  Future<Result<void>> markRecurringReminderFired(String occurrenceId);
 }

@@ -218,6 +218,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String rewardDeleted(String name) {
+    return '「$name」を削除しました。';
+  }
+
+  @override
   String get deleteRewardTitle => 'ごほうびを削除しますか？';
 
   @override
@@ -243,6 +248,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String costValue(int cost) {
     return '$cost ポイント';
+  }
+
+  @override
+  String get pointsUnit => 'ポイント';
+
+  @override
+  String costRange(int min, int max) {
+    return '$min〜$max ポイントを入力';
   }
 
   @override
@@ -507,13 +520,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '任意の日のタイムブロックのスケジュールを作成 — 自分で追加するか、AIコーチに計画してもらいましょう。';
 
   @override
-  String get tourHabitsTitle => '予定を習慣に';
-
-  @override
-  String get tourHabitsBody =>
-      'タップしてブロックを追加 — 毎日・特定の曜日・数日ごとに繰り返す設定もできます。繰り返す予定は該当する日に自動で表示されるので、習慣づくりはワンタップ。';
-
-  @override
   String get tourRewardsTitle => '自分にご褒美を';
 
   @override
@@ -622,73 +628,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planTimeInPast => '過ぎた時刻は予定できません。';
-
-  @override
-  String get planRepeatLabel => '繰り返し';
-
-  @override
-  String get planRepeatNone => '繰り返さない';
-
-  @override
-  String get planRepeatDaily => '毎日';
-
-  @override
-  String get planRepeatWeekly => '毎週';
-
-  @override
-  String get planRepeatEveryNDays => '数日ごと';
-
-  @override
-  String planRepeatEveryNDaysValue(int count) {
-    return '$count日ごと';
-  }
-
-  @override
-  String get planRepeatNoEnd => '終了日なしで繰り返す';
-
-  @override
-  String planRepeatEndsOn(String date) {
-    return '$date に終了';
-  }
-
-  @override
-  String get planRepeatSetEnd => '終了を設定';
-
-  @override
-  String get planRepeatPickWeekday => '曜日を1つ以上選んでください。';
-
-  @override
-  String get planWeekdayMon => '月';
-
-  @override
-  String get planWeekdayTue => '火';
-
-  @override
-  String get planWeekdayWed => '水';
-
-  @override
-  String get planWeekdayThu => '木';
-
-  @override
-  String get planWeekdayFri => '金';
-
-  @override
-  String get planWeekdaySat => '土';
-
-  @override
-  String get planWeekdaySun => '日';
-
-  @override
-  String get planEditScopeThis => 'この予定のみ';
-
-  @override
-  String get planEditScopeAll => 'シリーズのすべての予定';
-
-  @override
-  String get planDeleteScopeThis => 'この日だけ削除';
-
-  @override
-  String get planDeleteSeries => 'シリーズ全体を削除';
 
   @override
   String get agendaTitle => 'アジェンダ';
@@ -898,4 +837,93 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get achPoints1000Desc => '累計1000ポイント獲得する。';
+
+  @override
+  String get planRepeatLabel => '繰り返し';
+
+  @override
+  String get planRepeatNone => '繰り返さない';
+
+  @override
+  String get planRepeatDaily => '毎日';
+
+  @override
+  String get planRepeatWeekly => '毎週';
+
+  @override
+  String get planRepeatMonthly => '毎月';
+
+  @override
+  String planRepeatEveryDays(Object count) {
+    return '$count日ごと';
+  }
+
+  @override
+  String planRepeatEveryWeeks(Object count) {
+    return '$count週間ごと';
+  }
+
+  @override
+  String planRepeatEveryMonths(Object count) {
+    return '$countか月ごと';
+  }
+
+  @override
+  String get planWeekdayMon => '月';
+
+  @override
+  String get planWeekdayTue => '火';
+
+  @override
+  String get planWeekdayWed => '水';
+
+  @override
+  String get planWeekdayThu => '木';
+
+  @override
+  String get planWeekdayFri => '金';
+
+  @override
+  String get planWeekdaySat => '土';
+
+  @override
+  String get planWeekdaySun => '日';
+
+  @override
+  String get planRepeatPickWeekday => '曜日を1つ以上選択してください。';
+
+  @override
+  String get planRepeatNoEnd => '終了日なしで繰り返す';
+
+  @override
+  String planRepeatEndsOn(Object date) {
+    return '$date に終了';
+  }
+
+  @override
+  String get planRepeatSetEnd => '終了を設定';
+
+  @override
+  String get planEditScopeTitle => '繰り返し予定を編集';
+
+  @override
+  String get planEditScopeThis => 'この予定のみ';
+
+  @override
+  String get planEditScopeFollowing => 'この予定以降';
+
+  @override
+  String get planEditScopeAll => 'すべての予定';
+
+  @override
+  String get planDeleteScopeTitle => '繰り返し予定を削除';
+
+  @override
+  String get planDeleteScopeThis => 'この日のみ削除';
+
+  @override
+  String get planDeleteScopeFollowing => 'この日以降を削除';
+
+  @override
+  String get planDeleteSeries => 'シリーズ全体を削除';
 }
