@@ -788,6 +788,42 @@ abstract class AppLocalizations {
   /// **'Data restored from backup'**
   String get importSuccess;
 
+  /// No description provided for @exportChooseMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to export?'**
+  String get exportChooseMethod;
+
+  /// No description provided for @saveToDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to device'**
+  String get saveToDevice;
+
+  /// No description provided for @saveToDeviceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a folder on this device'**
+  String get saveToDeviceDesc;
+
+  /// No description provided for @shareBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareBackup;
+
+  /// No description provided for @shareBackupDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to another app (Drive, email, …)'**
+  String get shareBackupDesc;
+
+  /// No description provided for @exportSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved to {path}'**
+  String exportSavedTo(String path);
+
   /// No description provided for @help.
   ///
   /// In en, this message translates to:

@@ -381,6 +381,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importSuccess => 'تمت استعادة البيانات من النسخة الاحتياطية';
 
   @override
+  String get exportChooseMethod => 'كيف تريد التصدير؟';
+
+  @override
+  String get saveToDevice => 'حفظ على الجهاز';
+
+  @override
+  String get saveToDeviceDesc => 'اختر مجلدًا على هذا الجهاز';
+
+  @override
+  String get shareBackup => 'مشاركة';
+
+  @override
+  String get shareBackupDesc => 'إرسال إلى تطبيق آخر (Drive، البريد، …)';
+
+  @override
+  String exportSavedTo(String path) {
+    return 'تم حفظ النسخة الاحتياطية في $path';
+  }
+
+  @override
   String get help => 'المساعدة';
 
   @override

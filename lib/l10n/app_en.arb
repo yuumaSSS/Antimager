@@ -139,6 +139,17 @@
   "importDataDesc": "Restore everything from a backup file",
   "importWarning": "This replaces all current tasks, rewards and progress with the backup. This can't be undone. Continue?",
   "importSuccess": "Data restored from backup",
+  "exportChooseMethod": "How do you want to export?",
+  "saveToDevice": "Save to device",
+  "saveToDeviceDesc": "Pick a folder on this device",
+  "shareBackup": "Share",
+  "shareBackupDesc": "Send to another app (Drive, email, …)",
+  "exportSavedTo": "Backup saved to {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
   "help": "Help",
   "replayTutorial": "Replay tutorial",
   "aboutTagline": "Antimager · Carpe Diem",

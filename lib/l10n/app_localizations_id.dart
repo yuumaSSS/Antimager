@@ -386,6 +386,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get importSuccess => 'Data dipulihkan dari cadangan';
 
   @override
+  String get exportChooseMethod => 'Bagaimana cara mengekspor?';
+
+  @override
+  String get saveToDevice => 'Simpan ke perangkat';
+
+  @override
+  String get saveToDeviceDesc => 'Pilih folder di perangkat ini';
+
+  @override
+  String get shareBackup => 'Bagikan';
+
+  @override
+  String get shareBackupDesc => 'Kirim ke aplikasi lain (Drive, email, …)';
+
+  @override
+  String exportSavedTo(String path) {
+    return 'Cadangan disimpan di $path';
+  }
+
+  @override
   String get help => 'Bantuan';
 
   @override
