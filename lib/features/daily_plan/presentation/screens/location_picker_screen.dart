@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -10,13 +9,16 @@ import '../../../../shared/widgets/depth_button.dart';
 import '../../../../shared/widgets/glass.dart';
 import '../../domain/entities/plan_location.dart';
 
-/// Full-screen OpenStreetMap picker for a plan entry's location.
+/// Full-screen native Google Maps picker for a plan entry's location.
 ///
-/// Uses `flutter_map` with OpenStreetMap tiles — no API key, no billing. Tap
-/// anywhere to drop the pin, optionally "use my location" to centre on the
-/// device, and type or auto-fill a name (reverse geocoded via the platform
-/// geocoder). Returns the chosen [PlanLocation] via `Navigator.pop`, or null if
-/// cancelled.
+/// Uses `google_maps_flutter` (the native Maps SDK). Tap anywhere to drop the
+/// pin, optionally "use my location" to centre on the device, and type or
+/// auto-fill a name (reverse geocoded via the platform geocoder). Returns the
+/// chosen [PlanLocation] via `Navigator.pop`, or null if cancelled.
+///
+/// The Maps API key is provided natively (Android manifest meta-data injected
+/// from the gitignored `android/maps.properties`; iOS `GMSServices` from a
+/// gitignored `Secrets.plist`) — it is not committed and not entered at runtime.
 class LocationPickerScreen extends StatefulWidget {
   const LocationPickerScreen({super.key, this.initial});
 
@@ -31,12 +33,14 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   /// Falls back to a wide view when there's no location yet (roughly Jakarta —
   /// the project's home region — at a city zoom).
   static const _fallback = LatLng(-6.2088, 106.8456);
+  static const _markerId = MarkerId('picked');
 
-  final _mapController = MapController();
+  GoogleMapController? _mapController;
   final _name = TextEditingController();
   LatLng? _picked;
   bool _locating = false;
   bool _geocoding = false;
+  bool _searching = false;
 
   @override
   void initState() {
@@ -51,7 +55,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   @override
   void dispose() {
     _name.dispose();
-    _mapController.dispose();
+    _mapController?.dispose();
     super.dispose();
   }
 
@@ -87,6 +91,36 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
     }
   }
 
+  /// Searches for the place the user typed and centres the map on it. Uses the
+  /// platform geocoder (`geocoding`'s [locationFromAddress]) — the device's own
+  /// geocoder, NOT Google's billed Geocoding/Places API — so it stays free. No
+  /// autocomplete suggestions (that would need the paid Places API); this is a
+  /// type-then-submit lookup. Keeps the typed text as the location name.
+  Future<void> _search() async {
+    final l = AppLocalizations.of(context);
+    final query = _name.text.trim();
+    if (query.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _searching = true);
+    try {
+      final results = await locationFromAddress(query);
+      if (!mounted) return;
+      if (results.isEmpty) {
+        _toast(l.planLocationSearchNotFound, error: true);
+        return;
+      }
+      final first = results.first;
+      final pos = LatLng(first.latitude, first.longitude);
+      setState(() => _picked = pos);
+      await _mapController?.animateCamera(CameraUpdate.newLatLngZoom(pos, 16));
+    } catch (_) {
+      // NoResultFoundException / no geocoder / offline.
+      _toast(l.planLocationSearchNotFound, error: true);
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
+  }
+
   Future<void> _useMyLocation() async {
     final l = AppLocalizations.of(context);
     setState(() => _locating = true);
@@ -108,7 +142,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       final here = LatLng(pos.latitude, pos.longitude);
       if (!mounted) return;
       setState(() => _picked = here);
-      _mapController.move(here, 16);
+      await _mapController?.animateCamera(CameraUpdate.newLatLngZoom(here, 16));
       await _reverseGeocode(here);
     } catch (_) {
       _toast(l.planLocationError, error: true);
@@ -152,43 +186,25 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       appBar: AppBar(title: Text(l.planLocationPickTitle)),
       body: Stack(
         children: [
-          FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter: _start,
-              initialZoom: _picked != null ? 16 : 11,
-              onTap: (_, point) => _onTap(point),
+          GoogleMap(
+            initialCameraPosition: CameraPosition(
+              target: _start,
+              zoom: _picked != null ? 16 : 11,
             ),
-            children: [
-              TileLayer(
-                urlTemplate:
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'dev.yuumasss.antimager',
-              ),
+            onMapCreated: (controller) => _mapController = controller,
+            onTap: _onTap,
+            myLocationEnabled: true,
+            myLocationButtonEnabled: false,
+            zoomControlsEnabled: false,
+            markers: {
               if (picked != null)
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: picked,
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.topCenter,
-                      child: Icon(
-                        Icons.place,
-                        size: 40,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                  ],
+                Marker(
+                  markerId: _markerId,
+                  position: picked,
+                  draggable: true,
+                  onDragEnd: _onTap,
                 ),
-              // OpenStreetMap licence requires visible attribution.
-              const RichAttributionWidget(
-                showFlutterMapAttribution: false,
-                attributions: [
-                  TextSourceAttribution('OpenStreetMap contributors'),
-                ],
-              ),
-            ],
+            },
           ),
           // Name field + hint at the top.
           Positioned(
@@ -203,11 +219,13 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
               child: TextField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _search(),
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   icon: const Icon(Icons.place_rounded),
-                  hintText: l.planLocationNameHint,
-                  suffixIcon: _geocoding
+                  hintText: l.planLocationSearchHint,
+                  suffixIcon: (_geocoding || _searching)
                       ? const Padding(
                           padding: EdgeInsets.all(12),
                           child: SizedBox(
@@ -216,7 +234,11 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                         )
-                      : null,
+                      : IconButton(
+                          icon: const Icon(Icons.search_rounded),
+                          tooltip: l.planLocationSearchHint,
+                          onPressed: _search,
+                        ),
                 ),
               ),
             ),

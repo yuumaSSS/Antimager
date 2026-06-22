@@ -966,6 +966,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planLocationTapHint => '地図をタップしてピンを置く';
 
   @override
+  String get planLocationSearchHint => '場所を検索または名前を入力';
+
+  @override
+  String get planLocationSearchNotFound => '場所が見つかりません';
+
+  @override
   String get planLocationUseCurrent => '現在地';
 
   @override

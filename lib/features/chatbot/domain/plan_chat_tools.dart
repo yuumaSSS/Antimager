@@ -10,6 +10,13 @@ import '../../daily_plan/domain/usecases/save_plan_series.dart';
 import '../../daily_plan/domain/usecases/set_plan_entry_done.dart';
 import 'entities/ai_tool.dart';
 
+/// Resolves a place query (name/address) to coordinates using the **device
+/// geocoder** (the platform geocoder, NOT a billed Google Maps/Geocoding/Places
+/// API — so it stays free). Returns null when nothing is found or lookup is
+/// unavailable/offline. Lets the chatbot turn a place the user names ("Monas",
+/// "the gym on Sudirman") into a map pin without the model guessing coordinates.
+typedef PlaceGeocoder = Future<PlanLocation?> Function(String query);
+
 /// Exposes daily-plan create/update/delete/complete as AI tools and executes
 /// them against the daily-plan use cases (so AI-built plans get their reminders,
 /// and completing one cancels its reminder).
@@ -26,6 +33,7 @@ class PlanChatTools {
     required SetPlanEntryDone setPlanEntryDone,
     required SavePlanSeries savePlanSeries,
     required DeletePlanSeries deletePlanSeries,
+    PlaceGeocoder? geocodePlace,
     DateTime Function()? now,
   })  : _plan = dailyPlanRepository,
         _saver = savePlanEntry,
@@ -33,6 +41,7 @@ class PlanChatTools {
         _setDone = setPlanEntryDone,
         _saveSeries = savePlanSeries,
         _deleteSeries = deletePlanSeries,
+        _geocode = geocodePlace,
         _now = now ?? DateTime.now;
 
   final DailyPlanRepository _plan;
@@ -41,6 +50,7 @@ class PlanChatTools {
   final SetPlanEntryDone _setDone;
   final SavePlanSeries _saveSeries;
   final DeletePlanSeries _deleteSeries;
+  final PlaceGeocoder? _geocode;
   final DateTime Function() _now;
 
   static const _names = {
@@ -48,6 +58,7 @@ class PlanChatTools {
     'update_plan_entry',
     'delete_plan_entry',
     'complete_plan_entry',
+    'search_location',
   };
 
   Set<String> get toolNames => _names;
@@ -72,17 +83,20 @@ class PlanChatTools {
       'affects the whole series.';
 
   static const _locationNameDescription =
-      'Optional place name or address for this block (e.g. "Gym", "Central '
-      'Park"). Shown to the user; on update, pass an empty string to remove the '
+      'Optional place name or address for this block (e.g. "Gym", "Monas '
+      'Jakarta", "Jl. Sudirman 5"). Its coordinates are looked up automatically '
+      'so it appears on the map — you normally do NOT need to provide '
+      'latitude/longitude. On update, pass an empty string to remove the '
       'location.';
 
   static const _latitudeDescription =
-      'Optional latitude of the location (decimal degrees). Provide together '
-      'with "longitude" so the block can be shown on the map.';
+      'Optional latitude (decimal degrees). Usually unnecessary — leave it out '
+      'and the coordinates are resolved from "location_name". Only set it (with '
+      '"longitude") to pin an exact point or override the lookup.';
 
   static const _longitudeDescription =
-      'Optional longitude of the location (decimal degrees), paired with '
-      '"latitude".';
+      'Optional longitude (decimal degrees), paired with "latitude". Usually '
+      'unnecessary — see "latitude".';
 
   List<AiTool> get definitions => [
         AiTool(
@@ -244,6 +258,29 @@ class PlanChatTools {
             'required': ['id'],
           },
         ),
+        AiTool(
+          name: 'search_location',
+          description:
+              'Look up a place by name or address on the map and return its '
+              'coordinates (uses the device map/geocoder — free, no API key). '
+              'Use it to find where a place is, or to confirm/disambiguate a '
+              'location before adding it to a plan. Note: create_plan_entry and '
+              'update_plan_entry already resolve a "location_name" on their own, '
+              'so you only need this to answer "where is X?" or to verify a '
+              'place first.',
+          parameters: {
+            'type': 'object',
+            'properties': {
+              'query': {
+                'type': 'string',
+                'description':
+                    'Place name or address to look up, e.g. "Monas Jakarta" '
+                    'or "Starbucks Senayan City".',
+              },
+            },
+            'required': ['query'],
+          },
+        ),
       ];
 
   Future<String> execute(String name, Map<String, dynamic> args) async {
@@ -253,6 +290,7 @@ class PlanChatTools {
         'update_plan_entry' => await _update(args),
         'delete_plan_entry' => await _delete(args),
         'complete_plan_entry' => await _complete(args),
+        'search_location' => await _searchLocation(args),
         _ => 'Unknown tool: $name',
       };
     } catch (e) {
@@ -277,6 +315,9 @@ class PlanChatTools {
     if (end != null && end <= start) {
       return 'Cannot create: end_time must be after start_time.';
     }
+
+    // Turn a named place into coordinates so it lands on the map (free geocoder).
+    args = await _withResolvedCoords(args);
 
     final date = _parseDate(args['date']) ?? _today();
     final freq = _parseRepeat(args['repeat']);
@@ -332,6 +373,9 @@ class PlanChatTools {
 
     final current = (await _plan.getEntry(id)).valueOrNull;
     if (current == null) return 'No plan entry found with id "$id".';
+
+    // Resolve a named place to coordinates before applying the location change.
+    args = await _withResolvedCoords(args);
 
     final scope = (args['scope'] as String?)?.trim();
     if (current.isRecurring && (scope == 'all' || scope == 'following')) {
@@ -597,6 +641,42 @@ class PlanChatTools {
         final String s => double.tryParse(s.trim()),
         _ => null,
       };
+
+  Future<String> _searchLocation(Map<String, dynamic> args) async {
+    final query = _parseString(args['query']);
+    if (query == null) return 'Cannot search: a "query" is required.';
+    if (_geocode == null) {
+      return 'Location lookup is unavailable on this device.';
+    }
+    final loc = await _geocode(query);
+    if (loc == null) return 'No place found for "$query".';
+    return 'Found "${loc.name ?? query}" at ${loc.coordinates} '
+        '(latitude ${loc.latitude}, longitude ${loc.longitude}). When adding it '
+        'to a plan you can just pass location_name "${loc.name ?? query}".';
+  }
+
+  /// When the args name a place but give no coordinates, resolve them via the
+  /// device geocoder (free) so the block can be pinned on the map. Returns the
+  /// args unchanged when coordinates are already present, no usable name is
+  /// given (incl. the empty-string "clear location" case), lookup is
+  /// unavailable, or nothing is found.
+  Future<Map<String, dynamic>> _withResolvedCoords(
+    Map<String, dynamic> args,
+  ) async {
+    if (!args.containsKey('location_name')) return args;
+    final name = _parseString(args['location_name']);
+    if (name == null) return args; // empty name = clear; don't geocode
+    final hasCoords = _parseDouble(args['latitude']) != null &&
+        _parseDouble(args['longitude']) != null;
+    if (hasCoords || _geocode == null) return args;
+    final loc = await _geocode(name);
+    if (loc == null) return args; // not found → keep name only, no pin
+    return {
+      ...args,
+      'latitude': loc.latitude,
+      'longitude': loc.longitude,
+    };
+  }
 
   /// Builds a [PlanLocation] from create args. Needs both coordinates — a name
   /// alone can't be placed on the map — so returns null otherwise.

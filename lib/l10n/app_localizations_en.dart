@@ -989,6 +989,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLocationTapHint => 'Tap the map to drop a pin';
 
   @override
+  String get planLocationSearchHint => 'Search a place or type a name';
+
+  @override
+  String get planLocationSearchNotFound => 'Place not found';
+
+  @override
   String get planLocationUseCurrent => 'My location';
 
   @override
