@@ -983,6 +983,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planLocationTapHint => 'انقر على الخريطة لوضع دبوس';
 
   @override
+  String get planLocationSearchHint => 'ابحث عن مكان أو اكتب اسمًا';
+
+  @override
+  String get planLocationSearchNotFound => 'لم يتم العثور على المكان';
+
+  @override
   String get planLocationUseCurrent => 'موقعي';
 
   @override

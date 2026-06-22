@@ -5,6 +5,10 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Reads the Google Maps API key from secrets.properties (gitignored) and
+    // exposes it as the ${MAPS_API_KEY} manifest placeholder. See the secrets {}
+    // block below.
+    id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
 }
 
 // Release signing config, kept out of version control. Create android/key.properties
@@ -92,6 +96,16 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+// Google Maps API key injection (secrets-gradle-plugin). Reads MAPS_API_KEY from
+// android/secrets.properties (gitignored, your real key) and exposes it as the
+// ${MAPS_API_KEY} manifest placeholder. local.defaults.properties (committed,
+// placeholder value) is the fallback so a fresh checkout still builds without a
+// real key — the map just renders blank until secrets.properties exists.
+secrets {
+    propertiesFileName = "secrets.properties"
+    defaultPropertiesFileName = "local.defaults.properties"
 }
 
 flutter {

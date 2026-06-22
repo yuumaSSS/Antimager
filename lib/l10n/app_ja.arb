@@ -321,6 +321,8 @@
   "planLocationPickTitle": "場所を選択",
   "planLocationNameHint": "場所の名前または住所",
   "planLocationTapHint": "地図をタップしてピンを置く",
+  "planLocationSearchHint": "場所を検索または名前を入力",
+  "planLocationSearchNotFound": "場所が見つかりません",
   "planLocationUseCurrent": "現在地",
   "planLocationConfirm": "この場所を使う",
   "planLocationPermissionDenied": "位置情報の権限が拒否されました。",

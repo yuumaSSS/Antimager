@@ -54,6 +54,13 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <!-- Google Maps SDK key. The value is NOT committed: it is injected at
+             build time from the gitignored android/maps.properties via the
+             MAPS_API_KEY manifest placeholder (see app/build.gradle.kts). -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
+
         <!-- flutter_local_notifications: delivers scheduled reminders and
              reschedules them after a device reboot. -->
         <receiver
