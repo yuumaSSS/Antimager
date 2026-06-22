@@ -992,6 +992,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get planLocationTapHint => 'Ketuk peta untuk menaruh pin';
 
   @override
+  String get planLocationSearchHint => 'Cari tempat atau ketik nama';
+
+  @override
+  String get planLocationSearchNotFound => 'Tempat tidak ditemukan';
+
+  @override
   String get planLocationUseCurrent => 'Lokasi saya';
 
   @override

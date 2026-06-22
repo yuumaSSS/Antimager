@@ -321,6 +321,8 @@
   "planLocationPickTitle": "选择位置",
   "planLocationNameHint": "地点名称或地址",
   "planLocationTapHint": "点击地图放置图钉",
+  "planLocationSearchHint": "搜索地点或输入名称",
+  "planLocationSearchNotFound": "未找到地点",
   "planLocationUseCurrent": "我的位置",
   "planLocationConfirm": "使用此位置",
   "planLocationPermissionDenied": "位置权限被拒绝。",

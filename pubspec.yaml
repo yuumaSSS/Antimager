@@ -76,9 +76,10 @@ dependencies:
   share_plus: ^10.1.4
   file_picker: ^8.1.7
 
-  # Daily-plan location: OpenStreetMap map picker + current location + reverse geocode
-  flutter_map: ^8.3.0
-  latlong2: ^0.9.1
+  # Daily-plan location: native Google Maps picker + current location + reverse geocode.
+  # The Maps API key is NOT committed — it is injected at build time from a
+  # gitignored file (android/maps.properties → manifest placeholder; ios Secrets.plist).
+  google_maps_flutter: ^2.9.0
   geolocator: ^13.0.1
   geocoding: ^3.0.0
 dev_dependencies:

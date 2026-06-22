@@ -962,6 +962,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planLocationTapHint => '点击地图放置图钉';
 
   @override
+  String get planLocationSearchHint => '搜索地点或输入名称';
+
+  @override
+  String get planLocationSearchNotFound => '未找到地点';
+
+  @override
   String get planLocationUseCurrent => '我的位置';
 
   @override
