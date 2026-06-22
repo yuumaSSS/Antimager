@@ -358,6 +358,8 @@
   "planLocationPickTitle": "Pick location",
   "planLocationNameHint": "Place name or address",
   "planLocationTapHint": "Tap the map to drop a pin",
+  "planLocationSearchHint": "Search a place or type a name",
+  "planLocationSearchNotFound": "Place not found",
   "planLocationUseCurrent": "My location",
   "planLocationConfirm": "Use this location",
   "planLocationPermissionDenied": "Location permission denied.",

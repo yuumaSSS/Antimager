@@ -321,6 +321,8 @@
   "planLocationPickTitle": "اختيار الموقع",
   "planLocationNameHint": "اسم المكان أو العنوان",
   "planLocationTapHint": "انقر على الخريطة لوضع دبوس",
+  "planLocationSearchHint": "ابحث عن مكان أو اكتب اسمًا",
+  "planLocationSearchNotFound": "لم يتم العثور على المكان",
   "planLocationUseCurrent": "موقعي",
   "planLocationConfirm": "استخدام هذا الموقع",
   "planLocationPermissionDenied": "تم رفض إذن الموقع.",

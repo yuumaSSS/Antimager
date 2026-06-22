@@ -1,6 +1,7 @@
 import 'package:antimager/core/database/app_database.dart';
 import 'package:antimager/features/chatbot/domain/plan_chat_tools.dart';
 import 'package:antimager/features/daily_plan/data/repositories/daily_plan_repository_impl.dart';
+import 'package:antimager/features/daily_plan/domain/entities/plan_location.dart';
 import 'package:antimager/features/daily_plan/domain/services/plan_reminder_service.dart';
 import 'package:antimager/features/daily_plan/domain/usecases/delete_plan_entry.dart';
 import 'package:antimager/features/daily_plan/domain/usecases/delete_plan_series.dart';
@@ -267,5 +268,84 @@ void main() {
           .title,
       'Stretch',
     );
+  });
+
+  // ---- Location lookup (free device geocoder) ----
+
+  // A fake geocoder standing in for the platform geocoder: knows only "Monas".
+  Future<PlanLocation?> fakeGeocoder(String query) async {
+    if (query.toLowerCase().contains('monas')) {
+      return const PlanLocation(
+          latitude: -6.1754, longitude: 106.8272, name: 'Monas');
+    }
+    return null;
+  }
+
+  PlanChatTools toolsWith(PlaceGeocoder geocoder) {
+    final reminders = PlanReminderService(_NoopScheduler());
+    return PlanChatTools(
+      dailyPlanRepository: repo,
+      savePlanEntry:
+          SavePlanEntry(repository: repo, reminderService: reminders),
+      deletePlanEntry:
+          DeletePlanEntry(repository: repo, reminderService: reminders),
+      setPlanEntryDone:
+          SetPlanEntryDone(repository: repo, reminderService: reminders),
+      savePlanSeries: SavePlanSeries(repository: repo),
+      deletePlanSeries: DeletePlanSeries(repository: repo),
+      geocodePlace: geocoder,
+      now: () => today,
+    );
+  }
+
+  test('create_plan_entry resolves a named place to coordinates', () async {
+    await toolsWith(fakeGeocoder).execute('create_plan_entry', {
+      'start_time': '10:00',
+      'title': 'Meeting',
+      'location_name': 'Monas',
+    });
+    final e = (await repo.watchEntriesForDate(day).first).single;
+    expect(e.location, isNotNull);
+    expect(e.location!.latitude, closeTo(-6.1754, 1e-6));
+    expect(e.location!.longitude, closeTo(106.8272, 1e-6));
+    expect(e.location!.name, 'Monas');
+  });
+
+  test('create_plan_entry still saves when the place is unknown (no pin)',
+      () async {
+    await toolsWith(fakeGeocoder).execute('create_plan_entry', {
+      'start_time': '10:00',
+      'title': 'Meeting',
+      'location_name': 'Nowhere-xyz-123',
+    });
+    final e = (await repo.watchEntriesForDate(day).first).single;
+    expect(e.title, 'Meeting');
+    expect(e.location, isNull);
+  });
+
+  test('explicit coordinates override the geocoder', () async {
+    await toolsWith(fakeGeocoder).execute('create_plan_entry', {
+      'start_time': '10:00',
+      'title': 'Meeting',
+      'location_name': 'Monas',
+      'latitude': 1.5,
+      'longitude': 2.5,
+    });
+    final e = (await repo.watchEntriesForDate(day).first).single;
+    expect(e.location!.latitude, 1.5);
+    expect(e.location!.longitude, 2.5);
+  });
+
+  test('search_location reports coordinates for a known place', () async {
+    final msg =
+        await toolsWith(fakeGeocoder).execute('search_location', {'query': 'Monas'});
+    expect(msg, contains('Monas'));
+    expect(msg, contains('-6.17'));
+  });
+
+  test('search_location reports when nothing is found', () async {
+    final msg = await toolsWith(fakeGeocoder)
+        .execute('search_location', {'query': 'Nowhere-xyz-123'});
+    expect(msg, contains('No place found'));
   });
 }

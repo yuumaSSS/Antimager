@@ -1898,6 +1898,18 @@ abstract class AppLocalizations {
   /// **'Tap the map to drop a pin'**
   String get planLocationTapHint;
 
+  /// No description provided for @planLocationSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a place or type a name'**
+  String get planLocationSearchHint;
+
+  /// No description provided for @planLocationSearchNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Place not found'**
+  String get planLocationSearchNotFound;
+
   /// No description provided for @planLocationUseCurrent.
   ///
   /// In en, this message translates to:

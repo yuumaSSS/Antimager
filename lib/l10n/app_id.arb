@@ -340,6 +340,8 @@
   "planLocationPickTitle": "Pilih lokasi",
   "planLocationNameHint": "Nama tempat atau alamat",
   "planLocationTapHint": "Ketuk peta untuk menaruh pin",
+  "planLocationSearchHint": "Cari tempat atau ketik nama",
+  "planLocationSearchNotFound": "Tempat tidak ditemukan",
   "planLocationUseCurrent": "Lokasi saya",
   "planLocationConfirm": "Gunakan lokasi ini",
   "planLocationPermissionDenied": "Izin lokasi ditolak.",
