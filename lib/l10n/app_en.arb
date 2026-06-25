@@ -139,6 +139,17 @@
   "importDataDesc": "Restore everything from a backup file",
   "importWarning": "This replaces all current tasks, rewards and progress with the backup. This can't be undone. Continue?",
   "importSuccess": "Data restored from backup",
+  "exportChooseMethod": "How do you want to export?",
+  "saveToDevice": "Save to device",
+  "saveToDeviceDesc": "Pick a folder on this device",
+  "shareBackup": "Share",
+  "shareBackupDesc": "Send to another app (Drive, email, …)",
+  "exportSavedTo": "Backup saved to {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
   "help": "Help",
   "replayTutorial": "Replay tutorial",
   "aboutTagline": "Antimager · Carpe Diem",
@@ -339,5 +350,19 @@
   "planDeleteScopeTitle": "Delete recurring plan",
   "planDeleteScopeThis": "Delete this day only",
   "planDeleteScopeFollowing": "Delete this and following",
-  "planDeleteSeries": "Delete the whole series"
+  "planDeleteSeries": "Delete the whole series",
+
+  "planLocationLabel": "Location",
+  "planLocationAdd": "Add location",
+  "planLocationClear": "Remove location",
+  "planLocationPickTitle": "Pick location",
+  "planLocationNameHint": "Place name or address",
+  "planLocationTapHint": "Tap the map to drop a pin",
+  "planLocationSearchHint": "Search a place or type a name",
+  "planLocationSearchNotFound": "Place not found",
+  "planLocationUseCurrent": "My location",
+  "planLocationConfirm": "Use this location",
+  "planLocationPermissionDenied": "Location permission denied.",
+  "planLocationServiceOff": "Location services are turned off.",
+  "planLocationError": "Couldn't get your location."
 }

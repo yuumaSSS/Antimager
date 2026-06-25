@@ -116,8 +116,12 @@ class TaskContextBuilder {
         'complete_plan_entry (mark a block done when the user finishes it). '
         'Times are HH:mm (24-hour); a plan entry needs a start time and a title, '
         'with an optional end time, note and colour (0-7). create_plan_entry '
-        'defaults to today when no date is given. Today\'s plan is listed below '
-        'with entry ids — use them to edit, delete or complete.',
+        'defaults to today when no date is given. A block can also have a '
+        'location: pass "location_name" (a place or address) and, when you know '
+        'them, "latitude"/"longitude" so it shows on the map; pass an empty '
+        '"location_name" on update to remove it. Today\'s plan is listed below '
+        'with entry ids (a block\'s place is shown after "@") — use them to '
+        'edit, delete or complete.',
       )
       ..writeln()
       ..writeln(
@@ -191,8 +195,9 @@ class TaskContextBuilder {
       final note = (e.note == null || e.note!.isEmpty) ? '' : ' — ${e.note}';
       final status = e.done ? ' [done]' : '';
       final repeats = e.isRecurring ? ' (repeats)' : '';
+      final place = e.location == null ? '' : ' @ ${e.location!.label}';
       buffer.writeln(
-        '- id: ${e.id} | $time | "${e.title}"$note$status$repeats',
+        '- id: ${e.id} | $time | "${e.title}"$note$place$status$repeats',
       );
     }
     buffer.writeln();
@@ -210,7 +215,9 @@ class TaskContextBuilder {
       final time = s.endMinute != null
           ? '${_hm(s.startMinute)}–${_hm(s.endMinute!)}'
           : _hm(s.startMinute);
-      buffer.writeln('- "${s.title}" | $time | ${_scheduleOf(s.rule)}');
+      final place = s.location == null ? '' : ' @ ${s.location!.label}';
+      buffer.writeln(
+          '- "${s.title}" | $time | ${_scheduleOf(s.rule)}$place');
     }
     buffer.writeln();
   }

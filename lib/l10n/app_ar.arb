@@ -127,6 +127,17 @@
   "importDataDesc": "استعد كل شيء من ملف نسخة احتياطية",
   "importWarning": "سيؤدي هذا إلى استبدال جميع المهام والمكافآت والتقدم الحالي بالنسخة الاحتياطية. لا يمكن التراجع. هل تريد المتابعة؟",
   "importSuccess": "تمت استعادة البيانات من النسخة الاحتياطية",
+  "exportChooseMethod": "كيف تريد التصدير؟",
+  "saveToDevice": "حفظ على الجهاز",
+  "saveToDeviceDesc": "اختر مجلدًا على هذا الجهاز",
+  "shareBackup": "مشاركة",
+  "shareBackupDesc": "إرسال إلى تطبيق آخر (Drive، البريد، …)",
+  "exportSavedTo": "تم حفظ النسخة الاحتياطية في {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
   "help": "المساعدة",
   "replayTutorial": "إعادة الشرح",
   "aboutTagline": "Antimager · Carpe Diem",
@@ -302,5 +313,19 @@
   "planDeleteScopeTitle": "حذف خطة متكررة",
   "planDeleteScopeThis": "حذف هذا اليوم فقط",
   "planDeleteScopeFollowing": "حذف هذا وما يليه",
-  "planDeleteSeries": "حذف السلسلة بأكملها"
+  "planDeleteSeries": "حذف السلسلة بأكملها",
+
+  "planLocationLabel": "الموقع",
+  "planLocationAdd": "إضافة موقع",
+  "planLocationClear": "إزالة الموقع",
+  "planLocationPickTitle": "اختيار الموقع",
+  "planLocationNameHint": "اسم المكان أو العنوان",
+  "planLocationTapHint": "انقر على الخريطة لوضع دبوس",
+  "planLocationSearchHint": "ابحث عن مكان أو اكتب اسمًا",
+  "planLocationSearchNotFound": "لم يتم العثور على المكان",
+  "planLocationUseCurrent": "موقعي",
+  "planLocationConfirm": "استخدام هذا الموقع",
+  "planLocationPermissionDenied": "تم رفض إذن الموقع.",
+  "planLocationServiceOff": "خدمات الموقع متوقفة.",
+  "planLocationError": "تعذر الحصول على موقعك."
 }

@@ -128,6 +128,25 @@ class PlanEntryCard extends StatelessWidget {
                                   ?.copyWith(color: muted),
                             ),
                           ],
+                          if (entry.location != null) ...[
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(Icons.place_rounded,
+                                    size: 13, color: color),
+                                const SizedBox(width: 3),
+                                Flexible(
+                                  child: Text(
+                                    entry.location!.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall
+                                        ?.copyWith(color: muted),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),

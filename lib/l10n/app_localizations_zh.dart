@@ -376,6 +376,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importSuccess => '已从备份恢复数据';
 
   @override
+  String get exportChooseMethod => '你想如何导出？';
+
+  @override
+  String get saveToDevice => '保存到设备';
+
+  @override
+  String get saveToDeviceDesc => '选择此设备上的文件夹';
+
+  @override
+  String get shareBackup => '分享';
+
+  @override
+  String get shareBackupDesc => '发送到其他应用（云盘、邮件……）';
+
+  @override
+  String exportSavedTo(String path) {
+    return '备份已保存到 $path';
+  }
+
+  @override
   String get help => '帮助';
 
   @override
@@ -922,4 +942,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get planDeleteSeries => '删除整个系列';
+
+  @override
+  String get planLocationLabel => '位置';
+
+  @override
+  String get planLocationAdd => '添加位置';
+
+  @override
+  String get planLocationClear => '移除位置';
+
+  @override
+  String get planLocationPickTitle => '选择位置';
+
+  @override
+  String get planLocationNameHint => '地点名称或地址';
+
+  @override
+  String get planLocationTapHint => '点击地图放置图钉';
+
+  @override
+  String get planLocationSearchHint => '搜索地点或输入名称';
+
+  @override
+  String get planLocationSearchNotFound => '未找到地点';
+
+  @override
+  String get planLocationUseCurrent => '我的位置';
+
+  @override
+  String get planLocationConfirm => '使用此位置';
+
+  @override
+  String get planLocationPermissionDenied => '位置权限被拒绝。';
+
+  @override
+  String get planLocationServiceOff => '位置服务已关闭。';
+
+  @override
+  String get planLocationError => '无法获取你的位置。';
 }

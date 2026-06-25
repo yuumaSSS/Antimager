@@ -376,6 +376,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importSuccess => 'バックアップからデータを復元しました';
 
   @override
+  String get exportChooseMethod => 'どの方法でエクスポートしますか？';
+
+  @override
+  String get saveToDevice => '端末に保存';
+
+  @override
+  String get saveToDeviceDesc => 'この端末のフォルダを選択';
+
+  @override
+  String get shareBackup => '共有';
+
+  @override
+  String get shareBackupDesc => '他のアプリに送る（ドライブ、メールなど）';
+
+  @override
+  String exportSavedTo(String path) {
+    return 'バックアップを $path に保存しました';
+  }
+
+  @override
   String get help => 'ヘルプ';
 
   @override
@@ -926,4 +946,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planDeleteSeries => 'シリーズ全体を削除';
+
+  @override
+  String get planLocationLabel => '場所';
+
+  @override
+  String get planLocationAdd => '場所を追加';
+
+  @override
+  String get planLocationClear => '場所を削除';
+
+  @override
+  String get planLocationPickTitle => '場所を選択';
+
+  @override
+  String get planLocationNameHint => '場所の名前または住所';
+
+  @override
+  String get planLocationTapHint => '地図をタップしてピンを置く';
+
+  @override
+  String get planLocationSearchHint => '場所を検索または名前を入力';
+
+  @override
+  String get planLocationSearchNotFound => '場所が見つかりません';
+
+  @override
+  String get planLocationUseCurrent => '現在地';
+
+  @override
+  String get planLocationConfirm => 'この場所を使う';
+
+  @override
+  String get planLocationPermissionDenied => '位置情報の権限が拒否されました。';
+
+  @override
+  String get planLocationServiceOff => '位置情報サービスがオフです。';
+
+  @override
+  String get planLocationError => '現在地を取得できませんでした。';
 }

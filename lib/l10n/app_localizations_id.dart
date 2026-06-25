@@ -386,6 +386,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get importSuccess => 'Data dipulihkan dari cadangan';
 
   @override
+  String get exportChooseMethod => 'Bagaimana cara mengekspor?';
+
+  @override
+  String get saveToDevice => 'Simpan ke perangkat';
+
+  @override
+  String get saveToDeviceDesc => 'Pilih folder di perangkat ini';
+
+  @override
+  String get shareBackup => 'Bagikan';
+
+  @override
+  String get shareBackupDesc => 'Kirim ke aplikasi lain (Drive, email, …)';
+
+  @override
+  String exportSavedTo(String path) {
+    return 'Cadangan disimpan di $path';
+  }
+
+  @override
   String get help => 'Bantuan';
 
   @override
@@ -952,4 +972,43 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get planDeleteSeries => 'Hapus seluruh rangkaian';
+
+  @override
+  String get planLocationLabel => 'Lokasi';
+
+  @override
+  String get planLocationAdd => 'Tambah lokasi';
+
+  @override
+  String get planLocationClear => 'Hapus lokasi';
+
+  @override
+  String get planLocationPickTitle => 'Pilih lokasi';
+
+  @override
+  String get planLocationNameHint => 'Nama tempat atau alamat';
+
+  @override
+  String get planLocationTapHint => 'Ketuk peta untuk menaruh pin';
+
+  @override
+  String get planLocationSearchHint => 'Cari tempat atau ketik nama';
+
+  @override
+  String get planLocationSearchNotFound => 'Tempat tidak ditemukan';
+
+  @override
+  String get planLocationUseCurrent => 'Lokasi saya';
+
+  @override
+  String get planLocationConfirm => 'Gunakan lokasi ini';
+
+  @override
+  String get planLocationPermissionDenied => 'Izin lokasi ditolak.';
+
+  @override
+  String get planLocationServiceOff => 'Layanan lokasi dimatikan.';
+
+  @override
+  String get planLocationError => 'Tidak bisa mendapatkan lokasi Anda.';
 }

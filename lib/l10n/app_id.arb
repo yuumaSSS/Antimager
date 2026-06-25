@@ -127,6 +127,17 @@
   "importDataDesc": "Pulihkan semuanya dari file cadangan",
   "importWarning": "Ini akan mengganti semua task, reward, dan progres saat ini dengan data cadangan. Tidak bisa dibatalkan. Lanjutkan?",
   "importSuccess": "Data dipulihkan dari cadangan",
+  "exportChooseMethod": "Bagaimana cara mengekspor?",
+  "saveToDevice": "Simpan ke perangkat",
+  "saveToDeviceDesc": "Pilih folder di perangkat ini",
+  "shareBackup": "Bagikan",
+  "shareBackupDesc": "Kirim ke aplikasi lain (Drive, email, …)",
+  "exportSavedTo": "Cadangan disimpan di {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
   "help": "Bantuan",
   "replayTutorial": "Ulangi tutorial",
   "aboutTagline": "Antimager · Carpe Diem",
@@ -321,5 +332,19 @@
   "planDeleteScopeTitle": "Hapus jadwal berulang",
   "planDeleteScopeThis": "Hapus hari ini saja",
   "planDeleteScopeFollowing": "Hapus ini dan berikutnya",
-  "planDeleteSeries": "Hapus seluruh rangkaian"
+  "planDeleteSeries": "Hapus seluruh rangkaian",
+
+  "planLocationLabel": "Lokasi",
+  "planLocationAdd": "Tambah lokasi",
+  "planLocationClear": "Hapus lokasi",
+  "planLocationPickTitle": "Pilih lokasi",
+  "planLocationNameHint": "Nama tempat atau alamat",
+  "planLocationTapHint": "Ketuk peta untuk menaruh pin",
+  "planLocationSearchHint": "Cari tempat atau ketik nama",
+  "planLocationSearchNotFound": "Tempat tidak ditemukan",
+  "planLocationUseCurrent": "Lokasi saya",
+  "planLocationConfirm": "Gunakan lokasi ini",
+  "planLocationPermissionDenied": "Izin lokasi ditolak.",
+  "planLocationServiceOff": "Layanan lokasi dimatikan.",
+  "planLocationError": "Tidak bisa mendapatkan lokasi Anda."
 }

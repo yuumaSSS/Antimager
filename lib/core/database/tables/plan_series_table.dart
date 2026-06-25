@@ -44,6 +44,12 @@ class PlanSeries extends Table {
   /// Whether the series is still generating occurrences.
   BoolColumn get active => boolean().withDefault(const Constant(true))();
 
+  /// Optional location shared by every occurrence (see `PlanEntries`). All null
+  /// when the series has no location.
+  RealColumn get latitude => real().nullable()();
+  RealColumn get longitude => real().nullable()();
+  TextColumn get locationName => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
 
   @override

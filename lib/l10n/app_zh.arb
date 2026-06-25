@@ -127,6 +127,17 @@
   "importDataDesc": "从备份文件恢复全部数据",
   "importWarning": "这将用备份替换当前所有任务、奖励和进度，且无法撤销。是否继续？",
   "importSuccess": "已从备份恢复数据",
+  "exportChooseMethod": "你想如何导出？",
+  "saveToDevice": "保存到设备",
+  "saveToDeviceDesc": "选择此设备上的文件夹",
+  "shareBackup": "分享",
+  "shareBackupDesc": "发送到其他应用（云盘、邮件……）",
+  "exportSavedTo": "备份已保存到 {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
   "help": "帮助",
   "replayTutorial": "重看教程",
   "aboutTagline": "Antimager · Carpe Diem",
@@ -302,5 +313,19 @@
   "planDeleteScopeTitle": "删除重复计划",
   "planDeleteScopeThis": "仅删除当天",
   "planDeleteScopeFollowing": "删除此项及后续",
-  "planDeleteSeries": "删除整个系列"
+  "planDeleteSeries": "删除整个系列",
+
+  "planLocationLabel": "位置",
+  "planLocationAdd": "添加位置",
+  "planLocationClear": "移除位置",
+  "planLocationPickTitle": "选择位置",
+  "planLocationNameHint": "地点名称或地址",
+  "planLocationTapHint": "点击地图放置图钉",
+  "planLocationSearchHint": "搜索地点或输入名称",
+  "planLocationSearchNotFound": "未找到地点",
+  "planLocationUseCurrent": "我的位置",
+  "planLocationConfirm": "使用此位置",
+  "planLocationPermissionDenied": "位置权限被拒绝。",
+  "planLocationServiceOff": "位置服务已关闭。",
+  "planLocationError": "无法获取你的位置。"
 }

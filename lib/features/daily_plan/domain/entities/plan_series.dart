@@ -1,3 +1,4 @@
+import 'plan_location.dart';
 import 'recurrence_rule.dart';
 
 /// A recurring daily-plan definition. Immutable, framework-free. Carries the
@@ -13,6 +14,7 @@ class PlanSeries {
     required this.title,
     this.note,
     this.colorIndex = 0,
+    this.location,
     required this.rule,
     this.active = true,
     required this.createdAt,
@@ -24,6 +26,9 @@ class PlanSeries {
   final String title;
   final String? note;
   final int colorIndex;
+
+  /// Optional place every occurrence of this series happens at; null if unset.
+  final PlanLocation? location;
   final RecurrenceRule rule;
   final bool active;
   final DateTime createdAt;
@@ -34,6 +39,7 @@ class PlanSeries {
     String? title,
     String? Function()? note,
     int? colorIndex,
+    PlanLocation? Function()? location,
     RecurrenceRule? rule,
     bool? active,
   }) {
@@ -44,6 +50,7 @@ class PlanSeries {
       title: title ?? this.title,
       note: note != null ? note() : this.note,
       colorIndex: colorIndex ?? this.colorIndex,
+      location: location != null ? location() : this.location,
       rule: rule ?? this.rule,
       active: active ?? this.active,
       createdAt: createdAt,
@@ -60,6 +67,7 @@ class PlanSeriesDraft {
     required this.title,
     this.note,
     this.colorIndex = 0,
+    this.location,
     required this.rule,
   });
 
@@ -68,5 +76,6 @@ class PlanSeriesDraft {
   final String title;
   final String? note;
   final int colorIndex;
+  final PlanLocation? location;
   final RecurrenceRule rule;
 }

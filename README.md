@@ -46,6 +46,13 @@ below).
 - **Daily Plan** — build a beautiful **time-blocked schedule** (start/end in
   hours & minutes, colour, note) for any day, on a weekly date strip with a
   progress ring and a visual timeline. Plan by hand or let the AI coach do it.
+- **Plan locations (OpenStreetMap)** — give any plan block a **place**: pick a
+  point on an interactive **map** (tap to drop the pin or tap *My location* to
+  use GPS), and the address fills in automatically (reverse-geocoded, editable).
+  The location shows on the timeline card, travels in your backup, and is part
+  of the chatbot context so the assistant can set it too. *(Uses
+  [`flutter_map`](https://pub.dev/packages/flutter_map) with OpenStreetMap tiles
+  — **no API key, no billing, no setup**.)*
 - **Repeating plans & habits** — make a plan block **repeat daily, weekly on
   chosen weekdays, or monthly** — every N days/weeks/months, with an optional
   end date (like Google Calendar). It then shows up automatically on every
@@ -185,6 +192,23 @@ dart run flutter_launcher_icons
 `INTERNET` permission is declared in the main manifest (needed for the AI
 calls); all AI calls use HTTPS, so no cleartext config is required.
 
+### Maps / location setup
+
+**None required.** The daily-plan location picker uses
+[`flutter_map`](https://pub.dev/packages/flutter_map) with **OpenStreetMap**
+tiles — no API key, no billing account, and no Android/iOS configuration. GPS
+("My location") uses `geolocator` and the address auto-fill uses the platform
+geocoder (`geocoding`), both free and key-less.
+
+The location permission strings (`ACCESS_FINE_LOCATION` /
+`NSLocationWhenInUseUsageDescription`) for the "My location" button are already
+declared. OpenStreetMap's [tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+applies — fine for normal app use; for very high traffic, switch the
+`TileLayer` to a free-tier provider (e.g. Stadia Maps, MapTiler).
+
+Location permissions (`ACCESS_FINE_LOCATION` / `NSLocationWhenInUseUsageDescription`)
+are declared for the **My location** button and are requested at runtime.
+
 ### Tech stack
 
 | Layer            | Choice                                            |
@@ -198,6 +222,7 @@ calls); all AI calls use HTTPS, so no cleartext config is required.
 | AI               | Direct REST to Gemini / OpenAI / Anthropic (no backend) |
 | Chat rendering   | gpt_markdown + google_fonts (Markdown, Claude-like serif) |
 | Backup           | share_plus + file_picker (JSON export / import)   |
+| Maps / location  | flutter_map (OpenStreetMap) + geolocator + geocoding (daily-plan locations) |
 | Onboarding tour  | showcaseview (interactive guided tour)            |
 | Icons / splash   | flutter_launcher_icons, flutter_native_splash     |
 
@@ -219,7 +244,7 @@ lib/
 ├── shared/widgets/      # DepthCard/Button, GlassContainer, glass pickers, EmptyState, …
 └── features/
     ├── tasks/           # Eisenhower board, CRUD, recurring, subtasks, search, agenda, reminders
-    ├── daily_plan/      # time-blocked daily schedule + recurring plans (habits)
+    ├── daily_plan/      # time-blocked daily schedule + recurring plans (habits) + map locations
     ├── gamification/    # points, streak, level/rank, streak freeze
     ├── achievements/    # badge catalogue + unlock tracking
     ├── rewards/         # custom rewards + redemption
@@ -262,7 +287,8 @@ Implemented: full task / reward / gamification / stats backend + UI, recurring
 tasks, subtask checklists, search/filter/sort, an agenda view and drag-and-drop
 quadrant moves; a time-blocked **Daily Plan** with **repeating plans / habits**
 (daily / weekly on chosen weekdays / monthly, every N periods, edited for this
-day / this-and-following / the whole series); levels/ranks and achievements; a
+day / this-and-following / the whole series) and **map locations** per
+block; levels/ranks and achievements; a
 buyable streak freeze; custom reminders with closed-app delivery (foreground
 service) plus "Mark done"/"Snooze" notification actions; celebratory animations
 (confetti / points fly-up / flame) with sound/haptic; an on-device AI assistant
