@@ -212,6 +212,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             left: AppSpacing.md,
             right: AppSpacing.md,
             child: GlassContainer(
+              opaque: true,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.xs,
@@ -251,6 +252,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             child: SafeArea(
               top: false,
               child: GlassContainer(
+                opaque: true,
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

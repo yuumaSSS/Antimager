@@ -173,6 +173,20 @@ class AppDatabase extends _$AppDatabase {
         beforeOpen: (details) async {
           // Enforce foreign keys (reminders cascade-delete with their task).
           await customStatement('PRAGMA foreign_keys = ON');
+          // The app runs TWO connections to this same file: the main isolate
+          // and the reminder foreground service's background isolate (it opens
+          // its own `AppDatabase()` and writes every 30s). With the default
+          // rollback journal and no busy timeout, a user save/delete that
+          // coincides with the poller throws SQLITE_BUSY ("database is locked")
+          // — which surfaced as failed daily-plan saves/deletes (and duplicate
+          // rows when a failed-looking save had actually committed).
+          //
+          // WAL lets readers and a single writer proceed concurrently, and the
+          // busy timeout makes a blocked writer wait-and-retry instead of
+          // failing immediately. This runs for every `AppDatabase` instance, so
+          // both isolates get the timeout; WAL is persisted on the file once.
+          await customStatement('PRAGMA journal_mode = WAL');
+          await customStatement('PRAGMA busy_timeout = 8000');
         },
       );
 }

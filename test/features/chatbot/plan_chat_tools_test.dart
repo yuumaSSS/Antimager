@@ -348,4 +348,54 @@ void main() {
         .execute('search_location', {'query': 'Nowhere-xyz-123'});
     expect(msg, contains('No place found'));
   });
+
+  // A habit that does NOT occur today has no occurrence id in context, so the
+  // chatbot must be able to act on it via its series id.
+  group('acting on a habit by its series id', () {
+    // today = Tue 2026-06-16; this series only occurs on Wednesdays.
+    Future<String> addWednesdayHabit() async {
+      await tools.execute('create_plan_entry', {
+        'start_time': '08:00',
+        'title': 'Standup',
+        'repeat': 'weekly',
+        'weekdays': ['wed'],
+      });
+      final series = (await repo.activeSeries()).valueOrNull!.single;
+      return series.id;
+    }
+
+    test('delete by series id removes the whole series', () async {
+      final id = await addWednesdayHabit();
+      final msg = await tools.execute('delete_plan_entry', {'id': id});
+      expect(msg, contains('entirely'));
+      expect((await repo.activeSeries()).valueOrNull, isEmpty);
+    });
+
+    test('delete by series id with scope=following ends it from today',
+        () async {
+      final id = await addWednesdayHabit();
+      final msg = await tools
+          .execute('delete_plan_entry', {'id': id, 'scope': 'following'});
+      expect(msg, contains('today onward'));
+      // Next Wednesday (2026-06-17) no longer occurs.
+      expect(await repo.watchEntriesForDate(DateTime(2026, 6, 17)).first,
+          isEmpty);
+    });
+
+    test('update by series id edits the whole series', () async {
+      final id = await addWednesdayHabit();
+      final msg = await tools
+          .execute('update_plan_entry', {'id': id, 'title': 'Daily standup'});
+      expect(msg, contains('repeating plan'));
+      final series = (await repo.activeSeries()).valueOrNull!.single;
+      expect(series.title, 'Daily standup');
+    });
+
+    test('complete by series id explains when no occurrence is today',
+        () async {
+      final id = await addWednesdayHabit();
+      final msg = await tools.execute('complete_plan_entry', {'id': id});
+      expect(msg, contains('no occurrence today'));
+    });
+  });
 }

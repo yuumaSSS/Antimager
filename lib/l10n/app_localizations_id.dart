@@ -554,7 +554,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourPlanBody =>
-      'Susun jadwal blok-waktu untuk hari mana pun — tambahkan sendiri atau minta AI coach merencanakannya.';
+      'Susun jadwal blok-waktu untuk hari mana pun. Jadikan blok berulang sebagai kebiasaan, sematkan ke lokasi di peta, dan ketuk blok untuk mengedit atau menghapusnya — sehari saja atau seluruh seri. Atau minta AI coach merencanakannya.';
 
   @override
   String get tourRewardsTitle => 'Beri dirimu hadiah';
