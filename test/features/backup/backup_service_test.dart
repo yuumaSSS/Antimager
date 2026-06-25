@@ -83,6 +83,9 @@ void main() {
             done: false,
             colorIndex: 2,
             reminderFired: false,
+            latitude: -6.2088,
+            longitude: 106.8456,
+            locationName: 'Office',
             createdAt: now,
           ),
         ],
@@ -146,6 +149,9 @@ void main() {
     expect(snap.planEntries.single.title, 'Deep work');
     expect(snap.planEntries.single.startMinute, 540);
     expect(snap.planEntries.single.endMinute, 600);
+    expect(snap.planEntries.single.latitude, -6.2088);
+    expect(snap.planEntries.single.longitude, 106.8456);
+    expect(snap.planEntries.single.locationName, 'Office');
     expect(snap.planSeries.single.title, 'Morning workout');
     expect(snap.planSeries.single.frequency, 1);
     expect(snap.planSeries.single.interval, 2);

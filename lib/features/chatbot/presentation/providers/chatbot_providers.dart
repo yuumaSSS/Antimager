@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/providers/core_providers.dart';
+import '../../../daily_plan/domain/entities/plan_location.dart';
 import '../../../achievements/presentation/providers/achievement_providers.dart';
 import '../../../daily_plan/presentation/providers/daily_plan_providers.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
@@ -78,6 +80,29 @@ final rewardChatToolsProvider = Provider<RewardChatTools>((ref) {
   );
 });
 
+/// Resolves a place name/address to coordinates via the device geocoder — the
+/// platform geocoder (`geocoding`), NOT a billed Google Maps/Geocoding/Places
+/// API, so it stays free. Lets the chatbot pin a location the user names.
+final placeGeocoderProvider = Provider<PlaceGeocoder>((ref) {
+  return (String query) async {
+    final q = query.trim();
+    if (q.isEmpty) return null;
+    try {
+      final results = await locationFromAddress(q);
+      if (results.isEmpty) return null;
+      final first = results.first;
+      return PlanLocation(
+        latitude: first.latitude,
+        longitude: first.longitude,
+        name: q,
+      );
+    } catch (_) {
+      // No geocoder / offline / nothing found.
+      return null;
+    }
+  };
+});
+
 /// Daily-plan create/update/delete tools the chatbot can call (including
 /// recurring "habit" series and the scope-aware edit/delete).
 final planChatToolsProvider = Provider<PlanChatTools>((ref) {
@@ -88,6 +113,7 @@ final planChatToolsProvider = Provider<PlanChatTools>((ref) {
     setPlanEntryDone: ref.watch(setPlanEntryDoneProvider),
     savePlanSeries: ref.watch(savePlanSeriesProvider),
     deletePlanSeries: ref.watch(deletePlanSeriesProvider),
+    geocodePlace: ref.watch(placeGeocoderProvider),
     now: ref.watch(clockProvider),
   );
 });

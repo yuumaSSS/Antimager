@@ -53,6 +53,12 @@ app.*.map.json
 android/key.properties
 *.keystore
 *.jks
+
+# Google Maps API key — injected at build time, never committed.
+# Android: secrets-gradle-plugin reads secrets.properties (local.defaults.properties
+# is the committed placeholder fallback). iOS: AppDelegate reads Secrets.plist.
+android/secrets.properties
+ios/Runner/Secrets.plist
 .env
 .env.*
 

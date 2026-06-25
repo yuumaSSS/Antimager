@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
+		<!-- Daily-plan location picker: shown when the app asks for the device
+		     location ("My location" on the map). -->
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Antimager uses your location to set where a daily-plan block happens.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>

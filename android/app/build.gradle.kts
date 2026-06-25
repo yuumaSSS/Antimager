@@ -1,11 +1,27 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Reads the Google Maps API key from secrets.properties (gitignored) and
+    // exposes it as the ${MAPS_API_KEY} manifest placeholder. See the secrets {}
+    // block below.
+    id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
+}
+
+// Release signing config, kept out of version control. Create android/key.properties
+// (gitignored) with keyAlias / keyPassword / storeFile / storePassword to sign the
+// release build; without it, release falls back to the debug keys (see buildTypes).
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 android {
-    namespace = "com.example.anti_mager"
+    namespace = "dev.yuumasss.antimager"
     // Pinned to 36: file_picker's flutter_plugin_android_lifecycle requires
     // apps that depend on it to compile against Android API 36+ (Flutter's
     // default compileSdkVersion is still 34). Only affects compile-time APIs;
@@ -21,8 +37,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.antimager"
+        applicationId = "dev.yuumasss.antimager"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // PRD §2: minimum Android 8.0 (API 26).
@@ -32,11 +47,26 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (keystorePropertiesFile.exists()) {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sign with the real release key when key.properties exists; otherwise
+            // fall back to the debug keys so `flutter run --release` still works.
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
@@ -66,6 +96,16 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+// Google Maps API key injection (secrets-gradle-plugin). Reads MAPS_API_KEY from
+// android/secrets.properties (gitignored, your real key) and exposes it as the
+// ${MAPS_API_KEY} manifest placeholder. local.defaults.properties (committed,
+// placeholder value) is the fallback so a fresh checkout still builds without a
+// real key — the map just renders blank until secrets.properties exists.
+secrets {
+    propertiesFileName = "secrets.properties"
+    defaultPropertiesFileName = "local.defaults.properties"
 }
 
 flutter {

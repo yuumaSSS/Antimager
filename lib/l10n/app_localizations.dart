@@ -788,6 +788,42 @@ abstract class AppLocalizations {
   /// **'Data restored from backup'**
   String get importSuccess;
 
+  /// No description provided for @exportChooseMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to export?'**
+  String get exportChooseMethod;
+
+  /// No description provided for @saveToDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to device'**
+  String get saveToDevice;
+
+  /// No description provided for @saveToDeviceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a folder on this device'**
+  String get saveToDeviceDesc;
+
+  /// No description provided for @shareBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareBackup;
+
+  /// No description provided for @shareBackupDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to another app (Drive, email, …)'**
+  String get shareBackupDesc;
+
+  /// No description provided for @exportSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved to {path}'**
+  String exportSavedTo(String path);
+
   /// No description provided for @help.
   ///
   /// In en, this message translates to:
@@ -1825,6 +1861,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete the whole series'**
   String get planDeleteSeries;
+
+  /// No description provided for @planLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get planLocationLabel;
+
+  /// No description provided for @planLocationAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add location'**
+  String get planLocationAdd;
+
+  /// No description provided for @planLocationClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove location'**
+  String get planLocationClear;
+
+  /// No description provided for @planLocationPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick location'**
+  String get planLocationPickTitle;
+
+  /// No description provided for @planLocationNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place name or address'**
+  String get planLocationNameHint;
+
+  /// No description provided for @planLocationTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to drop a pin'**
+  String get planLocationTapHint;
+
+  /// No description provided for @planLocationSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a place or type a name'**
+  String get planLocationSearchHint;
+
+  /// No description provided for @planLocationSearchNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Place not found'**
+  String get planLocationSearchNotFound;
+
+  /// No description provided for @planLocationUseCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get planLocationUseCurrent;
+
+  /// No description provided for @planLocationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this location'**
+  String get planLocationConfirm;
+
+  /// No description provided for @planLocationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied.'**
+  String get planLocationPermissionDenied;
+
+  /// No description provided for @planLocationServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are turned off.'**
+  String get planLocationServiceOff;
+
+  /// No description provided for @planLocationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location.'**
+  String get planLocationError;
 }
 
 class _AppLocalizationsDelegate

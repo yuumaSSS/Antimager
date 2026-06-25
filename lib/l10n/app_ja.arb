@@ -127,6 +127,17 @@
   "importDataDesc": "バックアップファイルからすべて復元",
   "importWarning": "現在のすべてのタスク・報酬・進捗をバックアップで置き換えます。元に戻せません。続行しますか？",
   "importSuccess": "バックアップからデータを復元しました",
+  "exportChooseMethod": "どの方法でエクスポートしますか？",
+  "saveToDevice": "端末に保存",
+  "saveToDeviceDesc": "この端末のフォルダを選択",
+  "shareBackup": "共有",
+  "shareBackupDesc": "他のアプリに送る（ドライブ、メールなど）",
+  "exportSavedTo": "バックアップを {path} に保存しました",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
   "help": "ヘルプ",
   "replayTutorial": "チュートリアルをもう一度",
   "aboutTagline": "Antimager · Carpe Diem",
@@ -302,5 +313,19 @@
   "planDeleteScopeTitle": "繰り返し予定を削除",
   "planDeleteScopeThis": "この日のみ削除",
   "planDeleteScopeFollowing": "この日以降を削除",
-  "planDeleteSeries": "シリーズ全体を削除"
+  "planDeleteSeries": "シリーズ全体を削除",
+
+  "planLocationLabel": "場所",
+  "planLocationAdd": "場所を追加",
+  "planLocationClear": "場所を削除",
+  "planLocationPickTitle": "場所を選択",
+  "planLocationNameHint": "場所の名前または住所",
+  "planLocationTapHint": "地図をタップしてピンを置く",
+  "planLocationSearchHint": "場所を検索または名前を入力",
+  "planLocationSearchNotFound": "場所が見つかりません",
+  "planLocationUseCurrent": "現在地",
+  "planLocationConfirm": "この場所を使う",
+  "planLocationPermissionDenied": "位置情報の権限が拒否されました。",
+  "planLocationServiceOff": "位置情報サービスがオフです。",
+  "planLocationError": "現在地を取得できませんでした。"
 }

@@ -1,6 +1,7 @@
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/plan_series.dart';
 import '../../domain/entities/recurrence_rule.dart';
+import 'plan_entry_mapper.dart';
 
 /// Translates between Drift rows and the [PlanSeries] domain entity, packing and
 /// unpacking the [RecurrenceRule] from the flat schedule columns.
@@ -12,6 +13,7 @@ extension PlanSeriesRowMapper on PlanSeriesRow {
         title: title,
         note: note,
         colorIndex: colorIndex,
+        location: planLocationFrom(latitude, longitude, locationName),
         rule: RecurrenceRule(
           frequency: _frequencyFromIndex(frequency),
           interval: interval,
@@ -32,6 +34,9 @@ extension PlanSeriesDomainMapper on PlanSeries {
         title: title,
         note: note,
         colorIndex: colorIndex,
+        latitude: location?.latitude,
+        longitude: location?.longitude,
+        locationName: location?.name,
         frequency: rule.frequency.index,
         interval: rule.interval,
         weekdayMask: rule.weekdayMask,

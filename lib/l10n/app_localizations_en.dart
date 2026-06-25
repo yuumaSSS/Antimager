@@ -384,6 +384,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importSuccess => 'Data restored from backup';
 
   @override
+  String get exportChooseMethod => 'How do you want to export?';
+
+  @override
+  String get saveToDevice => 'Save to device';
+
+  @override
+  String get saveToDeviceDesc => 'Pick a folder on this device';
+
+  @override
+  String get shareBackup => 'Share';
+
+  @override
+  String get shareBackupDesc => 'Send to another app (Drive, email, …)';
+
+  @override
+  String exportSavedTo(String path) {
+    return 'Backup saved to $path';
+  }
+
+  @override
   String get help => 'Help';
 
   @override
@@ -949,4 +969,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planDeleteSeries => 'Delete the whole series';
+
+  @override
+  String get planLocationLabel => 'Location';
+
+  @override
+  String get planLocationAdd => 'Add location';
+
+  @override
+  String get planLocationClear => 'Remove location';
+
+  @override
+  String get planLocationPickTitle => 'Pick location';
+
+  @override
+  String get planLocationNameHint => 'Place name or address';
+
+  @override
+  String get planLocationTapHint => 'Tap the map to drop a pin';
+
+  @override
+  String get planLocationSearchHint => 'Search a place or type a name';
+
+  @override
+  String get planLocationSearchNotFound => 'Place not found';
+
+  @override
+  String get planLocationUseCurrent => 'My location';
+
+  @override
+  String get planLocationConfirm => 'Use this location';
+
+  @override
+  String get planLocationPermissionDenied => 'Location permission denied.';
+
+  @override
+  String get planLocationServiceOff => 'Location services are turned off.';
+
+  @override
+  String get planLocationError => 'Couldn\'t get your location.';
 }
