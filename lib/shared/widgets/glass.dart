@@ -20,6 +20,7 @@ class GlassContainer extends StatelessWidget {
     this.blur = 12,
     this.onTap,
     this.tint,
+    this.opaque = false,
   });
 
   final Widget child;
@@ -31,13 +32,27 @@ class GlassContainer extends StatelessWidget {
   /// Optional accent tint blended into the glass fill.
   final Color? tint;
 
+  /// When true, paints a solid theme `surface` base behind the translucent
+  /// gradient so text stays legible over busy, high-contrast backdrops (e.g. a
+  /// Google Map). Keeps the frosted look but lifts contrast. Default false.
+  final bool opaque;
+
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     final radius = borderRadius ?? BorderRadius.circular(AppSpacing.radius);
 
-    final highlight = Colors.white.withValues(alpha: dark ? 0.10 : 0.55);
-    final lowlight = Colors.white.withValues(alpha: dark ? 0.03 : 0.22);
+    var highlight = Colors.white.withValues(alpha: dark ? 0.10 : 0.55);
+    var lowlight = Colors.white.withValues(alpha: dark ? 0.03 : 0.22);
+
+    // Over busy backdrops (e.g. a Google Map) the see-through fill kills text
+    // contrast, so paint the gradient over a near-opaque surface base.
+    if (opaque) {
+      final base = theme.colorScheme.surface.withValues(alpha: dark ? 0.9 : 0.94);
+      highlight = Color.alphaBlend(highlight, base);
+      lowlight = Color.alphaBlend(lowlight, base);
+    }
 
     Widget content = ClipRRect(
       borderRadius: radius,

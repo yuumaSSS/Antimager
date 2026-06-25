@@ -30,24 +30,40 @@ class PlanReminderService {
   /// Re-syncs [entry]'s reminder: cancels any existing one, then schedules a
   /// fresh notification if the entry isn't done and its reminder is still in the
   /// future.
+  ///
+  /// Best-effort: scheduling a reminder is a side effect of a save/edit and must
+  /// never throw back into the use case — a notification-plugin failure used to
+  /// surface as "something went wrong" on a save that had already committed the
+  /// row (so retrying it created duplicates).
   Future<void> sync(PlanEntry entry, {DateTime? now}) async {
-    final id = notificationIdFor(entry.id);
-    await _scheduler.cancel(id);
-    if (entry.done) return;
+    try {
+      final id = notificationIdFor(entry.id);
+      await _scheduler.cancel(id);
+      if (entry.done) return;
 
-    final at = now ?? DateTime.now();
-    final when = reminderTimeFor(entry);
-    if (!when.isAfter(at)) return;
+      final at = now ?? DateTime.now();
+      final when = reminderTimeFor(entry);
+      if (!when.isAfter(at)) return;
 
-    await _scheduler.scheduleAt(
-      notificationId: id,
-      when: when,
-      title: entry.title,
-      body: 'Starts in ${AppConstants.planReminderLead.inMinutes} minutes.',
-    );
+      await _scheduler.scheduleAt(
+        notificationId: id,
+        when: when,
+        title: entry.title,
+        body: 'Starts in ${AppConstants.planReminderLead.inMinutes} minutes.',
+      );
+    } catch (_) {
+      // Reminder scheduling is best-effort; the entry is already saved.
+    }
   }
 
   /// Cancels the reminder for [entryId] (e.g. when the entry is deleted).
-  Future<void> cancel(String entryId) =>
-      _scheduler.cancel(notificationIdFor(entryId));
+  ///
+  /// Best-effort: a cancel failure must never block the delete that follows it.
+  Future<void> cancel(String entryId) async {
+    try {
+      await _scheduler.cancel(notificationIdFor(entryId));
+    } catch (_) {
+      // Ignore — the entry will still be deleted by the caller.
+    }
+  }
 }

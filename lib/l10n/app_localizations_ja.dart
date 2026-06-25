@@ -537,7 +537,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tourPlanBody =>
-      '任意の日のタイムブロックのスケジュールを作成 — 自分で追加するか、AIコーチに計画してもらいましょう。';
+      '任意の日のタイムブロックのスケジュールを作成。ブロックを習慣として繰り返し、地図上の場所にピン留めし、ブロックをタップして編集・削除できます — その日だけ、またはシリーズ全体。AIコーチに計画してもらうこともできます。';
 
   @override
   String get tourRewardsTitle => '自分にご褒美を';

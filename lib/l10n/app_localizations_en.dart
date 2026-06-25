@@ -552,7 +552,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourPlanBody =>
-      'Build a time-blocked schedule for any day — add blocks yourself or ask the AI coach to plan it for you.';
+      'Build a time-blocked schedule for any day. Repeat a block as a habit, pin it to a place on the map, and tap a block to edit or delete it — one day or the whole series. Or let the AI coach plan it.';
 
   @override
   String get tourRewardsTitle => 'Reward yourself';

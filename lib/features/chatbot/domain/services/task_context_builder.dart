@@ -133,9 +133,12 @@ class TaskContextBuilder {
         'regular — every day, on certain weekdays, or monthly — create it as a '
         'repeating plan instead of adding it day by day. An entry from a '
         'repeating plan is marked "(repeats)" below and the active habits are '
-        'listed separately. To edit or delete such an entry, set "scope": '
-        '"this_day" changes only that day, "following" changes this and all '
-        'later days, "all" changes the whole series.',
+        'listed separately with their own id. To edit or delete such an entry, '
+        'set "scope": "this_day" changes only that day, "following" changes this '
+        'and all later days, "all" changes the whole series. To remove or change '
+        'a whole habit when it has no occurrence today, pass its id from the '
+        '"Recurring plans (habits)" list (it acts on the whole series; use '
+        'scope "following" to end it from today onward).',
       )
       ..writeln()
       ..writeln(
@@ -203,9 +206,11 @@ class TaskContextBuilder {
     buffer.writeln();
   }
 
-  /// Lists the user's active recurring plans (habits) with their schedule, so
-  /// the assistant can discuss and manage them even on a day none occur. Edits/
-  /// deletes still go through the matching plan entry with a "scope".
+  /// Lists the user's active recurring plans (habits) with their schedule and
+  /// id, so the assistant can manage them even on a day none occur. Pass a
+  /// habit's `id` to delete_plan_entry/update_plan_entry/complete_plan_entry
+  /// (with a "scope") to act on the whole series without needing one of its
+  /// daily occurrences.
   void _writeHabits(StringBuffer buffer, List<PlanSeries> series) {
     if (series.isEmpty) return;
     final sorted = [...series]
@@ -217,7 +222,7 @@ class TaskContextBuilder {
           : _hm(s.startMinute);
       final place = s.location == null ? '' : ' @ ${s.location!.label}';
       buffer.writeln(
-          '- "${s.title}" | $time | ${_scheduleOf(s.rule)}$place');
+          '- id: ${s.id} | "${s.title}" | $time | ${_scheduleOf(s.rule)}$place');
     }
     buffer.writeln();
   }

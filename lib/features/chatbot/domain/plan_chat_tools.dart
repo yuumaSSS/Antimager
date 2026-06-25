@@ -1,3 +1,4 @@
+import '../../daily_plan/domain/entities/occurrence_ref.dart';
 import '../../daily_plan/domain/entities/plan_entry.dart';
 import '../../daily_plan/domain/entities/plan_location.dart';
 import '../../daily_plan/domain/entities/plan_series.dart';
@@ -230,7 +231,12 @@ class PlanChatTools {
           parameters: {
             'type': 'object',
             'properties': {
-              'id': {'type': 'string', 'description': 'Id of the entry'},
+              'id': {
+                'type': 'string',
+                'description':
+                    'Id of the entry, or a habit\'s series id from the '
+                    '"Recurring plans (habits)" list to act on the whole series.',
+              },
               'scope': {
                 'type': 'string',
                 'enum': ['this_day', 'following', 'all'],
@@ -372,7 +378,31 @@ class PlanChatTools {
     if (id.isEmpty) return 'Cannot update: id is required.';
 
     final current = (await _plan.getEntry(id)).valueOrNull;
-    if (current == null) return 'No plan entry found with id "$id".';
+    if (current == null) {
+      // A bare series id (habit not occurring today): edit the whole series,
+      // or "following" from today.
+      final series = (await _plan.getSeries(id)).valueOrNull;
+      if (series != null) {
+        args = await _withResolvedCoords(args);
+        final scope = (args['scope'] as String?)?.trim();
+        final today = _today();
+        final synthetic = PlanEntry(
+          id: id,
+          date: today,
+          startMinute: series.startMinute,
+          title: series.title,
+          seriesId: series.id,
+          occurrenceDate: today,
+          createdAt: series.createdAt,
+        );
+        return _updateSeries(
+          synthetic,
+          scope == 'following' ? 'following' : 'all',
+          args,
+        );
+      }
+      return 'No plan entry found with id "$id".';
+    }
 
     // Resolve a named place to coordinates before applying the location change.
     args = await _withResolvedCoords(args);
@@ -529,7 +559,27 @@ class PlanChatTools {
     if (id.isEmpty) return 'Cannot delete: id is required.';
 
     final current = (await _plan.getEntry(id)).valueOrNull;
-    if (current == null) return 'No plan entry found with id "$id".';
+    if (current == null) {
+      // The id may be a bare series id (a habit with no occurrence today, so it
+      // has no occurrence id in the plan list). Act on the whole series.
+      final series = (await _plan.getSeries(id)).valueOrNull;
+      if (series != null) {
+        final scope = (args['scope'] as String?)?.trim();
+        if (scope == 'following') {
+          final result = await _deleteSeries.endFrom(series.id, _today());
+          return result.fold(
+            (f) => 'Could not update the repeating plan: ${f.message}',
+            (_) => 'Removed "${series.title}" from today onward.',
+          );
+        }
+        final result = await _deleteSeries.all(series.id);
+        return result.fold(
+          (f) => 'Could not delete the repeating plan: ${f.message}',
+          (_) => 'Deleted the repeating plan "${series.title}" entirely.',
+        );
+      }
+      return 'No plan entry found with id "$id".';
+    }
 
     if (current.isRecurring) {
       final scope = (args['scope'] as String?)?.trim();
@@ -567,16 +617,27 @@ class PlanChatTools {
     final id = (args['id'] as String?)?.trim() ?? '';
     if (id.isEmpty) return 'Cannot complete: id is required.';
 
-    final current = (await _plan.getEntry(id)).valueOrNull;
-    if (current == null) return 'No plan entry found with id "$id".';
+    var current = (await _plan.getEntry(id)).valueOrNull;
+    var targetId = id;
+    if (current == null) {
+      // A bare series id: complete today's occurrence of the habit, if any.
+      final series = (await _plan.getSeries(id)).valueOrNull;
+      if (series == null) return 'No plan entry found with id "$id".';
+      final todayId = OccurrenceRef(seriesId: series.id, date: _today()).toId();
+      current = (await _plan.getEntry(todayId)).valueOrNull;
+      if (current == null) {
+        return 'The habit "${series.title}" has no occurrence today to mark '
+            'done. Tell me which day, or complete it on a day it occurs.';
+      }
+      targetId = todayId;
+    }
 
+    final title = current.title;
     final done = args.containsKey('done') ? args['done'] == true : true;
-    final result = await _setDone(id, done);
+    final result = await _setDone(targetId, done);
     return result.fold(
       (f) => 'Could not update plan entry: ${f.message}',
-      (_) => done
-          ? 'Marked "${current.title}" done.'
-          : 'Re-opened "${current.title}".',
+      (_) => done ? 'Marked "$title" done.' : 'Re-opened "$title".',
     );
   }
 

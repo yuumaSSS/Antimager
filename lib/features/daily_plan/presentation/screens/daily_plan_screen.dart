@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/result.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
@@ -169,14 +170,15 @@ class _PlanBody extends ConsumerWidget {
       if (scope == null || !context.mounted) return;
       final seriesId = entry.seriesId!;
       final date = entry.occurrenceDate ?? entry.date;
-      switch (scope) {
-        case _DeleteScope.thisDay:
-          await ref.read(deletePlanEntryProvider).call(entry.id);
-        case _DeleteScope.following:
-          await ref.read(deletePlanSeriesProvider).endFrom(seriesId, date);
-        case _DeleteScope.series:
-          await ref.read(deletePlanSeriesProvider).all(seriesId);
-      }
+      final result = switch (scope) {
+        _DeleteScope.thisDay =>
+          await ref.read(deletePlanEntryProvider).call(entry.id),
+        _DeleteScope.following =>
+          await ref.read(deletePlanSeriesProvider).endFrom(seriesId, date),
+        _DeleteScope.series =>
+          await ref.read(deletePlanSeriesProvider).all(seriesId),
+      };
+      if (context.mounted) _reportDelete(context, result);
       return;
     }
 
@@ -188,7 +190,15 @@ class _PlanBody extends ConsumerWidget {
       destructive: true,
     );
     if (ok) {
-      await ref.read(deletePlanEntryProvider).call(entry.id);
+      final result = await ref.read(deletePlanEntryProvider).call(entry.id);
+      if (context.mounted) _reportDelete(context, result);
+    }
+  }
+
+  /// Surfaces a delete failure so a no-op never looks like a silent bug.
+  void _reportDelete(BuildContext context, Result<void> result) {
+    if (result case FailureResult(:final failure)) {
+      showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error);
     }
   }
 }
