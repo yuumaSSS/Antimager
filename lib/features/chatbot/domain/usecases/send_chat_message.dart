@@ -15,6 +15,7 @@ import '../../../tasks/domain/entities/subtask.dart';
 import '../../../tasks/domain/entities/task.dart';
 import '../../../tasks/domain/entities/task_status.dart';
 import '../../../tasks/domain/repositories/task_repository.dart';
+import '../../../tracker/domain/repositories/tracker_repository.dart';
 import '../entities/chat_message.dart';
 import '../gamification_chat_tools.dart';
 import '../plan_chat_tools.dart';
@@ -47,6 +48,7 @@ class SendChatMessage {
     required GamificationChatTools gamificationTools,
     required DailyPlanRepository dailyPlanRepository,
     required AchievementRepository achievementRepository,
+    required TrackerRepository trackerRepository,
     LevelService levelService = const LevelService(),
     TaskContextBuilder contextBuilder = const TaskContextBuilder(),
   })  : _settings = settingsRepository,
@@ -61,6 +63,7 @@ class SendChatMessage {
         _gamificationChatTools = gamificationTools,
         _plan = dailyPlanRepository,
         _achievements = achievementRepository,
+        _trackers = trackerRepository,
         _levels = levelService,
         _ctxBuilder = contextBuilder;
 
@@ -76,6 +79,7 @@ class SendChatMessage {
   final GamificationChatTools _gamificationChatTools;
   final DailyPlanRepository _plan;
   final AchievementRepository _achievements;
+  final TrackerRepository _trackers;
   final LevelService _levels;
   final TaskContextBuilder _ctxBuilder;
 
@@ -132,6 +136,9 @@ class SendChatMessage {
     final planEntries = (await _plan.entriesForDate(today)).valueOrNull ?? const [];
     final planSeries = (await _plan.activeSeries()).valueOrNull ?? const [];
 
+    // The user's progress trackers (read-only context).
+    final trackers = await _trackers.watchTrackers().first;
+
     // Recently completed tasks (last 7 days) so the model can recap what the
     // user got done. getCompletedHistory is newest-first and capped at 100.
     final completedHistory =
@@ -174,6 +181,7 @@ class SendChatMessage {
       redemptions: redemptions,
       planEntries: planEntries,
       planSeries: planSeries,
+      trackers: trackers,
       completedThisWeek: completedThisWeek,
       level: level,
       streakFreezeCost: AppConstants.streakFreezeCost,

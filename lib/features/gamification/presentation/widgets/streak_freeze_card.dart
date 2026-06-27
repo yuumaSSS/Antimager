@@ -61,7 +61,6 @@ class _StreakFreezeCardState extends ConsumerState<StreakFreezeCard> {
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
-              // Owned-count pips.
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

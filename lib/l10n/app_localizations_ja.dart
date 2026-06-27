@@ -24,6 +24,115 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navSettings => '設定';
 
   @override
+  String get navTracker => 'トラッカー';
+
+  @override
+  String get newTracker => '新しいトラッカー';
+
+  @override
+  String get editTracker => 'トラッカーを編集';
+
+  @override
+  String get noTrackersTitle => 'トラッカーがありません';
+
+  @override
+  String get noTrackersMessage =>
+      '目標の進捗を記録するトラッカーを作成しましょう。読んだ章、集めたアイテムなど、忘れたくない進捗を残せます。';
+
+  @override
+  String get trackerTitleHint => '例：生物の教科書を読む';
+
+  @override
+  String get trackerCategoryLabel => 'カテゴリー';
+
+  @override
+  String get trackerCategoryStudy => '勉強';
+
+  @override
+  String get trackerCategoryGaming => 'ゲーム';
+
+  @override
+  String get trackerCategoryFitness => 'フィットネス';
+
+  @override
+  String get trackerCategoryWork => '仕事';
+
+  @override
+  String get trackerCategoryOther => 'その他';
+
+  @override
+  String get trackerTargetLabel => '目標';
+
+  @override
+  String get trackerTargetHint => '任意';
+
+  @override
+  String get trackerUnitLabel => '単位';
+
+  @override
+  String get trackerUnitHint => '例：章';
+
+  @override
+  String get trackerStartValueLabel => '開始値';
+
+  @override
+  String get trackerStartValueHint => 'すでに進んでいる？任意';
+
+  @override
+  String get trackerNoteLabel => 'メモ（任意）';
+
+  @override
+  String get trackerLogProgress => '進捗を記録';
+
+  @override
+  String get trackerAddProgress => '進捗を追加';
+
+  @override
+  String get trackerEntryNoteLabel => 'メモ（任意）';
+
+  @override
+  String get trackerEnterAmount => '記録する数量を入力してください。';
+
+  @override
+  String get trackerDetailTitle => 'トラッカー';
+
+  @override
+  String get trackerNotFoundTitle => 'トラッカーが見つかりません';
+
+  @override
+  String get trackerNotFoundMessage => 'このトラッカーは削除された可能性があります。';
+
+  @override
+  String get deleteTrackerTitle => 'トラッカーを削除しますか？';
+
+  @override
+  String deleteTrackerMessage(String title) {
+    return '「$title」と進捗履歴が完全に削除されます。';
+  }
+
+  @override
+  String get trackerNoEntriesTitle => 'まだ進捗がありません';
+
+  @override
+  String get trackerNoEntriesMessage => '「進捗を記録」をタップして最初の一歩を記録しましょう。';
+
+  @override
+  String get trackerHistory => '履歴';
+
+  @override
+  String trackerProgressOf(String current, String target) {
+    return '$target 中 $current';
+  }
+
+  @override
+  String trackerRemaining(String amount) {
+    return '残り $amount';
+  }
+
+  @override
+  String get trackerComplete => '目標達成！🎉';
+
+  @override
   String get save => '保存';
 
   @override
@@ -505,59 +614,78 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourSummaryTitle => 'ポイントと連続記録';
 
   @override
-  String get tourSummaryBody => 'タスクを完了してポイントを獲得し、毎日の連続記録を維持しましょう。';
+  String get tourSummaryBody =>
+      'スコアがひと目で分かります。左は合計ポイント、右は連続日数（炎）です。タスクを完了するたびにポイントが貯まり、1日に最低1つ完了すると連続日数が伸びます——途切れさせないようにしましょう！';
 
   @override
   String get tourQuadrantsTitle => 'アイゼンハワー・マトリクス';
 
   @override
-  String get tourQuadrantsBody => 'タスクを4つの象限に分けて、何を最初にすべきか常に把握できます。';
+  String get tourQuadrantsBody =>
+      'タスクは重要度と緊急度で4つの領域に分かれます：すぐやる・計画する・任せる・やめる。領域をタップするとそのタスクが開き、タスクを長押ししてドラッグすると別の領域へ移動できます。';
 
   @override
   String get tourAddTitle => 'タスクを追加';
 
   @override
   String get tourAddBody =>
-      'ここをタップしてタスクを作成 — 象限・ポイント・期限を設定し、繰り返しにしたり、チェックリストやカスタムリマインダーを追加できます。';
+      '＋をタップしてタスクを作成：領域を選び、ポイント（1〜10）と任意の期限を設定し、毎日/毎週/毎月の繰り返しにしたり、チェックリストや追加リマインダーを付けられます。後で完了にするとポイントが入ります。';
 
   @override
   String get tourOrganizeTitle => '検索と整理';
 
   @override
-  String get tourOrganizeBody => 'アジェンダで日ごとのタスクを確認したり、すべてのタスクを検索・フィルターできます。';
+  String get tourOrganizeBody =>
+      'カレンダーアイコンで期限ごと（期限切れ・今日・今週…）にまとめたアジェンダを表示、検索アイコンでタスクの検索・状態での絞り込み・並べ替えができます。';
 
   @override
   String get tourNavTitle => 'すべてを見る';
 
   @override
-  String get tourNavBody => 'タスク、デイリープラン、報酬、AIコーチ、統計、設定を切り替えます。';
+  String get tourNavBody =>
+      'これがメインメニューです——ホイールをスワイプしてタスク、デイリープラン、ごほうび、AIアシスタント、統計、トラッカー、設定を切り替えます。中央の項目が今いる画面です。';
 
   @override
   String get tourPlanTitle => '一日を計画する';
 
   @override
   String get tourPlanBody =>
-      '任意の日のタイムブロックのスケジュールを作成 — 自分で追加するか、AIコーチに計画してもらいましょう。';
+      'どの日でもタイムブロックの予定を作れます：＋で開始/終了時刻・色・メモ付きのブロックを追加でき、開始10分前にリマインドされます。ブロックを習慣として繰り返したり、地図上の場所を紐づけたりできます。ブロックをタップして編集・削除——その日だけ、またはシリーズ全体を選べます。';
 
   @override
   String get tourRewardsTitle => '自分にご褒美を';
 
   @override
-  String get tourRewardsBody => '獲得したポイントを、ここで作る自分だけの報酬に使えます。';
+  String get tourRewardsBody =>
+      'ポイントをやる気に変えましょう：＋でごほうびを作り、必要ポイントを設定します。ポイントが貯まったらここで交換——残高は上部に表示され、交換履歴も保存されます。';
 
   @override
   String get tourAssistantTitle => 'あなたの AI アシスタント';
 
   @override
   String get tourAssistantBody =>
-      'チャットで一日を計画：タスク・報酬・プランブロックの作成・編集・削除や、ポイント・ストリーク・統計の確認ができます。';
+      '普通の言葉でチャットするだけで多くのことができます：タスクの作成・編集・完了・削除、デイリープランや習慣づくり、ごほうびの管理・交換、ポイントや連続日数・統計の質問に対応します。設定で自分のAPIキーを追加すると使えます。';
 
   @override
   String get tourStatsTitle => '進捗を確認';
 
   @override
   String get tourStatsBody =>
-      'レベル、実績、ストリーク、週間の完了数、タスクの分布を確認 — ストリークフリーズも購入できます。';
+      '全体像を把握：レベルとランク、解除した実績、現在と最長の連続日数、今週の日別の完了数、タスクの領域別の内訳が分かります。ここで連続日数を守るストリークフリーズも購入できます。';
+
+  @override
+  String get tourTrackerTitle => '進捗トラッカー';
+
+  @override
+  String get tourTrackerBody =>
+      '少しずつ進める長期的な目標を記録して、どこまで進んだか忘れないようにできます——学生は学習した章を、ゲーマーは集めたアイテムを追跡できます。各トラッカーは目標までの進捗バーを表示します。';
+
+  @override
+  String get tourTrackerAddTitle => 'トラッカーを作成';
+
+  @override
+  String get tourTrackerAddBody =>
+      '＋をタップしてトラッカーを追加：名前を付け、カテゴリーを選び、任意の目標と単位（例：30章）を設定します。カードの＋をタップすれば進捗をその都度記録でき——バー・合計・パーセントが更新され、各エントリは履歴に保存されます。';
 
   @override
   String get skip => 'スキップ';

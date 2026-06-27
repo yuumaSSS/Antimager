@@ -24,6 +24,114 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navSettings => '设置';
 
   @override
+  String get navTracker => '追踪';
+
+  @override
+  String get newTracker => '新建追踪';
+
+  @override
+  String get editTracker => '编辑追踪';
+
+  @override
+  String get noTrackersTitle => '还没有追踪项';
+
+  @override
+  String get noTrackersMessage => '创建一个追踪项来记录目标的进度——读过的章节、刷到的物品，任何你不想忘记的进度。';
+
+  @override
+  String get trackerTitleHint => '例如：阅读生物课本';
+
+  @override
+  String get trackerCategoryLabel => '类别';
+
+  @override
+  String get trackerCategoryStudy => '学习';
+
+  @override
+  String get trackerCategoryGaming => '游戏';
+
+  @override
+  String get trackerCategoryFitness => '健身';
+
+  @override
+  String get trackerCategoryWork => '工作';
+
+  @override
+  String get trackerCategoryOther => '其他';
+
+  @override
+  String get trackerTargetLabel => '目标';
+
+  @override
+  String get trackerTargetHint => '可选';
+
+  @override
+  String get trackerUnitLabel => '单位';
+
+  @override
+  String get trackerUnitHint => '例如：章';
+
+  @override
+  String get trackerStartValueLabel => '初始值';
+
+  @override
+  String get trackerStartValueHint => '已有进度？可选';
+
+  @override
+  String get trackerNoteLabel => '备注（可选）';
+
+  @override
+  String get trackerLogProgress => '记录进度';
+
+  @override
+  String get trackerAddProgress => '添加进度';
+
+  @override
+  String get trackerEntryNoteLabel => '备注（可选）';
+
+  @override
+  String get trackerEnterAmount => '请输入要记录的数量。';
+
+  @override
+  String get trackerDetailTitle => '追踪';
+
+  @override
+  String get trackerNotFoundTitle => '未找到追踪项';
+
+  @override
+  String get trackerNotFoundMessage => '该追踪项可能已被删除。';
+
+  @override
+  String get deleteTrackerTitle => '删除追踪项？';
+
+  @override
+  String deleteTrackerMessage(String title) {
+    return '“$title”及其进度历史将被永久删除。';
+  }
+
+  @override
+  String get trackerNoEntriesTitle => '还没有进度';
+
+  @override
+  String get trackerNoEntriesMessage => '点按“记录进度”来记录第一步。';
+
+  @override
+  String get trackerHistory => '历史';
+
+  @override
+  String trackerProgressOf(String current, String target) {
+    return '$current / $target';
+  }
+
+  @override
+  String trackerRemaining(String amount) {
+    return '还差 $amount';
+  }
+
+  @override
+  String get trackerComplete => '目标达成！🎉';
+
+  @override
   String get save => '保存';
 
   @override
@@ -505,56 +613,78 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourSummaryTitle => '积分与连胜';
 
   @override
-  String get tourSummaryBody => '完成任务即可获得积分，并保持每日连胜。';
+  String get tourSummaryBody =>
+      '一眼看清你的成绩：左侧是总积分，右侧是每日连续记录（火焰）。每完成一个任务都会获得积分，每天至少完成一个任务连续记录就会增长——别让它中断！';
 
   @override
   String get tourQuadrantsTitle => '艾森豪威尔矩阵';
 
   @override
-  String get tourQuadrantsBody => '将任务分入四个象限，让你始终知道先做什么。';
+  String get tourQuadrantsBody =>
+      '你的任务按重要性和紧急程度分为四个象限：立即做、计划做、委托做、删除。点按某个象限查看其任务；长按任务并拖动可移到其他象限。';
 
   @override
   String get tourAddTitle => '添加任务';
 
   @override
-  String get tourAddBody => '点按这里创建任务 — 设置象限、积分和截止时间，设为重复，并添加清单或自定义提醒。';
+  String get tourAddBody =>
+      '点按 + 创建任务：选择象限，设置积分（1–10）和可选的截止时间，让它按日/周/月重复，并添加清单或额外提醒。之后标记完成即可获得积分。';
 
   @override
   String get tourOrganizeTitle => '查找与整理';
 
   @override
-  String get tourOrganizeBody => '打开日程按天查看任务，或在所有任务中搜索和筛选。';
+  String get tourOrganizeBody =>
+      '点按日历图标查看按截止时间分组的日程（逾期、今天、本周……），或点按搜索图标来搜索、按状态筛选并排序任务。';
 
   @override
   String get tourNavTitle => '探索全部功能';
 
   @override
-  String get tourNavBody => '在任务、每日计划、奖励、AI 教练、统计和设置之间切换。';
+  String get tourNavBody =>
+      '这是主菜单——滑动滚轮可在任务、每日计划、奖励、AI 助手、统计、追踪和设置之间切换。居中的项目就是你当前所在的页面。';
 
   @override
   String get tourPlanTitle => '规划你的一天';
 
   @override
-  String get tourPlanBody => '为任意一天制定时间块日程 — 自己添加，或让 AI 教练为你规划。';
+  String get tourPlanBody =>
+      '为任意一天制定时间块日程：点按 + 添加带开始/结束时间、颜色和备注的时间块，并在开始前 10 分钟收到提醒。可将时间块设为重复习惯，或在地图上标注地点。点按时间块可编辑或删除——仅当天或整个系列。';
 
   @override
   String get tourRewardsTitle => '奖励自己';
 
   @override
-  String get tourRewardsBody => '用你赚取的积分兑换在这里创建的自定义奖励。';
+  String get tourRewardsBody =>
+      '把积分变成动力：点按 + 创建奖励并设定花费。积分足够时即可在此兑换——余额显示在顶部，兑换历史会被保存。';
 
   @override
   String get tourAssistantTitle => '你的 AI 助手';
 
   @override
   String get tourAssistantBody =>
-      '聊天来规划你的一天：创建、编辑和删除任务、奖励和计划块，并询问你的积分、连续打卡和统计。';
+      '用日常语言聊天就能完成很多事：它可以创建、编辑、完成和删除任务，安排每日计划与习惯，管理和兑换奖励，并回答关于积分、连续记录和统计的问题。在设置中添加你自己的 API 密钥即可启用。';
 
   @override
   String get tourStatsTitle => '追踪你的进度';
 
   @override
-  String get tourStatsBody => '查看你的等级、成就、连续打卡、每周完成情况和任务分布 — 还能购买连续打卡保护。';
+  String get tourStatsBody =>
+      '查看全局：你的等级与段位、已解锁成就、当前与最长连续记录、本周每天完成的任务，以及任务在各象限的分布。你也可以在此购买连续记录保护卡。';
+
+  @override
+  String get tourTrackerTitle => '进度追踪';
+
+  @override
+  String get tourTrackerBody =>
+      '记录需要长期一点点推进的目标，让你不会忘记进度——比如学生追踪已学章节，玩家追踪已刷到的物品。每个追踪项都会显示通往目标的进度条。';
+
+  @override
+  String get tourTrackerAddTitle => '创建追踪项';
+
+  @override
+  String get tourTrackerAddBody =>
+      '点按 + 添加追踪项：命名、选择类别，并设置可选的目标和单位（如 30 章）。然后点按其卡片上的 + 随时记录进度——进度条、总数和百分比都会更新，每条记录都会保存在历史中。';
 
   @override
   String get skip => '跳过';

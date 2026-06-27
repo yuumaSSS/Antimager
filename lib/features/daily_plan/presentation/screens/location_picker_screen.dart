@@ -206,12 +206,12 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 ),
             },
           ),
-          // Name field + hint at the top.
           Positioned(
             top: AppSpacing.md,
             left: AppSpacing.md,
             right: AppSpacing.md,
             child: GlassContainer(
+              opaque: true,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.xs,
@@ -243,7 +243,6 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
               ),
             ),
           ),
-          // Bottom controls: coordinates, "use my location", confirm.
           Positioned(
             left: AppSpacing.md,
             right: AppSpacing.md,
@@ -251,6 +250,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             child: SafeArea(
               top: false,
               child: GlassContainer(
+                opaque: true,
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
