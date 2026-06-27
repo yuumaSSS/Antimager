@@ -24,6 +24,116 @@ class AppLocalizationsId extends AppLocalizations {
   String get navSettings => 'Pengaturan';
 
   @override
+  String get navTracker => 'Pelacak';
+
+  @override
+  String get newTracker => 'Pelacak baru';
+
+  @override
+  String get editTracker => 'Edit pelacak';
+
+  @override
+  String get noTrackersTitle => 'Belum ada pelacak';
+
+  @override
+  String get noTrackersMessage =>
+      'Buat pelacak untuk memantau kemajuanmu menuju sebuah tujuan — bab yang dipelajari, item yang di-farming, apa pun yang tak ingin kamu lupakan.';
+
+  @override
+  String get trackerTitleHint => 'mis. Baca buku Biologi';
+
+  @override
+  String get trackerCategoryLabel => 'Kategori';
+
+  @override
+  String get trackerCategoryStudy => 'Belajar';
+
+  @override
+  String get trackerCategoryGaming => 'Gaming';
+
+  @override
+  String get trackerCategoryFitness => 'Kebugaran';
+
+  @override
+  String get trackerCategoryWork => 'Kerja';
+
+  @override
+  String get trackerCategoryOther => 'Lainnya';
+
+  @override
+  String get trackerTargetLabel => 'Target';
+
+  @override
+  String get trackerTargetHint => 'Opsional';
+
+  @override
+  String get trackerUnitLabel => 'Satuan';
+
+  @override
+  String get trackerUnitHint => 'mis. bab';
+
+  @override
+  String get trackerStartValueLabel => 'Nilai awal';
+
+  @override
+  String get trackerStartValueHint => 'Sudah ada progres? Opsional';
+
+  @override
+  String get trackerNoteLabel => 'Catatan (opsional)';
+
+  @override
+  String get trackerLogProgress => 'Catat progres';
+
+  @override
+  String get trackerAddProgress => 'Tambah progres';
+
+  @override
+  String get trackerEntryNoteLabel => 'Catatan (opsional)';
+
+  @override
+  String get trackerEnterAmount => 'Masukkan jumlah untuk dicatat.';
+
+  @override
+  String get trackerDetailTitle => 'Pelacak';
+
+  @override
+  String get trackerNotFoundTitle => 'Pelacak tidak ditemukan';
+
+  @override
+  String get trackerNotFoundMessage => 'Pelacak ini mungkin telah dihapus.';
+
+  @override
+  String get deleteTrackerTitle => 'Hapus pelacak?';
+
+  @override
+  String deleteTrackerMessage(String title) {
+    return '\"$title\" beserta riwayat progresnya akan dihapus permanen.';
+  }
+
+  @override
+  String get trackerNoEntriesTitle => 'Belum ada progres';
+
+  @override
+  String get trackerNoEntriesMessage =>
+      'Ketuk “Catat progres” untuk mencatat langkah pertamamu.';
+
+  @override
+  String get trackerHistory => 'Riwayat';
+
+  @override
+  String trackerProgressOf(String current, String target) {
+    return '$current dari $target';
+  }
+
+  @override
+  String trackerRemaining(String amount) {
+    return '$amount lagi';
+  }
+
+  @override
+  String get trackerComplete => 'Target tercapai! 🎉';
+
+  @override
   String get save => 'Simpan';
 
   @override
@@ -519,63 +629,77 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'Dapatkan poin dengan menyelesaikan tugas dan jaga streak harianmu.';
+      'Ringkasan skormu: total poin di kiri, streak harian (api) di kanan. Kamu dapat poin tiap kali menyelesaikan tugas, dan streak bertambah setiap hari kamu menyelesaikan minimal satu tugas — jaga agar tetap menyala!';
 
   @override
   String get tourQuadrantsTitle => 'Matriks Eisenhower';
 
   @override
   String get tourQuadrantsBody =>
-      'Pilah tugas ke empat kuadran agar kamu selalu tahu mana yang dikerjakan dulu.';
+      'Tugasmu dikelompokkan ke empat kuadran berdasarkan penting & mendesak: Do First, Schedule, Delegate, Eliminate. Ketuk satu kuadran untuk membuka tugasnya, dan tekan-tahan sebuah tugas lalu seret untuk memindahkannya ke kuadran lain.';
 
   @override
   String get tourAddTitle => 'Tambah tugas';
 
   @override
   String get tourAddBody =>
-      'Ketuk di sini untuk membuat tugas — atur kuadran, poin, dan tenggat, buat berulang, serta tambahkan checklist atau pengingat kustom.';
+      'Ketuk + untuk membuat tugas: pilih kuadrannya, tentukan nilai poin (1–10) dan tenggat opsional, atur agar berulang harian/mingguan/bulanan, serta tambahkan checklist atau pengingat tambahan. Tandai selesai nanti untuk mendapatkan poinnya.';
 
   @override
   String get tourOrganizeTitle => 'Temukan & atur';
 
   @override
   String get tourOrganizeBody =>
-      'Buka agenda untuk melihat tugas per hari, atau cari dan filter di seluruh tugas.';
+      'Ketuk ikon kalender untuk agenda yang mengelompokkan tugas berdasarkan tenggat (terlambat, hari ini, minggu ini…), atau ikon cari untuk mencari, memfilter status, dan mengurutkan tugas.';
 
   @override
   String get tourNavTitle => 'Jelajahi semuanya';
 
   @override
   String get tourNavBody =>
-      'Berpindah antara tugas, rencana harian, hadiah, asisten AI, statistik, dan pengaturan.';
+      'Ini menu utama — geser roda untuk berpindah antara Tugas, Rencana Harian, Hadiah, asisten AI, Statistik, Tracker, dan Pengaturan. Item di tengah adalah layar yang sedang kamu buka.';
 
   @override
   String get tourPlanTitle => 'Rencanakan harimu';
 
   @override
   String get tourPlanBody =>
-      'Susun jadwal blok-waktu untuk hari mana pun. Jadikan blok berulang sebagai kebiasaan, sematkan ke lokasi di peta, dan ketuk blok untuk mengedit atau menghapusnya — sehari saja atau seluruh seri. Atau minta AI coach merencanakannya.';
+      'Susun jadwal blok-waktu untuk hari mana pun: ketuk + untuk menambah blok dengan waktu mulai/selesai, warna, dan catatan, lengkap dengan pengingat 10 menit sebelum mulai. Jadikan blok berulang sebagai kebiasaan atau sematkan lokasi di peta. Ketuk blok untuk mengedit atau menghapus — hanya hari itu atau seluruh seri.';
 
   @override
   String get tourRewardsTitle => 'Beri dirimu hadiah';
 
   @override
   String get tourRewardsBody =>
-      'Gunakan poin yang kamu kumpulkan untuk hadiah kustom yang kamu buat di sini.';
+      'Ubah poin jadi motivasi: ketuk + untuk membuat hadiah dan menetapkan biayanya. Saat poinmu cukup, tukarkan di sini — saldo tampil di atas dan riwayat penukaran tersimpan.';
 
   @override
   String get tourAssistantTitle => 'Asisten AI-mu';
 
   @override
   String get tourAssistantBody =>
-      'Mengobrol untuk merencanakan hari: membuat, mengedit, dan menghapus tugas, hadiah, serta blok rencana, dan menanyakan poin, streak, dan statistikmu.';
+      'Mengobrol dengan bahasa biasa untuk menyelesaikan banyak hal: ia bisa membuat, mengedit, menyelesaikan, dan menghapus tugas, menyusun rencana harian & kebiasaan, mengelola dan menukar hadiah, serta menjawab soal poin, streak, dan statistikmu. Tambahkan API key milikmu di Pengaturan untuk mengaktifkannya.';
 
   @override
   String get tourStatsTitle => 'Pantau kemajuanmu';
 
   @override
   String get tourStatsBody =>
-      'Lihat level, pencapaian, streak, penyelesaian mingguan, dan distribusi tugasmu — serta beli streak freeze.';
+      'Lihat gambaran besarnya: level dan rank, pencapaian yang terbuka, streak saat ini dan terpanjang, tugas selesai per hari minggu ini, serta sebaran tugas per kuadran. Kamu juga bisa membeli streak freeze di sini untuk melindungi streak.';
+
+  @override
+  String get tourTrackerTitle => 'Pelacak progres';
+
+  @override
+  String get tourTrackerBody =>
+      'Pantau tujuan jangka panjang yang kamu kerjakan sedikit demi sedikit agar tak lupa sudah sampai mana — seperti pelajar melacak bab yang dipelajari atau gamer melacak item yang di-farming. Tiap pelacak menampilkan progress bar menuju targetnya.';
+
+  @override
+  String get tourTrackerAddTitle => 'Buat pelacak';
+
+  @override
+  String get tourTrackerAddBody =>
+      'Ketuk + untuk menambah pelacak: beri nama, pilih kategori, dan tetapkan target & satuan opsional (mis. 30 bab). Lalu ketuk + pada kartunya untuk mencatat progres seiring waktu — bar, total, dan persentase ikut terupdate, dan tiap entri tersimpan di riwayatnya.';
 
   @override
   String get skip => 'Lewati';

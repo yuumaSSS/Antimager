@@ -257,8 +257,36 @@ Untuk menjaga aplikasi tetap ringan:
 - Semua data tersimpan di perangkat, tidak ada sinkronisasi cloud
 - Data yang disimpan: tasks, reminders, subtask, rewards, riwayat penukaran,
   total poin, streak (+ streak freeze), achievement, rencana harian (+ template
-  rencana berulang/habit), riwayat percakapan chatbot, pengaturan user
-  (termasuk provider/model AI)
+  rencana berulang/habit), progress tracker (+ log entri), riwayat percakapan
+  chatbot, pengaturan user (termasuk provider/model AI)
+
+### 6.11 Progress Tracker
+
+Tracker untuk memantau kemajuan tujuan jangka panjang yang dikerjakan sedikit
+demi sedikit, agar user tidak lupa sudah sampai mana. Contoh penggunaan:
+- **Pelajar**: melacak progres belajar — mis. "Baca buku Biologi" 12/30 bab,
+  "Latihan soal" 40/100, jam belajar terkumpul.
+- **Gamer**: melacak progres farming di game — mis. "Farming bijih" 250/1000,
+  level karakter, jumlah item yang dikumpulkan — sehingga objektif jelas dan
+  waktu bermain lebih terarah.
+
+Setiap tracker memiliki:
+- Judul + catatan opsional
+- Kategori (Belajar / Gaming / Kebugaran / Kerja / Lainnya) — menentukan ikon
+  dan warna aksen kartu
+- Target opsional + satuan opsional (mis. "bab", "bijih", "jam"); tanpa target
+  tracker menjadi penghitung terbuka tanpa garis finis
+- Nilai berjalan (running total) yang dihitung dari log entri
+
+Alur:
+- User mencatat progres lewat **log entri** (jumlah + catatan opsional); nilai
+  berjalan dan persentase ke target ikut terupdate. Riwayat log tersimpan
+  (bisa dihapus per entri untuk koreksi) sehingga progres tidak pernah hilang.
+- Kartu menampilkan progress bar, total, dan persentase; mencapai target
+  menandai tracker selesai.
+- Tracker termasuk dalam backup JSON dan menjadi konteks (read-only) bagi
+  chatbot, sehingga asisten bisa menjawab "sudah sampai mana?" dan memberi
+  dorongan menuju target.
 
 ---
 
@@ -267,7 +295,7 @@ Untuk menjaga aplikasi tetap ringan:
 ```
 App Launch
   ├── (first time) → Guided tour interaktif (overlay menyorot UI nyata, bisa di-skip)
-  └── Home / Dashboard (bottom nav 6 tab: Tasks, Plan, Rewards, Coach, Stats, Settings)
+  └── Home / Dashboard (bottom nav 7 tab: Tasks, Plan, Rewards, Coach, Stats, Tracker, Settings)
         ├── Task Board (Eisenhower Matrix — 4 kuadran)
         │     ├── Tap kuadran → List task di kuadran tersebut
         │     │     ├── Tap task → Task Detail / Edit (+ checklist, recurring)
@@ -294,6 +322,11 @@ App Launch
         │     ├── Level/Rank + Achievement; streak harian (+ streak freeze)
         │     ├── Task selesai per hari (7 hari terakhir)
         │     └── Distribusi task per kuadran
+        ├── Tracker (Progress Tracker)
+        │     ├── Daftar tracker dengan progress bar + persentase ke target
+        │     ├── Tombol cepat (+) → catat progres pada sebuah tracker
+        │     ├── Tap tracker → Detail (progress ring, log entri, edit/hapus)
+        │     └── FAB (+) → Buat Tracker Baru (kategori, target, satuan)
         └── Settings
               ├── Pilihan bahasa
               ├── Mode gelap / terang
@@ -445,6 +478,12 @@ App Launch
   dengan `location_name`/`latitude`/`longitude`), dan ikut backup JSON.
   Butuh Google Maps API key di konfigurasi Android/iOS (lihat README); tanpa key
   peta tampil kosong tapi pemilihan koordinat tetap jalan
+- **Progress Tracker** (§6.11): tab "Tracker" untuk memantau tujuan jangka
+  panjang (mis. progres belajar pelajar atau farming gamer). Tiap tracker punya
+  kategori, target & satuan opsional, dan **log entri** — mencatat progres
+  menambah nilai berjalan & persentase ke target; riwayat log tersimpan (bisa
+  dihapus per entri). UI liquid-glass (kartu progress bar, detail progress ring).
+  Ikut backup JSON dan menjadi konteks read-only bagi chatbot
 
 **Belum / sebagian (lihat catatan di tiap bagian):**
 - Validasi "Test & Save" API key (§6.6, Should Have) — belum

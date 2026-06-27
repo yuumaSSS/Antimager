@@ -9,6 +9,7 @@ import '../tables/reminder_table.dart';
 import '../tables/reward_table.dart';
 import '../tables/subtask_table.dart';
 import '../tables/task_table.dart';
+import '../tables/tracker_table.dart';
 import '../tables/user_stats_table.dart';
 
 part 'backup_dao.g.dart';
@@ -26,6 +27,8 @@ class BackupSnapshot {
     this.planEntries = const [],
     this.planSeries = const [],
     this.planOverrides = const [],
+    this.trackers = const [],
+    this.trackerEntries = const [],
   });
 
   final List<TaskRow> tasks;
@@ -44,6 +47,10 @@ class BackupSnapshot {
   final List<PlanSeriesRow> planSeries;
 
   final List<PlanOccurrenceOverrideRow> planOverrides;
+
+  final List<TrackerRow> trackers;
+
+  final List<TrackerEntryRow> trackerEntries;
 }
 
 /// Reads and replaces the whole database for export/import (PRD §6.10 — the app
@@ -65,6 +72,8 @@ class BackupSnapshot {
     PlanEntries,
     PlanSeries,
     PlanOccurrenceOverrides,
+    Trackers,
+    TrackerEntries,
   ],
 )
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
@@ -85,6 +94,8 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
       planEntries: await select(planEntries).get(),
       planSeries: await select(planSeries).get(),
       planOverrides: await select(planOccurrenceOverrides).get(),
+      trackers: await select(trackers).get(),
+      trackerEntries: await select(trackerEntries).get(),
     );
   }
 
@@ -94,6 +105,8 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
   /// the reminder→task foreign key.
   Future<void> replaceAll(BackupSnapshot snapshot) {
     return transaction(() async {
+      await delete(trackerEntries).go();
+      await delete(trackers).go();
       await delete(reminders).go();
       await delete(subtasks).go();
       await delete(rewardRedemptions).go();
@@ -115,6 +128,8 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(planEntries, snapshot.planEntries);
         b.insertAll(planSeries, snapshot.planSeries);
         b.insertAll(planOccurrenceOverrides, snapshot.planOverrides);
+        b.insertAll(trackers, snapshot.trackers);
+        b.insertAll(trackerEntries, snapshot.trackerEntries);
         final stats = snapshot.userStats;
         if (stats != null) b.insert(userStats, stats);
       });

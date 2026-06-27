@@ -134,6 +134,210 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
+  /// No description provided for @navTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get navTracker;
+
+  /// No description provided for @newTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'New tracker'**
+  String get newTracker;
+
+  /// No description provided for @editTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tracker'**
+  String get editTracker;
+
+  /// No description provided for @noTrackersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No trackers yet'**
+  String get noTrackersTitle;
+
+  /// No description provided for @noTrackersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a tracker to follow your progress toward a goal — chapters studied, items farmed, anything you don\'t want to lose track of.'**
+  String get noTrackersMessage;
+
+  /// No description provided for @trackerTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Read Biology textbook'**
+  String get trackerTitleHint;
+
+  /// No description provided for @trackerCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get trackerCategoryLabel;
+
+  /// No description provided for @trackerCategoryStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get trackerCategoryStudy;
+
+  /// No description provided for @trackerCategoryGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get trackerCategoryGaming;
+
+  /// No description provided for @trackerCategoryFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get trackerCategoryFitness;
+
+  /// No description provided for @trackerCategoryWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get trackerCategoryWork;
+
+  /// No description provided for @trackerCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get trackerCategoryOther;
+
+  /// No description provided for @trackerTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get trackerTargetLabel;
+
+  /// No description provided for @trackerTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get trackerTargetHint;
+
+  /// No description provided for @trackerUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get trackerUnitLabel;
+
+  /// No description provided for @trackerUnitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. chapters'**
+  String get trackerUnitHint;
+
+  /// No description provided for @trackerStartValueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting value'**
+  String get trackerStartValueLabel;
+
+  /// No description provided for @trackerStartValueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Already partway? Optional'**
+  String get trackerStartValueHint;
+
+  /// No description provided for @trackerNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get trackerNoteLabel;
+
+  /// No description provided for @trackerLogProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Log progress'**
+  String get trackerLogProgress;
+
+  /// No description provided for @trackerAddProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add progress'**
+  String get trackerAddProgress;
+
+  /// No description provided for @trackerEntryNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get trackerEntryNoteLabel;
+
+  /// No description provided for @trackerEnterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount to log.'**
+  String get trackerEnterAmount;
+
+  /// No description provided for @trackerDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get trackerDetailTitle;
+
+  /// No description provided for @trackerNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker not found'**
+  String get trackerNotFoundTitle;
+
+  /// No description provided for @trackerNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This tracker may have been deleted.'**
+  String get trackerNotFoundMessage;
+
+  /// No description provided for @deleteTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tracker?'**
+  String get deleteTrackerTitle;
+
+  /// No description provided for @deleteTrackerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" and its progress history will be permanently deleted.'**
+  String deleteTrackerMessage(String title);
+
+  /// No description provided for @trackerNoEntriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No progress yet'**
+  String get trackerNoEntriesTitle;
+
+  /// No description provided for @trackerNoEntriesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “Log progress” to record your first step.'**
+  String get trackerNoEntriesMessage;
+
+  /// No description provided for @trackerHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get trackerHistory;
+
+  /// No description provided for @trackerProgressOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {target}'**
+  String trackerProgressOf(String current, String target);
+
+  /// No description provided for @trackerRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to go'**
+  String trackerRemaining(String amount);
+
+  /// No description provided for @trackerComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached! 🎉'**
+  String get trackerComplete;
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -1037,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourSummaryBody.
   ///
   /// In en, this message translates to:
-  /// **'Earn points by completing tasks and keep your daily streak alive.'**
+  /// **'Your score at a glance: total points on the left, your day streak (the flame) on the right. You earn points every time you complete a task, and the streak grows for each day you finish at least one — keep it alive!'**
   String get tourSummaryBody;
 
   /// No description provided for @tourQuadrantsTitle.
@@ -1049,7 +1253,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourQuadrantsBody.
   ///
   /// In en, this message translates to:
-  /// **'Sort tasks into four quadrants so you always know what to do first.'**
+  /// **'Your tasks sit in four quadrants by importance and urgency: Do First, Schedule, Delegate, Eliminate. Tap a quadrant to open its tasks, and long-press a task then drag it to move it to another quadrant.'**
   String get tourQuadrantsBody;
 
   /// No description provided for @tourAddTitle.
@@ -1061,7 +1265,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourAddBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap here to create a task — set its quadrant, points and deadline, make it repeat, and add a checklist or custom reminders.'**
+  /// **'Tap + to create a task: choose its quadrant, set how many points it\'s worth (1–10) and an optional deadline, make it repeat daily/weekly/monthly, and add a checklist or extra reminders. Mark it done later to earn the points.'**
   String get tourAddBody;
 
   /// No description provided for @tourOrganizeTitle.
@@ -1073,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourOrganizeBody.
   ///
   /// In en, this message translates to:
-  /// **'Open the agenda to see tasks by day, or search and filter across everything.'**
+  /// **'Tap the calendar icon for an agenda that groups tasks by when they\'re due (overdue, today, this week…), or the search icon to search, filter by status and sort your tasks.'**
   String get tourOrganizeBody;
 
   /// No description provided for @tourNavTitle.
@@ -1085,7 +1289,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourNavBody.
   ///
   /// In en, this message translates to:
-  /// **'Switch between tasks, your daily plan, rewards, the AI coach, statistics and settings.'**
+  /// **'This is the main menu — swipe the wheel to move between Tasks, Daily Plan, Rewards, the AI assistant, Statistics, Tracker and Settings. The item in the centre is the screen you\'re on.'**
   String get tourNavBody;
 
   /// No description provided for @tourPlanTitle.
@@ -1097,7 +1301,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourPlanBody.
   ///
   /// In en, this message translates to:
-  /// **'Build a time-blocked schedule for any day. Repeat a block as a habit, pin it to a place on the map, and tap a block to edit or delete it — one day or the whole series. Or let the AI coach plan it.'**
+  /// **'Build a time-blocked schedule for any day: tap + to add a block with a start/end time, colour and note, and get a reminder 10 minutes before it starts. Repeat a block as a habit or pin it to a place on the map. Tap a block to edit or delete it — just that day or the whole series.'**
   String get tourPlanBody;
 
   /// No description provided for @tourRewardsTitle.
@@ -1109,7 +1313,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourRewardsBody.
   ///
   /// In en, this message translates to:
-  /// **'Spend the points you earn on custom rewards you create here.'**
+  /// **'Turn points into motivation: tap + to create a reward and set its cost. Once you\'ve saved enough points, redeem it here — your balance is shown at the top and past redemptions are kept in the history.'**
   String get tourRewardsBody;
 
   /// No description provided for @tourAssistantTitle.
@@ -1121,7 +1325,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourAssistantBody.
   ///
   /// In en, this message translates to:
-  /// **'Chat to plan your day: create, edit and delete tasks, rewards and plan blocks, and ask about your points, streak and stats.'**
+  /// **'Chat in plain language to get things done: it can create, edit, complete and delete tasks, build your daily plan and habits, manage and redeem rewards, and answer questions about your points, streak and stats. Add your own API key in Settings to switch it on.'**
   String get tourAssistantBody;
 
   /// No description provided for @tourStatsTitle.
@@ -1133,8 +1337,32 @@ abstract class AppLocalizations {
   /// No description provided for @tourStatsBody.
   ///
   /// In en, this message translates to:
-  /// **'See your level, achievements, streaks, weekly completions and how your tasks are distributed — and buy streak freezes.'**
+  /// **'See the bigger picture: your level and rank, unlocked achievements, current and longest streak, tasks completed per day this week, and how your work splits across the quadrants. You can also buy a streak freeze here to protect your streak.'**
   String get tourStatsBody;
+
+  /// No description provided for @tourTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress trackers'**
+  String get tourTrackerTitle;
+
+  /// No description provided for @tourTrackerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep long-term goals you chip away at over time, so you never lose your place — like a student tracking chapters studied or a gamer tracking items farmed. Each tracker shows a progress bar toward its target.'**
+  String get tourTrackerBody;
+
+  /// No description provided for @tourTrackerAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a tracker'**
+  String get tourTrackerAddTitle;
+
+  /// No description provided for @tourTrackerAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add a tracker: name it, pick a category, and set an optional target and unit (e.g. 30 chapters). Then tap the + on its card to log progress as you go — the bar, total and percentage update, and every entry is saved in its history.'**
+  String get tourTrackerAddBody;
 
   /// No description provided for @skip.
   ///

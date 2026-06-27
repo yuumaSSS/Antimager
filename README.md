@@ -75,10 +75,18 @@ below).
   and per-quadrant distribution donut.
 - **Celebrations** — confetti, a checkmark pop, a "+N" points fly-up, and a
   short sound/haptic when you complete a task.
+- **Progress trackers** — keep long-running goals you chip away at over time, so
+  you never lose track of where you are: a **student** can follow study progress
+  (*"Read Biology textbook — 12/30 chapters"*), a **gamer** can track farming
+  (*"Farm ores — 250/1000"*) to make every session count. Give each tracker a
+  category, an optional target and unit, then **log your progress** as you go —
+  the running total, progress bar and percentage update, and every step is saved
+  in a history you can review or correct. Trackers travel in your backup and the
+  AI assistant can see them.
 - **AI assistant** — chat with Gemini / OpenAI / Anthropic using your own API
   key, on-device. It sees your active tasks (with reminders, recurrence and
-  checklists), today's plan, and full progress (points, **level/rank, achievements,
-  streak, streak freeze**) and rewards, and can **create, edit, delete and complete
+  checklists), today's plan, your **progress trackers**, and full progress (points,
+  **level/rank, achievements, streak, streak freeze**) and rewards, and can **create, edit, delete and complete
   tasks, manage checklists & recurrence, build daily-plan blocks (including
   **repeating habits** — daily / weekly on chosen weekdays / monthly, every N
   periods, edited for this day, this-and-following, or the whole series),
@@ -288,7 +296,8 @@ tasks, subtask checklists, search/filter/sort, an agenda view and drag-and-drop
 quadrant moves; a time-blocked **Daily Plan** with **repeating plans / habits**
 (daily / weekly on chosen weekdays / monthly, every N periods, edited for this
 day / this-and-following / the whole series) and **map locations** per
-block; levels/ranks and achievements; a
+block; **progress trackers** (per-goal targets with a logged progress history);
+levels/ranks and achievements; a
 buyable streak freeze; custom reminders with closed-app delivery (foreground
 service) plus "Mark done"/"Snooze" notification actions; celebratory animations
 (confetti / points fly-up / flame) with sound/haptic; an on-device AI assistant

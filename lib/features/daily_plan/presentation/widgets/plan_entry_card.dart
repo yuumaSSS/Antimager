@@ -34,7 +34,6 @@ class PlanEntryCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Time column.
           SizedBox(
             width: 52,
             child: Padding(
@@ -58,7 +57,6 @@ class PlanEntryCard extends StatelessWidget {
               ),
             ),
           ),
-          // Connecting rail with the coloured dot.
           SizedBox(
             width: 26,
             child: Column(
@@ -77,7 +75,6 @@ class PlanEntryCard extends StatelessWidget {
               ],
             ),
           ),
-          // Content card.
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),

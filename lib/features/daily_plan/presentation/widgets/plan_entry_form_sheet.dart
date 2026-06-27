@@ -57,7 +57,6 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
   PlanLocation? _location;
   bool _saving = false;
 
-  // Recurrence state.
   late _Repeat _repeat;
   int _interval = 1;
   final Set<int> _weekdays = {}; // 1..7 (Mon..Sun)

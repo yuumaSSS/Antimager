@@ -10,6 +10,8 @@ import '../../../tasks/domain/entities/quadrant.dart';
 import '../../../tasks/domain/entities/recurrence.dart';
 import '../../../tasks/domain/entities/subtask.dart';
 import '../../../tasks/domain/entities/task.dart';
+import '../../../tracker/domain/entities/tracker.dart';
+import '../../../tracker/domain/entities/tracker_category.dart';
 
 /// Builds the system-context string handed to the AI (PRD §6.5): the user's
 /// active tasks plus their progress/statistics and rewards, so the assistant
@@ -63,6 +65,7 @@ class TaskContextBuilder {
     List<RewardRedemption> redemptions = const [],
     List<PlanEntry> planEntries = const [],
     List<PlanSeries> planSeries = const [],
+    List<Tracker> trackers = const [],
     List<Task> completedThisWeek = const [],
     LevelInfo? level,
     int streakFreezeCost = 0,
@@ -147,6 +150,15 @@ class TaskContextBuilder {
       )
       ..writeln()
       ..writeln(
+        'The user can keep progress trackers — long-running goals they chip away '
+        'at over time, like a student tracking chapters studied or a gamer '
+        'tracking items farmed. Each has a running total, an optional target and '
+        'unit, and a category. These are read-only context below: use them to '
+        'answer "how far along am I?", suggest what to focus on next, and '
+        'encourage the user toward their targets.',
+      )
+      ..writeln()
+      ..writeln(
         'You can read the user\'s progress and statistics below to answer '
         'questions and give encouragement — points, level, streak and '
         'achievements are read-only (they come from completing tasks, not set '
@@ -163,6 +175,7 @@ class TaskContextBuilder {
     _writeTasks(buffer, activeTasks, customReminders, subtasks, now);
     _writePlan(buffer, planEntries);
     _writeHabits(buffer, planSeries);
+    _writeTrackers(buffer, trackers);
     _writeCompleted(buffer, completedThisWeek);
     _writeProgress(
       buffer,
@@ -255,6 +268,35 @@ class TaskContextBuilder {
   String _hm(int minute) =>
       '${(minute ~/ 60).toString().padLeft(2, '0')}:'
       '${(minute % 60).toString().padLeft(2, '0')}';
+
+  static const _trackerCategories = {
+    TrackerCategory.study: 'study',
+    TrackerCategory.gaming: 'gaming',
+    TrackerCategory.fitness: 'fitness',
+    TrackerCategory.work: 'work',
+    TrackerCategory.other: 'other',
+  };
+
+  void _writeTrackers(StringBuffer buffer, List<Tracker> trackers) {
+    if (trackers.isEmpty) return;
+    buffer.writeln('Progress trackers:');
+    for (final t in trackers) {
+      final unit = t.unit == null ? '' : ' ${t.unit}';
+      final goal = t.hasTarget
+          ? '${_amount(t.current)} / ${_amount(t.target!)}$unit '
+              '(${((t.progress ?? 0) * 100).round()}%)'
+          : '${_amount(t.current)}$unit (no target)';
+      final done = t.isComplete ? ' [goal reached]' : '';
+      buffer.writeln(
+        '- "${t.title}" (${_trackerCategories[t.category]}): $goal$done',
+      );
+    }
+    buffer.writeln();
+  }
+
+  /// Whole numbers without a trailing `.0`.
+  String _amount(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   void _writeCompleted(StringBuffer buffer, List<Task> completed) {
     if (completed.isEmpty) return;
