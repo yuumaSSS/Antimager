@@ -17,6 +17,8 @@ mixin _$BackupDaoMixin on DatabaseAccessor<AppDatabase> {
   $PlanSeriesTable get planSeries => attachedDatabase.planSeries;
   $PlanOccurrenceOverridesTable get planOccurrenceOverrides =>
       attachedDatabase.planOccurrenceOverrides;
+  $TrackersTable get trackers => attachedDatabase.trackers;
+  $TrackerEntriesTable get trackerEntries => attachedDatabase.trackerEntries;
   BackupDaoManager get managers => BackupDaoManager(this);
 }
 
@@ -51,5 +53,12 @@ class BackupDaoManager {
       $$PlanOccurrenceOverridesTableTableManager(
         _db.attachedDatabase,
         _db.planOccurrenceOverrides,
+      );
+  $$TrackersTableTableManager get trackers =>
+      $$TrackersTableTableManager(_db.attachedDatabase, _db.trackers);
+  $$TrackerEntriesTableTableManager get trackerEntries =>
+      $$TrackerEntriesTableTableManager(
+        _db.attachedDatabase,
+        _db.trackerEntries,
       );
 }

@@ -24,6 +24,8 @@ class TourKeys {
   static final rewards = GlobalKey();
   static final assistant = GlobalKey();
   static final stats = GlobalKey();
+  static final tracker = GlobalKey();
+  static final trackerAdd = GlobalKey();
 
   /// The ordered tour: each step paired with the tab index it lives on.
   static List<(GlobalKey, int)> get steps => [
@@ -37,6 +39,9 @@ class TourKeys {
         (rewards, 2),
         (assistant, 3),
         (stats, 4),
+        // Tab 5 is the Tracker (before Settings, which has no step).
+        (tracker, 5),
+        (trackerAdd, 5),
       ];
 
   static List<GlobalKey> get all => [for (final s in steps) s.$1];

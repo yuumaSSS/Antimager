@@ -206,7 +206,6 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 ),
             },
           ),
-          // Name field + hint at the top.
           Positioned(
             top: AppSpacing.md,
             left: AppSpacing.md,
@@ -244,7 +243,6 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
               ),
             ),
           ),
-          // Bottom controls: coordinates, "use my location", confirm.
           Positioned(
             left: AppSpacing.md,
             right: AppSpacing.md,

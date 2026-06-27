@@ -47,6 +47,9 @@ class BackupService {
         'planEntries': snap.planEntries.map(_planEntryToJson).toList(),
         'planSeries': snap.planSeries.map(_planSeriesToJson).toList(),
         'planOverrides': snap.planOverrides.map(_planOverrideToJson).toList(),
+        'trackers': snap.trackers.map(_trackerToJson).toList(),
+        'trackerEntries':
+            snap.trackerEntries.map(_trackerEntryToJson).toList(),
       };
       return success(const JsonEncoder.withIndent('  ').convert(map));
     } catch (e) {
@@ -80,6 +83,9 @@ class BackupService {
         planEntries: _list(decoded['planEntries'], _planEntryFromJson),
         planSeries: _list(decoded['planSeries'], _planSeriesFromJson),
         planOverrides: _list(decoded['planOverrides'], _planOverrideFromJson),
+        trackers: _list(decoded['trackers'], _trackerFromJson),
+        trackerEntries:
+            _list(decoded['trackerEntries'], _trackerEntryFromJson),
       );
     } on FormatException {
       return failure(
@@ -318,6 +324,49 @@ class BackupService {
         longitude: _num(j['longitude']),
         locationName: j['locationName'] as String?,
         createdAt: _dateReq(j['createdAt']),
+      );
+
+  Map<String, dynamic> _trackerToJson(TrackerRow t) => {
+        'id': t.id,
+        'title': t.title,
+        'note': t.note,
+        'category': t.category,
+        'unit': t.unit,
+        'target': t.target,
+        'current': t.current,
+        'archived': t.archived,
+        'createdAt': _ms(t.createdAt),
+        'updatedAt': _ms(t.updatedAt),
+      };
+
+  TrackerRow _trackerFromJson(Map<String, dynamic> j) => TrackerRow(
+        id: j['id'] as String,
+        title: j['title'] as String,
+        note: j['note'] as String?,
+        category: (j['category'] as int?) ?? 0,
+        unit: j['unit'] as String?,
+        target: _num(j['target']),
+        current: _num(j['current']) ?? 0,
+        archived: (j['archived'] as bool?) ?? false,
+        createdAt: _dateReq(j['createdAt']),
+        updatedAt: _dateReq(j['updatedAt']),
+      );
+
+  Map<String, dynamic> _trackerEntryToJson(TrackerEntryRow e) => {
+        'id': e.id,
+        'trackerId': e.trackerId,
+        'amount': e.amount,
+        'note': e.note,
+        'loggedAt': _ms(e.loggedAt),
+      };
+
+  TrackerEntryRow _trackerEntryFromJson(Map<String, dynamic> j) =>
+      TrackerEntryRow(
+        id: j['id'] as String,
+        trackerId: j['trackerId'] as String,
+        amount: _num(j['amount']) ?? 0,
+        note: j['note'] as String?,
+        loggedAt: _dateReq(j['loggedAt']),
       );
 
   Map<String, dynamic> _achievementToJson(AchievementUnlockRow a) => {

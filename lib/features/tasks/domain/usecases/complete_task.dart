@@ -51,16 +51,13 @@ class CompleteTask {
       );
     }
 
-    // 1. Mark completed.
     final completed = await _tasks.markCompleted(taskId, completedAt);
     if (completed case FailureResult(:final failure)) {
       return FailureResult(failure);
     }
 
-    // 2. Award points.
     await _gamification.addPoints(task.points);
 
-    // 3. Advance streak.
     final statsResult = await _gamification.getStats();
     if (statsResult case Success(value: final stats)) {
       final updated = _streaks.registerCompletion(stats, completedAt);
@@ -71,8 +68,8 @@ class CompleteTask {
       );
     }
 
-    // 4. Cancel reminders for this task, capturing their custom times so the
-    //    next recurring occurrence can re-create them.
+    // Capture custom reminder times before cancelling so the next recurring
+    // occurrence can re-create them.
     var customReminderTimes = <DateTime>[];
     final reminders = await _tasks.getReminders(taskId);
     if (reminders case Success(value: final list)) {
@@ -84,10 +81,8 @@ class CompleteTask {
       await _tasks.replaceReminders(taskId, const []);
     }
 
-    // 5. Keep history bounded.
     await _tasks.pruneCompletedHistory();
 
-    // 6. Spawn the next occurrence for recurring tasks.
     if (task.recurrence.repeats) {
       await _spawnNext(task, customReminderTimes);
     }

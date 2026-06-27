@@ -24,6 +24,116 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navSettings => 'الإعدادات';
 
   @override
+  String get navTracker => 'المتتبع';
+
+  @override
+  String get newTracker => 'متتبع جديد';
+
+  @override
+  String get editTracker => 'تعديل المتتبع';
+
+  @override
+  String get noTrackersTitle => 'لا توجد متتبعات بعد';
+
+  @override
+  String get noTrackersMessage =>
+      'أنشئ متتبعًا لمتابعة تقدمك نحو هدف — الفصول المدروسة، العناصر المجموعة، أي شيء لا تريد أن تفقد متابعته.';
+
+  @override
+  String get trackerTitleHint => 'مثل: قراءة كتاب الأحياء';
+
+  @override
+  String get trackerCategoryLabel => 'الفئة';
+
+  @override
+  String get trackerCategoryStudy => 'دراسة';
+
+  @override
+  String get trackerCategoryGaming => 'ألعاب';
+
+  @override
+  String get trackerCategoryFitness => 'لياقة';
+
+  @override
+  String get trackerCategoryWork => 'عمل';
+
+  @override
+  String get trackerCategoryOther => 'أخرى';
+
+  @override
+  String get trackerTargetLabel => 'الهدف';
+
+  @override
+  String get trackerTargetHint => 'اختياري';
+
+  @override
+  String get trackerUnitLabel => 'الوحدة';
+
+  @override
+  String get trackerUnitHint => 'مثل: فصول';
+
+  @override
+  String get trackerStartValueLabel => 'القيمة الابتدائية';
+
+  @override
+  String get trackerStartValueHint => 'أنجزت بعضه؟ اختياري';
+
+  @override
+  String get trackerNoteLabel => 'ملاحظة (اختياري)';
+
+  @override
+  String get trackerLogProgress => 'تسجيل التقدم';
+
+  @override
+  String get trackerAddProgress => 'إضافة تقدم';
+
+  @override
+  String get trackerEntryNoteLabel => 'ملاحظة (اختياري)';
+
+  @override
+  String get trackerEnterAmount => 'أدخل قيمة لتسجيلها.';
+
+  @override
+  String get trackerDetailTitle => 'المتتبع';
+
+  @override
+  String get trackerNotFoundTitle => 'المتتبع غير موجود';
+
+  @override
+  String get trackerNotFoundMessage => 'ربما تم حذف هذا المتتبع.';
+
+  @override
+  String get deleteTrackerTitle => 'حذف المتتبع؟';
+
+  @override
+  String deleteTrackerMessage(String title) {
+    return 'سيتم حذف \"$title\" وسجل تقدمه نهائيًا.';
+  }
+
+  @override
+  String get trackerNoEntriesTitle => 'لا يوجد تقدم بعد';
+
+  @override
+  String get trackerNoEntriesMessage =>
+      'اضغط على «تسجيل التقدم» لتسجيل خطوتك الأولى.';
+
+  @override
+  String get trackerHistory => 'السجل';
+
+  @override
+  String trackerProgressOf(String current, String target) {
+    return '$current من $target';
+  }
+
+  @override
+  String trackerRemaining(String amount) {
+    return 'بقي $amount';
+  }
+
+  @override
+  String get trackerComplete => 'تم تحقيق الهدف! 🎉';
+
+  @override
   String get save => 'حفظ';
 
   @override
@@ -513,63 +623,77 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'اكسب النقاط بإكمال المهام وحافظ على تتابعك اليومي.';
+      'نتيجتك بلمحة: إجمالي النقاط على اليسار، وسلسلة أيامك (الشعلة) على اليمين. تكسب نقاطًا كلما أكملت مهمة، وتنمو السلسلة كل يوم تُنجز فيه مهمة واحدة على الأقل — حافظ على استمرارها!';
 
   @override
   String get tourQuadrantsTitle => 'مصفوفة أيزنهاور';
 
   @override
   String get tourQuadrantsBody =>
-      'صنّف المهام في أربعة أرباع لتعرف دائمًا ما يجب فعله أولًا.';
+      'تُوزَّع مهامك على أربعة أرباع حسب الأهمية والإلحاح: نفِّذ أولًا، جدوِل، فوِّض، احذف. اضغط على ربع لفتح مهامه، واضغط مطوّلًا على مهمة واسحبها لنقلها إلى ربع آخر.';
 
   @override
   String get tourAddTitle => 'إضافة مهمة';
 
   @override
   String get tourAddBody =>
-      'اضغط هنا لإنشاء مهمة — اضبط الرُبع والنقاط والموعد النهائي، واجعلها متكررة، وأضف قائمة مهام أو تذكيرات مخصصة.';
+      'اضغط + لإنشاء مهمة: اختر ربعها، وحدّد قيمتها بالنقاط (1–10) وموعدًا نهائيًا اختياريًا، واجعلها تتكرر يوميًا/أسبوعيًا/شهريًا، وأضف قائمة تحقق أو تذكيرات إضافية. علِّمها كمكتملة لاحقًا لتكسب النقاط.';
 
   @override
   String get tourOrganizeTitle => 'البحث والتنظيم';
 
   @override
   String get tourOrganizeBody =>
-      'افتح الأجندة لرؤية المهام حسب اليوم، أو ابحث وصفِّ عبر كل المهام.';
+      'اضغط أيقونة التقويم لعرض جدول أعمال يجمع المهام حسب موعدها (متأخرة، اليوم، هذا الأسبوع…)، أو أيقونة البحث للبحث وتصفية الحالة وفرز المهام.';
 
   @override
   String get tourNavTitle => 'استكشف كل شيء';
 
   @override
   String get tourNavBody =>
-      'التنقل بين المهام والخطة اليومية والمكافآت ومدرب الذكاء الاصطناعي والإحصاءات والإعدادات.';
+      'هذه القائمة الرئيسية — مرِّر العجلة للتنقل بين المهام والخطة اليومية والمكافآت والمساعد الذكي والإحصاءات والمتتبع والإعدادات. العنصر في المنتصف هو الشاشة التي أنت فيها.';
 
   @override
   String get tourPlanTitle => 'خطط ليومك';
 
   @override
   String get tourPlanBody =>
-      'ابنِ جدول فترات زمنية لأي يوم. اجعل الفترة متكررة كعادة، وثبّتها على مكان في الخريطة، واضغط على أي فترة لتعديلها أو حذفها — يومًا واحدًا أو السلسلة كاملة. أو اطلب من مدرب الذكاء الاصطناعي تخطيطها.';
+      'ابنِ جدولًا بفترات زمنية لأي يوم: اضغط + لإضافة فترة بوقت بداية/نهاية ولون وملاحظة، مع تذكير قبل 10 دقائق من بدئها. اجعل الفترة متكررة كعادة أو ثبّتها على مكان في الخريطة. اضغط على فترة لتعديلها أو حذفها — لهذا اليوم فقط أو للسلسلة كاملة.';
 
   @override
   String get tourRewardsTitle => 'كافئ نفسك';
 
   @override
   String get tourRewardsBody =>
-      'أنفق النقاط التي تكسبها على مكافآت مخصّصة تنشئها هنا.';
+      'حوِّل النقاط إلى حافز: اضغط + لإنشاء مكافأة وتحديد تكلفتها. عندما تجمع نقاطًا كافية استبدلها هنا — يظهر رصيدك في الأعلى ويُحفظ سجل الاستبدالات.';
 
   @override
   String get tourAssistantTitle => 'مساعدك الذكي';
 
   @override
   String get tourAssistantBody =>
-      'تحدث لتخطيط يومك: إنشاء وتعديل وحذف المهام والمكافآت وفترات الخطة، والسؤال عن نقاطك وتتابعك وإحصاءاتك.';
+      'تحدّث بلغة عادية لإنجاز الكثير: يمكنه إنشاء المهام وتعديلها وإكمالها وحذفها، وبناء خطتك اليومية وعاداتك، وإدارة المكافآت واستبدالها، والإجابة عن أسئلة نقاطك وسلسلتك وإحصاءاتك. أضف مفتاح API الخاص بك في الإعدادات لتفعيله.';
 
   @override
   String get tourStatsTitle => 'تابع تقدّمك';
 
   @override
   String get tourStatsBody =>
-      'اطّلع على مستواك وإنجازاتك وتتابعك وإنجازاتك الأسبوعية وتوزيع مهامك — واشترِ تجميد التتابع.';
+      'اطّلع على الصورة الأكبر: مستواك ورتبتك، والإنجازات المفتوحة، وسلسلتك الحالية والأطول، والمهام المكتملة يوميًا هذا الأسبوع، وكيفية توزّع مهامك على الأرباع. يمكنك أيضًا شراء تجميد السلسلة هنا لحمايتها.';
+
+  @override
+  String get tourTrackerTitle => 'متتبعات التقدم';
+
+  @override
+  String get tourTrackerBody =>
+      'تابِع الأهداف طويلة المدى التي تنجزها تدريجيًا حتى لا تنسى أين وصلت — مثل طالب يتابع الفصول المدروسة أو لاعب يتابع العناصر المجموعة. يعرض كل متتبع شريط تقدّم نحو هدفه.';
+
+  @override
+  String get tourTrackerAddTitle => 'أنشئ متتبعًا';
+
+  @override
+  String get tourTrackerAddBody =>
+      'اضغط + لإضافة متتبع: سمِّه، اختر فئة، وحدّد هدفًا ووحدة اختياريين (مثل 30 فصلًا). ثم اضغط + على بطاقته لتسجيل التقدم تباعًا — يتحدّث الشريط والإجمالي والنسبة، ويُحفظ كل إدخال في سجله.';
 
   @override
   String get skip => 'تخطّي';

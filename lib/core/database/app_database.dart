@@ -14,6 +14,7 @@ import 'daos/daily_plan_dao.dart';
 import 'daos/reward_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/task_dao.dart';
+import 'daos/tracker_dao.dart';
 import 'daos/user_stats_dao.dart';
 import 'tables/achievement_unlock_table.dart';
 import 'tables/app_settings_table.dart';
@@ -25,6 +26,7 @@ import 'tables/reminder_table.dart';
 import 'tables/reward_table.dart';
 import 'tables/subtask_table.dart';
 import 'tables/task_table.dart';
+import 'tables/tracker_table.dart';
 import 'tables/user_stats_table.dart';
 
 part 'app_database.g.dart';
@@ -48,6 +50,8 @@ part 'app_database.g.dart';
     PlanSeries,
     PlanOccurrenceOverrides,
     ChatMessages,
+    Trackers,
+    TrackerEntries,
   ],
   daos: [
     TaskDao,
@@ -58,6 +62,7 @@ part 'app_database.g.dart';
     AchievementDao,
     DailyPlanDao,
     ChatDao,
+    TrackerDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -67,7 +72,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -168,6 +173,11 @@ class AppDatabase extends _$AppDatabase {
                 planOccurrenceOverrides, planOccurrenceOverrides.longitude);
             await m.addColumn(planOccurrenceOverrides,
                 planOccurrenceOverrides.locationName);
+          }
+          // v13: progress trackers plus their entry logs.
+          if (from < 13) {
+            await m.createTable(trackers);
+            await m.createTable(trackerEntries);
           }
         },
         beforeOpen: (details) async {

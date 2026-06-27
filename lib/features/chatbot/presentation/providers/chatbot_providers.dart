@@ -12,6 +12,7 @@ import '../../../settings/domain/entities/app_settings.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../../statistics/presentation/providers/statistics_providers.dart';
 import '../../../tasks/presentation/providers/task_providers.dart';
+import '../../../tracker/presentation/providers/tracker_providers.dart';
 import '../../data/anthropic_chat_service.dart';
 import '../../data/chat_history_repository.dart';
 import '../../data/gemini_chat_service.dart';
@@ -133,6 +134,7 @@ final sendChatMessageProvider = Provider<SendChatMessage>((ref) {
     gamificationTools: ref.watch(gamificationChatToolsProvider),
     dailyPlanRepository: ref.watch(dailyPlanRepositoryProvider),
     achievementRepository: ref.watch(achievementRepositoryProvider),
+    trackerRepository: ref.watch(trackerRepositoryProvider),
     levelService: ref.watch(levelServiceProvider),
   );
 });

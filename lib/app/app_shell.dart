@@ -14,6 +14,7 @@ import '../features/settings/presentation/providers/settings_providers.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/statistics/presentation/screens/statistics_screen.dart';
 import '../features/tasks/presentation/screens/task_board_screen.dart';
+import '../features/tracker/presentation/screens/tracker_screen.dart';
 
 /// Root navigation shell with a **horizontal wheel** of tabs at the bottom
 /// (PRD §7). The wheel scrolls so all six destinations fit comfortably no
@@ -86,6 +87,7 @@ class _ShellState extends ConsumerState<_Shell> {
     RewardCenterScreen(),
     ChatScreen(),
     StatisticsScreen(),
+    TrackerScreen(),
     SettingsScreen(),
   ];
 
@@ -214,6 +216,10 @@ class _ShellState extends ConsumerState<_Shell> {
             icon: Icons.insights_outlined,
             selectedIcon: Icons.insights_rounded,
             label: l.navStats),
+        NavWheelDestination(
+            icon: Icons.track_changes_outlined,
+            selectedIcon: Icons.track_changes_rounded,
+            label: l.navTracker),
         NavWheelDestination(
             icon: Icons.settings_outlined,
             selectedIcon: Icons.settings_rounded,
