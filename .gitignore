@@ -76,3 +76,6 @@ ios/Runner/Secrets.plist
 # Generated code (Drift `*.g.dart`, etc.) IS committed so a fresh clone builds
 # without running build_runner first. To exclude it instead, uncomment:
 # *.g.dart
+
+# Local AI assistant guidance — kept on-disk, never committed
+CLAUDE.md
