@@ -257,36 +257,39 @@ Untuk menjaga aplikasi tetap ringan:
 - Semua data tersimpan di perangkat, tidak ada sinkronisasi cloud
 - Data yang disimpan: tasks, reminders, subtask, rewards, riwayat penukaran,
   total poin, streak (+ streak freeze), achievement, rencana harian (+ template
-  rencana berulang/habit), progress tracker (+ log entri), riwayat percakapan
+  rencana berulang/habit), progress tracker (+ item checklist), riwayat percakapan
   chatbot, pengaturan user (termasuk provider/model AI)
 
 ### 6.11 Progress Tracker
 
-Tracker untuk memantau kemajuan tujuan jangka panjang yang dikerjakan sedikit
-demi sedikit, agar user tidak lupa sudah sampai mana. Contoh penggunaan:
-- **Pelajar**: melacak progres belajar — mis. "Baca buku Biologi" 12/30 bab,
-  "Latihan soal" 40/100, jam belajar terkumpul.
-- **Gamer**: melacak progres farming di game — mis. "Farming bijih" 250/1000,
-  level karakter, jumlah item yang dikumpulkan — sehingga objektif jelas dan
-  waktu bermain lebih terarah.
+Tracker untuk memantau kemajuan tujuan jangka panjang dengan memecahnya menjadi
+**checklist milestone** yang dicentang satu per satu (pola "completeness meter":
+progres = item dicentang ÷ total item), agar user tidak lupa sudah sampai mana.
+Contoh penggunaan:
+- **Pelajar**: "Baca buku Biologi" dengan item per bab (Bab 1 ✓, Bab 2 ✓, …),
+  atau langkah-langkah persiapan ujian.
+- **Gamer / proyek**: tahapan konkret sebuah target — mis. langkah-langkah
+  menyelesaikan sebuah quest atau milestone proyek — sehingga objektif jelas dan
+  waktu lebih terarah.
 
 Setiap tracker memiliki:
 - Judul + catatan opsional
 - Kategori (Belajar / Gaming / Kebugaran / Kerja / Lainnya) — menentukan ikon
   dan warna aksen kartu
-- Target opsional + satuan opsional (mis. "bab", "bijih", "jam"); tanpa target
-  tracker menjadi penghitung terbuka tanpa garis finis
-- Nilai berjalan (running total) yang dihitung dari log entri
+- Daftar **item checklist** (milestone), masing-masing bisa dicentang/selesai;
+  jumlah selesai/total dihitung dari item-item ini
 
 Alur:
-- User mencatat progres lewat **log entri** (jumlah + catatan opsional); nilai
-  berjalan dan persentase ke target ikut terupdate. Riwayat log tersimpan
-  (bisa dihapus per entri untuk koreksi) sehingga progres tidak pernah hilang.
-- Kartu menampilkan progress bar, total, dan persentase; mencapai target
-  menandai tracker selesai.
+- Saat membuat tracker, user mengisi item-item checklist awalnya; di layar detail
+  user bisa menambah, mencentang, atau menghapus item kapan saja.
+- Progres ditampilkan sebagai **jumlah absolut "3/8" + persentase** (bukan hanya
+  persen, agar progres rendah tidak mendemotivasi); kartu menampilkan progress
+  bar, detail menampilkan progress ring + checklist.
+- Mencentang item terakhir menandai tracker selesai dan **memicu perayaan**
+  (confetti) seperti penyelesaian task.
 - Tracker termasuk dalam backup JSON dan menjadi konteks (read-only) bagi
   chatbot, sehingga asisten bisa menjawab "sudah sampai mana?" dan memberi
-  dorongan menuju target.
+  dorongan untuk menuntaskannya.
 
 ---
 
@@ -323,10 +326,10 @@ App Launch
         │     ├── Task selesai per hari (7 hari terakhir)
         │     └── Distribusi task per kuadran
         ├── Tracker (Progress Tracker)
-        │     ├── Daftar tracker dengan progress bar + persentase ke target
-        │     ├── Tombol cepat (+) → catat progres pada sebuah tracker
-        │     ├── Tap tracker → Detail (progress ring, log entri, edit/hapus)
-        │     └── FAB (+) → Buat Tracker Baru (kategori, target, satuan)
+        │     ├── Daftar tracker dengan progress bar + jumlah "3/8" + persentase
+        │     ├── Tap tracker → Detail (progress ring + checklist item: centang/
+        │     │     tambah/hapus; edit/hapus tracker)
+        │     └── FAB (+) → Buat Tracker Baru (kategori + item checklist awal)
         └── Settings
               ├── Pilihan bahasa
               ├── Mode gelap / terang
@@ -479,11 +482,11 @@ App Launch
   Butuh Google Maps API key di konfigurasi Android/iOS (lihat README); tanpa key
   peta tampil kosong tapi pemilihan koordinat tetap jalan
 - **Progress Tracker** (§6.11): tab "Tracker" untuk memantau tujuan jangka
-  panjang (mis. progres belajar pelajar atau farming gamer). Tiap tracker punya
-  kategori, target & satuan opsional, dan **log entri** — mencatat progres
-  menambah nilai berjalan & persentase ke target; riwayat log tersimpan (bisa
-  dihapus per entri). UI liquid-glass (kartu progress bar, detail progress ring).
-  Ikut backup JSON dan menjadi konteks read-only bagi chatbot
+  panjang (mis. progres belajar pelajar atau milestone proyek). Tiap tracker
+  punya kategori dan **checklist milestone** — user mencentang item satu per satu;
+  progres = item selesai ÷ total ("3/8" + persentase), mencentang item terakhir
+  memicu perayaan. UI liquid-glass (kartu progress bar, detail progress ring +
+  checklist). Ikut backup JSON dan menjadi konteks read-only bagi chatbot
 
 **Belum / sebagian (lihat catatan di tiap bagian):**
 - Validasi "Test & Save" API key (§6.6, Should Have) — belum

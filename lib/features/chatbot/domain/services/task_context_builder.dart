@@ -150,12 +150,12 @@ class TaskContextBuilder {
       )
       ..writeln()
       ..writeln(
-        'The user can keep progress trackers — long-running goals they chip away '
-        'at over time, like a student tracking chapters studied or a gamer '
-        'tracking items farmed. Each has a running total, an optional target and '
-        'unit, and a category. These are read-only context below: use them to '
-        'answer "how far along am I?", suggest what to focus on next, and '
-        'encourage the user toward their targets.',
+        'The user can keep progress trackers — long-running goals broken into a '
+        'checklist of milestone items they tick off one by one, like a student '
+        'checking off chapters or a project\'s steps. Each has a category and a '
+        'done/total item count (its completion percentage). These are read-only '
+        'context below: use them to answer "how far along am I?", suggest what to '
+        'focus on next, and encourage the user toward finishing them.',
       )
       ..writeln()
       ..writeln(

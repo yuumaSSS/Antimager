@@ -75,14 +75,14 @@ below).
   and per-quadrant distribution donut.
 - **Celebrations** — confetti, a checkmark pop, a "+N" points fly-up, and a
   short sound/haptic when you complete a task.
-- **Progress trackers** — keep long-running goals you chip away at over time, so
-  you never lose track of where you are: a **student** can follow study progress
-  (*"Read Biology textbook — 12/30 chapters"*), a **gamer** can track farming
-  (*"Farm ores — 250/1000"*) to make every session count. Give each tracker a
-  category, an optional target and unit, then **log your progress** as you go —
-  the running total, progress bar and percentage update, and every step is saved
-  in a history you can review or correct. Trackers travel in your backup and the
-  AI assistant can see them.
+- **Progress trackers** — break long-running goals into a **checklist of
+  milestones** and tick them off one by one, so you never lose track of where you
+  are: a **student** can follow study progress (*"Read Biology textbook"* with an
+  item per chapter), or you can lay out the concrete **steps** of a project. Give
+  each tracker a category and its checklist items, then check them off as you go —
+  the progress bar, ring and percentage fill up (shown as a plain *"3/8"* too), and
+  ticking the last item is celebrated. Trackers travel in your backup and the AI
+  assistant can see them.
 - **AI assistant** — chat with Gemini / OpenAI / Anthropic using your own API
   key, on-device. It sees your active tasks (with reminders, recurrence and
   checklists), today's plan, your **progress trackers**, and full progress (points,
@@ -296,7 +296,7 @@ tasks, subtask checklists, search/filter/sort, an agenda view and drag-and-drop
 quadrant moves; a time-blocked **Daily Plan** with **repeating plans / habits**
 (daily / weekly on chosen weekdays / monthly, every N periods, edited for this
 day / this-and-following / the whole series) and **map locations** per
-block; **progress trackers** (per-goal targets with a logged progress history);
+block; **progress trackers** (per-goal milestone checklists you tick off);
 levels/ranks and achievements; a
 buyable streak freeze; custom reminders with closed-app delivery (foreground
 service) plus "Mark done"/"Snooze" notification actions; celebratory animations
