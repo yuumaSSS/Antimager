@@ -17,59 +17,86 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<Tracker> create() async {
+  Future<Tracker> create({List<String> items = const []}) async {
     final result = await repo.createTracker(
-      const TrackerDraft(
+      TrackerDraft(
         title: 'Read Biology',
         category: TrackerCategory.study,
-        unit: 'chapters',
-        target: 30,
+        itemTitles: items,
       ),
     );
     return (result as Success<Tracker>).value;
   }
 
-  test('logging progress accumulates the running total', () async {
-    final tracker = await create();
-    expect(tracker.current, 0);
+  test('creating with initial items seeds the counts', () async {
+    final tracker = await create(items: ['Chapter 1', 'Chapter 2', 'Chapter 3']);
+    expect(tracker.totalCount, 3);
+    expect(tracker.doneCount, 0);
+    expect(tracker.progress, 0);
+    expect(tracker.isComplete, isFalse);
+  });
 
-    await repo.logProgress(tracker.id, 5);
-    final after = (await repo.logProgress(tracker.id, 3)) as Success<Tracker>;
+  test('ticking items advances the done count and progress', () async {
+    final tracker = await create(items: ['A', 'B', 'C', 'D']);
+    final items = await repo.watchItems(tracker.id).first;
 
-    expect(after.value.current, 8);
-    expect(after.value.progress, closeTo(8 / 30, 0.0001));
+    await repo.setItemDone(items[0].id, true);
+    final after = (await repo.getTracker(tracker.id)) as Success<Tracker>;
+
+    expect(after.value.doneCount, 1);
+    expect(after.value.progress, closeTo(1 / 4, 0.0001));
     expect(after.value.isComplete, isFalse);
   });
 
-  test('deleting an entry rolls its amount back out of the total', () async {
-    final tracker = await create();
-    await repo.logProgress(tracker.id, 10);
-    final entries = await repo.watchEntries(tracker.id).first;
-    expect(entries, hasLength(1));
+  test('un-ticking rolls the done count back', () async {
+    final tracker = await create(items: ['A', 'B']);
+    final items = await repo.watchItems(tracker.id).first;
+    await repo.setItemDone(items.first.id, true);
+    await repo.setItemDone(items.first.id, false);
 
-    await repo.deleteEntry(entries.first.id);
-
-    final reloaded =
-        (await repo.getTracker(tracker.id)) as Success<Tracker>;
-    expect(reloaded.value.current, 0);
-    expect(await repo.watchEntries(tracker.id).first, isEmpty);
+    final reloaded = (await repo.getTracker(tracker.id)) as Success<Tracker>;
+    expect(reloaded.value.doneCount, 0);
   });
 
-  test('reaching the target marks the tracker complete', () async {
-    final tracker = await create();
-    final done = (await repo.logProgress(tracker.id, 30)) as Success<Tracker>;
-    expect(done.value.isComplete, isTrue);
-    expect(done.value.progress, 1.0);
-    expect(done.value.remaining, 0);
+  test('adding an item bumps the total', () async {
+    final tracker = await create(items: ['A']);
+    await repo.addItem(tracker.id, 'B');
+
+    final reloaded = (await repo.getTracker(tracker.id)) as Success<Tracker>;
+    expect(reloaded.value.totalCount, 2);
+    expect(await repo.watchItems(tracker.id).first, hasLength(2));
   });
 
-  test('deleting a tracker cascade-deletes its entries', () async {
-    final tracker = await create();
-    await repo.logProgress(tracker.id, 4);
+  test('deleting an item rolls it out of the counts', () async {
+    final tracker = await create(items: ['A', 'B']);
+    final items = await repo.watchItems(tracker.id).first;
+    await repo.setItemDone(items[0].id, true);
+    await repo.deleteItem(items[0].id);
+
+    final reloaded = (await repo.getTracker(tracker.id)) as Success<Tracker>;
+    expect(reloaded.value.totalCount, 1);
+    expect(reloaded.value.doneCount, 0);
+  });
+
+  test('ticking every item marks the tracker complete', () async {
+    final tracker = await create(items: ['A', 'B']);
+    final items = await repo.watchItems(tracker.id).first;
+    for (final item in items) {
+      await repo.setItemDone(item.id, true);
+    }
+
+    final reloaded = (await repo.getTracker(tracker.id)) as Success<Tracker>;
+    expect(reloaded.value.isComplete, isTrue);
+    expect(reloaded.value.progress, 1.0);
+    expect(reloaded.value.remaining, 0);
+  });
+
+  test('deleting a tracker cascade-deletes its items', () async {
+    final tracker = await create(items: ['A', 'B']);
 
     await repo.deleteTracker(tracker.id);
 
     expect(await repo.watchTrackers().first, isEmpty);
-    expect(await repo.watchEntries(tracker.id).first, isEmpty);
+    expect(await repo.watchItems(tracker.id).first, isEmpty);
   });
 }

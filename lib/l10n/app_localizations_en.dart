@@ -131,7 +131,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trackerComplete => 'Goal reached! 🎉';
+  String get trackerComplete => 'All done! 🎉';
+
+  @override
+  String get trackerItemsLabel => 'Checklist';
+
+  @override
+  String get trackerItemHint => 'Add a step…';
+
+  @override
+  String get trackerAddItem => 'Add item';
+
+  @override
+  String get trackerRemoveItem => 'Remove item';
+
+  @override
+  String get trackerNoItemsMessage =>
+      'Add a few checklist items to track this goal step by step.';
 
   @override
   String get save => 'Save';
@@ -690,14 +706,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourTrackerBody =>
-      'Keep long-term goals you chip away at over time, so you never lose your place — like a student tracking chapters studied or a gamer tracking items farmed. Each tracker shows a progress bar toward its target.';
+      'Break long-term goals into a checklist of milestones and tick them off one by one — like a student checking off chapters or a project\'s steps. Each tracker shows how many items are done.';
 
   @override
   String get tourTrackerAddTitle => 'Create a tracker';
 
   @override
   String get tourTrackerAddBody =>
-      'Tap + to add a tracker: name it, pick a category, and set an optional target and unit (e.g. 30 chapters). Then tap the + on its card to log progress as you go — the bar, total and percentage update, and every entry is saved in its history.';
+      'Tap + to add a tracker: name it, pick a category, and list its checklist items. Then open it and tick each item off as you go — the ring and percentage fill up, and finishing them all is celebrated.';
 
   @override
   String get skip => 'Skip';

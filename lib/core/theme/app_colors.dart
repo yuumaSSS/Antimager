@@ -22,7 +22,7 @@ class AppColors {
   static const Color quadrantDoFirst = Color(0xFFFF7B7B); // important+urgent
   static const Color quadrantSchedule = Color(0xFF5AA9FF); // important
   static const Color quadrantDelegate = Color(0xFFFFB454); // urgent
-  static const Color quadrantEliminate = Color(0xFF9AA7B5); // neither
+  static const Color quadrantEliminate = Color(0xFF7E8A99); // neither (darkened for contrast)
 
   /// Accent color for a quadrant.
   static Color forQuadrant(Quadrant q) => switch (q) {

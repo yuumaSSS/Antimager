@@ -335,8 +335,38 @@ abstract class AppLocalizations {
   /// No description provided for @trackerComplete.
   ///
   /// In en, this message translates to:
-  /// **'Goal reached! 🎉'**
+  /// **'All done! 🎉'**
   String get trackerComplete;
+
+  /// No description provided for @trackerItemsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get trackerItemsLabel;
+
+  /// No description provided for @trackerItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a step…'**
+  String get trackerItemHint;
+
+  /// No description provided for @trackerAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get trackerAddItem;
+
+  /// No description provided for @trackerRemoveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get trackerRemoveItem;
+
+  /// No description provided for @trackerNoItemsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a few checklist items to track this goal step by step.'**
+  String get trackerNoItemsMessage;
 
   /// No description provided for @save.
   ///
@@ -1349,7 +1379,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourTrackerBody.
   ///
   /// In en, this message translates to:
-  /// **'Keep long-term goals you chip away at over time, so you never lose your place — like a student tracking chapters studied or a gamer tracking items farmed. Each tracker shows a progress bar toward its target.'**
+  /// **'Break long-term goals into a checklist of milestones and tick them off one by one — like a student checking off chapters or a project\'s steps. Each tracker shows how many items are done.'**
   String get tourTrackerBody;
 
   /// No description provided for @tourTrackerAddTitle.
@@ -1361,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourTrackerAddBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap + to add a tracker: name it, pick a category, and set an optional target and unit (e.g. 30 chapters). Then tap the + on its card to log progress as you go — the bar, total and percentage update, and every entry is saved in its history.'**
+  /// **'Tap + to add a tracker: name it, pick a category, and list its checklist items. Then open it and tick each item off as you go — the ring and percentage fill up, and finishing them all is celebrated.'**
   String get tourTrackerAddBody;
 
   /// No description provided for @skip.

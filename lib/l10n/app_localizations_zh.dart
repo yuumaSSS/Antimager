@@ -129,7 +129,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get trackerComplete => '目标达成！🎉';
+  String get trackerComplete => '全部完成！🎉';
+
+  @override
+  String get trackerItemsLabel => '清单';
+
+  @override
+  String get trackerItemHint => '添加一个步骤…';
+
+  @override
+  String get trackerAddItem => '添加项目';
+
+  @override
+  String get trackerRemoveItem => '移除项目';
+
+  @override
+  String get trackerNoItemsMessage => '添加几个清单项目，逐步追踪这个目标。';
 
   @override
   String get save => '保存';
@@ -677,14 +692,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tourTrackerBody =>
-      '记录需要长期一点点推进的目标，让你不会忘记进度——比如学生追踪已学章节，玩家追踪已刷到的物品。每个追踪项都会显示通往目标的进度条。';
+      '把长期目标拆成里程碑清单，逐项打勾——比如学生勾选章节，或项目的各个步骤。每个追踪项都会显示已完成多少项。';
 
   @override
   String get tourTrackerAddTitle => '创建追踪项';
 
   @override
   String get tourTrackerAddBody =>
-      '点按 + 添加追踪项：命名、选择类别，并设置可选的目标和单位（如 30 章）。然后点按其卡片上的 + 随时记录进度——进度条、总数和百分比都会更新，每条记录都会保存在历史中。';
+      '点按 + 添加追踪项：命名、选择类别，并列出清单项目。然后打开它，随时勾选每一项——进度环和百分比会随之填满，全部完成时还会有庆祝。';
 
   @override
   String get skip => '跳过';

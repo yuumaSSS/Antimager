@@ -7,7 +7,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/utils/result.dart';
 import '../../domain/entities/tracker.dart';
 import '../../domain/entities/tracker_category.dart';
-import '../../domain/entities/tracker_entry.dart';
+import '../../domain/entities/tracker_item.dart';
 import '../../domain/repositories/tracker_repository.dart';
 
 /// Drift-backed implementation of [TrackerRepository].
@@ -25,20 +25,20 @@ class TrackerRepositoryImpl implements TrackerRepository {
         title: row.title,
         note: row.note,
         category: TrackerCategory.fromIndex(row.category),
-        unit: row.unit,
-        target: row.target,
-        current: row.current,
         archived: row.archived,
+        doneCount: row.doneCount,
+        totalCount: row.totalCount,
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
       );
 
-  TrackerEntry _entryToDomain(TrackerEntryRow row) => TrackerEntry(
+  TrackerItem _itemToDomain(TrackerItemRow row) => TrackerItem(
         id: row.id,
         trackerId: row.trackerId,
-        amount: row.amount,
-        note: row.note,
-        loggedAt: row.loggedAt,
+        title: row.title,
+        done: row.done,
+        sortOrder: row.sortOrder,
+        createdAt: row.createdAt,
       );
 
   @override
@@ -64,26 +64,32 @@ class TrackerRepositoryImpl implements TrackerRepository {
     if (draft.title.trim().isEmpty) {
       return const FailureResult(ValidationFailure('Title is required.'));
     }
-    if (draft.target != null && draft.target! <= 0) {
-      return const FailureResult(
-        ValidationFailure('Target must be greater than zero.'),
-      );
-    }
     try {
       final id = _uuid.v4();
       final now = _now();
-      await _dao.insertTracker(
+      final titles = draft.itemTitles
+          .map((t) => t.trim())
+          .where((t) => t.isNotEmpty)
+          .toList();
+      await _dao.createTracker(
         TrackersCompanion.insert(
           id: id,
           title: draft.title.trim(),
           note: Value(draft.note),
           category: Value(draft.category.index),
-          unit: Value(draft.unit),
-          target: Value(draft.target),
-          current: Value(draft.initialValue),
           createdAt: now,
           updatedAt: now,
         ),
+        [
+          for (var i = 0; i < titles.length; i++)
+            TrackerItemsCompanion.insert(
+              id: _uuid.v4(),
+              trackerId: id,
+              title: titles[i],
+              sortOrder: Value(i),
+              createdAt: now,
+            ),
+        ],
       );
       final row = await _dao.findById(id);
       return Success(_toDomain(row!));
@@ -98,17 +104,14 @@ class TrackerRepositoryImpl implements TrackerRepository {
       return const FailureResult(ValidationFailure('Title is required.'));
     }
     try {
+      final existing = await _dao.findById(tracker.id);
+      if (existing == null) return const FailureResult(NotFoundFailure());
       final ok = await _dao.updateTracker(
-        TrackerRow(
-          id: tracker.id,
+        existing.copyWith(
           title: tracker.title.trim(),
-          note: tracker.note,
+          note: Value(tracker.note),
           category: tracker.category.index,
-          unit: tracker.unit,
-          target: tracker.target,
-          current: tracker.current,
           archived: tracker.archived,
-          createdAt: tracker.createdAt,
           updatedAt: _now(),
         ),
       );
@@ -132,30 +135,27 @@ class TrackerRepositoryImpl implements TrackerRepository {
   }
 
   @override
-  Stream<List<TrackerEntry>> watchEntries(String trackerId) {
+  Stream<List<TrackerItem>> watchItems(String trackerId) {
     return _dao
-        .watchEntries(trackerId)
-        .map((rows) => rows.map(_entryToDomain).toList());
+        .watchItems(trackerId)
+        .map((rows) => rows.map(_itemToDomain).toList());
   }
 
   @override
-  Future<Result<Tracker>> logProgress(
-    String trackerId,
-    double amount, {
-    String? note,
-  }) async {
-    if (amount == 0) {
-      return const FailureResult(ValidationFailure('Enter an amount.'));
+  Future<Result<Tracker>> addItem(String trackerId, String title) async {
+    if (title.trim().isEmpty) {
+      return const FailureResult(ValidationFailure('Item is required.'));
     }
     try {
       final now = _now();
-      await _dao.addEntry(
-        TrackerEntriesCompanion.insert(
+      final existing = await _dao.watchItems(trackerId).first;
+      await _dao.addItem(
+        TrackerItemsCompanion.insert(
           id: _uuid.v4(),
           trackerId: trackerId,
-          amount: amount,
-          note: Value(note),
-          loggedAt: now,
+          title: title.trim(),
+          sortOrder: Value(existing.length),
+          createdAt: now,
         ),
         now,
       );
@@ -168,9 +168,19 @@ class TrackerRepositoryImpl implements TrackerRepository {
   }
 
   @override
-  Future<Result<void>> deleteEntry(String entryId) async {
+  Future<Result<void>> setItemDone(String itemId, bool done) async {
     try {
-      await _dao.deleteEntry(entryId, _now());
+      await _dao.setItemDone(itemId, done, _now());
+      return const Success(null);
+    } catch (e) {
+      return FailureResult(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> deleteItem(String itemId) async {
+    try {
+      await _dao.deleteItem(itemId, _now());
       return const Success(null);
     } catch (e) {
       return FailureResult(DatabaseFailure(e.toString()));

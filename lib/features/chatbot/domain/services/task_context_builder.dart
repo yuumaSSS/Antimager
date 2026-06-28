@@ -279,24 +279,21 @@ class TaskContextBuilder {
 
   void _writeTrackers(StringBuffer buffer, List<Tracker> trackers) {
     if (trackers.isEmpty) return;
-    buffer.writeln('Progress trackers:');
+    buffer.writeln('Progress trackers (milestone checklists):');
     for (final t in trackers) {
-      final unit = t.unit == null ? '' : ' ${t.unit}';
-      final goal = t.hasTarget
-          ? '${_amount(t.current)} / ${_amount(t.target!)}$unit '
-              '(${((t.progress ?? 0) * 100).round()}%)'
-          : '${_amount(t.current)}$unit (no target)';
-      final done = t.isComplete ? ' [goal reached]' : '';
+      final pct = t.hasItems ? ' (${((t.progress ?? 0) * 100).round()}%)' : '';
+      final status = t.isComplete
+          ? ' [complete]'
+          : t.hasItems
+              ? ''
+              : ' (no items yet)';
       buffer.writeln(
-        '- "${t.title}" (${_trackerCategories[t.category]}): $goal$done',
+        '- "${t.title}" (${_trackerCategories[t.category]}): '
+        '${t.doneCount}/${t.totalCount} items$pct$status',
       );
     }
     buffer.writeln();
   }
-
-  /// Whole numbers without a trailing `.0`.
-  String _amount(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   void _writeCompleted(StringBuffer buffer, List<Task> completed) {
     if (completed.isEmpty) return;

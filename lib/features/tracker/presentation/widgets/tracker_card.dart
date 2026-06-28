@@ -5,21 +5,18 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_card.dart';
 import '../../domain/entities/tracker.dart';
 import '../tracker_category_ui.dart';
-import '../tracker_format.dart';
 
-/// A glassy list card showing a tracker's category, progress bar and totals,
-/// with a quick "log progress" button. Tapping opens the detail screen.
+/// A glassy list card showing a tracker's category, checklist progress bar and
+/// item count. Tapping opens the detail screen with the full checklist.
 class TrackerCard extends StatelessWidget {
   const TrackerCard({
     super.key,
     required this.tracker,
     required this.onTap,
-    required this.onQuickLog,
   });
 
   final Tracker tracker;
   final VoidCallback onTap;
-  final VoidCallback onQuickLog;
 
   @override
   Widget build(BuildContext context) {
@@ -27,12 +24,6 @@ class TrackerCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final accent = tracker.category.color;
     final progress = tracker.progress;
-    final unit = tracker.unit == null ? '' : ' ${tracker.unit}';
-
-    final totals = tracker.hasTarget
-        ? '${formatTrackerAmount(tracker.current)} / '
-            '${formatTrackerAmount(tracker.target!)}$unit'
-        : '${formatTrackerAmount(tracker.current)}$unit';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -74,32 +65,27 @@ class TrackerCard extends StatelessWidget {
                   ),
                 ),
                 if (tracker.isComplete)
-                  Icon(Icons.emoji_events_rounded, color: accent)
-                else
-                  IconButton.filledTonal(
-                    onPressed: onQuickLog,
-                    tooltip: l.trackerLogProgress,
-                    icon: const Icon(Icons.add_rounded),
-                  ),
+                  Icon(Icons.emoji_events_rounded, color: accent),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            if (progress != null) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 8,
-                  backgroundColor: accent.withValues(alpha: 0.15),
-                  valueColor: AlwaysStoppedAnimation(accent),
-                ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress ?? 0,
+                minHeight: 8,
+                backgroundColor: accent.withValues(alpha: 0.15),
+                valueColor: AlwaysStoppedAnimation(accent),
               ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(totals, style: theme.textTheme.bodyMedium),
+                Text(
+                  l.trackerProgressOf('${tracker.doneCount}', '${tracker.totalCount}'),
+                  style: theme.textTheme.bodyMedium,
+                ),
                 if (progress != null)
                   Text(
                     '${(progress * 100).round()}%',

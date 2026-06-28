@@ -1,9 +1,10 @@
 import 'package:drift/drift.dart';
 
-/// A user-defined progress tracker — a goal the user chips away at over time
-/// (e.g. a student's "read 30 chapters", a gamer's "farm 100 ores"). The
-/// running total is kept in [current]; [TrackerEntries] holds the log of how it
-/// got there so progress is never lost or forgotten.
+/// A user-defined progress tracker — a goal broken into a checklist of
+/// milestone items the user ticks off (a student's "read 30 chapters" as one
+/// item per chapter, a project's steps, …). [doneCount]/[totalCount] are kept
+/// in sync with the [TrackerItems] rows by `TrackerDao` so a list of trackers
+/// renders without loading every item.
 @DataClassName('TrackerRow')
 class Trackers extends Table {
   TextColumn get id => text()();
@@ -15,16 +16,13 @@ class Trackers extends Table {
   /// Index of the `TrackerCategory` enum (study, gaming, fitness, …).
   IntColumn get category => integer().withDefault(const Constant(0))();
 
-  /// Label for what is being counted (e.g. "chapters", "ores", "hours").
-  TextColumn get unit => text().nullable()();
-
-  /// Goal value; null for an open-ended counter with no finish line.
-  RealColumn get target => real().nullable()();
-
-  /// Running total accumulated from the logged entries.
-  RealColumn get current => real().withDefault(const Constant(0))();
-
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
+
+  /// How many checklist items are ticked (denormalised from [TrackerItems]).
+  IntColumn get doneCount => integer().withDefault(const Constant(0))();
+
+  /// How many checklist items the tracker has (denormalised from [TrackerItems]).
+  IntColumn get totalCount => integer().withDefault(const Constant(0))();
 
   DateTimeColumn get createdAt => dateTime()();
 
@@ -34,21 +32,21 @@ class Trackers extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// One logged step of progress on a [Trackers] row. Cascade-deletes with it.
-@DataClassName('TrackerEntryRow')
-class TrackerEntries extends Table {
+/// One checklist milestone on a [Trackers] row. Cascade-deletes with it.
+@DataClassName('TrackerItemRow')
+class TrackerItems extends Table {
   TextColumn get id => text()();
 
   TextColumn get trackerId =>
       text().references(Trackers, #id, onDelete: KeyAction.cascade)();
 
-  /// How much this entry added to the running total (may be negative to fix a
-  /// mistake).
-  RealColumn get amount => real()();
+  TextColumn get title => text().withLength(min: 1, max: 300)();
 
-  TextColumn get note => text().nullable()();
+  BoolColumn get done => boolean().withDefault(const Constant(false))();
 
-  DateTimeColumn get loggedAt => dateTime()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  DateTimeColumn get createdAt => dateTime()();
 
   @override
   Set<Column> get primaryKey => {id};

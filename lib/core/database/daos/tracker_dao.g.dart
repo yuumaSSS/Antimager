@@ -5,7 +5,7 @@ part of 'tracker_dao.dart';
 // ignore_for_file: type=lint
 mixin _$TrackerDaoMixin on DatabaseAccessor<AppDatabase> {
   $TrackersTable get trackers => attachedDatabase.trackers;
-  $TrackerEntriesTable get trackerEntries => attachedDatabase.trackerEntries;
+  $TrackerItemsTable get trackerItems => attachedDatabase.trackerItems;
   TrackerDaoManager get managers => TrackerDaoManager(this);
 }
 
@@ -14,9 +14,6 @@ class TrackerDaoManager {
   TrackerDaoManager(this._db);
   $$TrackersTableTableManager get trackers =>
       $$TrackersTableTableManager(_db.attachedDatabase, _db.trackers);
-  $$TrackerEntriesTableTableManager get trackerEntries =>
-      $$TrackerEntriesTableTableManager(
-        _db.attachedDatabase,
-        _db.trackerEntries,
-      );
+  $$TrackerItemsTableTableManager get trackerItems =>
+      $$TrackerItemsTableTableManager(_db.attachedDatabase, _db.trackerItems);
 }

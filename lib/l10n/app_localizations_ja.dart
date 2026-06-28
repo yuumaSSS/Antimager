@@ -130,7 +130,22 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get trackerComplete => '目標達成！🎉';
+  String get trackerComplete => 'すべて完了！🎉';
+
+  @override
+  String get trackerItemsLabel => 'チェックリスト';
+
+  @override
+  String get trackerItemHint => 'ステップを追加…';
+
+  @override
+  String get trackerAddItem => '項目を追加';
+
+  @override
+  String get trackerRemoveItem => '項目を削除';
+
+  @override
+  String get trackerNoItemsMessage => 'チェックリスト項目をいくつか追加して、この目標を一歩ずつ追跡しましょう。';
 
   @override
   String get save => '保存';
@@ -678,14 +693,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tourTrackerBody =>
-      '少しずつ進める長期的な目標を記録して、どこまで進んだか忘れないようにできます——学生は学習した章を、ゲーマーは集めたアイテムを追跡できます。各トラッカーは目標までの進捗バーを表示します。';
+      '長期的な目標をマイルストーンのチェックリストに分け、一つずつチェックしていきます——学生なら章を、プロジェクトなら各ステップを。各トラッカーは完了した項目数を表示します。';
 
   @override
   String get tourTrackerAddTitle => 'トラッカーを作成';
 
   @override
   String get tourTrackerAddBody =>
-      '＋をタップしてトラッカーを追加：名前を付け、カテゴリーを選び、任意の目標と単位（例：30章）を設定します。カードの＋をタップすれば進捗をその都度記録でき——バー・合計・パーセントが更新され、各エントリは履歴に保存されます。';
+      '＋をタップしてトラッカーを追加：名前を付け、カテゴリーを選び、チェックリスト項目を並べます。開いて各項目をチェックすると——リングとパーセントが満ち、すべて完了すると祝福されます。';
 
   @override
   String get skip => 'スキップ';

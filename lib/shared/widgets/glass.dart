@@ -21,6 +21,7 @@ class GlassContainer extends StatelessWidget {
     this.onTap,
     this.tint,
     this.opaque = false,
+    this.shadow = true,
   });
 
   final Widget child;
@@ -37,14 +38,18 @@ class GlassContainer extends StatelessWidget {
   /// Google Map). Keeps the frosted look but lifts contrast. Default false.
   final bool opaque;
 
+  /// Paints the soft drop shadow that makes the surface float. Set false when an
+  /// outer wrapper (e.g. `TiltCard`) owns the shadow, so it isn't clipped.
+  final bool shadow;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final radius = borderRadius ?? BorderRadius.circular(AppSpacing.radius);
 
-    var highlight = Colors.white.withValues(alpha: dark ? 0.10 : 0.55);
-    var lowlight = Colors.white.withValues(alpha: dark ? 0.03 : 0.22);
+    var highlight = Colors.white.withValues(alpha: dark ? 0.16 : 0.55);
+    var lowlight = Colors.white.withValues(alpha: dark ? 0.07 : 0.22);
 
     // Over busy backdrops (e.g. a Google Map) the see-through fill kills text
     // contrast, so paint the gradient over a near-opaque surface base.
@@ -98,6 +103,8 @@ class GlassContainer extends StatelessWidget {
         ],
       );
     }
+
+    if (!shadow) return content;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -316,8 +323,8 @@ class _GlassBar extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.white.withValues(alpha: dark ? 0.10 : 0.55),
-                Colors.white.withValues(alpha: dark ? 0.02 : 0.28),
+                Colors.white.withValues(alpha: dark ? 0.14 : 0.55),
+                Colors.white.withValues(alpha: dark ? 0.05 : 0.28),
               ],
             ),
             border: Border(

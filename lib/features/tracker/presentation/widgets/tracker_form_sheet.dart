@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
@@ -37,9 +36,8 @@ class _TrackerFormSheet extends ConsumerStatefulWidget {
 class _TrackerFormSheetState extends ConsumerState<_TrackerFormSheet> {
   final _title = TextEditingController();
   final _note = TextEditingController();
-  final _unit = TextEditingController();
-  final _target = TextEditingController();
-  final _initial = TextEditingController();
+  final _item = TextEditingController();
+  final List<String> _items = [];
   late TrackerCategory _category;
   bool _saving = false;
 
@@ -53,22 +51,24 @@ class _TrackerFormSheetState extends ConsumerState<_TrackerFormSheet> {
     if (t != null) {
       _title.text = t.title;
       _note.text = t.note ?? '';
-      _unit.text = t.unit ?? '';
-      if (t.target != null) _target.text = _trim(t.target!);
     }
   }
-
-  String _trim(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   @override
   void dispose() {
     _title.dispose();
     _note.dispose();
-    _unit.dispose();
-    _target.dispose();
-    _initial.dispose();
+    _item.dispose();
     super.dispose();
+  }
+
+  void _addItem() {
+    final text = _item.text.trim();
+    if (text.isEmpty) return;
+    setState(() {
+      _items.add(text);
+      _item.clear();
+    });
   }
 
   Future<void> _save() async {
@@ -78,8 +78,6 @@ class _TrackerFormSheetState extends ConsumerState<_TrackerFormSheet> {
       showGlassSnackBar(context, l.titleRequired, kind: GlassSnackKind.error);
       return;
     }
-    final target = double.tryParse(_target.text.trim().replaceAll(',', '.'));
-    final unit = _unit.text.trim().isEmpty ? null : _unit.text.trim();
     final note = _note.text.trim().isEmpty ? null : _note.text.trim();
 
     setState(() => _saving = true);
@@ -90,8 +88,6 @@ class _TrackerFormSheetState extends ConsumerState<_TrackerFormSheet> {
               title: title,
               note: () => note,
               category: _category,
-              unit: () => unit,
-              target: () => target,
             ),
           )
         : await repo.createTracker(
@@ -99,11 +95,7 @@ class _TrackerFormSheetState extends ConsumerState<_TrackerFormSheet> {
               title: title,
               note: note,
               category: _category,
-              unit: unit,
-              target: target,
-              initialValue:
-                  double.tryParse(_initial.text.trim().replaceAll(',', '.')) ??
-                      0,
+              itemTitles: _items,
             ),
           );
 
@@ -191,53 +183,51 @@ class _TrackerFormSheetState extends ConsumerState<_TrackerFormSheet> {
                       ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _target,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[0-9.,]'),
-                          ),
-                        ],
-                        decoration: InputDecoration(
-                          labelText: l.trackerTargetLabel,
-                          hintText: l.trackerTargetHint,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: TextField(
-                        controller: _unit,
-                        decoration: InputDecoration(
-                          labelText: l.trackerUnitLabel,
-                          hintText: l.trackerUnitHint,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
                 if (!_isEditing) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  TextField(
-                    controller: _initial,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+                  Text(l.trackerItemsLabel, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.sm),
+                  for (var i = 0; i < _items.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.check_box_outline_blank_rounded,
+                            size: 20,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(_items[i],
+                                style: theme.textTheme.bodyLarge),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 18),
+                            tooltip: l.trackerRemoveItem,
+                            onPressed: () => setState(() => _items.removeAt(i)),
+                          ),
+                        ],
+                      ),
                     ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _item,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration:
+                              InputDecoration(hintText: l.trackerItemHint),
+                          onSubmitted: (_) => _addItem(),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      IconButton.filledTonal(
+                        icon: const Icon(Icons.add_rounded),
+                        tooltip: l.trackerAddItem,
+                        onPressed: _addItem,
+                      ),
                     ],
-                    decoration: InputDecoration(
-                      labelText: l.trackerStartValueLabel,
-                      hintText: l.trackerStartValueHint,
-                    ),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.lg),

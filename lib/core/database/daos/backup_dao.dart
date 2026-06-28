@@ -28,7 +28,7 @@ class BackupSnapshot {
     this.planSeries = const [],
     this.planOverrides = const [],
     this.trackers = const [],
-    this.trackerEntries = const [],
+    this.trackerItems = const [],
   });
 
   final List<TaskRow> tasks;
@@ -50,7 +50,7 @@ class BackupSnapshot {
 
   final List<TrackerRow> trackers;
 
-  final List<TrackerEntryRow> trackerEntries;
+  final List<TrackerItemRow> trackerItems;
 }
 
 /// Reads and replaces the whole database for export/import (PRD §6.10 — the app
@@ -73,7 +73,7 @@ class BackupSnapshot {
     PlanSeries,
     PlanOccurrenceOverrides,
     Trackers,
-    TrackerEntries,
+    TrackerItems,
   ],
 )
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
@@ -95,7 +95,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
       planSeries: await select(planSeries).get(),
       planOverrides: await select(planOccurrenceOverrides).get(),
       trackers: await select(trackers).get(),
-      trackerEntries: await select(trackerEntries).get(),
+      trackerItems: await select(trackerItems).get(),
     );
   }
 
@@ -105,7 +105,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
   /// the reminder→task foreign key.
   Future<void> replaceAll(BackupSnapshot snapshot) {
     return transaction(() async {
-      await delete(trackerEntries).go();
+      await delete(trackerItems).go();
       await delete(trackers).go();
       await delete(reminders).go();
       await delete(subtasks).go();
@@ -129,7 +129,7 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(planSeries, snapshot.planSeries);
         b.insertAll(planOccurrenceOverrides, snapshot.planOverrides);
         b.insertAll(trackers, snapshot.trackers);
-        b.insertAll(trackerEntries, snapshot.trackerEntries);
+        b.insertAll(trackerItems, snapshot.trackerItems);
         final stats = snapshot.userStats;
         if (stats != null) b.insert(userStats, stats);
       });

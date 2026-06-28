@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 import 'app_motion.dart';
@@ -29,17 +30,22 @@ class AppTheme {
       scaffoldBackgroundColor: Colors.transparent,
     );
 
+    // Nunito — a rounded, friendly sans that carries the clean-pastel,
+    // Duolingo-style character far better than the platform default (PRD §8).
+    // Fetched + cached by google_fonts on first use (the chat already does);
+    // bundle as an asset to go fully offline.
+    final rounded = GoogleFonts.nunitoTextTheme(base.textTheme);
+
     return base.copyWith(
-      // Instant route changes everywhere — no fade/scale/slide, which feels
-      // smoother (and avoids re-blurring the frosted app bars mid-transition).
-      // iOS keeps the native Cupertino transition so edge swipe-back still works.
+      // A subtle fade + scale on route changes (iOS keeps its native Cupertino
+      // transition so edge swipe-back still works).
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: NoPageTransitionsBuilder(),
-          TargetPlatform.fuchsia: NoPageTransitionsBuilder(),
-          TargetPlatform.linux: NoPageTransitionsBuilder(),
-          TargetPlatform.windows: NoPageTransitionsBuilder(),
-          TargetPlatform.macOS: NoPageTransitionsBuilder(),
+          TargetPlatform.android: FadeScalePageTransitionsBuilder(),
+          TargetPlatform.fuchsia: FadeScalePageTransitionsBuilder(),
+          TargetPlatform.linux: FadeScalePageTransitionsBuilder(),
+          TargetPlatform.windows: FadeScalePageTransitionsBuilder(),
+          TargetPlatform.macOS: FadeScalePageTransitionsBuilder(),
         },
       ),
       appBarTheme: AppBarTheme(
@@ -48,7 +54,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+        titleTextStyle: rounded.titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
         ),
       ),
@@ -127,13 +133,14 @@ class AppTheme {
             colorScheme.primary.withValues(alpha: isDark ? 0.30 : 0.18),
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
       ),
-      textTheme: base.textTheme.copyWith(
+      textTheme: rounded.copyWith(
+        headlineLarge:
+            rounded.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
         headlineMedium:
-            base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-        titleLarge:
-            base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            rounded.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+        titleLarge: rounded.titleLarge?.copyWith(fontWeight: FontWeight.w800),
         titleMedium:
-            base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            rounded.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }

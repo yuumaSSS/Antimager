@@ -9,7 +9,6 @@ import '../../../../shared/widgets/glass.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/tracker.dart';
 import '../providers/tracker_providers.dart';
-import '../widgets/log_progress_sheet.dart';
 import '../widgets/tracker_card.dart';
 import '../widgets/tracker_form_sheet.dart';
 import 'tracker_detail_screen.dart';
@@ -79,8 +78,6 @@ class TrackerScreen extends ConsumerWidget {
                         builder: (_) => TrackerDetailScreen(id: tracker.id),
                       ),
                     ),
-                    onQuickLog: () =>
-                        showLogProgressSheet(context, tracker: tracker),
                   ),
               ],
             );

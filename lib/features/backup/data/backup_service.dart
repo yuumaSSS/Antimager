@@ -48,8 +48,7 @@ class BackupService {
         'planSeries': snap.planSeries.map(_planSeriesToJson).toList(),
         'planOverrides': snap.planOverrides.map(_planOverrideToJson).toList(),
         'trackers': snap.trackers.map(_trackerToJson).toList(),
-        'trackerEntries':
-            snap.trackerEntries.map(_trackerEntryToJson).toList(),
+        'trackerItems': snap.trackerItems.map(_trackerItemToJson).toList(),
       };
       return success(const JsonEncoder.withIndent('  ').convert(map));
     } catch (e) {
@@ -84,8 +83,7 @@ class BackupService {
         planSeries: _list(decoded['planSeries'], _planSeriesFromJson),
         planOverrides: _list(decoded['planOverrides'], _planOverrideFromJson),
         trackers: _list(decoded['trackers'], _trackerFromJson),
-        trackerEntries:
-            _list(decoded['trackerEntries'], _trackerEntryFromJson),
+        trackerItems: _list(decoded['trackerItems'], _trackerItemFromJson),
       );
     } on FormatException {
       return failure(
@@ -331,10 +329,9 @@ class BackupService {
         'title': t.title,
         'note': t.note,
         'category': t.category,
-        'unit': t.unit,
-        'target': t.target,
-        'current': t.current,
         'archived': t.archived,
+        'doneCount': t.doneCount,
+        'totalCount': t.totalCount,
         'createdAt': _ms(t.createdAt),
         'updatedAt': _ms(t.updatedAt),
       };
@@ -344,29 +341,29 @@ class BackupService {
         title: j['title'] as String,
         note: j['note'] as String?,
         category: (j['category'] as int?) ?? 0,
-        unit: j['unit'] as String?,
-        target: _num(j['target']),
-        current: _num(j['current']) ?? 0,
         archived: (j['archived'] as bool?) ?? false,
+        doneCount: (j['doneCount'] as int?) ?? 0,
+        totalCount: (j['totalCount'] as int?) ?? 0,
         createdAt: _dateReq(j['createdAt']),
         updatedAt: _dateReq(j['updatedAt']),
       );
 
-  Map<String, dynamic> _trackerEntryToJson(TrackerEntryRow e) => {
-        'id': e.id,
-        'trackerId': e.trackerId,
-        'amount': e.amount,
-        'note': e.note,
-        'loggedAt': _ms(e.loggedAt),
+  Map<String, dynamic> _trackerItemToJson(TrackerItemRow i) => {
+        'id': i.id,
+        'trackerId': i.trackerId,
+        'title': i.title,
+        'done': i.done,
+        'sortOrder': i.sortOrder,
+        'createdAt': _ms(i.createdAt),
       };
 
-  TrackerEntryRow _trackerEntryFromJson(Map<String, dynamic> j) =>
-      TrackerEntryRow(
+  TrackerItemRow _trackerItemFromJson(Map<String, dynamic> j) => TrackerItemRow(
         id: j['id'] as String,
         trackerId: j['trackerId'] as String,
-        amount: _num(j['amount']) ?? 0,
-        note: j['note'] as String?,
-        loggedAt: _dateReq(j['loggedAt']),
+        title: j['title'] as String,
+        done: (j['done'] as bool?) ?? false,
+        sortOrder: (j['sortOrder'] as int?) ?? 0,
+        createdAt: _dateReq(j['createdAt']),
       );
 
   Map<String, dynamic> _achievementToJson(AchievementUnlockRow a) => {

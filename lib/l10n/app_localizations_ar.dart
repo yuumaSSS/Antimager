@@ -131,7 +131,23 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get trackerComplete => 'تم تحقيق الهدف! 🎉';
+  String get trackerComplete => 'اكتمل كل شيء! 🎉';
+
+  @override
+  String get trackerItemsLabel => 'قائمة المهام';
+
+  @override
+  String get trackerItemHint => 'أضف خطوة…';
+
+  @override
+  String get trackerAddItem => 'إضافة عنصر';
+
+  @override
+  String get trackerRemoveItem => 'إزالة العنصر';
+
+  @override
+  String get trackerNoItemsMessage =>
+      'أضف بعض عناصر القائمة لتتبّع هذا الهدف خطوة بخطوة.';
 
   @override
   String get save => 'حفظ';
@@ -686,14 +702,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourTrackerBody =>
-      'تابِع الأهداف طويلة المدى التي تنجزها تدريجيًا حتى لا تنسى أين وصلت — مثل طالب يتابع الفصول المدروسة أو لاعب يتابع العناصر المجموعة. يعرض كل متتبع شريط تقدّم نحو هدفه.';
+      'قسّم الأهداف طويلة المدى إلى قائمة محطات وعلّمها واحدة تلو الأخرى — مثل طالب يعلّم الفصول أو خطوات مشروع. يعرض كل متتبع عدد العناصر المنجزة.';
 
   @override
   String get tourTrackerAddTitle => 'أنشئ متتبعًا';
 
   @override
   String get tourTrackerAddBody =>
-      'اضغط + لإضافة متتبع: سمِّه، اختر فئة، وحدّد هدفًا ووحدة اختياريين (مثل 30 فصلًا). ثم اضغط + على بطاقته لتسجيل التقدم تباعًا — يتحدّث الشريط والإجمالي والنسبة، ويُحفظ كل إدخال في سجله.';
+      'اضغط + لإضافة متتبع: سمِّه، اختر فئة، واكتب عناصر قائمته. ثم افتحه وعلّم كل عنصر تباعًا — تمتلئ الحلقة والنسبة، ويُحتفى بإنجازها جميعًا.';
 
   @override
   String get skip => 'تخطّي';

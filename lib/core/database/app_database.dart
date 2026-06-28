@@ -51,7 +51,7 @@ part 'app_database.g.dart';
     PlanOccurrenceOverrides,
     ChatMessages,
     Trackers,
-    TrackerEntries,
+    TrackerItems,
   ],
   daos: [
     TaskDao,
@@ -72,7 +72,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -174,10 +174,27 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(planOccurrenceOverrides,
                 planOccurrenceOverrides.locationName);
           }
-          // v13: progress trackers plus their entry logs.
+          // v13: progress trackers plus their entry logs (numeric counter
+          // model — replaced in v14).
           if (from < 13) {
             await m.createTable(trackers);
-            await m.createTable(trackerEntries);
+            await customStatement('''
+              CREATE TABLE IF NOT EXISTS tracker_entries (
+                id TEXT NOT NULL PRIMARY KEY,
+                tracker_id TEXT NOT NULL,
+                amount REAL NOT NULL,
+                note TEXT,
+                logged_at INTEGER NOT NULL
+              )''');
+          }
+          // v14: trackers became milestone checklists (counter model dropped).
+          // The numeric tracker tables are reset and rebuilt with the new shape
+          // — a deliberate clean break (no counter data to carry over).
+          if (from < 14) {
+            await m.deleteTable('tracker_entries');
+            await m.deleteTable('trackers');
+            await m.createTable(trackers);
+            await m.createTable(trackerItems);
           }
         },
         beforeOpen: (details) async {

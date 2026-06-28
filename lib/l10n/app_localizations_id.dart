@@ -131,7 +131,23 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get trackerComplete => 'Target tercapai! 🎉';
+  String get trackerComplete => 'Semua selesai! 🎉';
+
+  @override
+  String get trackerItemsLabel => 'Ceklis';
+
+  @override
+  String get trackerItemHint => 'Tambah langkah…';
+
+  @override
+  String get trackerAddItem => 'Tambah item';
+
+  @override
+  String get trackerRemoveItem => 'Hapus item';
+
+  @override
+  String get trackerNoItemsMessage =>
+      'Tambahkan beberapa item ceklis untuk memantau tujuan ini langkah demi langkah.';
 
   @override
   String get save => 'Simpan';
@@ -692,14 +708,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourTrackerBody =>
-      'Pantau tujuan jangka panjang yang kamu kerjakan sedikit demi sedikit agar tak lupa sudah sampai mana — seperti pelajar melacak bab yang dipelajari atau gamer melacak item yang di-farming. Tiap pelacak menampilkan progress bar menuju targetnya.';
+      'Pecah tujuan jangka panjang menjadi ceklis milestone dan centang satu per satu — seperti pelajar mencentang bab atau langkah sebuah proyek. Tiap pelacak menampilkan berapa item yang sudah selesai.';
 
   @override
   String get tourTrackerAddTitle => 'Buat pelacak';
 
   @override
   String get tourTrackerAddBody =>
-      'Ketuk + untuk menambah pelacak: beri nama, pilih kategori, dan tetapkan target & satuan opsional (mis. 30 bab). Lalu ketuk + pada kartunya untuk mencatat progres seiring waktu — bar, total, dan persentase ikut terupdate, dan tiap entri tersimpan di riwayatnya.';
+      'Ketuk + untuk menambah pelacak: beri nama, pilih kategori, dan daftar item ceklisnya. Lalu buka dan centang tiap item seiring waktu — cincin dan persentase ikut terisi, dan menyelesaikan semuanya akan dirayakan.';
 
   @override
   String get skip => 'Lewati';

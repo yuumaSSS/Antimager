@@ -4,19 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
+import '../../../../shared/widgets/celebration.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
-import '../../../../shared/widgets/depth_button.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/glass.dart';
 import '../../domain/entities/tracker.dart';
-import '../../domain/entities/tracker_entry.dart';
+import '../../domain/entities/tracker_item.dart';
 import '../providers/tracker_providers.dart';
 import '../tracker_category_ui.dart';
-import '../tracker_format.dart';
-import '../widgets/log_progress_sheet.dart';
 import '../widgets/tracker_form_sheet.dart';
 
-/// One tracker's progress, controls to log more, and the full entry history.
+/// One tracker's progress ring and its checklist of milestone items.
 class TrackerDetailScreen extends ConsumerWidget {
   const TrackerDetailScreen({super.key, required this.id});
 
@@ -103,67 +101,21 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final entriesAsync = ref.watch(trackerEntriesProvider(tracker.id));
+    final itemsAsync = ref.watch(trackerItemsProvider(tracker.id));
 
-    return Column(
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        96,
+      ),
       children: [
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: _ProgressHeader(tracker: tracker),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: DepthButton(
-            label: l.trackerLogProgress,
-            icon: Icons.add_rounded,
-            color: tracker.category.color,
-            onPressed: () => showLogProgressSheet(context, tracker: tracker),
-          ),
-        ),
+        _ProgressHeader(tracker: tracker),
         const SizedBox(height: AppSpacing.lg),
-        Expanded(
-          child: AsyncValueView<List<TrackerEntry>>(
-            value: entriesAsync,
-            data: (entries) {
-              if (entries.isEmpty) {
-                return EmptyState(
-                  icon: Icons.timeline_rounded,
-                  title: l.trackerNoEntriesTitle,
-                  message: l.trackerNoEntriesMessage,
-                );
-              }
-              return ListView.builder(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  0,
-                  AppSpacing.lg,
-                  96,
-                ),
-                itemCount: entries.length + 1,
-                itemBuilder: (context, i) {
-                  if (i == 0) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: Text(
-                        l.trackerHistory,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                    );
-                  }
-                  final entry = entries[i - 1];
-                  return _EntryTile(
-                    entry: entry,
-                    unit: tracker.unit,
-                    accent: tracker.category.color,
-                    onDelete: () => ref
-                        .read(trackerRepositoryProvider)
-                        .deleteEntry(entry.id),
-                  );
-                },
-              );
-            },
-          ),
+        AsyncValueView<List<TrackerItem>>(
+          value: itemsAsync,
+          data: (items) => _Checklist(tracker: tracker, items: items),
         ),
       ],
     );
@@ -181,7 +133,6 @@ class _ProgressHeader extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final accent = tracker.category.color;
     final progress = tracker.progress;
-    final unit = tracker.unit == null ? '' : ' ${tracker.unit}';
 
     return GlassContainer(
       tint: accent,
@@ -219,29 +170,22 @@ class _ProgressHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  tracker.hasTarget
-                      ? l.trackerProgressOf(
-                          formatTrackerAmount(tracker.current),
-                          '${formatTrackerAmount(tracker.target!)}$unit',
-                        )
-                      : '${formatTrackerAmount(tracker.current)}$unit',
+                  l.trackerProgressOf('${tracker.doneCount}', '${tracker.totalCount}'),
                   style: theme.textTheme.titleMedium?.copyWith(color: accent),
                 ),
-                if (tracker.hasTarget && !tracker.isComplete)
-                  Text(
-                    l.trackerRemaining(
-                      '${formatTrackerAmount(tracker.remaining)}$unit',
-                    ),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
                 if (tracker.isComplete)
                   Text(
                     l.trackerComplete,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: accent,
                       fontWeight: FontWeight.w700,
+                    ),
+                  )
+                else if (tracker.hasItems)
+                  Text(
+                    l.trackerRemaining('${tracker.remaining}'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 if (tracker.note != null && tracker.note!.isNotEmpty) ...[
@@ -257,80 +201,127 @@ class _ProgressHeader extends StatelessWidget {
   }
 }
 
-class _EntryTile extends StatelessWidget {
-  const _EntryTile({
-    required this.entry,
-    required this.unit,
-    required this.accent,
-    required this.onDelete,
-  });
+/// The editable checklist: tick items off, add new ones, remove them. Firing a
+/// celebration the moment the last item is ticked (mirrors task completion).
+class _Checklist extends ConsumerStatefulWidget {
+  const _Checklist({required this.tracker, required this.items});
 
-  final TrackerEntry entry;
-  final String? unit;
-  final Color accent;
-  final VoidCallback onDelete;
+  final Tracker tracker;
+  final List<TrackerItem> items;
+
+  @override
+  ConsumerState<_Checklist> createState() => _ChecklistState();
+}
+
+class _ChecklistState extends ConsumerState<_Checklist> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    _controller.clear();
+    await ref.read(trackerRepositoryProvider).addItem(widget.tracker.id, text);
+  }
+
+  Future<void> _toggle(TrackerItem item, bool done) async {
+    await ref.read(trackerRepositoryProvider).setItemDone(item.id, done);
+    final willComplete =
+        done && widget.tracker.doneCount + 1 >= widget.tracker.totalCount;
+    if (done && willComplete && widget.tracker.totalCount > 0) {
+      ref.read(celebrationProvider.notifier).celebrate();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final positive = entry.amount >= 0;
-    final sign = positive ? '+' : '−';
-    final unitText = unit == null ? '' : ' $unit';
+    final l = AppLocalizations.of(context);
+    final accent = widget.tracker.category.color;
 
-    return Dismissible(
-      key: ValueKey(entry.id),
-      direction: DismissDirection.endToStart,
-      onDismissed: (_) => onDelete(),
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: AppSpacing.lg),
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.error.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        ),
-        child: const Icon(Icons.delete_rounded, color: Colors.white),
-      ),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        ),
-        child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Text(
-              '$sign${formatTrackerAmount(entry.amount.abs())}$unitText',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: positive ? accent : theme.colorScheme.error,
-                fontWeight: FontWeight.w700,
+            Text(l.trackerItemsLabel, style: theme.textTheme.titleMedium),
+            const Spacer(),
+            if (widget.items.isNotEmpty)
+              Text(
+                l.trackerProgressOf(
+                  '${widget.tracker.doneCount}',
+                  '${widget.tracker.totalCount}',
+                ),
+                style: theme.textTheme.bodySmall,
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (widget.items.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Text(
+              l.trackerNoItemsMessage,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (entry.note != null && entry.note!.isNotEmpty)
-                    Text(entry.note!, style: theme.textTheme.bodyMedium),
-                  Text(
-                    _formatDate(entry.loggedAt),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+          ),
+        for (final item in widget.items)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Row(
+              children: [
+                Checkbox(
+                  value: item.done,
+                  activeColor: accent,
+                  onChanged: (v) => _toggle(item, v ?? false),
+                ),
+                Expanded(
+                  child: Text(
+                    item.title,
+                    style: item.done
+                        ? theme.textTheme.bodyLarge?.copyWith(
+                            decoration: TextDecoration.lineThrough,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          )
+                        : theme.textTheme.bodyLarge,
                   ),
-                ],
+                ),
+                IconButton(
+                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  tooltip: l.trackerRemoveItem,
+                  onPressed: () =>
+                      ref.read(trackerRepositoryProvider).deleteItem(item.id),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(hintText: l.trackerItemHint),
+                onSubmitted: (_) => _add(),
               ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            IconButton.filledTonal(
+              icon: const Icon(Icons.add_rounded),
+              tooltip: l.trackerAddItem,
+              onPressed: _add,
             ),
           ],
         ),
-      ),
+      ],
     );
-  }
-
-  String _formatDate(DateTime d) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
   }
 }

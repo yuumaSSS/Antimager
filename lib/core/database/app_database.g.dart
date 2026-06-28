@@ -6310,36 +6310,6 @@ class $TrackersTable extends Trackers
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
-  @override
-  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
-    'unit',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _targetMeta = const VerificationMeta('target');
-  @override
-  late final GeneratedColumn<double> target = GeneratedColumn<double>(
-    'target',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _currentMeta = const VerificationMeta(
-    'current',
-  );
-  @override
-  late final GeneratedColumn<double> current = GeneratedColumn<double>(
-    'current',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
   static const VerificationMeta _archivedMeta = const VerificationMeta(
     'archived',
   );
@@ -6354,6 +6324,30 @@ class $TrackersTable extends Trackers
       'CHECK ("archived" IN (0, 1))',
     ),
     defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _doneCountMeta = const VerificationMeta(
+    'doneCount',
+  );
+  @override
+  late final GeneratedColumn<int> doneCount = GeneratedColumn<int>(
+    'done_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalCountMeta = const VerificationMeta(
+    'totalCount',
+  );
+  @override
+  late final GeneratedColumn<int> totalCount = GeneratedColumn<int>(
+    'total_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -6383,10 +6377,9 @@ class $TrackersTable extends Trackers
     title,
     note,
     category,
-    unit,
-    target,
-    current,
     archived,
+    doneCount,
+    totalCount,
     createdAt,
     updatedAt,
   ];
@@ -6427,28 +6420,22 @@ class $TrackersTable extends Trackers
         category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
       );
     }
-    if (data.containsKey('unit')) {
-      context.handle(
-        _unitMeta,
-        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
-      );
-    }
-    if (data.containsKey('target')) {
-      context.handle(
-        _targetMeta,
-        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
-      );
-    }
-    if (data.containsKey('current')) {
-      context.handle(
-        _currentMeta,
-        current.isAcceptableOrUnknown(data['current']!, _currentMeta),
-      );
-    }
     if (data.containsKey('archived')) {
       context.handle(
         _archivedMeta,
         archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('done_count')) {
+      context.handle(
+        _doneCountMeta,
+        doneCount.isAcceptableOrUnknown(data['done_count']!, _doneCountMeta),
+      );
+    }
+    if (data.containsKey('total_count')) {
+      context.handle(
+        _totalCountMeta,
+        totalCount.isAcceptableOrUnknown(data['total_count']!, _totalCountMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -6492,21 +6479,17 @@ class $TrackersTable extends Trackers
         DriftSqlType.int,
         data['${effectivePrefix}category'],
       )!,
-      unit: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}unit'],
-      ),
-      target: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}target'],
-      ),
-      current: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}current'],
-      )!,
       archived: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}archived'],
+      )!,
+      doneCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}done_count'],
+      )!,
+      totalCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_count'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -6532,16 +6515,13 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
 
   /// Index of the `TrackerCategory` enum (study, gaming, fitness, …).
   final int category;
-
-  /// Label for what is being counted (e.g. "chapters", "ores", "hours").
-  final String? unit;
-
-  /// Goal value; null for an open-ended counter with no finish line.
-  final double? target;
-
-  /// Running total accumulated from the logged entries.
-  final double current;
   final bool archived;
+
+  /// How many checklist items are ticked (denormalised from [TrackerItems]).
+  final int doneCount;
+
+  /// How many checklist items the tracker has (denormalised from [TrackerItems]).
+  final int totalCount;
   final DateTime createdAt;
   final DateTime updatedAt;
   const TrackerRow({
@@ -6549,10 +6529,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
     required this.title,
     this.note,
     required this.category,
-    this.unit,
-    this.target,
-    required this.current,
     required this.archived,
+    required this.doneCount,
+    required this.totalCount,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -6565,14 +6544,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
       map['note'] = Variable<String>(note);
     }
     map['category'] = Variable<int>(category);
-    if (!nullToAbsent || unit != null) {
-      map['unit'] = Variable<String>(unit);
-    }
-    if (!nullToAbsent || target != null) {
-      map['target'] = Variable<double>(target);
-    }
-    map['current'] = Variable<double>(current);
     map['archived'] = Variable<bool>(archived);
+    map['done_count'] = Variable<int>(doneCount);
+    map['total_count'] = Variable<int>(totalCount);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -6584,12 +6558,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
       title: Value(title),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       category: Value(category),
-      unit: unit == null && nullToAbsent ? const Value.absent() : Value(unit),
-      target: target == null && nullToAbsent
-          ? const Value.absent()
-          : Value(target),
-      current: Value(current),
       archived: Value(archived),
+      doneCount: Value(doneCount),
+      totalCount: Value(totalCount),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -6605,10 +6576,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
       title: serializer.fromJson<String>(json['title']),
       note: serializer.fromJson<String?>(json['note']),
       category: serializer.fromJson<int>(json['category']),
-      unit: serializer.fromJson<String?>(json['unit']),
-      target: serializer.fromJson<double?>(json['target']),
-      current: serializer.fromJson<double>(json['current']),
       archived: serializer.fromJson<bool>(json['archived']),
+      doneCount: serializer.fromJson<int>(json['doneCount']),
+      totalCount: serializer.fromJson<int>(json['totalCount']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -6621,10 +6591,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
       'title': serializer.toJson<String>(title),
       'note': serializer.toJson<String?>(note),
       'category': serializer.toJson<int>(category),
-      'unit': serializer.toJson<String?>(unit),
-      'target': serializer.toJson<double?>(target),
-      'current': serializer.toJson<double>(current),
       'archived': serializer.toJson<bool>(archived),
+      'doneCount': serializer.toJson<int>(doneCount),
+      'totalCount': serializer.toJson<int>(totalCount),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -6635,10 +6604,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
     String? title,
     Value<String?> note = const Value.absent(),
     int? category,
-    Value<String?> unit = const Value.absent(),
-    Value<double?> target = const Value.absent(),
-    double? current,
     bool? archived,
+    int? doneCount,
+    int? totalCount,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => TrackerRow(
@@ -6646,10 +6614,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
     title: title ?? this.title,
     note: note.present ? note.value : this.note,
     category: category ?? this.category,
-    unit: unit.present ? unit.value : this.unit,
-    target: target.present ? target.value : this.target,
-    current: current ?? this.current,
     archived: archived ?? this.archived,
+    doneCount: doneCount ?? this.doneCount,
+    totalCount: totalCount ?? this.totalCount,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -6659,10 +6626,11 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
       title: data.title.present ? data.title.value : this.title,
       note: data.note.present ? data.note.value : this.note,
       category: data.category.present ? data.category.value : this.category,
-      unit: data.unit.present ? data.unit.value : this.unit,
-      target: data.target.present ? data.target.value : this.target,
-      current: data.current.present ? data.current.value : this.current,
       archived: data.archived.present ? data.archived.value : this.archived,
+      doneCount: data.doneCount.present ? data.doneCount.value : this.doneCount,
+      totalCount: data.totalCount.present
+          ? data.totalCount.value
+          : this.totalCount,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -6675,10 +6643,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
           ..write('title: $title, ')
           ..write('note: $note, ')
           ..write('category: $category, ')
-          ..write('unit: $unit, ')
-          ..write('target: $target, ')
-          ..write('current: $current, ')
           ..write('archived: $archived, ')
+          ..write('doneCount: $doneCount, ')
+          ..write('totalCount: $totalCount, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -6691,10 +6658,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
     title,
     note,
     category,
-    unit,
-    target,
-    current,
     archived,
+    doneCount,
+    totalCount,
     createdAt,
     updatedAt,
   );
@@ -6706,10 +6672,9 @@ class TrackerRow extends DataClass implements Insertable<TrackerRow> {
           other.title == this.title &&
           other.note == this.note &&
           other.category == this.category &&
-          other.unit == this.unit &&
-          other.target == this.target &&
-          other.current == this.current &&
           other.archived == this.archived &&
+          other.doneCount == this.doneCount &&
+          other.totalCount == this.totalCount &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -6719,10 +6684,9 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
   final Value<String> title;
   final Value<String?> note;
   final Value<int> category;
-  final Value<String?> unit;
-  final Value<double?> target;
-  final Value<double> current;
   final Value<bool> archived;
+  final Value<int> doneCount;
+  final Value<int> totalCount;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -6731,10 +6695,9 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
     this.title = const Value.absent(),
     this.note = const Value.absent(),
     this.category = const Value.absent(),
-    this.unit = const Value.absent(),
-    this.target = const Value.absent(),
-    this.current = const Value.absent(),
     this.archived = const Value.absent(),
+    this.doneCount = const Value.absent(),
+    this.totalCount = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -6744,10 +6707,9 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
     required String title,
     this.note = const Value.absent(),
     this.category = const Value.absent(),
-    this.unit = const Value.absent(),
-    this.target = const Value.absent(),
-    this.current = const Value.absent(),
     this.archived = const Value.absent(),
+    this.doneCount = const Value.absent(),
+    this.totalCount = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -6760,10 +6722,9 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
     Expression<String>? title,
     Expression<String>? note,
     Expression<int>? category,
-    Expression<String>? unit,
-    Expression<double>? target,
-    Expression<double>? current,
     Expression<bool>? archived,
+    Expression<int>? doneCount,
+    Expression<int>? totalCount,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -6773,10 +6734,9 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
       if (title != null) 'title': title,
       if (note != null) 'note': note,
       if (category != null) 'category': category,
-      if (unit != null) 'unit': unit,
-      if (target != null) 'target': target,
-      if (current != null) 'current': current,
       if (archived != null) 'archived': archived,
+      if (doneCount != null) 'done_count': doneCount,
+      if (totalCount != null) 'total_count': totalCount,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -6788,10 +6748,9 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
     Value<String>? title,
     Value<String?>? note,
     Value<int>? category,
-    Value<String?>? unit,
-    Value<double?>? target,
-    Value<double>? current,
     Value<bool>? archived,
+    Value<int>? doneCount,
+    Value<int>? totalCount,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -6801,10 +6760,9 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
       title: title ?? this.title,
       note: note ?? this.note,
       category: category ?? this.category,
-      unit: unit ?? this.unit,
-      target: target ?? this.target,
-      current: current ?? this.current,
       archived: archived ?? this.archived,
+      doneCount: doneCount ?? this.doneCount,
+      totalCount: totalCount ?? this.totalCount,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -6826,17 +6784,14 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
     if (category.present) {
       map['category'] = Variable<int>(category.value);
     }
-    if (unit.present) {
-      map['unit'] = Variable<String>(unit.value);
-    }
-    if (target.present) {
-      map['target'] = Variable<double>(target.value);
-    }
-    if (current.present) {
-      map['current'] = Variable<double>(current.value);
-    }
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
+    }
+    if (doneCount.present) {
+      map['done_count'] = Variable<int>(doneCount.value);
+    }
+    if (totalCount.present) {
+      map['total_count'] = Variable<int>(totalCount.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -6857,10 +6812,9 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
           ..write('title: $title, ')
           ..write('note: $note, ')
           ..write('category: $category, ')
-          ..write('unit: $unit, ')
-          ..write('target: $target, ')
-          ..write('current: $current, ')
           ..write('archived: $archived, ')
+          ..write('doneCount: $doneCount, ')
+          ..write('totalCount: $totalCount, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -6869,12 +6823,12 @@ class TrackersCompanion extends UpdateCompanion<TrackerRow> {
   }
 }
 
-class $TrackerEntriesTable extends TrackerEntries
-    with TableInfo<$TrackerEntriesTable, TrackerEntryRow> {
+class $TrackerItemsTable extends TrackerItems
+    with TableInfo<$TrackerItemsTable, TrackerItemRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $TrackerEntriesTable(this.attachedDatabase, [this._alias]);
+  $TrackerItemsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -6895,45 +6849,72 @@ class $TrackerEntriesTable extends TrackerEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
-  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
-    'amount',
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
     aliasedName,
     false,
-    type: DriftSqlType.double,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 300,
+    ),
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  static const VerificationMeta _doneMeta = const VerificationMeta('done');
   @override
-  late final GeneratedColumn<String> note = GeneratedColumn<String>(
-    'note',
+  late final GeneratedColumn<bool> done = GeneratedColumn<bool>(
+    'done',
     aliasedName,
-    true,
-    type: DriftSqlType.string,
+    false,
+    type: DriftSqlType.bool,
     requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
   );
-  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
-    'loggedAt',
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
   );
   @override
-  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
-    'logged_at',
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, trackerId, amount, note, loggedAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    trackerId,
+    title,
+    done,
+    sortOrder,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'tracker_entries';
+  static const String $name = 'tracker_items';
   @override
   VerificationContext validateIntegrity(
-    Insertable<TrackerEntryRow> instance, {
+    Insertable<TrackerItemRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -6951,27 +6932,33 @@ class $TrackerEntriesTable extends TrackerEntries
     } else if (isInserting) {
       context.missing(_trackerIdMeta);
     }
-    if (data.containsKey('amount')) {
+    if (data.containsKey('title')) {
       context.handle(
-        _amountMeta,
-        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
       );
     } else if (isInserting) {
-      context.missing(_amountMeta);
+      context.missing(_titleMeta);
     }
-    if (data.containsKey('note')) {
+    if (data.containsKey('done')) {
       context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+        _doneMeta,
+        done.isAcceptableOrUnknown(data['done']!, _doneMeta),
       );
     }
-    if (data.containsKey('logged_at')) {
+    if (data.containsKey('sort_order')) {
       context.handle(
-        _loggedAtMeta,
-        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     } else if (isInserting) {
-      context.missing(_loggedAtMeta);
+      context.missing(_createdAtMeta);
     }
     return context;
   }
@@ -6979,9 +6966,9 @@ class $TrackerEntriesTable extends TrackerEntries
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  TrackerEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  TrackerItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return TrackerEntryRow(
+    return TrackerItemRow(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -6990,77 +6977,81 @@ class $TrackerEntriesTable extends TrackerEntries
         DriftSqlType.string,
         data['${effectivePrefix}tracker_id'],
       )!,
-      amount: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}amount'],
-      )!,
-      note: attachedDatabase.typeMapping.read(
+      title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      loggedAt: attachedDatabase.typeMapping.read(
+        data['${effectivePrefix}title'],
+      )!,
+      done: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}done'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
-        data['${effectivePrefix}logged_at'],
+        data['${effectivePrefix}created_at'],
       )!,
     );
   }
 
   @override
-  $TrackerEntriesTable createAlias(String alias) {
-    return $TrackerEntriesTable(attachedDatabase, alias);
+  $TrackerItemsTable createAlias(String alias) {
+    return $TrackerItemsTable(attachedDatabase, alias);
   }
 }
 
-class TrackerEntryRow extends DataClass implements Insertable<TrackerEntryRow> {
+class TrackerItemRow extends DataClass implements Insertable<TrackerItemRow> {
   final String id;
   final String trackerId;
-
-  /// How much this entry added to the running total (may be negative to fix a
-  /// mistake).
-  final double amount;
-  final String? note;
-  final DateTime loggedAt;
-  const TrackerEntryRow({
+  final String title;
+  final bool done;
+  final int sortOrder;
+  final DateTime createdAt;
+  const TrackerItemRow({
     required this.id,
     required this.trackerId,
-    required this.amount,
-    this.note,
-    required this.loggedAt,
+    required this.title,
+    required this.done,
+    required this.sortOrder,
+    required this.createdAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['tracker_id'] = Variable<String>(trackerId);
-    map['amount'] = Variable<double>(amount);
-    if (!nullToAbsent || note != null) {
-      map['note'] = Variable<String>(note);
-    }
-    map['logged_at'] = Variable<DateTime>(loggedAt);
+    map['title'] = Variable<String>(title);
+    map['done'] = Variable<bool>(done);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
 
-  TrackerEntriesCompanion toCompanion(bool nullToAbsent) {
-    return TrackerEntriesCompanion(
+  TrackerItemsCompanion toCompanion(bool nullToAbsent) {
+    return TrackerItemsCompanion(
       id: Value(id),
       trackerId: Value(trackerId),
-      amount: Value(amount),
-      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-      loggedAt: Value(loggedAt),
+      title: Value(title),
+      done: Value(done),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
     );
   }
 
-  factory TrackerEntryRow.fromJson(
+  factory TrackerItemRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return TrackerEntryRow(
+    return TrackerItemRow(
       id: serializer.fromJson<String>(json['id']),
       trackerId: serializer.fromJson<String>(json['trackerId']),
-      amount: serializer.fromJson<double>(json['amount']),
-      note: serializer.fromJson<String?>(json['note']),
-      loggedAt: serializer.fromJson<DateTime>(json['loggedAt']),
+      title: serializer.fromJson<String>(json['title']),
+      done: serializer.fromJson<bool>(json['done']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
   @override
@@ -7069,118 +7060,132 @@ class TrackerEntryRow extends DataClass implements Insertable<TrackerEntryRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'trackerId': serializer.toJson<String>(trackerId),
-      'amount': serializer.toJson<double>(amount),
-      'note': serializer.toJson<String?>(note),
-      'loggedAt': serializer.toJson<DateTime>(loggedAt),
+      'title': serializer.toJson<String>(title),
+      'done': serializer.toJson<bool>(done),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
-  TrackerEntryRow copyWith({
+  TrackerItemRow copyWith({
     String? id,
     String? trackerId,
-    double? amount,
-    Value<String?> note = const Value.absent(),
-    DateTime? loggedAt,
-  }) => TrackerEntryRow(
+    String? title,
+    bool? done,
+    int? sortOrder,
+    DateTime? createdAt,
+  }) => TrackerItemRow(
     id: id ?? this.id,
     trackerId: trackerId ?? this.trackerId,
-    amount: amount ?? this.amount,
-    note: note.present ? note.value : this.note,
-    loggedAt: loggedAt ?? this.loggedAt,
+    title: title ?? this.title,
+    done: done ?? this.done,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
   );
-  TrackerEntryRow copyWithCompanion(TrackerEntriesCompanion data) {
-    return TrackerEntryRow(
+  TrackerItemRow copyWithCompanion(TrackerItemsCompanion data) {
+    return TrackerItemRow(
       id: data.id.present ? data.id.value : this.id,
       trackerId: data.trackerId.present ? data.trackerId.value : this.trackerId,
-      amount: data.amount.present ? data.amount.value : this.amount,
-      note: data.note.present ? data.note.value : this.note,
-      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
+      title: data.title.present ? data.title.value : this.title,
+      done: data.done.present ? data.done.value : this.done,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('TrackerEntryRow(')
+    return (StringBuffer('TrackerItemRow(')
           ..write('id: $id, ')
           ..write('trackerId: $trackerId, ')
-          ..write('amount: $amount, ')
-          ..write('note: $note, ')
-          ..write('loggedAt: $loggedAt')
+          ..write('title: $title, ')
+          ..write('done: $done, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, trackerId, amount, note, loggedAt);
+  int get hashCode =>
+      Object.hash(id, trackerId, title, done, sortOrder, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is TrackerEntryRow &&
+      (other is TrackerItemRow &&
           other.id == this.id &&
           other.trackerId == this.trackerId &&
-          other.amount == this.amount &&
-          other.note == this.note &&
-          other.loggedAt == this.loggedAt);
+          other.title == this.title &&
+          other.done == this.done &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt);
 }
 
-class TrackerEntriesCompanion extends UpdateCompanion<TrackerEntryRow> {
+class TrackerItemsCompanion extends UpdateCompanion<TrackerItemRow> {
   final Value<String> id;
   final Value<String> trackerId;
-  final Value<double> amount;
-  final Value<String?> note;
-  final Value<DateTime> loggedAt;
+  final Value<String> title;
+  final Value<bool> done;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
   final Value<int> rowid;
-  const TrackerEntriesCompanion({
+  const TrackerItemsCompanion({
     this.id = const Value.absent(),
     this.trackerId = const Value.absent(),
-    this.amount = const Value.absent(),
-    this.note = const Value.absent(),
-    this.loggedAt = const Value.absent(),
+    this.title = const Value.absent(),
+    this.done = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  TrackerEntriesCompanion.insert({
+  TrackerItemsCompanion.insert({
     required String id,
     required String trackerId,
-    required double amount,
-    this.note = const Value.absent(),
-    required DateTime loggedAt,
+    required String title,
+    this.done = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        trackerId = Value(trackerId),
-       amount = Value(amount),
-       loggedAt = Value(loggedAt);
-  static Insertable<TrackerEntryRow> custom({
+       title = Value(title),
+       createdAt = Value(createdAt);
+  static Insertable<TrackerItemRow> custom({
     Expression<String>? id,
     Expression<String>? trackerId,
-    Expression<double>? amount,
-    Expression<String>? note,
-    Expression<DateTime>? loggedAt,
+    Expression<String>? title,
+    Expression<bool>? done,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (trackerId != null) 'tracker_id': trackerId,
-      if (amount != null) 'amount': amount,
-      if (note != null) 'note': note,
-      if (loggedAt != null) 'logged_at': loggedAt,
+      if (title != null) 'title': title,
+      if (done != null) 'done': done,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  TrackerEntriesCompanion copyWith({
+  TrackerItemsCompanion copyWith({
     Value<String>? id,
     Value<String>? trackerId,
-    Value<double>? amount,
-    Value<String?>? note,
-    Value<DateTime>? loggedAt,
+    Value<String>? title,
+    Value<bool>? done,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
-    return TrackerEntriesCompanion(
+    return TrackerItemsCompanion(
       id: id ?? this.id,
       trackerId: trackerId ?? this.trackerId,
-      amount: amount ?? this.amount,
-      note: note ?? this.note,
-      loggedAt: loggedAt ?? this.loggedAt,
+      title: title ?? this.title,
+      done: done ?? this.done,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7194,14 +7199,17 @@ class TrackerEntriesCompanion extends UpdateCompanion<TrackerEntryRow> {
     if (trackerId.present) {
       map['tracker_id'] = Variable<String>(trackerId.value);
     }
-    if (amount.present) {
-      map['amount'] = Variable<double>(amount.value);
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
     }
-    if (note.present) {
-      map['note'] = Variable<String>(note.value);
+    if (done.present) {
+      map['done'] = Variable<bool>(done.value);
     }
-    if (loggedAt.present) {
-      map['logged_at'] = Variable<DateTime>(loggedAt.value);
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -7211,12 +7219,13 @@ class TrackerEntriesCompanion extends UpdateCompanion<TrackerEntryRow> {
 
   @override
   String toString() {
-    return (StringBuffer('TrackerEntriesCompanion(')
+    return (StringBuffer('TrackerItemsCompanion(')
           ..write('id: $id, ')
           ..write('trackerId: $trackerId, ')
-          ..write('amount: $amount, ')
-          ..write('note: $note, ')
-          ..write('loggedAt: $loggedAt, ')
+          ..write('title: $title, ')
+          ..write('done: $done, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7244,7 +7253,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PlanOccurrenceOverridesTable(this);
   late final $ChatMessagesTable chatMessages = $ChatMessagesTable(this);
   late final $TrackersTable trackers = $TrackersTable(this);
-  late final $TrackerEntriesTable trackerEntries = $TrackerEntriesTable(this);
+  late final $TrackerItemsTable trackerItems = $TrackerItemsTable(this);
   late final TaskDao taskDao = TaskDao(this as AppDatabase);
   late final RewardDao rewardDao = RewardDao(this as AppDatabase);
   late final UserStatsDao userStatsDao = UserStatsDao(this as AppDatabase);
@@ -7274,7 +7283,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     planOccurrenceOverrides,
     chatMessages,
     trackers,
-    trackerEntries,
+    trackerItems,
   ];
 }
 
@@ -10426,10 +10435,9 @@ typedef $$TrackersTableCreateCompanionBuilder =
       required String title,
       Value<String?> note,
       Value<int> category,
-      Value<String?> unit,
-      Value<double?> target,
-      Value<double> current,
       Value<bool> archived,
+      Value<int> doneCount,
+      Value<int> totalCount,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -10440,10 +10448,9 @@ typedef $$TrackersTableUpdateCompanionBuilder =
       Value<String> title,
       Value<String?> note,
       Value<int> category,
-      Value<String?> unit,
-      Value<double?> target,
-      Value<double> current,
       Value<bool> archived,
+      Value<int> doneCount,
+      Value<int> totalCount,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -10478,23 +10485,18 @@ class $$TrackersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get unit => $composableBuilder(
-    column: $table.unit,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get target => $composableBuilder(
-    column: $table.target,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get current => $composableBuilder(
-    column: $table.current,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<bool> get archived => $composableBuilder(
     column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get doneCount => $composableBuilder(
+    column: $table.doneCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalCount => $composableBuilder(
+    column: $table.totalCount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10538,23 +10540,18 @@ class $$TrackersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get unit => $composableBuilder(
-    column: $table.unit,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get target => $composableBuilder(
-    column: $table.target,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get current => $composableBuilder(
-    column: $table.current,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<bool> get archived => $composableBuilder(
     column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get doneCount => $composableBuilder(
+    column: $table.doneCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalCount => $composableBuilder(
+    column: $table.totalCount,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -10590,17 +10587,16 @@ class $$TrackersTableAnnotationComposer
   GeneratedColumn<int> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
 
-  GeneratedColumn<String> get unit =>
-      $composableBuilder(column: $table.unit, builder: (column) => column);
-
-  GeneratedColumn<double> get target =>
-      $composableBuilder(column: $table.target, builder: (column) => column);
-
-  GeneratedColumn<double> get current =>
-      $composableBuilder(column: $table.current, builder: (column) => column);
-
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<int> get doneCount =>
+      $composableBuilder(column: $table.doneCount, builder: (column) => column);
+
+  GeneratedColumn<int> get totalCount => $composableBuilder(
+    column: $table.totalCount,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -10644,10 +10640,9 @@ class $$TrackersTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> category = const Value.absent(),
-                Value<String?> unit = const Value.absent(),
-                Value<double?> target = const Value.absent(),
-                Value<double> current = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
+                Value<int> doneCount = const Value.absent(),
+                Value<int> totalCount = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -10656,10 +10651,9 @@ class $$TrackersTableTableManager
                 title: title,
                 note: note,
                 category: category,
-                unit: unit,
-                target: target,
-                current: current,
                 archived: archived,
+                doneCount: doneCount,
+                totalCount: totalCount,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -10670,10 +10664,9 @@ class $$TrackersTableTableManager
                 required String title,
                 Value<String?> note = const Value.absent(),
                 Value<int> category = const Value.absent(),
-                Value<String?> unit = const Value.absent(),
-                Value<double?> target = const Value.absent(),
-                Value<double> current = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
+                Value<int> doneCount = const Value.absent(),
+                Value<int> totalCount = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -10682,10 +10675,9 @@ class $$TrackersTableTableManager
                 title: title,
                 note: note,
                 category: category,
-                unit: unit,
-                target: target,
-                current: current,
                 archived: archived,
+                doneCount: doneCount,
+                totalCount: totalCount,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -10712,28 +10704,30 @@ typedef $$TrackersTableProcessedTableManager =
       TrackerRow,
       PrefetchHooks Function()
     >;
-typedef $$TrackerEntriesTableCreateCompanionBuilder =
-    TrackerEntriesCompanion Function({
+typedef $$TrackerItemsTableCreateCompanionBuilder =
+    TrackerItemsCompanion Function({
       required String id,
       required String trackerId,
-      required double amount,
-      Value<String?> note,
-      required DateTime loggedAt,
+      required String title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      required DateTime createdAt,
       Value<int> rowid,
     });
-typedef $$TrackerEntriesTableUpdateCompanionBuilder =
-    TrackerEntriesCompanion Function({
+typedef $$TrackerItemsTableUpdateCompanionBuilder =
+    TrackerItemsCompanion Function({
       Value<String> id,
       Value<String> trackerId,
-      Value<double> amount,
-      Value<String?> note,
-      Value<DateTime> loggedAt,
+      Value<String> title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
       Value<int> rowid,
     });
 
-class $$TrackerEntriesTableFilterComposer
-    extends Composer<_$AppDatabase, $TrackerEntriesTable> {
-  $$TrackerEntriesTableFilterComposer({
+class $$TrackerItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $TrackerItemsTable> {
+  $$TrackerItemsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10750,25 +10744,30 @@ class $$TrackerEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<double> get amount => $composableBuilder(
-    column: $table.amount,
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get note => $composableBuilder(
-    column: $table.note,
+  ColumnFilters<bool> get done => $composableBuilder(
+    column: $table.done,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
-    column: $table.loggedAt,
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
 }
 
-class $$TrackerEntriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $TrackerEntriesTable> {
-  $$TrackerEntriesTableOrderingComposer({
+class $$TrackerItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrackerItemsTable> {
+  $$TrackerItemsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10785,25 +10784,30 @@ class $$TrackerEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get amount => $composableBuilder(
-    column: $table.amount,
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get note => $composableBuilder(
-    column: $table.note,
+  ColumnOrderings<bool> get done => $composableBuilder(
+    column: $table.done,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
-    column: $table.loggedAt,
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
 }
 
-class $$TrackerEntriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $TrackerEntriesTable> {
-  $$TrackerEntriesTableAnnotationComposer({
+class $$TrackerItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrackerItemsTable> {
+  $$TrackerItemsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10816,81 +10820,82 @@ class $$TrackerEntriesTableAnnotationComposer
   GeneratedColumn<String> get trackerId =>
       $composableBuilder(column: $table.trackerId, builder: (column) => column);
 
-  GeneratedColumn<double> get amount =>
-      $composableBuilder(column: $table.amount, builder: (column) => column);
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => column);
+  GeneratedColumn<bool> get done =>
+      $composableBuilder(column: $table.done, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get loggedAt =>
-      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$TrackerEntriesTableTableManager
+class $$TrackerItemsTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $TrackerEntriesTable,
-          TrackerEntryRow,
-          $$TrackerEntriesTableFilterComposer,
-          $$TrackerEntriesTableOrderingComposer,
-          $$TrackerEntriesTableAnnotationComposer,
-          $$TrackerEntriesTableCreateCompanionBuilder,
-          $$TrackerEntriesTableUpdateCompanionBuilder,
+          $TrackerItemsTable,
+          TrackerItemRow,
+          $$TrackerItemsTableFilterComposer,
+          $$TrackerItemsTableOrderingComposer,
+          $$TrackerItemsTableAnnotationComposer,
+          $$TrackerItemsTableCreateCompanionBuilder,
+          $$TrackerItemsTableUpdateCompanionBuilder,
           (
-            TrackerEntryRow,
-            BaseReferences<
-              _$AppDatabase,
-              $TrackerEntriesTable,
-              TrackerEntryRow
-            >,
+            TrackerItemRow,
+            BaseReferences<_$AppDatabase, $TrackerItemsTable, TrackerItemRow>,
           ),
-          TrackerEntryRow,
+          TrackerItemRow,
           PrefetchHooks Function()
         > {
-  $$TrackerEntriesTableTableManager(
-    _$AppDatabase db,
-    $TrackerEntriesTable table,
-  ) : super(
+  $$TrackerItemsTableTableManager(_$AppDatabase db, $TrackerItemsTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$TrackerEntriesTableFilterComposer($db: db, $table: table),
+              $$TrackerItemsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$TrackerEntriesTableOrderingComposer($db: db, $table: table),
+              $$TrackerItemsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$TrackerEntriesTableAnnotationComposer($db: db, $table: table),
+              $$TrackerItemsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> trackerId = const Value.absent(),
-                Value<double> amount = const Value.absent(),
-                Value<String?> note = const Value.absent(),
-                Value<DateTime> loggedAt = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<bool> done = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => TrackerEntriesCompanion(
+              }) => TrackerItemsCompanion(
                 id: id,
                 trackerId: trackerId,
-                amount: amount,
-                note: note,
-                loggedAt: loggedAt,
+                title: title,
+                done: done,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
                 required String trackerId,
-                required double amount,
-                Value<String?> note = const Value.absent(),
-                required DateTime loggedAt,
+                required String title,
+                Value<bool> done = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
-              }) => TrackerEntriesCompanion.insert(
+              }) => TrackerItemsCompanion.insert(
                 id: id,
                 trackerId: trackerId,
-                amount: amount,
-                note: note,
-                loggedAt: loggedAt,
+                title: title,
+                done: done,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10901,21 +10906,21 @@ class $$TrackerEntriesTableTableManager
       );
 }
 
-typedef $$TrackerEntriesTableProcessedTableManager =
+typedef $$TrackerItemsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $TrackerEntriesTable,
-      TrackerEntryRow,
-      $$TrackerEntriesTableFilterComposer,
-      $$TrackerEntriesTableOrderingComposer,
-      $$TrackerEntriesTableAnnotationComposer,
-      $$TrackerEntriesTableCreateCompanionBuilder,
-      $$TrackerEntriesTableUpdateCompanionBuilder,
+      $TrackerItemsTable,
+      TrackerItemRow,
+      $$TrackerItemsTableFilterComposer,
+      $$TrackerItemsTableOrderingComposer,
+      $$TrackerItemsTableAnnotationComposer,
+      $$TrackerItemsTableCreateCompanionBuilder,
+      $$TrackerItemsTableUpdateCompanionBuilder,
       (
-        TrackerEntryRow,
-        BaseReferences<_$AppDatabase, $TrackerEntriesTable, TrackerEntryRow>,
+        TrackerItemRow,
+        BaseReferences<_$AppDatabase, $TrackerItemsTable, TrackerItemRow>,
       ),
-      TrackerEntryRow,
+      TrackerItemRow,
       PrefetchHooks Function()
     >;
 
@@ -10951,6 +10956,6 @@ class $AppDatabaseManager {
       $$ChatMessagesTableTableManager(_db, _db.chatMessages);
   $$TrackersTableTableManager get trackers =>
       $$TrackersTableTableManager(_db, _db.trackers);
-  $$TrackerEntriesTableTableManager get trackerEntries =>
-      $$TrackerEntriesTableTableManager(_db, _db.trackerEntries);
+  $$TrackerItemsTableTableManager get trackerItems =>
+      $$TrackerItemsTableTableManager(_db, _db.trackerItems);
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_spacing.dart';
@@ -52,7 +53,7 @@ class _DepthCardState extends State<DepthCard> {
     // bleeds through (a cheap, blur-free glassy fill for list cards). Explicit
     // [color]s (accent tints) are honoured as given.
     final surface = color ??
-        Colors.white.withValues(alpha: dark ? 0.07 : 0.62);
+        Colors.white.withValues(alpha: dark ? 0.11 : 0.62);
     final border = borderColor ??
         Color.alphaBlend(
           Colors.black.withValues(alpha: 0.12),
@@ -68,7 +69,12 @@ class _DepthCardState extends State<DepthCard> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                },
           onHighlightChanged:
               enabled ? (v) => setState(() => _pressed = v) : null,
           borderRadius: BorderRadius.circular(radius),
@@ -81,7 +87,7 @@ class _DepthCardState extends State<DepthCard> {
               end: Alignment.bottomCenter,
               colors: [
                 Color.alphaBlend(
-                  Colors.white.withValues(alpha: dark ? 0.10 : 0.30),
+                  Colors.white.withValues(alpha: dark ? 0.14 : 0.30),
                   surface,
                 ),
                 surface,

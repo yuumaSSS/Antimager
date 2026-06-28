@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/widgets/glass.dart';
+import '../../../../shared/widgets/tilt_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -146,7 +147,9 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GlassContainer(
+    return TiltCard(
+      child: GlassContainer(
+      shadow: false,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
@@ -182,6 +185,7 @@ class _SummaryRow extends StatelessWidget {
           const Spacer(),
           const LevelBadge(),
         ],
+      ),
       ),
     );
   }

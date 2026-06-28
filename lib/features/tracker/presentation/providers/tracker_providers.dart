@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../data/repositories/tracker_repository_impl.dart';
 import '../../domain/entities/tracker.dart';
-import '../../domain/entities/tracker_entry.dart';
+import '../../domain/entities/tracker_item.dart';
 import '../../domain/repositories/tracker_repository.dart';
 
 /// The tracker repository, wired to the shared database.
@@ -17,15 +17,15 @@ final trackersProvider = StreamProvider<List<Tracker>>((ref) {
   return ref.watch(trackerRepositoryProvider).watchTrackers();
 });
 
-/// One tracker's live state, kept in sync as progress is logged.
+/// One tracker's live state, kept in sync as items are ticked.
 final trackerProvider = StreamProvider.family<Tracker?, String>((ref, id) {
   return ref.watch(trackerRepositoryProvider).watchTrackers().map(
         (list) => list.where((t) => t.id == id).firstOrNull,
       );
 });
 
-/// A tracker's entry log, newest first.
-final trackerEntriesProvider =
-    StreamProvider.family<List<TrackerEntry>, String>((ref, trackerId) {
-  return ref.watch(trackerRepositoryProvider).watchEntries(trackerId);
+/// A tracker's checklist items, in order.
+final trackerItemsProvider =
+    StreamProvider.family<List<TrackerItem>, String>((ref, trackerId) {
+  return ref.watch(trackerRepositoryProvider).watchItems(trackerId);
 });

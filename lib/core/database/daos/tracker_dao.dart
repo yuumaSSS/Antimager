@@ -5,8 +5,8 @@ import '../tables/tracker_table.dart';
 
 part 'tracker_dao.g.dart';
 
-/// Data-access object for progress trackers and their entry logs.
-@DriftAccessor(tables: [Trackers, TrackerEntries])
+/// Data-access object for progress trackers and their checklist items.
+@DriftAccessor(tables: [Trackers, TrackerItems])
 class TrackerDao extends DatabaseAccessor<AppDatabase> with _$TrackerDaoMixin {
   TrackerDao(super.db);
 
@@ -21,62 +21,86 @@ class TrackerDao extends DatabaseAccessor<AppDatabase> with _$TrackerDaoMixin {
     return (select(trackers)..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
-  Future<void> insertTracker(TrackersCompanion tracker) =>
-      into(trackers).insert(tracker);
+  /// Inserts a tracker and its initial checklist [items] in one transaction,
+  /// seeding the denormalised counts.
+  Future<void> createTracker(
+    TrackersCompanion tracker,
+    List<TrackerItemsCompanion> items,
+  ) {
+    return transaction(() async {
+      await into(trackers).insert(tracker);
+      for (final item in items) {
+        await into(trackerItems).insert(item);
+      }
+      await _recount(tracker.id.value, tracker.updatedAt.value);
+    });
+  }
 
   Future<bool> updateTracker(TrackerRow tracker) =>
       update(trackers).replace(tracker);
 
-  /// Deletes a tracker and its entry log together (the `.references` cascade
-  /// isn't emitted in this project's generated schema, so do it explicitly).
+  /// Deletes a tracker and its items together (the `.references` cascade isn't
+  /// emitted in this project's generated schema, so do it explicitly).
   Future<int> deleteTracker(String id) {
     return transaction(() async {
-      await (delete(trackerEntries)..where((e) => e.trackerId.equals(id))).go();
+      await (delete(trackerItems)..where((i) => i.trackerId.equals(id))).go();
       return (delete(trackers)..where((t) => t.id.equals(id))).go();
     });
   }
 
-  Stream<List<TrackerEntryRow>> watchEntries(String trackerId) {
-    return (select(trackerEntries)
-          ..where((e) => e.trackerId.equals(trackerId))
-          ..orderBy([(e) => OrderingTerm.desc(e.loggedAt)]))
+  Stream<List<TrackerItemRow>> watchItems(String trackerId) {
+    return (select(trackerItems)
+          ..where((i) => i.trackerId.equals(trackerId))
+          ..orderBy([
+            (i) => OrderingTerm.asc(i.sortOrder),
+            (i) => OrderingTerm.asc(i.createdAt),
+          ]))
         .watch();
   }
 
-  /// Appends an entry and bumps the parent's running total + updatedAt in one
-  /// transaction so the stored total can never drift from the log.
-  Future<void> addEntry(TrackerEntriesCompanion entry, DateTime now) {
+  Future<void> addItem(TrackerItemsCompanion item, DateTime now) {
     return transaction(() async {
-      await into(trackerEntries).insert(entry);
-      final id = entry.trackerId.value;
-      final row = await findById(id);
-      if (row == null) return;
-      await (update(trackers)..where((t) => t.id.equals(id))).write(
-        TrackersCompanion(
-          current: Value(row.current + entry.amount.value),
-          updatedAt: Value(now),
-        ),
-      );
+      await into(trackerItems).insert(item);
+      await _recount(item.trackerId.value, now);
     });
   }
 
-  /// Removes an entry and rolls its amount back out of the running total.
-  Future<void> deleteEntry(String entryId, DateTime now) {
+  Future<void> setItemDone(String itemId, bool done, DateTime now) {
     return transaction(() async {
-      final entry = await (select(trackerEntries)
-            ..where((e) => e.id.equals(entryId)))
+      final item = await (select(trackerItems)
+            ..where((i) => i.id.equals(itemId)))
           .getSingleOrNull();
-      if (entry == null) return;
-      await (delete(trackerEntries)..where((e) => e.id.equals(entryId))).go();
-      final row = await findById(entry.trackerId);
-      if (row == null) return;
-      await (update(trackers)..where((t) => t.id.equals(entry.trackerId)))
-          .write(
-        TrackersCompanion(
-          current: Value(row.current - entry.amount),
-          updatedAt: Value(now),
-        ),
-      );
+      if (item == null) return;
+      await (update(trackerItems)..where((i) => i.id.equals(itemId)))
+          .write(TrackerItemsCompanion(done: Value(done)));
+      await _recount(item.trackerId, now);
     });
+  }
+
+  Future<void> deleteItem(String itemId, DateTime now) {
+    return transaction(() async {
+      final item = await (select(trackerItems)
+            ..where((i) => i.id.equals(itemId)))
+          .getSingleOrNull();
+      if (item == null) return;
+      await (delete(trackerItems)..where((i) => i.id.equals(itemId))).go();
+      await _recount(item.trackerId, now);
+    });
+  }
+
+  /// Recomputes a tracker's done/total counts from its items and stamps
+  /// updatedAt, so the stored counts can never drift from the checklist.
+  Future<void> _recount(String trackerId, DateTime now) async {
+    final items = await (select(trackerItems)
+          ..where((i) => i.trackerId.equals(trackerId)))
+        .get();
+    final done = items.where((i) => i.done).length;
+    await (update(trackers)..where((t) => t.id.equals(trackerId))).write(
+      TrackersCompanion(
+        doneCount: Value(done),
+        totalCount: Value(items.length),
+        updatedAt: Value(now),
+      ),
+    );
   }
 }

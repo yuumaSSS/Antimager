@@ -22,16 +22,16 @@ class AppMotion {
   static const Curve standard = Curves.easeOut;
 }
 
-/// An instant page transition — no fade, scale or slide. Pushing a route (e.g.
-/// the New Task form) shows it immediately, which feels snappier than any
-/// motion, especially with the frosted app bars that animation would re-blur.
-/// Applied app-wide via [ThemeData.pageTransitionsTheme]; iOS is left off the
-/// map so it keeps the native Cupertino transition (and its edge swipe-back).
-class NoPageTransitionsBuilder extends PageTransitionsBuilder {
-  const NoPageTransitionsBuilder();
+/// A refined page transition: a quick fade paired with a subtle scale-up
+/// (0.98→1.0), so pushing a route feels smooth and a touch premium without the
+/// heavier slide that would noticeably re-blur the frosted app bars. Applied
+/// app-wide via [ThemeData.pageTransitionsTheme]; iOS is left off the map so it
+/// keeps the native Cupertino transition (and its edge swipe-back).
+class FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
+  const FadeScalePageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => Duration.zero;
+  Duration get transitionDuration => AppMotion.page;
 
   @override
   Widget buildTransitions<T>(
@@ -41,6 +41,17 @@ class NoPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    return child;
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: AppMotion.emphasized,
+      reverseCurve: AppMotion.emphasized.flipped,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.98, end: 1.0).animate(curved),
+        child: child,
+      ),
+    );
   }
 }
