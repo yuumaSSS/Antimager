@@ -12,6 +12,7 @@ import '../../../../shared/widgets/glass.dart';
 import '../../../../shared/widgets/glass_pickers.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/plan_entry.dart';
+import '../open_in_maps.dart';
 import '../providers/daily_plan_providers.dart';
 import '../widgets/plan_date_strip.dart';
 import '../widgets/plan_entry_card.dart';
@@ -127,6 +128,13 @@ class _PlanBody extends ConsumerWidget {
               onToggleDone: () => ref
                   .read(setPlanEntryDoneProvider)
                   .call(entries[i].id, !entries[i].done),
+              onDoubleTap: entries[i].link == null ||
+                      entries[i].link!.trim().isEmpty
+                  ? null
+                  : () => openPlanLink(context, entries[i].link!),
+              onLongPress: entries[i].location == null
+                  ? null
+                  : () => openInGoogleMaps(context, entries[i].location!),
             ),
       ],
     );

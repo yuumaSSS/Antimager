@@ -1,13 +1,11 @@
 {
   "@@locale": "id",
-
   "navTasks": "Tugas",
   "navRewards": "Hadiah",
   "navCoach": "Asisten",
   "navStats": "Statistik",
   "navSettings": "Pengaturan",
   "navTracker": "Pelacak",
-
   "newTracker": "Pelacak baru",
   "editTracker": "Edit pelacak",
   "noTrackersTitle": "Belum ada pelacak",
@@ -46,14 +44,12 @@
   "trackerAddItem": "Tambah item",
   "trackerRemoveItem": "Hapus item",
   "trackerNoItemsMessage": "Tambahkan beberapa item ceklis untuk memantau tujuan ini langkah demi langkah.",
-
   "save": "Simpan",
   "cancel": "Batal",
   "delete": "Hapus",
   "edit": "Ubah",
   "retry": "Coba lagi",
   "somethingWrong": "Terjadi kesalahan.",
-
   "quadrantDoFirst": "Kerjakan Dulu",
   "quadrantSchedule": "Jadwalkan",
   "quadrantDelegate": "Delegasikan",
@@ -62,13 +58,11 @@
   "quadrantScheduleSub": "Penting · Tidak Mendesak",
   "quadrantDelegateSub": "Tidak Penting · Mendesak",
   "quadrantEliminateSub": "Tidak Penting · Tidak Mendesak",
-
   "myTasks": "Tugas Saya",
   "newTask": "Tugas Baru",
   "nothingHereTitle": "Belum ada apa-apa",
   "nothingHereMessage": "Tambahkan tugas \"{quadrant}\" pertamamu dan mulai kumpulkan poin.",
   "pointsEarned": "🎉 +{points} poin! Kerja bagus.",
-
   "editTask": "Ubah Tugas",
   "titleLabel": "Judul",
   "titleHint": "Apa yang perlu diselesaikan?",
@@ -90,7 +84,6 @@
   "maxRemindersReached": "Maksimal 3 pengingat kustom.",
   "reminderOutOfRange": "Pilih waktu di masa depan dan sebelum deadline.",
   "deadlineInPast": "Deadline harus di masa depan.",
-
   "task": "Tugas",
   "completeWithPoints": "Selesaikan  ·  +{points}",
   "moveToQuadrant": "Pindahkan ke kuadran",
@@ -101,7 +94,6 @@
   "deleteTaskMessage": "Tindakan ini tidak bisa dibatalkan. Poin tidak berubah.",
   "taskNoLongerExists": "Tugas ini sudah tidak ada.",
   "pointsBang": "🎉 +{points} poin!",
-
   "rewards": "Hadiah",
   "newReward": "Hadiah Baru",
   "redemptionHistory": "Riwayat Penukaran",
@@ -115,7 +107,6 @@
   "rewardDeleted": "\"{name}\" dihapus.",
   "deleteRewardTitle": "Hapus hadiah?",
   "deleteRewardMessage": "Ini menghapus \"{name}\".",
-
   "editReward": "Ubah Hadiah",
   "rewardName": "Nama hadiah",
   "rewardNameHint": "mis. Nonton film",
@@ -126,10 +117,8 @@
   "costRange": "Masukkan {min}–{max} poin",
   "createReward": "Buat Hadiah",
   "couldNotSaveReward": "Gagal menyimpan hadiah",
-
   "noRedemptionsTitle": "Belum ada penukaran",
   "noRedemptionsMessage": "Setelah kamu menukar hadiah, akan muncul di sini.",
-
   "statistics": "Statistik",
   "dayStreak": "Streak harian",
   "bestStreak": "Streak terbaik",
@@ -138,7 +127,6 @@
   "completedLast7Days": "Selesai dalam 7 hari terakhir",
   "quadrantDistribution": "Distribusi kuadran",
   "distributionEmpty": "Selesaikan tugas untuk melihat distribusimu.",
-
   "aiCoach": "Asisten AI",
   "newConversation": "Percakapan baru",
   "setupCoachTitle": "Siapkan asisten AI-mu",
@@ -147,11 +135,9 @@
   "askAnythingMessage": "Aku bisa merencanakan harimu dan mengatur tugas — mis. \"Tambah 'Beli susu' ke Kerjakan Dulu, 5 poin\", \"Pindahkan laporan ke Jadwalkan\", atau \"Hapus tugas gym\".",
   "askCoachHint": "Tanya asisten-mu…",
   "stopGenerating": "Hentikan",
-  "retry": "Coba lagi",
   "chatSuggestPlan": "Rencanakan hariku",
   "chatSuggestProgress": "Bagaimana progresku?",
   "chatSuggestPrioritize": "Apa yang harus kuprioritaskan?",
-
   "appearance": "Tampilan",
   "language": "Bahasa",
   "themeSystem": "Ikuti sistem",
@@ -175,19 +161,19 @@
   "exportSavedTo": "Cadangan disimpan di {path}",
   "@exportSavedTo": {
     "placeholders": {
-      "path": { "type": "String" }
+      "path": {
+        "type": "String"
+      }
     }
   },
   "help": "Bantuan",
   "replayTutorial": "Ulangi tutorial",
   "aboutTagline": "Antimager · Carpe Diem",
-
   "langEnglish": "English",
   "langIndonesian": "Bahasa Indonesia",
   "langMandarin": "中文",
   "langJapanese": "日本語",
   "langArabic": "العربية",
-
   "provider": "Provider",
   "model": "Model",
   "apiKeyHint": "Tempel kunci rahasiamu",
@@ -225,7 +211,7 @@
   "tourNavTitle": "Jelajahi semuanya",
   "tourNavBody": "Ini menu utama — geser roda untuk berpindah antara Tugas, Rencana Harian, Hadiah, asisten AI, Statistik, Tracker, dan Pengaturan. Item di tengah adalah layar yang sedang kamu buka.",
   "tourPlanTitle": "Rencanakan harimu",
-  "tourPlanBody": "Susun jadwal blok-waktu untuk hari mana pun: ketuk + untuk menambah blok dengan waktu mulai/selesai, warna, dan catatan, lengkap dengan pengingat 10 menit sebelum mulai. Jadikan blok berulang sebagai kebiasaan atau sematkan lokasi di peta. Ketuk blok untuk mengedit atau menghapus — hanya hari itu atau seluruh seri.",
+  "tourPlanBody": "Susun jadwal blok waktu untuk hari apa pun: ketuk + untuk menambah blok dengan jam mulai/selesai, warna dan catatan, plus pengingat 10 menit sebelum mulai. Ulangi blok sebagai kebiasaan, sematkan ke lokasi di peta, atau lampirkan tautan. Ketuk blok untuk mengedit/menghapus, ketuk dua kali untuk membuka tautannya, dan tahan untuk membuka lokasinya di Google Maps.",
   "tourRewardsTitle": "Beri dirimu hadiah",
   "tourRewardsBody": "Ubah poin jadi motivasi: ketuk + untuk membuat hadiah dan menetapkan biayanya. Saat poinmu cukup, tukarkan di sini — saldo tampil di atas dan riwayat penukaran tersimpan.",
   "tourAssistantTitle": "Asisten AI-mu",
@@ -236,7 +222,6 @@
   "tourTrackerBody": "Pecah tujuan jangka panjang menjadi ceklis milestone dan centang satu per satu — seperti pelajar mencentang bab atau langkah sebuah proyek. Tiap pelacak menampilkan berapa item yang sudah selesai.",
   "tourTrackerAddTitle": "Buat pelacak",
   "tourTrackerAddBody": "Ketuk + untuk menambah pelacak: beri nama, pilih kategori, dan daftar item ceklisnya. Lalu buka dan centang tiap item seiring waktu — cincin dan persentase ikut terisi, dan menyelesaikan semuanya akan dirayakan.",
-
   "skip": "Lewati",
   "next": "Lanjut",
   "letsGo": "Ayo mulai!",
@@ -248,14 +233,22 @@
   "onboard3Body": "Buat hadiah kustom dan tukarkan dengan poin yang kamu kumpulkan. Produktivitas harus terasa menyenangkan.",
   "onboard4Title": "Kenalan dengan asisten AI-mu",
   "onboard4Body": "Tambahkan API key di Pengaturan dan tanyakan ke asisten apa yang harus dikerjakan berikutnya, berdasarkan tugas nyatamu.",
-
   "navPlan": "Rencana",
   "dailyPlanTitle": "Rencana Harian",
   "planYesterday": "Kemarin",
   "planEmptyTitle": "Harimu masih kosong",
   "planEmptyHint": "Tambahkan blok waktu untuk merencanakan harimu — atau minta AI coach membuatkannya.",
   "planProgressDone": "{done} dari {total} selesai",
-  "@planProgressDone": { "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } } },
+  "@planProgressDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "addPlanEntry": "Tambah blok waktu",
   "editPlanEntry": "Edit blok waktu",
   "startTimeLabel": "Mulai",
@@ -268,8 +261,6 @@
   "pickDate": "Pilih tanggal",
   "planEndBeforeStart": "Waktu selesai harus setelah waktu mulai.",
   "planTimeInPast": "Tidak bisa menjadwalkan waktu yang sudah lewat.",
-
-
   "agendaTitle": "Agenda",
   "agendaToday": "Hari ini",
   "agendaTomorrow": "Besok",
@@ -277,35 +268,57 @@
   "agendaLater": "Nanti",
   "agendaEmpty": "Belum ada tugas terjadwal",
   "agendaEmptyHint": "Tugas dengan tenggat muncul di sini, dikelompokkan per hari.",
-
   "streakFreezeTitle": "Pembekuan streak",
   "streakFreezeDesc": "Melindungi streak-mu dari satu hari terlewat.",
   "streakFreezeOwned": "{count} dimiliki",
-  "@streakFreezeOwned": { "placeholders": { "count": { "type": "int" } } },
+  "@streakFreezeOwned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "streakFreezeBuy": "Beli · {cost} poin",
-  "@streakFreezeBuy": { "placeholders": { "cost": { "type": "int" } } },
+  "@streakFreezeBuy": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
   "streakFreezeMax": "Maksimum tercapai",
   "streakFreezeBought": "Pembekuan streak ditambahkan!",
   "notEnoughPointsShort": "Poin tidak cukup",
-
   "dropToMove": "Lepas di kuadran untuk memindahkan",
   "movedToQuadrant": "Dipindahkan ke {quadrant}",
-  "@movedToQuadrant": { "placeholders": { "quadrant": { "type": "String" } } },
-
+  "@movedToQuadrant": {
+    "placeholders": {
+      "quadrant": {
+        "type": "String"
+      }
+    }
+  },
   "recurrenceLabel": "Ulangi",
   "recurrenceNone": "Tidak berulang",
   "recurrenceDaily": "Harian",
   "recurrenceWeekly": "Mingguan",
   "recurrenceMonthly": "Bulanan",
   "recurringNote": "Saat diselesaikan, tugas berikutnya dibuat otomatis.",
-
   "subtasksLabel": "Checklist",
   "addSubtask": "Tambah item",
   "subtaskHint": "Item checklist",
   "removeSubtask": "Hapus item",
   "subtaskProgress": "{done} dari {total}",
-  "@subtaskProgress": { "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } } },
-
+  "@subtaskProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "searchAndFilter": "Cari & filter",
   "searchTasksHint": "Cari tugas…",
   "noMatchingTasks": "Tidak ada tugas yang cocok",
@@ -319,19 +332,43 @@
   "statusActiveLabel": "Aktif",
   "statusCompletedLabel": "Selesai",
   "statusArchivedLabel": "Diarsipkan",
-
   "levelTitle": "Level {level}",
-  "@levelTitle": { "placeholders": { "level": { "type": "int" } } },
+  "@levelTitle": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "levelProgress": "{points} / {target} poin ke level {next}",
-  "@levelProgress": { "placeholders": { "points": { "type": "int" }, "target": { "type": "int" }, "next": { "type": "int" } } },
+  "@levelProgress": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "next": {
+        "type": "int"
+      }
+    }
+  },
   "maxLevelReached": "Level maksimum tercapai!",
-
   "achievementsTitle": "Pencapaian",
   "achievementUnlocked": "Pencapaian terbuka!",
   "achievementLocked": "Terkunci",
   "achievementsProgress": "{unlocked} dari {total} terbuka",
-  "@achievementsProgress": { "placeholders": { "unlocked": { "type": "int" }, "total": { "type": "int" } } },
-
+  "@achievementsProgress": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "achFirstTaskName": "Langkah pertama",
   "achFirstTaskDesc": "Selesaikan tugas pertamamu.",
   "achTenTasksName": "Mulai produktif",
@@ -377,7 +414,6 @@
   "planDeleteScopeThis": "Hapus hari ini saja",
   "planDeleteScopeFollowing": "Hapus ini dan berikutnya",
   "planDeleteSeries": "Hapus seluruh rangkaian",
-
   "planLocationLabel": "Lokasi",
   "planLocationAdd": "Tambah lokasi",
   "planLocationClear": "Hapus lokasi",
@@ -388,6 +424,10 @@
   "planLocationSearchNotFound": "Tempat tidak ditemukan",
   "planLocationUseCurrent": "Lokasi saya",
   "planLocationConfirm": "Gunakan lokasi ini",
+  "planLocationOpenFailed": "Tidak dapat membuka Google Maps",
+  "planLinkLabel": "Tautan",
+  "planLinkHint": "https://… (meeting, dokumen, tiket)",
+  "planLinkOpenFailed": "Tidak dapat membuka tautan",
   "planLocationPermissionDenied": "Izin lokasi ditolak.",
   "planLocationServiceOff": "Layanan lokasi dimatikan.",
   "planLocationError": "Tidak bisa mendapatkan lokasi Anda."

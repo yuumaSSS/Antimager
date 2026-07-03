@@ -1,9 +1,9 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:showcaseview/showcaseview.dart';
 
+import '../core/theme/app_colors.dart';
+import '../core/theme/app_spacing.dart';
 import '../l10n/app_localizations.dart';
 import 'widgets/nav_wheel.dart';
 import '../features/chatbot/presentation/screens/chat_screen.dart';
@@ -227,8 +227,8 @@ class _ShellState extends ConsumerState<_Shell> {
       ];
 }
 
-/// Frosted-glass **pill** for the floating navigation wheel — fully rounded,
-/// blurred content behind it, sized to its child.
+/// Sticker **pill** for the floating navigation wheel — solid paper fill, ink
+/// outline, hard offset shadow; fully rounded and sized to its child.
 class _GlassNavBar extends StatelessWidget {
   const _GlassNavBar({required this.child});
 
@@ -240,43 +240,22 @@ class _GlassNavBar extends StatelessWidget {
     final radius = BorderRadius.circular(NavWheel.height / 2);
 
     return DecoratedBox(
-      // Outer layer carries the drop shadow (it would be clipped if it sat
-      // inside the ClipRRect below).
       decoration: BoxDecoration(
+        color: AppColors.surface(dark),
         borderRadius: radius,
+        border: Border.all(
+          color: AppColors.outline(dark),
+          width: AppSpacing.line,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.32 : 0.12),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: AppColors.shadow(dark),
+            offset: const Offset(0, AppSpacing.depth),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.white.withValues(alpha: dark ? 0.12 : 0.6),
-                  Colors.white.withValues(alpha: dark ? 0.04 : 0.32),
-                ],
-              ),
-              // Uniform border so it's safe to combine with a rounded radius.
-              border: Border.all(
-                color: Colors.white.withValues(alpha: dark ? 0.16 : 0.7),
-                width: 1,
-              ),
-            ),
-            child: child,
-          ),
-        ),
-      ),
+      // Inner clip keeps the wheel's curved-away items inside the pill.
+      child: ClipRRect(borderRadius: radius, child: child),
     );
   }
 }

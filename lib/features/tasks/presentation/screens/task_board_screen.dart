@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/widgets/glass.dart';
-import '../../../../shared/widgets/tilt_card.dart';
+import '../../../../shared/widgets/pop_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -31,11 +31,15 @@ class TaskBoardScreen extends ConsumerWidget {
     final points = ref.watch(totalPointsProvider);
     final streak = ref.watch(effectiveStreakProvider);
 
-    QuadrantCard quadrantCard(Quadrant q) => QuadrantCard(
-      quadrant: q,
-      count: counts[q] ?? 0,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => QuadrantTasksScreen(quadrant: q)),
+    // Staggered so the board assembles like stickers being placed one by one.
+    Widget quadrantCard(Quadrant q) => PopIn(
+      delay: Duration(milliseconds: 60 + 50 * q.index),
+      child: QuadrantCard(
+        quadrant: q,
+        count: counts[q] ?? 0,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => QuadrantTasksScreen(quadrant: q)),
+        ),
       ),
     );
 
@@ -102,7 +106,7 @@ class TaskBoardScreen extends ConsumerWidget {
                 description: l.tourSummaryBody,
                 // Near the top — drop the tooltip below, clear of the app bar.
                 tooltipPosition: TooltipPosition.bottom,
-                child: _SummaryRow(points: points, streak: streak),
+                child: PopIn(child: _SummaryRow(points: points, streak: streak)),
               ),
               const SizedBox(height: AppSpacing.lg),
               Expanded(
@@ -147,9 +151,7 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return TiltCard(
-      child: GlassContainer(
-      shadow: false,
+    return GlassContainer(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
@@ -185,7 +187,6 @@ class _SummaryRow extends StatelessWidget {
           const Spacer(),
           const LevelBadge(),
         ],
-      ),
       ),
     );
   }

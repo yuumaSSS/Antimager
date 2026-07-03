@@ -68,8 +68,8 @@ dependencies:
   gpt_markdown: ^1.1.7
   google_fonts: ^8.1.0
 
-  # Premium 3D tilt/parallax on hero surfaces (sensor-driven luxe sway + sheen)
-  flutter_tilt: ^3.1.0
+  # Hand off a plan location to the user's Google Maps app
+  url_launcher: ^6.3.1
 
   # In-app guided tour / feature walkthrough (first-run tutorial)
   showcaseview: ^4.0.1
@@ -83,6 +83,10 @@ dependencies:
   # The Maps API key is NOT committed — it is injected at build time from a
   # gitignored file (android/maps.properties → manifest placeholder; ios Secrets.plist).
   google_maps_flutter: ^2.9.0
+  # Direct deps only to force hybrid composition on Android (see
+  # location_picker_screen.dart — virtual-display maps NPE-crash on dispose).
+  google_maps_flutter_android: ^2.19.0
+  google_maps_flutter_platform_interface: ^2.15.0
   geolocator: ^13.0.1
   geocoding: ^3.0.0
 dev_dependencies:

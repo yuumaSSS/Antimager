@@ -64,6 +64,7 @@ class TaskContextBuilder {
     List<Reward> rewards = const [],
     List<RewardRedemption> redemptions = const [],
     List<PlanEntry> planEntries = const [],
+    Map<DateTime, List<PlanEntry>> upcomingPlan = const {},
     List<PlanSeries> planSeries = const [],
     List<Tracker> trackers = const [],
     List<Task> completedThisWeek = const [],
@@ -119,12 +120,17 @@ class TaskContextBuilder {
         'complete_plan_entry (mark a block done when the user finishes it). '
         'Times are HH:mm (24-hour); a plan entry needs a start time and a title, '
         'with an optional end time, note and colour (0-7). create_plan_entry '
-        'defaults to today when no date is given. A block can also have a '
-        'location: pass "location_name" (a place or address) and, when you know '
-        'them, "latitude"/"longitude" so it shows on the map; pass an empty '
-        '"location_name" on update to remove it. Today\'s plan is listed below '
-        'with entry ids (a block\'s place is shown after "@") — use them to '
-        'edit, delete or complete.',
+        'defaults to today when no date is given, and accepts any date — you '
+        'can read and build the plan for other days too, not just today. A '
+        'block can also have a location: pass "location_name" (a place or '
+        'address) and, when you know them, "latitude"/"longitude" so it shows '
+        'on the map; pass an empty "location_name" on update to remove it. The '
+        'user can hold a plan card to open its place in Google Maps. A block '
+        'can carry a "link" (a URL — meeting link, document, ticket…) that the '
+        'user opens by double-tapping the plan card; pass an empty "link" on '
+        'update to remove it. Today\'s plan and the following days are listed '
+        'below with entry ids (a block\'s place is shown after "@", its link '
+        'after "link:") — use the ids to edit, delete or complete.',
       )
       ..writeln()
       ..writeln(
@@ -173,7 +179,7 @@ class TaskContextBuilder {
       ..writeln();
 
     _writeTasks(buffer, activeTasks, customReminders, subtasks, now);
-    _writePlan(buffer, planEntries);
+    _writePlan(buffer, planEntries, upcomingPlan);
     _writeHabits(buffer, planSeries);
     _writeTrackers(buffer, trackers);
     _writeCompleted(buffer, completedThisWeek);
@@ -196,27 +202,42 @@ class TaskContextBuilder {
   void _writePlan(
     StringBuffer buffer,
     List<PlanEntry> planEntries,
+    Map<DateTime, List<PlanEntry>> upcomingPlan,
   ) {
     if (planEntries.isEmpty) {
-      buffer
-        ..writeln('Today\'s plan is empty.')
-        ..writeln();
-      return;
-    }
-    buffer.writeln('Today\'s plan:');
-    for (final e in planEntries) {
-      final time = e.endMinute != null
-          ? '${_hm(e.startMinute)}–${_hm(e.endMinute!)}'
-          : _hm(e.startMinute);
-      final note = (e.note == null || e.note!.isEmpty) ? '' : ' — ${e.note}';
-      final status = e.done ? ' [done]' : '';
-      final repeats = e.isRecurring ? ' (repeats)' : '';
-      final place = e.location == null ? '' : ' @ ${e.location!.label}';
-      buffer.writeln(
-        '- id: ${e.id} | $time | "${e.title}"$note$place$status$repeats',
-      );
+      buffer.writeln('Today\'s plan is empty.');
+    } else {
+      buffer.writeln('Today\'s plan:');
+      for (final e in planEntries) {
+        buffer.writeln(_planLine(e));
+      }
     }
     buffer.writeln();
+
+    final days = upcomingPlan.keys.toList()..sort();
+    final nonEmpty = [for (final d in days) if (upcomingPlan[d]!.isNotEmpty) d];
+    if (nonEmpty.isEmpty) return;
+    buffer.writeln('Plan for the following days:');
+    for (final day in nonEmpty) {
+      buffer.writeln('${_date(day)} (${_weekdays[day.weekday - 1]}):');
+      for (final e in upcomingPlan[day]!) {
+        buffer.writeln(_planLine(e));
+      }
+    }
+    buffer.writeln();
+  }
+
+  String _planLine(PlanEntry e) {
+    final time = e.endMinute != null
+        ? '${_hm(e.startMinute)}–${_hm(e.endMinute!)}'
+        : _hm(e.startMinute);
+    final note = (e.note == null || e.note!.isEmpty) ? '' : ' — ${e.note}';
+    final status = e.done ? ' [done]' : '';
+    final repeats = e.isRecurring ? ' (repeats)' : '';
+    final place = e.location == null ? '' : ' @ ${e.location!.label}';
+    final link =
+        (e.link == null || e.link!.trim().isEmpty) ? '' : ' | link: ${e.link}';
+    return '- id: ${e.id} | $time | "${e.title}"$note$place$link$status$repeats';
   }
 
   /// Lists the user's active recurring plans (habits) with their schedule and
@@ -234,8 +255,11 @@ class TaskContextBuilder {
           ? '${_hm(s.startMinute)}–${_hm(s.endMinute!)}'
           : _hm(s.startMinute);
       final place = s.location == null ? '' : ' @ ${s.location!.label}';
+      final link = (s.link == null || s.link!.trim().isEmpty)
+          ? ''
+          : ' | link: ${s.link}';
       buffer.writeln(
-          '- id: ${s.id} | "${s.title}" | $time | ${_scheduleOf(s.rule)}$place');
+          '- id: ${s.id} | "${s.title}" | $time | ${_scheduleOf(s.rule)}$place$link');
     }
     buffer.writeln();
   }

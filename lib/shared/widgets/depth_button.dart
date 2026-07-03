@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
-/// A chunky, gamified button with a "press down" effect: the colored bottom
-/// border shrinks and the button shifts down when tapped (PRD §8).
+/// A chunky neo-brutalist button: solid candy fill, ink outline, hard offset
+/// shadow. Pressing slides the button into its shadow (PRD §8).
 class DepthButton extends StatefulWidget {
   const DepthButton({
     super.key,
@@ -34,12 +35,12 @@ class _DepthButtonState extends State<DepthButton> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     final base = widget.color ?? theme.colorScheme.primary;
     final fg = widget.foregroundColor ?? theme.colorScheme.onPrimary;
     final enabled = widget._enabled;
 
     final bg = enabled ? base : theme.disabledColor.withValues(alpha: 0.3);
-    final border = Color.alphaBlend(Colors.black.withValues(alpha: 0.22), bg);
     final pressed = _pressed && enabled;
 
     return GestureDetector(
@@ -57,17 +58,24 @@ class _DepthButtonState extends State<DepthButton> {
             },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 70),
-        transform: Matrix4.translationValues(0, pressed ? AppSpacing.depth : 0, 0),
+        transform: Matrix4.translationValues(
+            pressed ? AppSpacing.depth : 0, pressed ? AppSpacing.depth : 0, 0),
         width: widget.expand ? double.infinity : null,
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          border: Border(
-            bottom: BorderSide(
-              color: border,
-              width: pressed ? 0 : AppSpacing.depth,
-            ),
+          border: Border.all(
+            color: AppColors.outline(dark),
+            width: AppSpacing.line,
           ),
+          boxShadow: pressed || !enabled
+              ? const []
+              : [
+                  BoxShadow(
+                    color: AppColors.shadow(dark),
+                    offset: const Offset(AppSpacing.depth, AppSpacing.depth),
+                  ),
+                ],
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,

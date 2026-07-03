@@ -50,6 +50,9 @@ class PlanSeries extends Table {
   RealColumn get longitude => real().nullable()();
   TextColumn get locationName => text().nullable()();
 
+  /// Optional URL shared by every occurrence (see `PlanEntries.link`).
+  TextColumn get link => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
 
   @override

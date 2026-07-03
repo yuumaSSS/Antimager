@@ -24,6 +24,7 @@ extension PlanEntryRowMapper on PlanEntryRow {
         colorIndex: colorIndex,
         reminderFired: reminderFired,
         location: planLocationFrom(latitude, longitude, locationName),
+        link: link,
         createdAt: createdAt,
       );
 }
@@ -42,6 +43,7 @@ extension PlanEntryDomainMapper on PlanEntry {
         latitude: location?.latitude,
         longitude: location?.longitude,
         locationName: location?.name,
+        link: link,
         createdAt: createdAt,
       );
 

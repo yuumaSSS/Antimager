@@ -99,6 +99,11 @@ class PlanChatTools {
       'Optional longitude (decimal degrees), paired with "latitude". Usually '
       'unnecessary — see "latitude".';
 
+  static const _linkDescription =
+      'Optional URL attached to the block (meeting link, document, ticket…). '
+      'The user opens it by double-tapping the plan card. On update, pass an '
+      'empty string to remove it.';
+
   List<AiTool> get definitions => [
         AiTool(
           name: 'create_plan_entry',
@@ -139,6 +144,10 @@ class PlanChatTools {
               'longitude': {
                 'type': 'number',
                 'description': _longitudeDescription,
+              },
+              'link': {
+                'type': 'string',
+                'description': _linkDescription,
               },
               'repeat': {
                 'type': 'string',
@@ -192,6 +201,10 @@ class PlanChatTools {
               'longitude': {
                 'type': 'number',
                 'description': _longitudeDescription,
+              },
+              'link': {
+                'type': 'string',
+                'description': _linkDescription,
               },
               'scope': {
                 'type': 'string',
@@ -342,6 +355,7 @@ class PlanChatTools {
         note: _parseString(args['note']),
         colorIndex: _parseColor(args['color']),
         location: _parseLocation(args),
+        link: _parseString(args['link']),
         rule: RecurrenceRule(
           frequency: freq,
           interval: _parseInterval(args['interval']),
@@ -365,6 +379,7 @@ class PlanChatTools {
       note: _parseString(args['note']),
       colorIndex: _parseColor(args['color']),
       location: _parseLocation(args),
+      link: _parseString(args['link']),
     );
     final result = await _saver.create(draft);
     return result.fold(
@@ -437,6 +452,9 @@ class PlanChatTools {
       colorIndex:
           args.containsKey('color') ? _parseColor(args['color']) : null,
       location: _locationChange(args, current.location),
+      link: args.containsKey('link')
+          ? () => _parseString(args['link'])
+          : null,
     );
     final result = await _saver.update(updated);
     return result.fold(
@@ -502,6 +520,8 @@ class PlanChatTools {
     // Resolve the location: a location change wins, otherwise keep the series'.
     final locChange = _locationChange(args, series.location);
     final location = locChange != null ? locChange() : series.location;
+    final link =
+        args.containsKey('link') ? _parseString(args['link']) : series.link;
 
     if (scope == 'all') {
       final updated = series.copyWith(
@@ -511,6 +531,7 @@ class PlanChatTools {
         note: () => note,
         colorIndex: colorIndex,
         location: () => location,
+        link: () => link,
         rule: RecurrenceRule(
           frequency: freq,
           interval: interval,
@@ -538,6 +559,7 @@ class PlanChatTools {
         note: note,
         colorIndex: colorIndex,
         location: location,
+        link: link,
         rule: RecurrenceRule(
           frequency: freq,
           interval: interval,

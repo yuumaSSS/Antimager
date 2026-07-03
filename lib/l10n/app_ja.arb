@@ -1,13 +1,11 @@
 {
   "@@locale": "ja",
-
   "navTasks": "タスク",
   "navRewards": "ごほうび",
   "navCoach": "アシスタント",
   "navStats": "統計",
   "navSettings": "設定",
   "navTracker": "トラッカー",
-
   "newTracker": "新しいトラッカー",
   "editTracker": "トラッカーを編集",
   "noTrackersTitle": "トラッカーがありません",
@@ -46,14 +44,12 @@
   "trackerAddItem": "項目を追加",
   "trackerRemoveItem": "項目を削除",
   "trackerNoItemsMessage": "チェックリスト項目をいくつか追加して、この目標を一歩ずつ追跡しましょう。",
-
   "save": "保存",
   "cancel": "キャンセル",
   "delete": "削除",
   "edit": "編集",
   "retry": "再試行",
   "somethingWrong": "問題が発生しました。",
-
   "quadrantDoFirst": "すぐやる",
   "quadrantSchedule": "予定する",
   "quadrantDelegate": "任せる",
@@ -62,13 +58,11 @@
   "quadrantScheduleSub": "重要・緊急でない",
   "quadrantDelegateSub": "重要でない・緊急",
   "quadrantEliminateSub": "重要でない・緊急でない",
-
   "myTasks": "マイタスク",
   "newTask": "新しいタスク",
   "nothingHereTitle": "まだ何もありません",
   "nothingHereMessage": "最初の「{quadrant}」タスクを追加して、ポイントを貯めましょう。",
   "pointsEarned": "🎉 +{points} ポイント！よくできました。",
-
   "editTask": "タスクを編集",
   "titleLabel": "タイトル",
   "titleHint": "何をやりますか？",
@@ -90,7 +84,6 @@
   "maxRemindersReached": "カスタムリマインダーは最大3件までです。",
   "reminderOutOfRange": "未来かつ締め切りより前の時刻を選んでください。",
   "deadlineInPast": "締め切りは未来の日時にしてください。",
-
   "task": "タスク",
   "completeWithPoints": "完了  ·  +{points}",
   "moveToQuadrant": "象限を移動",
@@ -101,7 +94,6 @@
   "deleteTaskMessage": "この操作は取り消せません。ポイントは変わりません。",
   "taskNoLongerExists": "このタスクは存在しません。",
   "pointsBang": "🎉 +{points} ポイント！",
-
   "rewards": "ごほうび",
   "newReward": "新しいごほうび",
   "redemptionHistory": "交換履歴",
@@ -115,7 +107,6 @@
   "rewardDeleted": "「{name}」を削除しました。",
   "deleteRewardTitle": "ごほうびを削除しますか？",
   "deleteRewardMessage": "「{name}」を削除します。",
-
   "editReward": "ごほうびを編集",
   "rewardName": "ごほうびの名前",
   "rewardNameHint": "例：映画鑑賞",
@@ -126,10 +117,8 @@
   "costRange": "{min}〜{max} ポイントを入力",
   "createReward": "ごほうびを作成",
   "couldNotSaveReward": "ごほうびを保存できませんでした",
-
   "noRedemptionsTitle": "まだ交換履歴がありません",
   "noRedemptionsMessage": "ごほうびを交換すると、ここに表示されます。",
-
   "statistics": "統計",
   "dayStreak": "連続日数",
   "bestStreak": "最高連続",
@@ -138,7 +127,6 @@
   "completedLast7Days": "過去7日間の完了数",
   "quadrantDistribution": "象限の分布",
   "distributionEmpty": "タスクを完了すると分布が表示されます。",
-
   "aiCoach": "AI アシスタント",
   "newConversation": "新しい会話",
   "setupCoachTitle": "AI アシスタントを設定",
@@ -147,11 +135,9 @@
   "askAnythingMessage": "一日の計画やタスク管理ができます — 例：「『牛乳を買う』をすぐやるに5ポイントで追加」「レポートを予定するへ移動」「ジムのタスクを削除」。",
   "askCoachHint": "アシスタントに質問…",
   "stopGenerating": "停止",
-  "retry": "再試行",
   "chatSuggestPlan": "今日の計画を立てて",
   "chatSuggestProgress": "私の調子はどう？",
   "chatSuggestPrioritize": "何に集中すべき？",
-
   "appearance": "外観",
   "language": "言語",
   "themeSystem": "システムに従う",
@@ -175,19 +161,19 @@
   "exportSavedTo": "バックアップを {path} に保存しました",
   "@exportSavedTo": {
     "placeholders": {
-      "path": { "type": "String" }
+      "path": {
+        "type": "String"
+      }
     }
   },
   "help": "ヘルプ",
   "replayTutorial": "チュートリアルをもう一度",
   "aboutTagline": "Antimager · Carpe Diem",
-
   "langEnglish": "English",
   "langIndonesian": "Bahasa Indonesia",
   "langMandarin": "中文",
   "langJapanese": "日本語",
   "langArabic": "العربية",
-
   "provider": "プロバイダー",
   "model": "モデル",
   "apiKeyHint": "シークレットキーを貼り付け",
@@ -223,7 +209,7 @@
   "tourOrganizeTitle": "検索と整理",
   "tourOrganizeBody": "カレンダーアイコンで期限ごと（期限切れ・今日・今週…）にまとめたアジェンダを表示、検索アイコンでタスクの検索・状態での絞り込み・並べ替えができます。",
   "tourPlanTitle": "一日を計画する",
-  "tourPlanBody": "どの日でもタイムブロックの予定を作れます：＋で開始/終了時刻・色・メモ付きのブロックを追加でき、開始10分前にリマインドされます。ブロックを習慣として繰り返したり、地図上の場所を紐づけたりできます。ブロックをタップして編集・削除——その日だけ、またはシリーズ全体を選べます。",
+  "tourPlanBody": "任意の日のタイムブロックを作成：+ をタップして開始/終了時刻・色・メモ付きのブロックを追加すると、開始10分前に通知されます。ブロックは習慣として繰り返したり、地図上の場所に固定したり、リンクを添付したりできます。タップで編集・削除、ダブルタップでリンクを開き、長押しで Google マップの場所を開きます。",
   "tourNavTitle": "すべてを見る",
   "tourNavBody": "これがメインメニューです——ホイールをスワイプしてタスク、デイリープラン、ごほうび、AIアシスタント、統計、トラッカー、設定を切り替えます。中央の項目が今いる画面です。",
   "tourRewardsTitle": "自分にご褒美を",
@@ -236,7 +222,6 @@
   "tourTrackerBody": "長期的な目標をマイルストーンのチェックリストに分け、一つずつチェックしていきます——学生なら章を、プロジェクトなら各ステップを。各トラッカーは完了した項目数を表示します。",
   "tourTrackerAddTitle": "トラッカーを作成",
   "tourTrackerAddBody": "＋をタップしてトラッカーを追加：名前を付け、カテゴリーを選び、チェックリスト項目を並べます。開いて各項目をチェックすると——リングとパーセントが満ち、すべて完了すると祝福されます。",
-
   "skip": "スキップ",
   "next": "次へ",
   "letsGo": "はじめよう！",
@@ -358,7 +343,6 @@
   "planDeleteScopeThis": "この日のみ削除",
   "planDeleteScopeFollowing": "この日以降を削除",
   "planDeleteSeries": "シリーズ全体を削除",
-
   "planLocationLabel": "場所",
   "planLocationAdd": "場所を追加",
   "planLocationClear": "場所を削除",
@@ -369,6 +353,10 @@
   "planLocationSearchNotFound": "場所が見つかりません",
   "planLocationUseCurrent": "現在地",
   "planLocationConfirm": "この場所を使う",
+  "planLocationOpenFailed": "Google マップを開けませんでした",
+  "planLinkLabel": "リンク",
+  "planLinkHint": "https://…（会議・ドキュメントなど）",
+  "planLinkOpenFailed": "リンクを開けませんでした",
   "planLocationPermissionDenied": "位置情報の権限が拒否されました。",
   "planLocationServiceOff": "位置情報サービスがオフです。",
   "planLocationError": "現在地を取得できませんでした。"

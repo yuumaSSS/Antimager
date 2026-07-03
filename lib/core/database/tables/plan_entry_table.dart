@@ -40,6 +40,9 @@ class PlanEntries extends Table {
   RealColumn get longitude => real().nullable()();
   TextColumn get locationName => text().nullable()();
 
+  /// Optional URL attached to this block (meeting link, doc, ticket…).
+  TextColumn get link => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
 
   @override

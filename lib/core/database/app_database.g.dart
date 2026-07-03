@@ -3486,6 +3486,15 @@ class $PlanEntriesTable extends PlanEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _linkMeta = const VerificationMeta('link');
+  @override
+  late final GeneratedColumn<String> link = GeneratedColumn<String>(
+    'link',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3511,6 +3520,7 @@ class $PlanEntriesTable extends PlanEntries
     latitude,
     longitude,
     locationName,
+    link,
     createdAt,
   ];
   @override
@@ -3611,6 +3621,12 @@ class $PlanEntriesTable extends PlanEntries
         ),
       );
     }
+    if (data.containsKey('link')) {
+      context.handle(
+        _linkMeta,
+        link.isAcceptableOrUnknown(data['link']!, _linkMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3676,6 +3692,10 @@ class $PlanEntriesTable extends PlanEntries
         DriftSqlType.string,
         data['${effectivePrefix}location_name'],
       ),
+      link: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}link'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3718,6 +3738,9 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
   final double? latitude;
   final double? longitude;
   final String? locationName;
+
+  /// Optional URL attached to this block (meeting link, doc, ticket…).
+  final String? link;
   final DateTime createdAt;
   const PlanEntryRow({
     required this.id,
@@ -3732,6 +3755,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     this.latitude,
     this.longitude,
     this.locationName,
+    this.link,
     required this.createdAt,
   });
   @override
@@ -3759,6 +3783,9 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     if (!nullToAbsent || locationName != null) {
       map['location_name'] = Variable<String>(locationName);
     }
+    if (!nullToAbsent || link != null) {
+      map['link'] = Variable<String>(link);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -3785,6 +3812,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       locationName: locationName == null && nullToAbsent
           ? const Value.absent()
           : Value(locationName),
+      link: link == null && nullToAbsent ? const Value.absent() : Value(link),
       createdAt: Value(createdAt),
     );
   }
@@ -3807,6 +3835,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       latitude: serializer.fromJson<double?>(json['latitude']),
       longitude: serializer.fromJson<double?>(json['longitude']),
       locationName: serializer.fromJson<String?>(json['locationName']),
+      link: serializer.fromJson<String?>(json['link']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3826,6 +3855,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       'latitude': serializer.toJson<double?>(latitude),
       'longitude': serializer.toJson<double?>(longitude),
       'locationName': serializer.toJson<String?>(locationName),
+      'link': serializer.toJson<String?>(link),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3843,6 +3873,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     Value<double?> latitude = const Value.absent(),
     Value<double?> longitude = const Value.absent(),
     Value<String?> locationName = const Value.absent(),
+    Value<String?> link = const Value.absent(),
     DateTime? createdAt,
   }) => PlanEntryRow(
     id: id ?? this.id,
@@ -3857,6 +3888,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     latitude: latitude.present ? latitude.value : this.latitude,
     longitude: longitude.present ? longitude.value : this.longitude,
     locationName: locationName.present ? locationName.value : this.locationName,
+    link: link.present ? link.value : this.link,
     createdAt: createdAt ?? this.createdAt,
   );
   PlanEntryRow copyWithCompanion(PlanEntriesCompanion data) {
@@ -3881,6 +3913,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
       locationName: data.locationName.present
           ? data.locationName.value
           : this.locationName,
+      link: data.link.present ? data.link.value : this.link,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3900,6 +3933,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
           ..write('locationName: $locationName, ')
+          ..write('link: $link, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3919,6 +3953,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
     latitude,
     longitude,
     locationName,
+    link,
     createdAt,
   );
   @override
@@ -3937,6 +3972,7 @@ class PlanEntryRow extends DataClass implements Insertable<PlanEntryRow> {
           other.latitude == this.latitude &&
           other.longitude == this.longitude &&
           other.locationName == this.locationName &&
+          other.link == this.link &&
           other.createdAt == this.createdAt);
 }
 
@@ -3953,6 +3989,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
   final Value<double?> latitude;
   final Value<double?> longitude;
   final Value<String?> locationName;
+  final Value<String?> link;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PlanEntriesCompanion({
@@ -3968,6 +4005,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.locationName = const Value.absent(),
+    this.link = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3984,6 +4022,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.locationName = const Value.absent(),
+    this.link = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -4004,6 +4043,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     Expression<double>? latitude,
     Expression<double>? longitude,
     Expression<String>? locationName,
+    Expression<String>? link,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -4020,6 +4060,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
       if (locationName != null) 'location_name': locationName,
+      if (link != null) 'link': link,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4038,6 +4079,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     Value<double?>? latitude,
     Value<double?>? longitude,
     Value<String?>? locationName,
+    Value<String?>? link,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -4054,6 +4096,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       locationName: locationName ?? this.locationName,
+      link: link ?? this.link,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -4098,6 +4141,9 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
     if (locationName.present) {
       map['location_name'] = Variable<String>(locationName.value);
     }
+    if (link.present) {
+      map['link'] = Variable<String>(link.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4122,6 +4168,7 @@ class PlanEntriesCompanion extends UpdateCompanion<PlanEntryRow> {
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
           ..write('locationName: $locationName, ')
+          ..write('link: $link, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -4303,6 +4350,15 @@ class $PlanSeriesTable extends PlanSeries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _linkMeta = const VerificationMeta('link');
+  @override
+  late final GeneratedColumn<String> link = GeneratedColumn<String>(
+    'link',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4331,6 +4387,7 @@ class $PlanSeriesTable extends PlanSeries
     latitude,
     longitude,
     locationName,
+    link,
     createdAt,
   ];
   @override
@@ -4451,6 +4508,12 @@ class $PlanSeriesTable extends PlanSeries
         ),
       );
     }
+    if (data.containsKey('link')) {
+      context.handle(
+        _linkMeta,
+        link.isAcceptableOrUnknown(data['link']!, _linkMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -4528,6 +4591,10 @@ class $PlanSeriesTable extends PlanSeries
         DriftSqlType.string,
         data['${effectivePrefix}location_name'],
       ),
+      link: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}link'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -4580,6 +4647,9 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
   final double? latitude;
   final double? longitude;
   final String? locationName;
+
+  /// Optional URL shared by every occurrence (see `PlanEntries.link`).
+  final String? link;
   final DateTime createdAt;
   const PlanSeriesRow({
     required this.id,
@@ -4597,6 +4667,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
     this.latitude,
     this.longitude,
     this.locationName,
+    this.link,
     required this.createdAt,
   });
   @override
@@ -4629,6 +4700,9 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
     if (!nullToAbsent || locationName != null) {
       map['location_name'] = Variable<String>(locationName);
     }
+    if (!nullToAbsent || link != null) {
+      map['link'] = Variable<String>(link);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -4660,6 +4734,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
       locationName: locationName == null && nullToAbsent
           ? const Value.absent()
           : Value(locationName),
+      link: link == null && nullToAbsent ? const Value.absent() : Value(link),
       createdAt: Value(createdAt),
     );
   }
@@ -4685,6 +4760,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
       latitude: serializer.fromJson<double?>(json['latitude']),
       longitude: serializer.fromJson<double?>(json['longitude']),
       locationName: serializer.fromJson<String?>(json['locationName']),
+      link: serializer.fromJson<String?>(json['link']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -4707,6 +4783,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
       'latitude': serializer.toJson<double?>(latitude),
       'longitude': serializer.toJson<double?>(longitude),
       'locationName': serializer.toJson<String?>(locationName),
+      'link': serializer.toJson<String?>(link),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -4727,6 +4804,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
     Value<double?> latitude = const Value.absent(),
     Value<double?> longitude = const Value.absent(),
     Value<String?> locationName = const Value.absent(),
+    Value<String?> link = const Value.absent(),
     DateTime? createdAt,
   }) => PlanSeriesRow(
     id: id ?? this.id,
@@ -4744,6 +4822,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
     latitude: latitude.present ? latitude.value : this.latitude,
     longitude: longitude.present ? longitude.value : this.longitude,
     locationName: locationName.present ? locationName.value : this.locationName,
+    link: link.present ? link.value : this.link,
     createdAt: createdAt ?? this.createdAt,
   );
   PlanSeriesRow copyWithCompanion(PlanSeriesCompanion data) {
@@ -4771,6 +4850,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
       locationName: data.locationName.present
           ? data.locationName.value
           : this.locationName,
+      link: data.link.present ? data.link.value : this.link,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -4793,6 +4873,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
           ..write('locationName: $locationName, ')
+          ..write('link: $link, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -4815,6 +4896,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
     latitude,
     longitude,
     locationName,
+    link,
     createdAt,
   );
   @override
@@ -4836,6 +4918,7 @@ class PlanSeriesRow extends DataClass implements Insertable<PlanSeriesRow> {
           other.latitude == this.latitude &&
           other.longitude == this.longitude &&
           other.locationName == this.locationName &&
+          other.link == this.link &&
           other.createdAt == this.createdAt);
 }
 
@@ -4855,6 +4938,7 @@ class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
   final Value<double?> latitude;
   final Value<double?> longitude;
   final Value<String?> locationName;
+  final Value<String?> link;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PlanSeriesCompanion({
@@ -4873,6 +4957,7 @@ class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.locationName = const Value.absent(),
+    this.link = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -4892,6 +4977,7 @@ class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.locationName = const Value.absent(),
+    this.link = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -4916,6 +5002,7 @@ class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
     Expression<double>? latitude,
     Expression<double>? longitude,
     Expression<String>? locationName,
+    Expression<String>? link,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -4935,6 +5022,7 @@ class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
       if (locationName != null) 'location_name': locationName,
+      if (link != null) 'link': link,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4956,6 +5044,7 @@ class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
     Value<double?>? latitude,
     Value<double?>? longitude,
     Value<String?>? locationName,
+    Value<String?>? link,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -4975,6 +5064,7 @@ class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       locationName: locationName ?? this.locationName,
+      link: link ?? this.link,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -5028,6 +5118,9 @@ class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
     if (locationName.present) {
       map['location_name'] = Variable<String>(locationName.value);
     }
+    if (link.present) {
+      map['link'] = Variable<String>(link.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -5055,6 +5148,7 @@ class PlanSeriesCompanion extends UpdateCompanion<PlanSeriesRow> {
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
           ..write('locationName: $locationName, ')
+          ..write('link: $link, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5226,6 +5320,15 @@ class $PlanOccurrenceOverridesTable extends PlanOccurrenceOverrides
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _linkMeta = const VerificationMeta('link');
+  @override
+  late final GeneratedColumn<String> link = GeneratedColumn<String>(
+    'link',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -5253,6 +5356,7 @@ class $PlanOccurrenceOverridesTable extends PlanOccurrenceOverrides
     latitude,
     longitude,
     locationName,
+    link,
     createdAt,
   ];
   @override
@@ -5366,6 +5470,12 @@ class $PlanOccurrenceOverridesTable extends PlanOccurrenceOverrides
         ),
       );
     }
+    if (data.containsKey('link')) {
+      context.handle(
+        _linkMeta,
+        link.isAcceptableOrUnknown(data['link']!, _linkMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -5446,6 +5556,10 @@ class $PlanOccurrenceOverridesTable extends PlanOccurrenceOverrides
         DriftSqlType.string,
         data['${effectivePrefix}location_name'],
       ),
+      link: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}link'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -5490,6 +5604,9 @@ class PlanOccurrenceOverrideRow extends DataClass
   final double? latitude;
   final double? longitude;
   final String? locationName;
+
+  /// Per-occurrence link override; null means "inherit the series link".
+  final String? link;
   final DateTime createdAt;
   const PlanOccurrenceOverrideRow({
     required this.id,
@@ -5506,6 +5623,7 @@ class PlanOccurrenceOverrideRow extends DataClass
     this.latitude,
     this.longitude,
     this.locationName,
+    this.link,
     required this.createdAt,
   });
   @override
@@ -5541,6 +5659,9 @@ class PlanOccurrenceOverrideRow extends DataClass
     if (!nullToAbsent || locationName != null) {
       map['location_name'] = Variable<String>(locationName);
     }
+    if (!nullToAbsent || link != null) {
+      map['link'] = Variable<String>(link);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -5575,6 +5696,7 @@ class PlanOccurrenceOverrideRow extends DataClass
       locationName: locationName == null && nullToAbsent
           ? const Value.absent()
           : Value(locationName),
+      link: link == null && nullToAbsent ? const Value.absent() : Value(link),
       createdAt: Value(createdAt),
     );
   }
@@ -5599,6 +5721,7 @@ class PlanOccurrenceOverrideRow extends DataClass
       latitude: serializer.fromJson<double?>(json['latitude']),
       longitude: serializer.fromJson<double?>(json['longitude']),
       locationName: serializer.fromJson<String?>(json['locationName']),
+      link: serializer.fromJson<String?>(json['link']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -5620,6 +5743,7 @@ class PlanOccurrenceOverrideRow extends DataClass
       'latitude': serializer.toJson<double?>(latitude),
       'longitude': serializer.toJson<double?>(longitude),
       'locationName': serializer.toJson<String?>(locationName),
+      'link': serializer.toJson<String?>(link),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -5639,6 +5763,7 @@ class PlanOccurrenceOverrideRow extends DataClass
     Value<double?> latitude = const Value.absent(),
     Value<double?> longitude = const Value.absent(),
     Value<String?> locationName = const Value.absent(),
+    Value<String?> link = const Value.absent(),
     DateTime? createdAt,
   }) => PlanOccurrenceOverrideRow(
     id: id ?? this.id,
@@ -5655,6 +5780,7 @@ class PlanOccurrenceOverrideRow extends DataClass
     latitude: latitude.present ? latitude.value : this.latitude,
     longitude: longitude.present ? longitude.value : this.longitude,
     locationName: locationName.present ? locationName.value : this.locationName,
+    link: link.present ? link.value : this.link,
     createdAt: createdAt ?? this.createdAt,
   );
   PlanOccurrenceOverrideRow copyWithCompanion(
@@ -5685,6 +5811,7 @@ class PlanOccurrenceOverrideRow extends DataClass
       locationName: data.locationName.present
           ? data.locationName.value
           : this.locationName,
+      link: data.link.present ? data.link.value : this.link,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -5706,6 +5833,7 @@ class PlanOccurrenceOverrideRow extends DataClass
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
           ..write('locationName: $locationName, ')
+          ..write('link: $link, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -5727,6 +5855,7 @@ class PlanOccurrenceOverrideRow extends DataClass
     latitude,
     longitude,
     locationName,
+    link,
     createdAt,
   );
   @override
@@ -5747,6 +5876,7 @@ class PlanOccurrenceOverrideRow extends DataClass
           other.latitude == this.latitude &&
           other.longitude == this.longitude &&
           other.locationName == this.locationName &&
+          other.link == this.link &&
           other.createdAt == this.createdAt);
 }
 
@@ -5766,6 +5896,7 @@ class PlanOccurrenceOverridesCompanion
   final Value<double?> latitude;
   final Value<double?> longitude;
   final Value<String?> locationName;
+  final Value<String?> link;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PlanOccurrenceOverridesCompanion({
@@ -5783,6 +5914,7 @@ class PlanOccurrenceOverridesCompanion
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.locationName = const Value.absent(),
+    this.link = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -5801,6 +5933,7 @@ class PlanOccurrenceOverridesCompanion
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.locationName = const Value.absent(),
+    this.link = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -5822,6 +5955,7 @@ class PlanOccurrenceOverridesCompanion
     Expression<double>? latitude,
     Expression<double>? longitude,
     Expression<String>? locationName,
+    Expression<String>? link,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -5840,6 +5974,7 @@ class PlanOccurrenceOverridesCompanion
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
       if (locationName != null) 'location_name': locationName,
+      if (link != null) 'link': link,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -5860,6 +5995,7 @@ class PlanOccurrenceOverridesCompanion
     Value<double?>? latitude,
     Value<double?>? longitude,
     Value<String?>? locationName,
+    Value<String?>? link,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -5878,6 +6014,7 @@ class PlanOccurrenceOverridesCompanion
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       locationName: locationName ?? this.locationName,
+      link: link ?? this.link,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -5928,6 +6065,9 @@ class PlanOccurrenceOverridesCompanion
     if (locationName.present) {
       map['location_name'] = Variable<String>(locationName.value);
     }
+    if (link.present) {
+      map['link'] = Variable<String>(link.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -5954,6 +6094,7 @@ class PlanOccurrenceOverridesCompanion
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
           ..write('locationName: $locationName, ')
+          ..write('link: $link, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -9072,6 +9213,7 @@ typedef $$PlanEntriesTableCreateCompanionBuilder =
       Value<double?> latitude,
       Value<double?> longitude,
       Value<String?> locationName,
+      Value<String?> link,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -9089,6 +9231,7 @@ typedef $$PlanEntriesTableUpdateCompanionBuilder =
       Value<double?> latitude,
       Value<double?> longitude,
       Value<String?> locationName,
+      Value<String?> link,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -9159,6 +9302,11 @@ class $$PlanEntriesTableFilterComposer
 
   ColumnFilters<String> get locationName => $composableBuilder(
     column: $table.locationName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get link => $composableBuilder(
+    column: $table.link,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9237,6 +9385,11 @@ class $$PlanEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get link => $composableBuilder(
+    column: $table.link,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9296,6 +9449,9 @@ class $$PlanEntriesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get link =>
+      $composableBuilder(column: $table.link, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -9343,6 +9499,7 @@ class $$PlanEntriesTableTableManager
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> locationName = const Value.absent(),
+                Value<String?> link = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlanEntriesCompanion(
@@ -9358,6 +9515,7 @@ class $$PlanEntriesTableTableManager
                 latitude: latitude,
                 longitude: longitude,
                 locationName: locationName,
+                link: link,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -9375,6 +9533,7 @@ class $$PlanEntriesTableTableManager
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> locationName = const Value.absent(),
+                Value<String?> link = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => PlanEntriesCompanion.insert(
@@ -9390,6 +9549,7 @@ class $$PlanEntriesTableTableManager
                 latitude: latitude,
                 longitude: longitude,
                 locationName: locationName,
+                link: link,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -9435,6 +9595,7 @@ typedef $$PlanSeriesTableCreateCompanionBuilder =
       Value<double?> latitude,
       Value<double?> longitude,
       Value<String?> locationName,
+      Value<String?> link,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -9455,6 +9616,7 @@ typedef $$PlanSeriesTableUpdateCompanionBuilder =
       Value<double?> latitude,
       Value<double?> longitude,
       Value<String?> locationName,
+      Value<String?> link,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -9540,6 +9702,11 @@ class $$PlanSeriesTableFilterComposer
 
   ColumnFilters<String> get locationName => $composableBuilder(
     column: $table.locationName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get link => $composableBuilder(
+    column: $table.link,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9633,6 +9800,11 @@ class $$PlanSeriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get link => $composableBuilder(
+    column: $table.link,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9701,6 +9873,9 @@ class $$PlanSeriesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get link =>
+      $composableBuilder(column: $table.link, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -9751,6 +9926,7 @@ class $$PlanSeriesTableTableManager
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> locationName = const Value.absent(),
+                Value<String?> link = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlanSeriesCompanion(
@@ -9769,6 +9945,7 @@ class $$PlanSeriesTableTableManager
                 latitude: latitude,
                 longitude: longitude,
                 locationName: locationName,
+                link: link,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -9789,6 +9966,7 @@ class $$PlanSeriesTableTableManager
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> locationName = const Value.absent(),
+                Value<String?> link = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => PlanSeriesCompanion.insert(
@@ -9807,6 +9985,7 @@ class $$PlanSeriesTableTableManager
                 latitude: latitude,
                 longitude: longitude,
                 locationName: locationName,
+                link: link,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -9851,6 +10030,7 @@ typedef $$PlanOccurrenceOverridesTableCreateCompanionBuilder =
       Value<double?> latitude,
       Value<double?> longitude,
       Value<String?> locationName,
+      Value<String?> link,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -9870,6 +10050,7 @@ typedef $$PlanOccurrenceOverridesTableUpdateCompanionBuilder =
       Value<double?> latitude,
       Value<double?> longitude,
       Value<String?> locationName,
+      Value<String?> link,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -9950,6 +10131,11 @@ class $$PlanOccurrenceOverridesTableFilterComposer
 
   ColumnFilters<String> get locationName => $composableBuilder(
     column: $table.locationName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get link => $composableBuilder(
+    column: $table.link,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10038,6 +10224,11 @@ class $$PlanOccurrenceOverridesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get link => $composableBuilder(
+    column: $table.link,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -10105,6 +10296,9 @@ class $$PlanOccurrenceOverridesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get link =>
+      $composableBuilder(column: $table.link, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -10169,6 +10363,7 @@ class $$PlanOccurrenceOverridesTableTableManager
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> locationName = const Value.absent(),
+                Value<String?> link = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlanOccurrenceOverridesCompanion(
@@ -10186,6 +10381,7 @@ class $$PlanOccurrenceOverridesTableTableManager
                 latitude: latitude,
                 longitude: longitude,
                 locationName: locationName,
+                link: link,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -10205,6 +10401,7 @@ class $$PlanOccurrenceOverridesTableTableManager
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> locationName = const Value.absent(),
+                Value<String?> link = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => PlanOccurrenceOverridesCompanion.insert(
@@ -10222,6 +10419,7 @@ class $$PlanOccurrenceOverridesTableTableManager
                 latitude: latitude,
                 longitude: longitude,
                 locationName: locationName,
+                link: link,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

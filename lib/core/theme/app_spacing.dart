@@ -15,6 +15,10 @@ class AppSpacing {
   static const double radiusSm = 12;
   static const double radiusLg = 24;
 
-  /// Depth of the "3D bottom border" on cards and buttons.
+  /// Offset of the hard "sticker" shadow behind cards and buttons — also the
+  /// distance a pressed surface travels into its shadow.
   static const double depth = 4;
+
+  /// Ink outline width on panels, cards and buttons (neo-brutalist).
+  static const double line = 2;
 }

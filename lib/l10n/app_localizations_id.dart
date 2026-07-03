@@ -680,7 +680,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourPlanBody =>
-      'Susun jadwal blok-waktu untuk hari mana pun: ketuk + untuk menambah blok dengan waktu mulai/selesai, warna, dan catatan, lengkap dengan pengingat 10 menit sebelum mulai. Jadikan blok berulang sebagai kebiasaan atau sematkan lokasi di peta. Ketuk blok untuk mengedit atau menghapus — hanya hari itu atau seluruh seri.';
+      'Susun jadwal blok waktu untuk hari apa pun: ketuk + untuk menambah blok dengan jam mulai/selesai, warna dan catatan, plus pengingat 10 menit sebelum mulai. Ulangi blok sebagai kebiasaan, sematkan ke lokasi di peta, atau lampirkan tautan. Ketuk blok untuk mengedit/menghapus, ketuk dua kali untuk membuka tautannya, dan tahan untuk membuka lokasinya di Google Maps.';
 
   @override
   String get tourRewardsTitle => 'Beri dirimu hadiah';
@@ -1142,6 +1142,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get planLocationConfirm => 'Gunakan lokasi ini';
+
+  @override
+  String get planLocationOpenFailed => 'Tidak dapat membuka Google Maps';
+
+  @override
+  String get planLinkLabel => 'Tautan';
+
+  @override
+  String get planLinkHint => 'https://… (meeting, dokumen, tiket)';
+
+  @override
+  String get planLinkOpenFailed => 'Tidak dapat membuka tautan';
 
   @override
   String get planLocationPermissionDenied => 'Izin lokasi ditolak.';

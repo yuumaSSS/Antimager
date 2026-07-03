@@ -1,13 +1,11 @@
 {
   "@@locale": "zh",
-
   "navTasks": "任务",
   "navRewards": "奖励",
   "navCoach": "助手",
   "navStats": "统计",
   "navSettings": "设置",
   "navTracker": "追踪",
-
   "newTracker": "新建追踪",
   "editTracker": "编辑追踪",
   "noTrackersTitle": "还没有追踪项",
@@ -46,14 +44,12 @@
   "trackerAddItem": "添加项目",
   "trackerRemoveItem": "移除项目",
   "trackerNoItemsMessage": "添加几个清单项目，逐步追踪这个目标。",
-
   "save": "保存",
   "cancel": "取消",
   "delete": "删除",
   "edit": "编辑",
   "retry": "重试",
   "somethingWrong": "出错了。",
-
   "quadrantDoFirst": "立即做",
   "quadrantSchedule": "计划做",
   "quadrantDelegate": "委派",
@@ -62,13 +58,11 @@
   "quadrantScheduleSub": "重要 · 不紧急",
   "quadrantDelegateSub": "不重要 · 紧急",
   "quadrantEliminateSub": "不重要 · 不紧急",
-
   "myTasks": "我的任务",
   "newTask": "新建任务",
   "nothingHereTitle": "这里还没有内容",
   "nothingHereMessage": "添加你的第一个“{quadrant}”任务，开始赚取积分吧。",
   "pointsEarned": "🎉 +{points} 积分！做得好。",
-
   "editTask": "编辑任务",
   "titleLabel": "标题",
   "titleHint": "需要完成什么？",
@@ -90,7 +84,6 @@
   "maxRemindersReached": "最多只能添加 3 个自定义提醒。",
   "reminderOutOfRange": "请选择未来且早于截止时间的时间。",
   "deadlineInPast": "截止时间必须在未来。",
-
   "task": "任务",
   "completeWithPoints": "完成  ·  +{points}",
   "moveToQuadrant": "移动到象限",
@@ -101,7 +94,6 @@
   "deleteTaskMessage": "此操作无法撤销。积分不会改变。",
   "taskNoLongerExists": "该任务已不存在。",
   "pointsBang": "🎉 +{points} 积分！",
-
   "rewards": "奖励",
   "newReward": "新建奖励",
   "redemptionHistory": "兑换记录",
@@ -115,7 +107,6 @@
   "rewardDeleted": "已删除“{name}”。",
   "deleteRewardTitle": "删除奖励？",
   "deleteRewardMessage": "这将删除“{name}”。",
-
   "editReward": "编辑奖励",
   "rewardName": "奖励名称",
   "rewardNameHint": "例如：看电影",
@@ -126,10 +117,8 @@
   "costRange": "请输入 {min}–{max} 积分",
   "createReward": "创建奖励",
   "couldNotSaveReward": "无法保存奖励",
-
   "noRedemptionsTitle": "还没有兑换记录",
   "noRedemptionsMessage": "兑换奖励后会显示在这里。",
-
   "statistics": "统计",
   "dayStreak": "连续天数",
   "bestStreak": "最佳连续",
@@ -138,7 +127,6 @@
   "completedLast7Days": "最近 7 天完成情况",
   "quadrantDistribution": "象限分布",
   "distributionEmpty": "完成任务后即可查看分布。",
-
   "aiCoach": "AI 助手",
   "newConversation": "新对话",
   "setupCoachTitle": "设置你的 AI 助手",
@@ -147,11 +135,9 @@
   "askAnythingMessage": "我可以帮你规划一天并管理任务 — 例如“把‘买牛奶’加到立即做，5 分”、“把报告移到计划做”，或“删除健身任务”。",
   "askCoachHint": "向助手提问…",
   "stopGenerating": "停止",
-  "retry": "重试",
   "chatSuggestPlan": "规划我的一天",
   "chatSuggestProgress": "我表现如何？",
   "chatSuggestPrioritize": "我应该专注于什么？",
-
   "appearance": "外观",
   "language": "语言",
   "themeSystem": "跟随系统",
@@ -175,19 +161,19 @@
   "exportSavedTo": "备份已保存到 {path}",
   "@exportSavedTo": {
     "placeholders": {
-      "path": { "type": "String" }
+      "path": {
+        "type": "String"
+      }
     }
   },
   "help": "帮助",
   "replayTutorial": "重看教程",
   "aboutTagline": "Antimager · Carpe Diem",
-
   "langEnglish": "English",
   "langIndonesian": "Bahasa Indonesia",
   "langMandarin": "中文",
   "langJapanese": "日本語",
   "langArabic": "العربية",
-
   "provider": "提供商",
   "model": "模型",
   "apiKeyHint": "粘贴你的密钥",
@@ -223,7 +209,7 @@
   "tourOrganizeTitle": "查找与整理",
   "tourOrganizeBody": "点按日历图标查看按截止时间分组的日程（逾期、今天、本周……），或点按搜索图标来搜索、按状态筛选并排序任务。",
   "tourPlanTitle": "规划你的一天",
-  "tourPlanBody": "为任意一天制定时间块日程：点按 + 添加带开始/结束时间、颜色和备注的时间块，并在开始前 10 分钟收到提醒。可将时间块设为重复习惯，或在地图上标注地点。点按时间块可编辑或删除——仅当天或整个系列。",
+  "tourPlanBody": "为任意一天安排时间块：点按 + 添加带开始/结束时间、颜色和备注的时间块，开始前 10 分钟会收到提醒。可将时间块设为重复习惯、固定到地图上的地点，或附加链接。点按时间块可编辑或删除，双击打开其链接，长按在 Google 地图中打开其地点。",
   "tourNavTitle": "探索全部功能",
   "tourNavBody": "这是主菜单——滑动滚轮可在任务、每日计划、奖励、AI 助手、统计、追踪和设置之间切换。居中的项目就是你当前所在的页面。",
   "tourRewardsTitle": "奖励自己",
@@ -236,7 +222,6 @@
   "tourTrackerBody": "把长期目标拆成里程碑清单，逐项打勾——比如学生勾选章节，或项目的各个步骤。每个追踪项都会显示已完成多少项。",
   "tourTrackerAddTitle": "创建追踪项",
   "tourTrackerAddBody": "点按 + 添加追踪项：命名、选择类别，并列出清单项目。然后打开它，随时勾选每一项——进度环和百分比会随之填满，全部完成时还会有庆祝。",
-
   "skip": "跳过",
   "next": "下一步",
   "letsGo": "开始吧！",
@@ -358,7 +343,6 @@
   "planDeleteScopeThis": "仅删除当天",
   "planDeleteScopeFollowing": "删除此项及后续",
   "planDeleteSeries": "删除整个系列",
-
   "planLocationLabel": "位置",
   "planLocationAdd": "添加位置",
   "planLocationClear": "移除位置",
@@ -369,6 +353,10 @@
   "planLocationSearchNotFound": "未找到地点",
   "planLocationUseCurrent": "我的位置",
   "planLocationConfirm": "使用此位置",
+  "planLocationOpenFailed": "无法打开 Google 地图",
+  "planLinkLabel": "链接",
+  "planLinkHint": "https://…（会议、文档、工单）",
+  "planLinkOpenFailed": "无法打开链接",
   "planLocationPermissionDenied": "位置权限被拒绝。",
   "planLocationServiceOff": "位置服务已关闭。",
   "planLocationError": "无法获取你的位置。"

@@ -64,4 +64,8 @@ class AppConstants {
   /// conversation is kept on-device and shown in the UI, but only this many
   /// trailing messages are sent so token cost and context size stay bounded.
   static const int maxChatHistoryMessages = 20;
+
+  /// How many days of the daily plan (today + the following days) are put in
+  /// the chatbot's context, so it can see and plan beyond today.
+  static const int chatPlanContextDays = 7;
 }

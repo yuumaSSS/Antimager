@@ -1331,7 +1331,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourPlanBody.
   ///
   /// In en, this message translates to:
-  /// **'Build a time-blocked schedule for any day: tap + to add a block with a start/end time, colour and note, and get a reminder 10 minutes before it starts. Repeat a block as a habit or pin it to a place on the map. Tap a block to edit or delete it — just that day or the whole series.'**
+  /// **'Build a time-blocked schedule for any day: tap + to add a block with a start/end time, colour and note, and get a reminder 10 minutes before it starts. Repeat a block as a habit, pin it to a place on the map, or attach a link. Tap a block to edit or delete it, double-tap to open its link, and hold it to open its place in Google Maps.'**
   String get tourPlanBody;
 
   /// No description provided for @tourRewardsTitle.
@@ -2179,6 +2179,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use this location'**
   String get planLocationConfirm;
+
+  /// No description provided for @planLocationOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open Google Maps'**
+  String get planLocationOpenFailed;
+
+  /// No description provided for @planLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get planLinkLabel;
+
+  /// No description provided for @planLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://… (meeting, doc, ticket)'**
+  String get planLinkHint;
+
+  /// No description provided for @planLinkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link'**
+  String get planLinkOpenFailed;
 
   /// No description provided for @planLocationPermissionDenied.
   ///

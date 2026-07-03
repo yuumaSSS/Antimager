@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
 /// An encouraging empty state with an illustration glyph and guidance text
@@ -74,9 +75,10 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// A soft, layered "illustration" for the [EmptyState]: concentric haloes that
-/// fade outward behind a gradient disc, lifting a plain glyph into something
-/// friendlier (PRD §8 — never just an icon on emptiness).
+/// A sticker "illustration" for the [EmptyState]: an outlined candy disc with a
+/// hard offset shadow and a small accent dot peeking out behind it, lifting a
+/// plain glyph into something friendlier (PRD §8 — never just an icon on
+/// emptiness).
 class _IllustratedGlyph extends StatelessWidget {
   const _IllustratedGlyph({required this.icon});
 
@@ -84,52 +86,47 @@ class _IllustratedGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final scheme = theme.colorScheme;
+    final ink = AppColors.outline(dark);
     return SizedBox(
       width: 140,
       height: 140,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          _halo(scheme.primary, 140, 0.06),
-          _halo(scheme.primary, 108, 0.10),
+          Positioned(
+            top: 14,
+            right: 16,
+            child: Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.accent,
+                border: Border.all(color: ink, width: AppSpacing.line),
+              ),
+            ),
+          ),
           Container(
-            width: 84,
-            height: 84,
+            width: 88,
+            height: 88,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color.alphaBlend(
-                    Colors.white.withValues(alpha: 0.5),
-                    scheme.primaryContainer,
-                  ),
-                  scheme.primaryContainer,
-                ],
-              ),
+              color: scheme.primaryContainer,
+              border: Border.all(color: ink, width: AppSpacing.line),
               boxShadow: [
                 BoxShadow(
-                  color: scheme.primary.withValues(alpha: 0.22),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8),
+                  color: AppColors.shadow(dark),
+                  offset: const Offset(AppSpacing.depth, AppSpacing.depth),
                 ),
               ],
             ),
-            child: Icon(icon, size: 40, color: scheme.primary),
+            child: Icon(icon, size: 40, color: scheme.onPrimaryContainer),
           ),
         ],
       ),
     );
   }
-
-  Widget _halo(Color color, double size, double alpha) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color.withValues(alpha: alpha),
-        ),
-      );
 }

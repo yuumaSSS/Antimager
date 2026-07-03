@@ -1,13 +1,11 @@
 {
   "@@locale": "ar",
-
   "navTasks": "المهام",
   "navRewards": "المكافآت",
   "navCoach": "المساعد",
   "navStats": "الإحصائيات",
   "navSettings": "الإعدادات",
   "navTracker": "المتتبع",
-
   "newTracker": "متتبع جديد",
   "editTracker": "تعديل المتتبع",
   "noTrackersTitle": "لا توجد متتبعات بعد",
@@ -46,14 +44,12 @@
   "trackerAddItem": "إضافة عنصر",
   "trackerRemoveItem": "إزالة العنصر",
   "trackerNoItemsMessage": "أضف بعض عناصر القائمة لتتبّع هذا الهدف خطوة بخطوة.",
-
   "save": "حفظ",
   "cancel": "إلغاء",
   "delete": "حذف",
   "edit": "تعديل",
   "retry": "إعادة المحاولة",
   "somethingWrong": "حدث خطأ ما.",
-
   "quadrantDoFirst": "افعلها أولاً",
   "quadrantSchedule": "جدولة",
   "quadrantDelegate": "تفويض",
@@ -62,13 +58,11 @@
   "quadrantScheduleSub": "مهم · غير عاجل",
   "quadrantDelegateSub": "غير مهم · عاجل",
   "quadrantEliminateSub": "غير مهم · غير عاجل",
-
   "myTasks": "مهامي",
   "newTask": "مهمة جديدة",
   "nothingHereTitle": "لا شيء هنا بعد",
   "nothingHereMessage": "أضِف أول مهمة «{quadrant}» وابدأ بكسب النقاط.",
   "pointsEarned": "🎉 +{points} نقطة! أحسنت.",
-
   "editTask": "تعديل المهمة",
   "titleLabel": "العنوان",
   "titleHint": "ما الذي يجب إنجازه؟",
@@ -90,7 +84,6 @@
   "maxRemindersReached": "يمكنك إضافة 3 تذكيرات مخصّصة كحد أقصى.",
   "reminderOutOfRange": "اختر وقتًا في المستقبل وقبل الموعد النهائي.",
   "deadlineInPast": "يجب أن يكون الموعد النهائي في المستقبل.",
-
   "task": "مهمة",
   "completeWithPoints": "إكمال  ·  +{points}",
   "moveToQuadrant": "نقل إلى رُبع",
@@ -101,7 +94,6 @@
   "deleteTaskMessage": "لا يمكن التراجع عن هذا. لن تتغيّر النقاط.",
   "taskNoLongerExists": "لم تعد هذه المهمة موجودة.",
   "pointsBang": "🎉 +{points} نقطة!",
-
   "rewards": "المكافآت",
   "newReward": "مكافأة جديدة",
   "redemptionHistory": "سجل الاستبدال",
@@ -115,7 +107,6 @@
   "rewardDeleted": "تم حذف «{name}».",
   "deleteRewardTitle": "حذف المكافأة؟",
   "deleteRewardMessage": "سيؤدي هذا إلى حذف «{name}».",
-
   "editReward": "تعديل المكافأة",
   "rewardName": "اسم المكافأة",
   "rewardNameHint": "مثال: ليلة أفلام",
@@ -126,10 +117,8 @@
   "costRange": "أدخل {min}–{max} نقطة",
   "createReward": "إنشاء مكافأة",
   "couldNotSaveReward": "تعذّر حفظ المكافأة",
-
   "noRedemptionsTitle": "لا عمليات استبدال بعد",
   "noRedemptionsMessage": "بعد استبدال مكافأة ستظهر هنا.",
-
   "statistics": "الإحصائيات",
   "dayStreak": "أيام متتالية",
   "bestStreak": "أفضل تتابع",
@@ -138,7 +127,6 @@
   "completedLast7Days": "المُكتمل في آخر 7 أيام",
   "quadrantDistribution": "توزيع الأرباع",
   "distributionEmpty": "أكمل المهام لرؤية التوزيع.",
-
   "aiCoach": "مساعد الذكاء الاصطناعي",
   "newConversation": "محادثة جديدة",
   "setupCoachTitle": "قم بإعداد مساعدك الذكي",
@@ -147,11 +135,9 @@
   "askAnythingMessage": "يمكنني تخطيط يومك وإدارة المهام — مثل: «أضِف ‹شراء الحليب› إلى افعلها أولاً، 5 نقاط»، «انقل التقرير إلى الجدولة»، أو «احذف مهمة النادي».",
   "askCoachHint": "اسأل مساعدك…",
   "stopGenerating": "إيقاف",
-  "retry": "إعادة المحاولة",
   "chatSuggestPlan": "خطّط ليومي",
   "chatSuggestProgress": "كيف أبلي؟",
   "chatSuggestPrioritize": "علام يجب أن أركّز؟",
-
   "appearance": "المظهر",
   "language": "اللغة",
   "themeSystem": "حسب النظام",
@@ -175,19 +161,19 @@
   "exportSavedTo": "تم حفظ النسخة الاحتياطية في {path}",
   "@exportSavedTo": {
     "placeholders": {
-      "path": { "type": "String" }
+      "path": {
+        "type": "String"
+      }
     }
   },
   "help": "المساعدة",
   "replayTutorial": "إعادة الشرح",
   "aboutTagline": "Antimager · Carpe Diem",
-
   "langEnglish": "English",
   "langIndonesian": "Bahasa Indonesia",
   "langMandarin": "中文",
   "langJapanese": "日本語",
   "langArabic": "العربية",
-
   "provider": "المزوّد",
   "model": "النموذج",
   "apiKeyHint": "الصق مفتاحك السري",
@@ -223,7 +209,7 @@
   "tourOrganizeTitle": "البحث والتنظيم",
   "tourOrganizeBody": "اضغط أيقونة التقويم لعرض جدول أعمال يجمع المهام حسب موعدها (متأخرة، اليوم، هذا الأسبوع…)، أو أيقونة البحث للبحث وتصفية الحالة وفرز المهام.",
   "tourPlanTitle": "خطط ليومك",
-  "tourPlanBody": "ابنِ جدولًا بفترات زمنية لأي يوم: اضغط + لإضافة فترة بوقت بداية/نهاية ولون وملاحظة، مع تذكير قبل 10 دقائق من بدئها. اجعل الفترة متكررة كعادة أو ثبّتها على مكان في الخريطة. اضغط على فترة لتعديلها أو حذفها — لهذا اليوم فقط أو للسلسلة كاملة.",
+  "tourPlanBody": "أنشئ جدولاً بكتل زمنية لأي يوم: اضغط + لإضافة كتلة بوقت بداية/نهاية ولون وملاحظة، مع تذكير قبل 10 دقائق من بدايتها. كرّر الكتلة كعادة، أو ثبّتها على مكان في الخريطة، أو أرفق رابطًا. اضغط على الكتلة للتعديل أو الحذف، واضغط مرتين لفتح رابطها، واضغط مطولاً لفتح مكانها في خرائط Google.",
   "tourNavTitle": "استكشف كل شيء",
   "tourNavBody": "هذه القائمة الرئيسية — مرِّر العجلة للتنقل بين المهام والخطة اليومية والمكافآت والمساعد الذكي والإحصاءات والمتتبع والإعدادات. العنصر في المنتصف هو الشاشة التي أنت فيها.",
   "tourRewardsTitle": "كافئ نفسك",
@@ -236,7 +222,6 @@
   "tourTrackerBody": "قسّم الأهداف طويلة المدى إلى قائمة محطات وعلّمها واحدة تلو الأخرى — مثل طالب يعلّم الفصول أو خطوات مشروع. يعرض كل متتبع عدد العناصر المنجزة.",
   "tourTrackerAddTitle": "أنشئ متتبعًا",
   "tourTrackerAddBody": "اضغط + لإضافة متتبع: سمِّه، اختر فئة، واكتب عناصر قائمته. ثم افتحه وعلّم كل عنصر تباعًا — تمتلئ الحلقة والنسبة، ويُحتفى بإنجازها جميعًا.",
-
   "skip": "تخطّي",
   "next": "التالي",
   "letsGo": "لنبدأ!",
@@ -358,7 +343,6 @@
   "planDeleteScopeThis": "حذف هذا اليوم فقط",
   "planDeleteScopeFollowing": "حذف هذا وما يليه",
   "planDeleteSeries": "حذف السلسلة بأكملها",
-
   "planLocationLabel": "الموقع",
   "planLocationAdd": "إضافة موقع",
   "planLocationClear": "إزالة الموقع",
@@ -369,6 +353,10 @@
   "planLocationSearchNotFound": "لم يتم العثور على المكان",
   "planLocationUseCurrent": "موقعي",
   "planLocationConfirm": "استخدام هذا الموقع",
+  "planLocationOpenFailed": "تعذّر فتح خرائط Google",
+  "planLinkLabel": "رابط",
+  "planLinkHint": "https://… (اجتماع، مستند، تذكرة)",
+  "planLinkOpenFailed": "تعذّر فتح الرابط",
   "planLocationPermissionDenied": "تم رفض إذن الموقع.",
   "planLocationServiceOff": "خدمات الموقع متوقفة.",
   "planLocationError": "تعذر الحصول على موقعك."

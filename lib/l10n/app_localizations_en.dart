@@ -678,7 +678,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourPlanBody =>
-      'Build a time-blocked schedule for any day: tap + to add a block with a start/end time, colour and note, and get a reminder 10 minutes before it starts. Repeat a block as a habit or pin it to a place on the map. Tap a block to edit or delete it — just that day or the whole series.';
+      'Build a time-blocked schedule for any day: tap + to add a block with a start/end time, colour and note, and get a reminder 10 minutes before it starts. Repeat a block as a habit, pin it to a place on the map, or attach a link. Tap a block to edit or delete it, double-tap to open its link, and hold it to open its place in Google Maps.';
 
   @override
   String get tourRewardsTitle => 'Reward yourself';
@@ -1139,6 +1139,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planLocationConfirm => 'Use this location';
+
+  @override
+  String get planLocationOpenFailed => 'Couldn\'t open Google Maps';
+
+  @override
+  String get planLinkLabel => 'Link';
+
+  @override
+  String get planLinkHint => 'https://… (meeting, doc, ticket)';
+
+  @override
+  String get planLinkOpenFailed => 'Couldn\'t open the link';
 
   @override
   String get planLocationPermissionDenied => 'Location permission denied.';

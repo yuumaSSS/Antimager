@@ -14,6 +14,7 @@ extension PlanSeriesRowMapper on PlanSeriesRow {
         note: note,
         colorIndex: colorIndex,
         location: planLocationFrom(latitude, longitude, locationName),
+        link: link,
         rule: RecurrenceRule(
           frequency: _frequencyFromIndex(frequency),
           interval: interval,
@@ -37,6 +38,7 @@ extension PlanSeriesDomainMapper on PlanSeries {
         latitude: location?.latitude,
         longitude: location?.longitude,
         locationName: location?.name,
+        link: link,
         frequency: rule.frequency.index,
         interval: rule.interval,
         weekdayMask: rule.weekdayMask,

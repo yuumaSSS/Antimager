@@ -78,6 +78,33 @@ void main() {
     expect(e.colorIndex, 3);
   });
 
+  test('create/update_plan_entry set and clear a link', () async {
+    await tools.execute('create_plan_entry', {
+      'start_time': '09:00',
+      'title': 'Standup',
+      'link': 'https://meet.google.com/xyz',
+    });
+    var e = (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single;
+    expect(e.link, 'https://meet.google.com/xyz');
+
+    await tools.execute('update_plan_entry', {'id': e.id, 'link': ''});
+    e = (await repo.watchEntriesForDate(DateTime(2026, 6, 16)).first).single;
+    expect(e.link, isNull);
+  });
+
+  test('a recurring habit carries its link onto occurrences', () async {
+    await tools.execute('create_plan_entry', {
+      'start_time': '07:00',
+      'title': 'Workout',
+      'repeat': 'daily',
+      'link': 'https://youtube.com/routine',
+    });
+    final tomorrow =
+        (await repo.watchEntriesForDate(DateTime(2026, 6, 17)).first).single;
+    expect(tomorrow.isRecurring, isTrue);
+    expect(tomorrow.link, 'https://youtube.com/routine');
+  });
+
   test('create_plan_entry honours an explicit date', () async {
     await tools.execute('create_plan_entry', {
       'date': '2026-06-20',

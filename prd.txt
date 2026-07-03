@@ -479,8 +479,21 @@ App Launch
   reverse-geocode (bisa diedit). Lokasi tampil di kartu timeline & form, ikut
   konteks chatbot (assistant bisa menyetel lokasi lewat create/update_plan_entry
   dengan `location_name`/`latitude`/`longitude`), dan ikut backup JSON.
+  **Tahan (long-press) kartu blok yang berlokasi untuk membukanya langsung di
+  aplikasi Google Maps** (hanya aktif bila blok punya lokasi).
   Butuh Google Maps API key di konfigurasi Android/iOS (lihat README); tanpa key
   peta tampil kosong tapi pemilihan koordinat tetap jalan
+- **Tautan (link) blok rencana**: tiap blok Daily Plan (sekali jalan maupun
+  berulang) bisa diberi **URL** (link meeting, dokumen, tiket…) lewat field
+  "Tautan" di form. Link tampil di kartu timeline; **ketuk dua kali
+  (double-tap) kartu untuk membukanya** di browser/aplikasi terkait (hanya
+  aktif bila blok punya link). Bisa disetel lewat chatbot juga
+  (create/update_plan_entry dengan `link`; string kosong menghapusnya), dan
+  ikut backup JSON
+- **Chatbot melihat rencana beberapa hari**: konteks assistant memuat rencana
+  hari ini **plus beberapa hari berikutnya** (default 7 hari), sehingga bisa
+  menjawab "besok jadwalku apa?" dan menyusun rencana untuk hari lain — bukan
+  hanya hari ini
 - **Progress Tracker** (§6.11): tab "Tracker" untuk memantau tujuan jangka
   panjang (mis. progres belajar pelajar atau milestone proyek). Tiap tracker
   punya kategori dan **checklist milestone** — user mencentang item satu per satu;

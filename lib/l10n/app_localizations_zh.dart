@@ -664,7 +664,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tourPlanBody =>
-      '为任意一天制定时间块日程：点按 + 添加带开始/结束时间、颜色和备注的时间块，并在开始前 10 分钟收到提醒。可将时间块设为重复习惯，或在地图上标注地点。点按时间块可编辑或删除——仅当天或整个系列。';
+      '为任意一天安排时间块：点按 + 添加带开始/结束时间、颜色和备注的时间块，开始前 10 分钟会收到提醒。可将时间块设为重复习惯、固定到地图上的地点，或附加链接。点按时间块可编辑或删除，双击打开其链接，长按在 Google 地图中打开其地点。';
 
   @override
   String get tourRewardsTitle => '奖励自己';
@@ -1117,6 +1117,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get planLocationConfirm => '使用此位置';
+
+  @override
+  String get planLocationOpenFailed => '无法打开 Google 地图';
+
+  @override
+  String get planLinkLabel => '链接';
+
+  @override
+  String get planLinkHint => 'https://…（会议、文档、工单）';
+
+  @override
+  String get planLinkOpenFailed => '无法打开链接';
 
   @override
   String get planLocationPermissionDenied => '位置权限被拒绝。';

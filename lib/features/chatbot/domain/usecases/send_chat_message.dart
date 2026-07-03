@@ -5,6 +5,7 @@ import '../../../../core/utils/result.dart';
 import '../../../achievements/domain/achievement_catalog.dart';
 import '../../../achievements/domain/entities/achievement.dart';
 import '../../../achievements/domain/repositories/achievement_repository.dart';
+import '../../../daily_plan/domain/entities/plan_entry.dart';
 import '../../../daily_plan/domain/repositories/daily_plan_repository.dart';
 import '../../../gamification/domain/repositories/gamification_repository.dart';
 import '../../../gamification/domain/services/level_service.dart';
@@ -130,10 +131,16 @@ class SendChatMessage {
     final rewards = await _rewards.watchRewards().first;
     final redemptions = await _rewards.watchRedemptions().first;
 
-    // Today's plan, so the assistant can read and extend the user's schedule,
-    // plus the active recurring series (habits) it can describe and manage.
+    // The plan for today plus the following days (so the assistant can read
+    // and build the schedule beyond today), and the active recurring series
+    // (habits) it can describe and manage.
     final today = DateTime(now.year, now.month, now.day);
     final planEntries = (await _plan.entriesForDate(today)).valueOrNull ?? const [];
+    final upcomingPlan = <DateTime, List<PlanEntry>>{};
+    for (var i = 1; i < AppConstants.chatPlanContextDays; i++) {
+      final day = today.add(Duration(days: i));
+      upcomingPlan[day] = (await _plan.entriesForDate(day)).valueOrNull ?? const [];
+    }
     final planSeries = (await _plan.activeSeries()).valueOrNull ?? const [];
 
     // The user's progress trackers (read-only context).
@@ -180,6 +187,7 @@ class SendChatMessage {
       rewards: rewards,
       redemptions: redemptions,
       planEntries: planEntries,
+      upcomingPlan: upcomingPlan,
       planSeries: planSeries,
       trackers: trackers,
       completedThisWeek: completedThisWeek,

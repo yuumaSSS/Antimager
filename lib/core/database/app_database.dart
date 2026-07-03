@@ -72,7 +72,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -195,6 +195,14 @@ class AppDatabase extends _$AppDatabase {
             await m.deleteTable('trackers');
             await m.createTable(trackers);
             await m.createTable(trackerItems);
+          }
+          // v15: optional link (URL) on daily-plan entries, recurring series
+          // and per-occurrence overrides (double-tap a plan card opens it).
+          if (from < 15) {
+            await m.addColumn(planEntries, planEntries.link);
+            await m.addColumn(planSeries, planSeries.link);
+            await m.addColumn(
+                planOccurrenceOverrides, planOccurrenceOverrides.link);
           }
         },
         beforeOpen: (details) async {

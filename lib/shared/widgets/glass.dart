@@ -1,16 +1,14 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
-/// A frosted "liquid glass" surface: a backdrop blur, a translucent gradient
-/// fill, a bright top-edge highlight, and a soft drop shadow.
+/// A neo-brutalist panel: solid warm-paper fill, ink outline, and a hard offset
+/// shadow — the app's hero surface (header cards, sheets, dialogs).
 ///
-/// Use for hero surfaces (header cards, panels) where the premium frosted look
-/// matters. Blur is moderately expensive, so prefer this for a handful of
-/// surfaces rather than every list item.
+/// Kept the "Glass" name (and the [blur]/[opaque] parameters) from the earlier
+/// liquid-glass design so the many call sites didn't need to change; blur is no
+/// longer painted — panels are flat and opaque by design now.
 class GlassContainer extends StatelessWidget {
   const GlassContainer({
     super.key,
@@ -30,16 +28,13 @@ class GlassContainer extends StatelessWidget {
   final double blur;
   final VoidCallback? onTap;
 
-  /// Optional accent tint blended into the glass fill.
+  /// Optional accent tint blended into the paper fill.
   final Color? tint;
 
-  /// When true, paints a solid theme `surface` base behind the translucent
-  /// gradient so text stays legible over busy, high-contrast backdrops (e.g. a
-  /// Google Map). Keeps the frosted look but lifts contrast. Default false.
   final bool opaque;
 
-  /// Paints the soft drop shadow that makes the surface float. Set false when an
-  /// outer wrapper (e.g. `TiltCard`) owns the shadow, so it isn't clipped.
+  /// Paints the hard offset shadow. Set false when an outer wrapper owns the
+  /// shadow (so a clipping wrapper doesn't crop it).
   final bool shadow;
 
   @override
@@ -48,43 +43,31 @@ class GlassContainer extends StatelessWidget {
     final dark = theme.brightness == Brightness.dark;
     final radius = borderRadius ?? BorderRadius.circular(AppSpacing.radius);
 
-    var highlight = Colors.white.withValues(alpha: dark ? 0.16 : 0.55);
-    var lowlight = Colors.white.withValues(alpha: dark ? 0.07 : 0.22);
+    final fill = tint == null
+        ? AppColors.surface(dark)
+        : Color.alphaBlend(
+            tint!.withValues(alpha: dark ? 0.24 : 0.16),
+            AppColors.surface(dark),
+          );
 
-    // Over busy backdrops (e.g. a Google Map) the see-through fill kills text
-    // contrast, so paint the gradient over a near-opaque surface base.
-    if (opaque) {
-      final base = theme.colorScheme.surface.withValues(alpha: dark ? 0.9 : 0.94);
-      highlight = Color.alphaBlend(highlight, base);
-      lowlight = Color.alphaBlend(lowlight, base);
-    }
-
-    Widget content = ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.alphaBlend(
-                  (tint ?? Colors.white).withValues(alpha: tint != null ? 0.22 : 0),
-                  highlight,
-                ),
-                lowlight,
-              ],
-            ),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: dark ? 0.16 : 0.6),
-              width: 1.2,
-            ),
-          ),
-          child: Padding(padding: padding, child: child),
+    Widget content = DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: radius,
+        border: Border.all(
+          color: AppColors.outline(dark),
+          width: AppSpacing.line,
         ),
+        boxShadow: shadow
+            ? [
+                BoxShadow(
+                  color: AppColors.shadow(dark),
+                  offset: const Offset(AppSpacing.depth, AppSpacing.depth),
+                ),
+              ]
+            : null,
       ),
+      child: Padding(padding: padding, child: child),
     );
 
     if (onTap != null) {
@@ -104,48 +87,53 @@ class GlassContainer extends StatelessWidget {
       );
     }
 
-    if (!shadow) return content;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.32 : 0.10),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: content,
-    );
+    return content;
   }
 }
 
-/// Tone of a glass snackbar — drives the leading icon and accent tint.
+/// Tone of a snackbar — drives the leading icon and accent fill.
 enum GlassSnackKind { info, success, error }
 
-/// Shows a floating, frosted "liquid glass" snackbar (replaces plain
+OverlayEntry? _activeSnack;
+
+/// Shows a floating sticker-style toast (replaces plain
 /// `ScaffoldMessenger.showSnackBar(SnackBar(...))` call sites).
+///
+/// Rendered in the **root overlay**, not a Scaffold's snackbar slot, so it is
+/// visible above modal bottom sheets and dialogs too — a Scaffold snackbar
+/// draws *behind* a full-height sheet, which made form validation errors
+/// invisible (Save appeared to silently do nothing).
 void showGlassSnackBar(
   BuildContext context,
   String message, {
   GlassSnackKind kind = GlassSnackKind.info,
   Duration duration = const Duration(seconds: 3),
 }) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        duration: duration,
-        padding: EdgeInsets.zero,
-        margin: const EdgeInsets.all(AppSpacing.lg),
-        content: _GlassSnackContent(message: message, kind: kind),
+  final overlay = Overlay.of(context, rootOverlay: true);
+  _activeSnack?.remove();
+
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (context) => Positioned(
+      left: AppSpacing.lg,
+      right: AppSpacing.lg,
+      bottom: MediaQuery.of(context).viewInsets.bottom +
+          MediaQuery.of(context).viewPadding.bottom +
+          AppSpacing.lg,
+      // Overlay entries have no Material ancestor of their own.
+      child: Material(
+        color: Colors.transparent,
+        child: _GlassSnackContent(message: message, kind: kind),
       ),
-    );
+    ),
+  );
+  _activeSnack = entry;
+  overlay.insert(entry);
+
+  Future.delayed(duration, () {
+    if (_activeSnack == entry) _activeSnack = null;
+    if (entry.mounted) entry.remove();
+  });
 }
 
 class _GlassSnackContent extends StatelessWidget {
@@ -158,7 +146,6 @@ class _GlassSnackContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    final radius = BorderRadius.circular(AppSpacing.radius);
 
     final (accent, icon) = switch (kind) {
       GlassSnackKind.success => (AppColors.success, Icons.check_circle_rounded),
@@ -166,71 +153,52 @@ class _GlassSnackContent extends StatelessWidget {
       GlassSnackKind.info => (theme.colorScheme.primary, Icons.info_outline_rounded),
     };
 
-    final highlight = Color.alphaBlend(
-      accent.withValues(alpha: 0.18),
-      Colors.white.withValues(alpha: dark ? 0.12 : 0.55),
-    );
-    final lowlight = Colors.white.withValues(alpha: dark ? 0.04 : 0.24);
-
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: radius,
+        color: Color.alphaBlend(
+          accent.withValues(alpha: dark ? 0.30 : 0.22),
+          AppColors.surface(dark),
+        ),
+        borderRadius: BorderRadius.circular(AppSpacing.radius),
+        border: Border.all(
+          color: AppColors.outline(dark),
+          width: AppSpacing.line,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.34 : 0.14),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+            color: AppColors.shadow(dark),
+            offset: const Offset(AppSpacing.depth, AppSpacing.depth),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [highlight, lowlight],
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: dark ? 0.16 : 0.6),
-                width: 1.2,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.md,
-              ),
-              child: Row(
-                children: [
-                  Icon(icon, color: accent, size: 22),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(
-                      message,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: accent, size: 22),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                message,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// A frosted "liquid glass" dialog surface, used by [showConfirmDialog] and any
-/// custom modal that wants the same look. Pairs a [title] and [content] body
-/// with a trailing row of [actions].
+/// A sticker-panel dialog surface, used by [showConfirmDialog] and any custom
+/// modal that wants the same look. Pairs a [title] and [content] body with a
+/// trailing row of [actions].
 class GlassDialog extends StatelessWidget {
   const GlassDialog({
     super.key,
@@ -283,8 +251,8 @@ class GlassDialog extends StatelessWidget {
   }
 }
 
-/// Builds a glass [AppBar]: transparent, with a blurred, translucent
-/// `flexibleSpace` so content scrolling underneath is frosted.
+/// Builds the app's [AppBar]: transparent, backed by a flat paper strip with an
+/// ink underline so scrolled content tucks under it cleanly.
 AppBar glassAppBar({
   required Widget title,
   List<Widget>? actions,
@@ -306,33 +274,21 @@ AppBar glassAppBar({
   );
 }
 
-/// The frosted strip painted behind a glass app bar (covers the status-bar
-/// inset too, since it fills the whole `flexibleSpace`).
+/// The paper strip painted behind the app bar (covers the status-bar inset too,
+/// since it fills the whole `flexibleSpace`).
 class _GlassBar extends StatelessWidget {
   const _GlassBar();
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.white.withValues(alpha: dark ? 0.14 : 0.55),
-                Colors.white.withValues(alpha: dark ? 0.05 : 0.28),
-              ],
-            ),
-            border: Border(
-              bottom: BorderSide(
-                color: Colors.white.withValues(alpha: dark ? 0.12 : 0.5),
-                width: 0.8,
-              ),
-            ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface(dark).withValues(alpha: 0.92),
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.outline(dark),
+            width: AppSpacing.line,
           ),
         ),
       ),

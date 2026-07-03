@@ -665,7 +665,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tourPlanBody =>
-      'どの日でもタイムブロックの予定を作れます：＋で開始/終了時刻・色・メモ付きのブロックを追加でき、開始10分前にリマインドされます。ブロックを習慣として繰り返したり、地図上の場所を紐づけたりできます。ブロックをタップして編集・削除——その日だけ、またはシリーズ全体を選べます。';
+      '任意の日のタイムブロックを作成：+ をタップして開始/終了時刻・色・メモ付きのブロックを追加すると、開始10分前に通知されます。ブロックは習慣として繰り返したり、地図上の場所に固定したり、リンクを添付したりできます。タップで編集・削除、ダブルタップでリンクを開き、長押しで Google マップの場所を開きます。';
 
   @override
   String get tourRewardsTitle => '自分にご褒美を';
@@ -1119,6 +1119,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planLocationConfirm => 'この場所を使う';
+
+  @override
+  String get planLocationOpenFailed => 'Google マップを開けませんでした';
+
+  @override
+  String get planLinkLabel => 'リンク';
+
+  @override
+  String get planLinkHint => 'https://…（会議・ドキュメントなど）';
+
+  @override
+  String get planLinkOpenFailed => 'リンクを開けませんでした';
 
   @override
   String get planLocationPermissionDenied => '位置情報の権限が拒否されました。';

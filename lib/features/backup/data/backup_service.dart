@@ -230,6 +230,7 @@ class BackupService {
         'latitude': e.latitude,
         'longitude': e.longitude,
         'locationName': e.locationName,
+        'link': e.link,
         'createdAt': _ms(e.createdAt),
       };
 
@@ -246,6 +247,7 @@ class BackupService {
         latitude: _num(j['latitude']),
         longitude: _num(j['longitude']),
         locationName: j['locationName'] as String?,
+        link: j['link'] as String?,
         createdAt: _dateReq(j['createdAt']),
       );
 
@@ -259,6 +261,7 @@ class BackupService {
         'latitude': s.latitude,
         'longitude': s.longitude,
         'locationName': s.locationName,
+        'link': s.link,
         'frequency': s.frequency,
         'interval': s.interval,
         'weekdayMask': s.weekdayMask,
@@ -278,6 +281,7 @@ class BackupService {
         latitude: _num(j['latitude']),
         longitude: _num(j['longitude']),
         locationName: j['locationName'] as String?,
+        link: j['link'] as String?,
         frequency: j['frequency'] as int,
         interval: (j['interval'] as int?) ?? 1,
         weekdayMask: (j['weekdayMask'] as int?) ?? 0,
@@ -302,6 +306,7 @@ class BackupService {
         'latitude': o.latitude,
         'longitude': o.longitude,
         'locationName': o.locationName,
+        'link': o.link,
         'createdAt': _ms(o.createdAt),
       };
 
@@ -321,6 +326,7 @@ class BackupService {
         latitude: _num(j['latitude']),
         longitude: _num(j['longitude']),
         locationName: j['locationName'] as String?,
+        link: j['link'] as String?,
         createdAt: _dateReq(j['createdAt']),
       );
 

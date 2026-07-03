@@ -17,6 +17,7 @@ class PlanEntry {
     this.colorIndex = 0,
     this.reminderFired = false,
     this.location,
+    this.link,
     this.seriesId,
     this.occurrenceDate,
     required this.createdAt,
@@ -46,6 +47,10 @@ class PlanEntry {
   /// Optional place where this block happens; null when no location was set.
   final PlanLocation? location;
 
+  /// Optional URL attached to this block (meeting link, doc, ticket…);
+  /// double-tapping the plan card opens it.
+  final String? link;
+
   /// Non-null when this entry is a computed occurrence of a recurring
   /// [PlanSeries] (its [id] is then a synthetic `OccurrenceRef` id); null for an
   /// ordinary one-off entry stored in `PlanEntries`.
@@ -68,6 +73,7 @@ class PlanEntry {
     int? colorIndex,
     bool? reminderFired,
     PlanLocation? Function()? location,
+    String? Function()? link,
   }) {
     return PlanEntry(
       id: id,
@@ -80,6 +86,7 @@ class PlanEntry {
       colorIndex: colorIndex ?? this.colorIndex,
       reminderFired: reminderFired ?? this.reminderFired,
       location: location != null ? location() : this.location,
+      link: link != null ? link() : this.link,
       seriesId: seriesId,
       occurrenceDate: occurrenceDate,
       createdAt: createdAt,
@@ -97,6 +104,7 @@ class PlanEntryDraft {
     this.note,
     this.colorIndex = 0,
     this.location,
+    this.link,
   });
 
   final DateTime date;
@@ -106,4 +114,5 @@ class PlanEntryDraft {
   final String? note;
   final int colorIndex;
   final PlanLocation? location;
+  final String? link;
 }

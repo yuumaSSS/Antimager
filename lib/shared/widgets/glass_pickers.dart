@@ -1,16 +1,15 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
-/// Liquid-glass styled date & time pickers (PRD §8 frosted aesthetic).
+/// Sticker-styled date & time pickers (PRD §8 neo-brutalist aesthetic).
 ///
-/// These are thin wrappers over the Material [showDatePicker] / [showTimePicker]
-/// that (a) frost the whole modal — a full-screen backdrop blur behind a dimmed
-/// scrim — and (b) re-theme the picker surface to a translucent frosted panel
-/// with a bright hairline border and the brand-primary selection colours, so
-/// the calendar matches the rest of the app's glass surfaces.
+/// Thin wrappers over the Material [showDatePicker] / [showTimePicker] that
+/// re-theme the picker surface to a solid paper panel with an ink outline and
+/// the brand-primary selection colours, so the calendar matches the rest of the
+/// app's sticker surfaces. (Kept the "Glass" names from the earlier liquid-glass
+/// design so call sites didn't change.)
 
 Future<DateTime?> showGlassDatePicker({
   required BuildContext context,
@@ -23,7 +22,7 @@ Future<DateTime?> showGlassDatePicker({
     initialDate: initialDate,
     firstDate: firstDate,
     lastDate: lastDate,
-    builder: (context, child) => _GlassPickerShell(child: child),
+    builder: (context, child) => _StickerPickerShell(child: child),
   );
 }
 
@@ -34,68 +33,33 @@ Future<TimeOfDay?> showGlassTimePicker({
   return showTimePicker(
     context: context,
     initialTime: initialTime,
-    builder: (context, child) => _GlassPickerShell(child: child),
+    builder: (context, child) => _StickerPickerShell(child: child),
   );
 }
 
-/// Wraps a picker dialog in a full-screen frosted backdrop and applies the
-/// glass picker theme.
-class _GlassPickerShell extends StatelessWidget {
-  const _GlassPickerShell({required this.child});
+class _StickerPickerShell extends StatelessWidget {
+  const _StickerPickerShell({required this.child});
 
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Theme(
-      data: _glassPickerTheme(context),
-      child: Stack(
-        children: [
-          // Frost everything behind the modal. IgnorePointer so taps on the
-          // empty area still fall through to the barrier (tap-to-dismiss).
-          Positioned.fill(
-            child: IgnorePointer(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withValues(alpha: dark ? 0.05 : 0.12),
-                        Colors.white.withValues(alpha: 0.0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          child ?? const SizedBox.shrink(),
-        ],
-      ),
+      data: _stickerPickerTheme(context),
+      child: child ?? const SizedBox.shrink(),
     );
   }
 }
 
-/// Builds the translucent, frosted theme used for the picker surface. The
-/// background colours are intentionally semi-opaque: the backdrop blur behind
-/// them supplies the "glass" while keeping the calendar legible.
-ThemeData _glassPickerTheme(BuildContext context) {
+ThemeData _stickerPickerTheme(BuildContext context) {
   final base = Theme.of(context);
   final cs = base.colorScheme;
   final dark = base.brightness == Brightness.dark;
 
-  final frost =
-      (dark ? const Color(0xFF20202E) : Colors.white).withValues(
-    alpha: dark ? 0.58 : 0.80,
-  );
-  final border = Colors.white.withValues(alpha: dark ? 0.16 : 0.6);
+  final fill = AppColors.surface(dark);
   final shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(AppSpacing.radiusLg + 4),
-    side: BorderSide(color: border, width: 1.2),
+    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+    side: BorderSide(color: AppColors.outline(dark), width: AppSpacing.line),
   );
 
   WidgetStateProperty<Color?> selectedFill(Color selected, Color? rest) =>
@@ -109,14 +73,14 @@ ThemeData _glassPickerTheme(BuildContext context) {
 
   return base.copyWith(
     dialogTheme: base.dialogTheme.copyWith(
-      backgroundColor: frost,
+      backgroundColor: fill,
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       shape: shape,
     ),
     datePickerTheme: base.datePickerTheme.copyWith(
-      backgroundColor: frost,
+      backgroundColor: fill,
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -136,7 +100,7 @@ ThemeData _glassPickerTheme(BuildContext context) {
       yearForegroundColor: selectedText(cs.onPrimary, cs.onSurface),
     ),
     timePickerTheme: base.timePickerTheme.copyWith(
-      backgroundColor: frost,
+      backgroundColor: fill,
       elevation: 0,
       shape: shape,
       dialBackgroundColor: cs.primary.withValues(alpha: dark ? 0.22 : 0.12),

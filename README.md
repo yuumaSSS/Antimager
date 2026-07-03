@@ -46,13 +46,19 @@ below).
 - **Daily Plan** — build a beautiful **time-blocked schedule** (start/end in
   hours & minutes, colour, note) for any day, on a weekly date strip with a
   progress ring and a visual timeline. Plan by hand or let the AI coach do it.
-- **Plan locations (OpenStreetMap)** — give any plan block a **place**: pick a
-  point on an interactive **map** (tap to drop the pin or tap *My location* to
-  use GPS), and the address fills in automatically (reverse-geocoded, editable).
-  The location shows on the timeline card, travels in your backup, and is part
-  of the chatbot context so the assistant can set it too. *(Uses
-  [`flutter_map`](https://pub.dev/packages/flutter_map) with OpenStreetMap tiles
-  — **no API key, no billing, no setup**.)*
+- **Plan locations (Google Maps)** — give any plan block a **place**: pick a
+  point on the native **Google Map** (tap to drop the pin, search a place, or
+  tap *My location* to use GPS), and the address fills in automatically
+  (reverse-geocoded, editable). The location shows on the timeline card,
+  travels in your backup, and is part of the chatbot context so the assistant
+  can set it too. **Hold (long-press) a located plan card to open the place
+  straight in the Google Maps app.** *(Search and reverse-geocode use the
+  device's free platform geocoder — only the Maps SDK key is needed; see
+  [Maps setup](#maps--location-setup).)*
+- **Plan links** — attach a **URL** to any plan block (meeting link, document,
+  ticket…). It shows on the timeline card and **double-tapping the card opens
+  it** in the browser or matching app. The assistant can set it too (`link` on
+  create/update), and it travels in your backup.
 - **Repeating plans & habits** — make a plan block **repeat daily, weekly on
   chosen weekdays, or monthly** — every N days/weeks/months, with an optional
   end date (like Google Calendar). It then shows up automatically on every
@@ -85,7 +91,9 @@ below).
   assistant can see them.
 - **AI assistant** — chat with Gemini / OpenAI / Anthropic using your own API
   key, on-device. It sees your active tasks (with reminders, recurrence and
-  checklists), today's plan, your **progress trackers**, and full progress (points,
+  checklists), your plan for **today and the coming week** (so it can answer
+  *"what's my schedule tomorrow?"* and plan other days), your **progress
+  trackers**, and full progress (points,
   **level/rank, achievements, streak, streak freeze**) and rewards, and can **create, edit, delete and complete
   tasks, manage checklists & recurrence, build daily-plan blocks (including
   **repeating habits** — daily / weekly on chosen weekdays / monthly, every N
@@ -130,10 +138,13 @@ key; Antimager only sends it to that provider.
   and **act via chat**: manage tasks (e.g. *"Add 'Pay electricity' to Do First,
   6 points, due tomorrow 5pm, repeat monthly, remind me at noon"*, *"Move the
   report to Schedule"*, *"Add a checklist to the launch task"*), build your
-  **daily plan** (*"Plan my day: deep work 9–11, gym at 6pm"*) including
-  **repeating habits** (*"Schedule a workout at 7am every Mon/Wed/Fri"*,
-  *"Move my class to 10am from next week"*, *"Delete the reading habit
-  entirely"*), manage rewards
+  **daily plan** — for today **or any other day** it can see (the coming week
+  is in its context) — (*"Plan my day: deep work 9–11, gym at 6pm"*, *"What's
+  on my schedule tomorrow?"*) including **repeating habits** (*"Schedule a
+  workout at 7am every Mon/Wed/Fri"*, *"Move my class to 10am from next
+  week"*, *"Delete the reading habit entirely"*), with a **place**
+  (*"…at Senayan gym"* — pinned on the map) or a **link** (*"add the Meet link
+  to my standup"*), manage rewards
   (*"Create a 'Movie night' reward for 200 points"*, *"Redeem my coffee reward"*),
   mark things done (*"Complete the gym task"*) or buy a streak freeze, or ask
   *"How's my streak this week?"*. It reads your stats and can't change points
@@ -202,17 +213,21 @@ calls); all AI calls use HTTPS, so no cleartext config is required.
 
 ### Maps / location setup
 
-**None required.** The daily-plan location picker uses
-[`flutter_map`](https://pub.dev/packages/flutter_map) with **OpenStreetMap**
-tiles — no API key, no billing account, and no Android/iOS configuration. GPS
-("My location") uses `geolocator` and the address auto-fill uses the platform
-geocoder (`geocoding`), both free and key-less.
+The daily-plan location picker uses the **native Google Maps SDK**
+(`google_maps_flutter`), which needs an API key with **Maps SDK for
+Android/iOS** enabled (map loads are free/unlimited; only those two SDKs need
+enabling — Geocoding/Geolocation/Places stay disabled, since search and the
+address auto-fill use the device's free platform geocoder via `geocoding`).
 
-The location permission strings (`ACCESS_FINE_LOCATION` /
-`NSLocationWhenInUseUsageDescription`) for the "My location" button are already
-declared. OpenStreetMap's [tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
-applies — fine for normal app use; for very high traffic, switch the
-`TileLayer` to a free-tier provider (e.g. Stadia Maps, MapTiler).
+The key is injected at build time and never committed:
+
+- **Android** — copy `android/secrets.properties.example` to
+  `android/secrets.properties` (gitignored) and set `MAPS_API_KEY=…`; the
+  `secrets-gradle-plugin` injects it into the manifest. A fresh checkout still
+  builds without one (the map just renders blank).
+- **iOS** — copy `ios/Runner/Secrets.plist.example` to
+  `ios/Runner/Secrets.plist` (gitignored, add it to the Runner target in
+  Xcode).
 
 Location permissions (`ACCESS_FINE_LOCATION` / `NSLocationWhenInUseUsageDescription`)
 are declared for the **My location** button and are requested at runtime.
@@ -230,7 +245,7 @@ are declared for the **My location** button and are requested at runtime.
 | AI               | Direct REST to Gemini / OpenAI / Anthropic (no backend) |
 | Chat rendering   | gpt_markdown + google_fonts (Markdown, Claude-like serif) |
 | Backup           | share_plus + file_picker (JSON export / import)   |
-| Maps / location  | flutter_map (OpenStreetMap) + geolocator + geocoding (daily-plan locations) |
+| Maps / location  | google_maps_flutter + geolocator + geocoding (daily-plan locations); url_launcher (open in Maps app / plan links) |
 | Onboarding tour  | showcaseview (interactive guided tour)            |
 | Icons / splash   | flutter_launcher_icons, flutter_native_splash     |
 

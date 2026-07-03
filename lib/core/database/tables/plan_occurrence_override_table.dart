@@ -43,6 +43,9 @@ class PlanOccurrenceOverrides extends Table {
   RealColumn get longitude => real().nullable()();
   TextColumn get locationName => text().nullable()();
 
+  /// Per-occurrence link override; null means "inherit the series link".
+  TextColumn get link => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
 
   @override

@@ -51,6 +51,7 @@ class _PlanEntryFormSheet extends ConsumerStatefulWidget {
 class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
   final _title = TextEditingController();
   final _note = TextEditingController();
+  final _link = TextEditingController();
   late int _startMinute;
   int? _endMinute;
   int _colorIndex = 0;
@@ -88,6 +89,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
     if (e != null) {
       _title.text = e.title;
       _note.text = e.note ?? '';
+      _link.text = e.link ?? '';
       _startMinute = e.startMinute;
       _endMinute = e.endMinute;
       _colorIndex = e.colorIndex;
@@ -130,6 +132,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
   void dispose() {
     _title.dispose();
     _note.dispose();
+    _link.dispose();
     super.dispose();
   }
 
@@ -198,7 +201,12 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
       showGlassSnackBar(context, l.titleRequired, kind: GlassSnackKind.error);
       return;
     }
-    if (_startMinute < _minMinute) {
+    // Only newly chosen times must be in the future — keeping an existing
+    // entry's (possibly already-passed) start time must stay editable, or a
+    // block could never be retouched (note, link…) after it started.
+    final timeChanged =
+        widget.existing == null || _startMinute != widget.existing!.startMinute;
+    if (timeChanged && _startMinute < _minMinute) {
       showGlassSnackBar(context, l.planTimeInPast, kind: GlassSnackKind.error);
       return;
     }
@@ -254,6 +262,9 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
   String? get _noteOrNull =>
       _note.text.trim().isEmpty ? null : _note.text.trim();
 
+  String? get _linkOrNull =>
+      _link.text.trim().isEmpty ? null : _link.text.trim();
+
   Future<void> _saveOneOff(String title) async {
     setState(() => _saving = true);
     final save = ref.read(savePlanEntryProvider);
@@ -266,6 +277,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
               note: () => _noteOrNull,
               colorIndex: _colorIndex,
               location: () => _location,
+              link: () => _linkOrNull,
             ),
           )
         : await save.create(
@@ -277,6 +289,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
               note: _noteOrNull,
               colorIndex: _colorIndex,
               location: _location,
+              link: _linkOrNull,
             ),
           );
     _finish(result);
@@ -292,6 +305,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
             note: () => _noteOrNull,
             colorIndex: _colorIndex,
             location: () => _location,
+            link: () => _linkOrNull,
           ),
         );
     _finish(result);
@@ -308,6 +322,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
             note: () => _noteOrNull,
             colorIndex: _colorIndex,
             location: () => _location,
+            link: () => _linkOrNull,
             // Keep the original start anchor; only the schedule shape changes.
             rule: _buildRule(series.rule.startDate),
           ),
@@ -328,6 +343,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
             note: _noteOrNull,
             colorIndex: _colorIndex,
             location: _location,
+            link: _linkOrNull,
             rule: _buildRule(from),
           ),
         );
@@ -344,6 +360,7 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
             note: _noteOrNull,
             colorIndex: _colorIndex,
             location: _location,
+            link: _linkOrNull,
             rule: _buildRule(widget.date),
           ),
         );
@@ -543,6 +560,17 @@ class _PlanEntryFormSheetState extends ConsumerState<_PlanEntryFormSheet> {
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 2,
                   decoration: InputDecoration(labelText: l.planNoteLabel),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                TextField(
+                  controller: _link,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    labelText: l.planLinkLabel,
+                    hintText: l.planLinkHint,
+                    prefixIcon: const Icon(Icons.link_rounded, size: 20),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 _LocationSection(

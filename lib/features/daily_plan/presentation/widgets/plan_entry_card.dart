@@ -16,6 +16,8 @@ class PlanEntryCard extends StatelessWidget {
     required this.isLast,
     required this.onTap,
     required this.onToggleDone,
+    this.onDoubleTap,
+    this.onLongPress,
   });
 
   final PlanEntry entry;
@@ -23,6 +25,13 @@ class PlanEntryCard extends StatelessWidget {
   final bool isLast;
   final VoidCallback onTap;
   final VoidCallback onToggleDone;
+
+  /// Double-tap action (open the entry's link); omitted when it has none.
+  final VoidCallback? onDoubleTap;
+
+  /// Long-press action (e.g. open the entry's location in the maps app);
+  /// omitted when the entry has nothing to act on.
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +89,8 @@ class PlanEntryCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: DepthCard(
                 onTap: onTap,
+                onDoubleTap: onDoubleTap,
+                onLongPress: onLongPress,
                 borderColor: color,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
@@ -135,6 +146,26 @@ class PlanEntryCard extends StatelessWidget {
                                 Flexible(
                                   child: Text(
                                     entry.location!.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall
+                                        ?.copyWith(color: muted),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          if (entry.link != null &&
+                              entry.link!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(Icons.link_rounded,
+                                    size: 13, color: color),
+                                const SizedBox(width: 3),
+                                Flexible(
+                                  child: Text(
+                                    entry.link!.trim(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.bodySmall

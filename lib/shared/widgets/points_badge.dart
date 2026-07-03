@@ -21,19 +21,22 @@ class PointsBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    // Sticker pill: solid candy fill, ink outline, ink glyph + numeral.
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? AppSpacing.sm : AppSpacing.md,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
+        color: color,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: Border.all(color: AppColors.outline(dark), width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: compact ? 16 : 18, color: color),
+          Icon(icon, size: compact ? 16 : 18, color: AppColors.ink),
           const SizedBox(width: AppSpacing.xs),
           Text(
             '$points',
@@ -42,10 +45,7 @@ class PointsBadge extends StatelessWidget {
                     : theme.textTheme.titleMedium)
                 ?.copyWith(
               fontWeight: FontWeight.w800,
-              color: Color.alphaBlend(
-                Colors.black.withValues(alpha: 0.35),
-                color,
-              ),
+              color: AppColors.ink,
             ),
           ),
         ],

@@ -134,6 +134,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
               name: o.locationName,
             )
           : s.location,
+      link: o?.link ?? s.link,
       seriesId: s.id,
       occurrenceDate: day,
       createdAt: s.createdAt,
@@ -208,6 +209,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
           latitude: Value(draft.location?.latitude),
           longitude: Value(draft.location?.longitude),
           locationName: Value(draft.location?.name),
+          link: Value(draft.link),
           createdAt: DateTime.now(),
         ),
       );
@@ -240,6 +242,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
         latitude: Value(entry.location?.latitude),
         longitude: Value(entry.location?.longitude),
         locationName: Value(entry.location?.name),
+        link: Value(entry.link),
       );
       return upsert.fold(FailureResult.new, (_) => Success(entry));
     }
@@ -296,6 +299,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
     Value<double?> latitude = const Value.absent(),
     Value<double?> longitude = const Value.absent(),
     Value<String?> locationName = const Value.absent(),
+    Value<String?> link = const Value.absent(),
   }) async {
     try {
       final existing = await _dao.findOverride(ref.seriesId, ref.date);
@@ -312,6 +316,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
         latitude: latitude,
         longitude: longitude,
         locationName: locationName,
+        link: link,
       );
       if (existing == null) {
         await _dao.insertOverride(
@@ -331,6 +336,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
             latitude: changes.latitude,
             longitude: changes.longitude,
             locationName: changes.locationName,
+            link: changes.link,
           ),
         );
       } else {
@@ -389,6 +395,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
       note: draft.note,
       colorIndex: draft.colorIndex,
       location: draft.location,
+      link: draft.link,
       rule: _normalizeRule(draft.rule),
       createdAt: DateTime.now(),
     );
@@ -477,6 +484,7 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
         note: () => newPart.note,
         colorIndex: newPart.colorIndex,
         location: () => newPart.location,
+        link: () => newPart.link,
         rule: newPart.rule.copyWith(startDate: original.rule.startDate),
       );
       return updateSeries(whole);
@@ -505,6 +513,8 @@ class DailyPlanRepositoryImpl implements DailyPlanRepository {
         title: newPart.title,
         note: newPart.note,
         colorIndex: newPart.colorIndex,
+        location: newPart.location,
+        link: newPart.link,
         rule: newPart.rule.copyWith(startDate: from),
       ),
     );

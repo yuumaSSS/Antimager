@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -19,6 +21,19 @@ import '../../domain/entities/plan_location.dart';
 /// The Maps API key is provided natively (Android manifest meta-data injected
 /// from the gitignored `android/maps.properties`; iOS `GMSServices` from a
 /// gitignored `Secrets.plist`) — it is not committed and not entered at runtime.
+/// Android's default virtual-display platform view crashes the whole app with
+/// an engine NPE (`SurfaceProducerPlatformViewRenderTarget.getWidth` inside
+/// `VirtualDisplayController`) when the map is disposed while a resize is in
+/// flight — deterministically reproducible by popping this screen right after
+/// picking. Hybrid composition skips `VirtualDisplayController` entirely.
+var _hybridCompositionForced = false;
+void _forceHybridComposition() {
+  if (_hybridCompositionForced) return;
+  _hybridCompositionForced = true;
+  final impl = GoogleMapsFlutterPlatform.instance;
+  if (impl is GoogleMapsFlutterAndroid) impl.useAndroidViewSurface = true;
+}
+
 class LocationPickerScreen extends StatefulWidget {
   const LocationPickerScreen({super.key, this.initial});
 
@@ -45,6 +60,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   @override
   void initState() {
     super.initState();
+    _forceHybridComposition();
     final initial = widget.initial;
     if (initial != null) {
       _picked = LatLng(initial.latitude, initial.longitude);

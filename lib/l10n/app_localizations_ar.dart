@@ -674,7 +674,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourPlanBody =>
-      'ابنِ جدولًا بفترات زمنية لأي يوم: اضغط + لإضافة فترة بوقت بداية/نهاية ولون وملاحظة، مع تذكير قبل 10 دقائق من بدئها. اجعل الفترة متكررة كعادة أو ثبّتها على مكان في الخريطة. اضغط على فترة لتعديلها أو حذفها — لهذا اليوم فقط أو للسلسلة كاملة.';
+      'أنشئ جدولاً بكتل زمنية لأي يوم: اضغط + لإضافة كتلة بوقت بداية/نهاية ولون وملاحظة، مع تذكير قبل 10 دقائق من بدايتها. كرّر الكتلة كعادة، أو ثبّتها على مكان في الخريطة، أو أرفق رابطًا. اضغط على الكتلة للتعديل أو الحذف، واضغط مرتين لفتح رابطها، واضغط مطولاً لفتح مكانها في خرائط Google.';
 
   @override
   String get tourRewardsTitle => 'كافئ نفسك';
@@ -1133,6 +1133,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planLocationConfirm => 'استخدام هذا الموقع';
+
+  @override
+  String get planLocationOpenFailed => 'تعذّر فتح خرائط Google';
+
+  @override
+  String get planLinkLabel => 'رابط';
+
+  @override
+  String get planLinkHint => 'https://… (اجتماع، مستند، تذكرة)';
+
+  @override
+  String get planLinkOpenFailed => 'تعذّر فتح الرابط';
 
   @override
   String get planLocationPermissionDenied => 'تم رفض إذن الموقع.';
