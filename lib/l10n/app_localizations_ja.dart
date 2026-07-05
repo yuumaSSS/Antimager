@@ -630,7 +630,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'スコアがひと目で分かります。左は合計ポイント、右は連続日数（炎）です。タスクを完了するたびにポイントが貯まり、その日のデイリープランを90%以上こなすと連続日数が伸びます——途切れさせないようにしましょう！';
+      'スコアがひと目で分かります。合計ポイントとレベルです。タスクを完了するたびにポイントが貯まります。連続日数（炎）はデイリープランのタブにあり、その日のプランを90%以上こなすと伸びます——途切れさせないようにしましょう！';
 
   @override
   String get tourQuadrantsTitle => 'アイゼンハワー・マトリクス';
@@ -1140,4 +1140,128 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planLocationError => '現在地を取得できませんでした。';
+
+  @override
+  String get navHealth => 'ヘルス';
+
+  @override
+  String get bmiCardTitle => 'あなたのBMI';
+
+  @override
+  String get bmiNoProfileTitle => '健康を記録しよう';
+
+  @override
+  String get bmiNoProfileMessage =>
+      '性別・身長・体重を入力するとBMIが表示され、AIコーチが1日の食事プランを提案します。';
+
+  @override
+  String get bmiSetButton => '情報を入力';
+
+  @override
+  String get bmiFormTitle => 'からだの情報';
+
+  @override
+  String get genderLabel => '性別';
+
+  @override
+  String get genderMale => '男性';
+
+  @override
+  String get genderFemale => '女性';
+
+  @override
+  String get heightLabel => '身長（cm）';
+
+  @override
+  String get weightLabel => '体重（kg）';
+
+  @override
+  String get bmiInvalidInput => '有効な身長と体重を入力してください。';
+
+  @override
+  String get bmiCategoryUnderweight => 'やせ型';
+
+  @override
+  String get bmiCategoryNormal => '標準';
+
+  @override
+  String get bmiCategoryOverweight => '太り気味';
+
+  @override
+  String get bmiCategoryObese => '肥満';
+
+  @override
+  String bmiBodySummary(String gender, String height, String weight) {
+    return '$gender · $height cm · $weight kg';
+  }
+
+  @override
+  String get healthMealsTitle => '今日の食事';
+
+  @override
+  String get mealBreakfast => '朝食';
+
+  @override
+  String get mealLunch => '昼食';
+
+  @override
+  String get mealDinner => '夕食';
+
+  @override
+  String mealCalories(int kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get macroProtein => 'たんぱく質';
+
+  @override
+  String get macroCarbs => '炭水化物';
+
+  @override
+  String get macroFat => '脂質';
+
+  @override
+  String gramsValue(String grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get healthTotalsTitle => '1日の合計';
+
+  @override
+  String get mealsEmptyTitle => '食事プランはまだありません';
+
+  @override
+  String get mealsEmptyMessage => '上でからだの情報を入力すると、AIコーチが朝食・昼食・夕食を提案します。';
+
+  @override
+  String get mealsGenerating => 'AIコーチが食事を準備しています…';
+
+  @override
+  String get mealsRegenerate => '別の提案';
+
+  @override
+  String get mealsGenerated => '食事の提案を更新しました。';
+
+  @override
+  String get healthAiNotConfigured =>
+      '先に設定でAIアシスタントを設定してください。その後、食事の提案を作成できます。';
+
+  @override
+  String get healthChatHint => '変えたいときはAIコーチに頼んでください。例：「昼食をもっと軽いものにして」';
+
+  @override
+  String get tourHealthTitle => 'ヘルスと食事';
+
+  @override
+  String get tourHealthBody =>
+      'からだを記録して、かしこく食べましょう。このタブではBMIとAIおすすめの1日の食事プランが見られます。';
+
+  @override
+  String get tourHealthBmiTitle => 'まずはからだの情報から';
+
+  @override
+  String get tourHealthBmiBody =>
+      '性別・身長・体重を入力するとBMIが表示され、AIコーチがカロリーと栄養つきの朝・昼・夕食を提案します。変えたいときはチャットで頼めます。';
 }

@@ -645,7 +645,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'Ringkasan skormu: total poin di kiri, streak harian (api) di kanan. Kamu dapat poin tiap kali menyelesaikan tugas, dan streak bertambah setiap hari kamu menyelesaikan minimal 90% rencana harianmu — jaga agar tetap menyala!';
+      'Ringkasan skormu: total poin dan levelmu. Kamu dapat poin tiap kali menyelesaikan tugas. Streak harian (api) ada di tab Rencana Harian — bertambah setiap hari kamu menyelesaikan minimal 90% rencanamu, jaga agar tetap menyala!';
 
   @override
   String get tourQuadrantsTitle => 'Matriks Eisenhower';
@@ -1163,4 +1163,130 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get planLocationError => 'Tidak bisa mendapatkan lokasi Anda.';
+
+  @override
+  String get navHealth => 'Kesehatan';
+
+  @override
+  String get bmiCardTitle => 'BMI kamu';
+
+  @override
+  String get bmiNoProfileTitle => 'Pantau kesehatanmu';
+
+  @override
+  String get bmiNoProfileMessage =>
+      'Isi jenis kelamin, tinggi, dan berat badan untuk melihat BMI — pelatih AI lalu menyusun rekomendasi makan untuk harimu.';
+
+  @override
+  String get bmiSetButton => 'Isi data saya';
+
+  @override
+  String get bmiFormTitle => 'Data tubuh';
+
+  @override
+  String get genderLabel => 'Jenis kelamin';
+
+  @override
+  String get genderMale => 'Laki-laki';
+
+  @override
+  String get genderFemale => 'Perempuan';
+
+  @override
+  String get heightLabel => 'Tinggi (cm)';
+
+  @override
+  String get weightLabel => 'Berat (kg)';
+
+  @override
+  String get bmiInvalidInput => 'Masukkan tinggi dan berat yang valid.';
+
+  @override
+  String get bmiCategoryUnderweight => 'Berat kurang';
+
+  @override
+  String get bmiCategoryNormal => 'Sehat';
+
+  @override
+  String get bmiCategoryOverweight => 'Berat berlebih';
+
+  @override
+  String get bmiCategoryObese => 'Obesitas';
+
+  @override
+  String bmiBodySummary(String gender, String height, String weight) {
+    return '$gender · $height cm · $weight kg';
+  }
+
+  @override
+  String get healthMealsTitle => 'Menu hari ini';
+
+  @override
+  String get mealBreakfast => 'Sarapan';
+
+  @override
+  String get mealLunch => 'Makan siang';
+
+  @override
+  String get mealDinner => 'Makan malam';
+
+  @override
+  String mealCalories(int kcal) {
+    return '$kcal kkal';
+  }
+
+  @override
+  String get macroProtein => 'Protein';
+
+  @override
+  String get macroCarbs => 'Karbo';
+
+  @override
+  String get macroFat => 'Lemak';
+
+  @override
+  String gramsValue(String grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get healthTotalsTitle => 'Total harian';
+
+  @override
+  String get mealsEmptyTitle => 'Belum ada rencana makan';
+
+  @override
+  String get mealsEmptyMessage =>
+      'Isi data tubuhmu di atas, lalu pelatih AI akan menyusun sarapan, makan siang, dan makan malam untukmu.';
+
+  @override
+  String get mealsGenerating => 'Pelatih AI sedang menyiapkan menumu…';
+
+  @override
+  String get mealsRegenerate => 'Saran baru';
+
+  @override
+  String get mealsGenerated => 'Rekomendasi makan diperbarui.';
+
+  @override
+  String get healthAiNotConfigured =>
+      'Atur asisten AI di Pengaturan dulu — setelah itu rekomendasi makan bisa dibuat.';
+
+  @override
+  String get healthChatHint =>
+      'Mau yang lain? Minta ke pelatih AI, mis. \"ganti makan siangku dengan yang lebih ringan\".';
+
+  @override
+  String get tourHealthTitle => 'Kesehatan & makan';
+
+  @override
+  String get tourHealthBody =>
+      'Pantau tubuhmu dan makan lebih cerdas: tab ini menampilkan BMI serta rekomendasi menu harian dari AI.';
+
+  @override
+  String get tourHealthBmiTitle => 'Mulai dari data tubuhmu';
+
+  @override
+  String get tourHealthBmiBody =>
+      'Isi jenis kelamin, tinggi, dan berat untuk melihat BMI — pelatih AI lalu menyusun sarapan, makan siang, dan makan malam lengkap dengan kalori dan gizinya. Mau diganti? Tinggal minta di chat.';
 }

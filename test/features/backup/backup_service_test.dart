@@ -122,6 +122,25 @@ void main() {
             createdAt: now,
           ),
         ],
+        healthProfile: HealthProfileRow(
+          id: 1,
+          gender: 1,
+          heightCm: 165,
+          weightKg: 62.5,
+          updatedAt: now,
+        ),
+        meals: [
+          MealRow(
+            mealType: 0,
+            title: 'Oatmeal with banana',
+            description: 'One bowl, one banana',
+            calories: 350,
+            proteinG: 12,
+            carbsG: 60,
+            fatG: 8,
+            updatedAt: now,
+          ),
+        ],
       );
 
   test('export then import round-trips every table losslessly', () async {
@@ -167,6 +186,13 @@ void main() {
     expect(snap.userStats!.currentStreak, 3);
     expect(snap.userStats!.lastCompletionDate, now);
     expect(snap.userStats!.streakFreezes, 2);
+    expect(snap.healthProfile!.gender, 1);
+    expect(snap.healthProfile!.heightCm, 165);
+    expect(snap.healthProfile!.weightKg, 62.5);
+    expect(snap.meals.single.mealType, 0);
+    expect(snap.meals.single.title, 'Oatmeal with banana');
+    expect(snap.meals.single.calories, 350);
+    expect(snap.meals.single.proteinG, 12);
 
     await src.close();
     await dst.close();

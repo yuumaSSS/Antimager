@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/celebration.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/pop_in.dart';
 import '../../../achievements/presentation/achievement_notifier.dart';
 import '../../domain/entities/quadrant.dart';
 import '../../domain/entities/task.dart';
@@ -87,13 +88,19 @@ class _QuadrantTasksScreenState extends ConsumerState<QuadrantTasksScreen> {
                       ),
                       onToggleComplete: () => _complete(context, task),
                     );
-                    return LongPressDraggable<Task>(
-                      data: task,
-                      onDragStarted: () => setState(() => _dragging = true),
-                      onDragEnd: (_) => setState(() => _dragging = false),
-                      feedback: _DragFeedback(task: task),
-                      childWhenDragging: Opacity(opacity: 0.4, child: tile),
-                      child: tile,
+                    // Keyed by task id so stream updates (e.g. completing a
+                    // task) don't replay the entrance of the remaining tiles.
+                    return PopIn(
+                      key: ValueKey('qtile-${task.id}'),
+                      delay: Duration(milliseconds: 40 * (i < 8 ? i : 8)),
+                      child: LongPressDraggable<Task>(
+                        data: task,
+                        onDragStarted: () => setState(() => _dragging = true),
+                        onDragEnd: (_) => setState(() => _dragging = false),
+                        feedback: _DragFeedback(task: task),
+                        childWhenDragging: Opacity(opacity: 0.4, child: tile),
+                        child: tile,
+                      ),
                     );
                   },
                 );

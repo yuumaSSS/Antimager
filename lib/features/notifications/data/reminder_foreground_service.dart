@@ -59,7 +59,7 @@ class ReminderForegroundService {
         serviceId: 256,
         serviceTypes: [ForegroundServiceTypes.dataSync],
         notificationTitle: 'Antimager',
-        notificationText: 'Task reminders are active.',
+        notificationText: 'Let\'s make today count! 💪',
         callback: startReminderService,
       );
     } catch (_) {

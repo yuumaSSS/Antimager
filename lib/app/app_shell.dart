@@ -9,6 +9,7 @@ import 'tab_visits.dart';
 import 'widgets/nav_wheel.dart';
 import '../features/chatbot/presentation/screens/chat_screen.dart';
 import '../features/daily_plan/presentation/screens/daily_plan_screen.dart';
+import '../features/health/presentation/screens/health_screen.dart';
 import '../features/onboarding/presentation/tour.dart';
 import '../features/rewards/presentation/screens/reward_center_screen.dart';
 import '../features/settings/presentation/providers/settings_providers.dart';
@@ -89,6 +90,9 @@ class _ShellState extends ConsumerState<_Shell> {
     ChatScreen(),
     StatisticsScreen(),
     TrackerScreen(),
+    // Health sits after the Tracker so the tour's tab indices (0–5) stay
+    // unchanged; Settings stays last.
+    HealthScreen(),
     SettingsScreen(),
   ];
 
@@ -223,6 +227,10 @@ class _ShellState extends ConsumerState<_Shell> {
             icon: Icons.track_changes_outlined,
             selectedIcon: Icons.track_changes_rounded,
             label: l.navTracker),
+        NavWheelDestination(
+            icon: Icons.monitor_heart_outlined,
+            selectedIcon: Icons.monitor_heart_rounded,
+            label: l.navHealth),
         NavWheelDestination(
             icon: Icons.settings_outlined,
             selectedIcon: Icons.settings_rounded,

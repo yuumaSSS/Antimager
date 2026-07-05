@@ -639,7 +639,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'نتيجتك بلمحة: إجمالي النقاط على اليسار، وسلسلة أيامك (الشعلة) على اليمين. تكسب نقاطًا كلما أكملت مهمة، وتنمو السلسلة كل يوم تُنجز فيه 90% على الأقل من خطتك اليومية — حافظ على استمرارها!';
+      'نتيجتك بلمحة: إجمالي نقاطك ومستواك. تكسب نقاطًا كلما أكملت مهمة. سلسلة أيامك (الشعلة) موجودة في تبويب الخطة اليومية — وتنمو كل يوم تُنجز فيه 90% على الأقل من خطتك، فحافظ على استمرارها!';
 
   @override
   String get tourQuadrantsTitle => 'مصفوفة أيزنهاور';
@@ -1154,4 +1154,130 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planLocationError => 'تعذر الحصول على موقعك.';
+
+  @override
+  String get navHealth => 'الصحة';
+
+  @override
+  String get bmiCardTitle => 'مؤشر كتلة جسمك';
+
+  @override
+  String get bmiNoProfileTitle => 'تابع صحتك';
+
+  @override
+  String get bmiNoProfileMessage =>
+      'أدخل جنسك وطولك ووزنك لعرض مؤشر كتلة الجسم — ثم يعدّ مدرب الذكاء الاصطناعي توصيات وجبات يومك.';
+
+  @override
+  String get bmiSetButton => 'أدخل بياناتي';
+
+  @override
+  String get bmiFormTitle => 'بيانات الجسم';
+
+  @override
+  String get genderLabel => 'الجنس';
+
+  @override
+  String get genderMale => 'ذكر';
+
+  @override
+  String get genderFemale => 'أنثى';
+
+  @override
+  String get heightLabel => 'الطول (سم)';
+
+  @override
+  String get weightLabel => 'الوزن (كجم)';
+
+  @override
+  String get bmiInvalidInput => 'أدخل طولًا ووزنًا صحيحين.';
+
+  @override
+  String get bmiCategoryUnderweight => 'نحافة';
+
+  @override
+  String get bmiCategoryNormal => 'صحي';
+
+  @override
+  String get bmiCategoryOverweight => 'زيادة وزن';
+
+  @override
+  String get bmiCategoryObese => 'سمنة';
+
+  @override
+  String bmiBodySummary(String gender, String height, String weight) {
+    return '$gender · $height سم · $weight كجم';
+  }
+
+  @override
+  String get healthMealsTitle => 'وجبات اليوم';
+
+  @override
+  String get mealBreakfast => 'الفطور';
+
+  @override
+  String get mealLunch => 'الغداء';
+
+  @override
+  String get mealDinner => 'العشاء';
+
+  @override
+  String mealCalories(int kcal) {
+    return '$kcal سعرة';
+  }
+
+  @override
+  String get macroProtein => 'بروتين';
+
+  @override
+  String get macroCarbs => 'كربوهيدرات';
+
+  @override
+  String get macroFat => 'دهون';
+
+  @override
+  String gramsValue(String grams) {
+    return '$grams غ';
+  }
+
+  @override
+  String get healthTotalsTitle => 'إجمالي اليوم';
+
+  @override
+  String get mealsEmptyTitle => 'لا توجد خطة وجبات بعد';
+
+  @override
+  String get mealsEmptyMessage =>
+      'أدخل بيانات جسمك أعلاه وسيعدّ مدرب الذكاء الاصطناعي الفطور والغداء والعشاء لك.';
+
+  @override
+  String get mealsGenerating => 'مدرب الذكاء الاصطناعي يحضّر وجباتك…';
+
+  @override
+  String get mealsRegenerate => 'اقتراحات جديدة';
+
+  @override
+  String get mealsGenerated => 'تم تحديث توصيات الوجبات.';
+
+  @override
+  String get healthAiNotConfigured =>
+      'قم أولًا بإعداد مساعد الذكاء الاصطناعي في الإعدادات — بعدها يمكن إنشاء توصيات الوجبات.';
+
+  @override
+  String get healthChatHint =>
+      'تريد شيئًا مختلفًا؟ اطلب من مدرب الذكاء الاصطناعي، مثل: \"بدّل غدائي بشيء أخف\".';
+
+  @override
+  String get tourHealthTitle => 'الصحة والوجبات';
+
+  @override
+  String get tourHealthBody =>
+      'تابع جسمك وكل بذكاء: يعرض هذا التبويب مؤشر كتلة جسمك وخطة وجبات يومية يقترحها الذكاء الاصطناعي.';
+
+  @override
+  String get tourHealthBmiTitle => 'ابدأ ببيانات جسمك';
+
+  @override
+  String get tourHealthBmiBody =>
+      'أدخل جنسك وطولك ووزنك لعرض مؤشر كتلة الجسم — ثم يعدّ المدرب الفطور والغداء والعشاء مع السعرات والقيم الغذائية. تريد تغييرًا؟ اطلب ذلك في الدردشة.';
 }

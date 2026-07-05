@@ -629,7 +629,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      '一眼看清你的成绩：左侧是总积分，右侧是每日连续记录（火焰）。每完成一个任务都会获得积分，每天完成当日计划的至少 90% 连续记录就会增长——别让它中断！';
+      '一眼看清你的成绩：总积分和等级。每完成一个任务都会获得积分。每日连续记录（火焰）在“每日计划”标签页——每天完成当日计划的至少 90% 它就会增长，别让它中断！';
 
   @override
   String get tourQuadrantsTitle => '艾森豪威尔矩阵';
@@ -1138,4 +1138,125 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get planLocationError => '无法获取你的位置。';
+
+  @override
+  String get navHealth => '健康';
+
+  @override
+  String get bmiCardTitle => '你的 BMI';
+
+  @override
+  String get bmiNoProfileTitle => '关注你的健康';
+
+  @override
+  String get bmiNoProfileMessage => '填写性别、身高和体重即可查看 BMI——AI 教练随后会为你安排一天的饮食建议。';
+
+  @override
+  String get bmiSetButton => '填写我的信息';
+
+  @override
+  String get bmiFormTitle => '身体信息';
+
+  @override
+  String get genderLabel => '性别';
+
+  @override
+  String get genderMale => '男';
+
+  @override
+  String get genderFemale => '女';
+
+  @override
+  String get heightLabel => '身高（cm）';
+
+  @override
+  String get weightLabel => '体重（kg）';
+
+  @override
+  String get bmiInvalidInput => '请输入有效的身高和体重。';
+
+  @override
+  String get bmiCategoryUnderweight => '偏瘦';
+
+  @override
+  String get bmiCategoryNormal => '健康';
+
+  @override
+  String get bmiCategoryOverweight => '超重';
+
+  @override
+  String get bmiCategoryObese => '肥胖';
+
+  @override
+  String bmiBodySummary(String gender, String height, String weight) {
+    return '$gender · $height cm · $weight kg';
+  }
+
+  @override
+  String get healthMealsTitle => '今日三餐';
+
+  @override
+  String get mealBreakfast => '早餐';
+
+  @override
+  String get mealLunch => '午餐';
+
+  @override
+  String get mealDinner => '晚餐';
+
+  @override
+  String mealCalories(int kcal) {
+    return '$kcal 千卡';
+  }
+
+  @override
+  String get macroProtein => '蛋白质';
+
+  @override
+  String get macroCarbs => '碳水';
+
+  @override
+  String get macroFat => '脂肪';
+
+  @override
+  String gramsValue(String grams) {
+    return '$grams 克';
+  }
+
+  @override
+  String get healthTotalsTitle => '全天合计';
+
+  @override
+  String get mealsEmptyTitle => '还没有饮食计划';
+
+  @override
+  String get mealsEmptyMessage => '先在上方填写身体信息，AI 教练就会为你安排早餐、午餐和晚餐。';
+
+  @override
+  String get mealsGenerating => 'AI 教练正在准备你的三餐…';
+
+  @override
+  String get mealsRegenerate => '换一批建议';
+
+  @override
+  String get mealsGenerated => '饮食建议已更新。';
+
+  @override
+  String get healthAiNotConfigured => '请先在设置中配置 AI 助手，然后才能生成饮食建议。';
+
+  @override
+  String get healthChatHint => '想换口味？直接问 AI 教练，例如“把午餐换成清淡一点的”。';
+
+  @override
+  String get tourHealthTitle => '健康与饮食';
+
+  @override
+  String get tourHealthBody => '关注身体、吃得更聪明：此标签页显示你的 BMI 和 AI 推荐的一日三餐。';
+
+  @override
+  String get tourHealthBmiTitle => '先填写身体信息';
+
+  @override
+  String get tourHealthBmiBody =>
+      '输入性别、身高和体重即可查看 BMI——AI 教练随后会为你安排早、午、晚餐，并附上卡路里和营养。想调整？在聊天里告诉教练即可。';
 }

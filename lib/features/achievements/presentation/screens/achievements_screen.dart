@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_card.dart';
 import '../../../../shared/widgets/glass.dart';
+import '../../../../shared/widgets/pop_in.dart';
 import '../../domain/achievement_catalog.dart';
 import '../../domain/entities/achievement.dart';
 import '../achievement_ui.dart';
@@ -40,10 +41,15 @@ class AchievementsScreen extends ConsumerWidget {
               crossAxisSpacing: AppSpacing.md,
               childAspectRatio: 0.95,
               children: [
-                for (final def in all)
-                  _AchievementCard(
-                    def: def,
-                    unlocked: unlocked.contains(def.id),
+                for (var i = 0; i < all.length; i++)
+                  // A pushed route mounts fresh each time, so the one-shot
+                  // entrance replays on every open without a visit key.
+                  PopIn(
+                    delay: Duration(milliseconds: 40 * (i < 8 ? i : 8)),
+                    child: _AchievementCard(
+                      def: all[i],
+                      unlocked: unlocked.contains(all[i].id),
+                    ),
                   ),
               ],
             ),

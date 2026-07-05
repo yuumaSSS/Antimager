@@ -11,6 +11,7 @@ import 'daos/achievement_dao.dart';
 import 'daos/backup_dao.dart';
 import 'daos/chat_dao.dart';
 import 'daos/daily_plan_dao.dart';
+import 'daos/health_dao.dart';
 import 'daos/reward_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/task_dao.dart';
@@ -19,6 +20,7 @@ import 'daos/user_stats_dao.dart';
 import 'tables/achievement_unlock_table.dart';
 import 'tables/app_settings_table.dart';
 import 'tables/chat_message_table.dart';
+import 'tables/health_table.dart';
 import 'tables/plan_entry_table.dart';
 import 'tables/plan_occurrence_override_table.dart';
 import 'tables/plan_series_table.dart';
@@ -52,6 +54,8 @@ part 'app_database.g.dart';
     ChatMessages,
     Trackers,
     TrackerItems,
+    HealthProfiles,
+    Meals,
   ],
   daos: [
     TaskDao,
@@ -63,6 +67,7 @@ part 'app_database.g.dart';
     DailyPlanDao,
     ChatDao,
     TrackerDao,
+    HealthDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -72,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -203,6 +208,12 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(planSeries, planSeries.link);
             await m.addColumn(
                 planOccurrenceOverrides, planOccurrenceOverrides.link);
+          }
+          // v16: the Health tab — the singleton BMI profile and the three
+          // AI-recommended meal cards.
+          if (from < 16) {
+            await m.createTable(healthProfiles);
+            await m.createTable(meals);
           }
         },
         beforeOpen: (details) async {

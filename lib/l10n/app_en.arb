@@ -326,7 +326,7 @@
   },
   "removeAllKeysMessage": "This removes every saved API key from this device.",
   "tourSummaryTitle": "Points & streak",
-  "tourSummaryBody": "Your score at a glance: total points on the left, your day streak (the flame) on the right. You earn points every time you complete a task, and the streak grows for each day you complete at least 90% of your daily plan — keep it alive!",
+  "tourSummaryBody": "Your score at a glance: your total points and level. You earn points every time you complete a task. Your day streak (the flame) lives on the Daily Plan tab — it grows for each day you complete at least 90% of your plan, so keep it alive!",
   "tourQuadrantsTitle": "The Eisenhower Matrix",
   "tourQuadrantsBody": "Your tasks sit in four quadrants by importance and urgency: Do First, Schedule, Delegate, Eliminate. Tap a quadrant to open its tasks, and long-press a task then drag it to move it to another quadrant.",
   "tourAddTitle": "Add a task",
@@ -575,5 +575,60 @@
   "planLinkOpenFailed": "Couldn't open the link",
   "planLocationPermissionDenied": "Location permission denied.",
   "planLocationServiceOff": "Location services are turned off.",
-  "planLocationError": "Couldn't get your location."
+  "planLocationError": "Couldn't get your location.",
+  "navHealth": "Health",
+  "bmiCardTitle": "Your BMI",
+  "bmiNoProfileTitle": "Track your health",
+  "bmiNoProfileMessage": "Enter your gender, height and weight to see your BMI — the AI coach then puts together meal recommendations for your day.",
+  "bmiSetButton": "Set my info",
+  "bmiFormTitle": "Body info",
+  "genderLabel": "Gender",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "heightLabel": "Height (cm)",
+  "weightLabel": "Weight (kg)",
+  "bmiInvalidInput": "Enter a valid height and weight.",
+  "bmiCategoryUnderweight": "Underweight",
+  "bmiCategoryNormal": "Healthy",
+  "bmiCategoryOverweight": "Overweight",
+  "bmiCategoryObese": "Obese",
+  "bmiBodySummary": "{gender} · {height} cm · {weight} kg",
+  "@bmiBodySummary": {
+    "placeholders": {
+      "gender": {"type": "String"},
+      "height": {"type": "String"},
+      "weight": {"type": "String"}
+    }
+  },
+  "healthMealsTitle": "Meals for today",
+  "mealBreakfast": "Breakfast",
+  "mealLunch": "Lunch",
+  "mealDinner": "Dinner",
+  "mealCalories": "{kcal} kcal",
+  "@mealCalories": {
+    "placeholders": {
+      "kcal": {"type": "int"}
+    }
+  },
+  "macroProtein": "Protein",
+  "macroCarbs": "Carbs",
+  "macroFat": "Fat",
+  "gramsValue": "{grams} g",
+  "@gramsValue": {
+    "placeholders": {
+      "grams": {"type": "String"}
+    }
+  },
+  "healthTotalsTitle": "Daily totals",
+  "mealsEmptyTitle": "No meal plan yet",
+  "mealsEmptyMessage": "Set your body info above and the AI coach will put together breakfast, lunch and dinner for you.",
+  "mealsGenerating": "The AI coach is preparing your meals…",
+  "mealsRegenerate": "New suggestions",
+  "mealsGenerated": "Meal recommendations updated.",
+  "healthAiNotConfigured": "Set up the AI assistant in Settings first — then meal recommendations can be generated.",
+  "healthChatHint": "Want something different? Ask the AI coach, e.g. \"swap my lunch for something lighter\".",
+  "tourHealthTitle": "Health & meals",
+  "tourHealthBody": "Track your body and eat smarter: this tab shows your BMI and an AI-recommended meal plan for your day.",
+  "tourHealthBmiTitle": "Start with your body info",
+  "tourHealthBmiBody": "Enter your gender, height and weight to get your BMI — the AI coach then builds breakfast, lunch and dinner with calories and nutrition. Want changes? Just ask the coach in chat."
 }

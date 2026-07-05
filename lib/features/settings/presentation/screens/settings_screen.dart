@@ -8,11 +8,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../app/tab_visits.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
+import '../../../../shared/widgets/pop_in.dart';
 import '../../../backup/presentation/providers/backup_providers.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../../tasks/presentation/providers/task_providers.dart';
@@ -38,11 +40,23 @@ class SettingsScreen extends ConsumerWidget {
       body: SafeArea(
         child: AsyncValueView<AppSettings>(
           value: settingsAsync,
-          data: (settings) => ListView(
+          data: (settings) {
+            // Folding the visit count into the PopIn keys remounts them, so
+            // the entrance replays every time this tab is opened.
+            final visit = ref.watch(tabVisitProvider(AppTabs.settings));
+            Widget section(int i, String label, Widget card) => PopIn(
+                  key: ValueKey('settings-$i-$visit'),
+                  delay: Duration(milliseconds: 40 * i),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [_SectionLabel(label), card],
+                  ),
+                );
+
+            return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              _SectionLabel(loc.appearance),
-              Card(
+              section(0, loc.appearance, Card(
                 child: RadioGroup<AppThemeMode>(
                   groupValue: settings.themeMode,
                   onChanged: (m) => repo.setThemeMode(m!),
@@ -56,10 +70,9 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-              ),
+              )),
               const SizedBox(height: AppSpacing.lg),
-              _SectionLabel(loc.language),
-              Card(
+              section(1, loc.language, Card(
                 child: RadioGroup<AppLanguage>(
                   groupValue: settings.language,
                   onChanged: (lang) => repo.setLanguage(lang!),
@@ -73,10 +86,9 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-              ),
+              )),
               const SizedBox(height: AppSpacing.lg),
-              _SectionLabel(loc.aiCoach),
-              Card(
+              section(2, loc.aiCoach, Card(
                 child: ListTile(
                   leading: const Icon(Icons.key_rounded),
                   title: Text(loc.apiKey),
@@ -90,10 +102,9 @@ class SettingsScreen extends ConsumerWidget {
                     MaterialPageRoute(builder: (_) => const ApiKeyScreen()),
                   ),
                 ),
-              ),
+              )),
               const SizedBox(height: AppSpacing.lg),
-              _SectionLabel(loc.dataSection),
-              Card(
+              section(3, loc.dataSection, Card(
                 child: Column(
                   children: [
                     ListTile(
@@ -111,10 +122,9 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-              ),
+              )),
               const SizedBox(height: AppSpacing.lg),
-              _SectionLabel(loc.help),
-              Card(
+              section(4, loc.help, Card(
                 child: ListTile(
                   leading: const Icon(Icons.school_rounded),
                   title: Text(loc.replayTutorial),
@@ -125,7 +135,7 @@ class SettingsScreen extends ConsumerWidget {
                     ref.read(replayTourProvider.notifier).state++;
                   },
                 ),
-              ),
+              )),
               const SizedBox(height: AppSpacing.xl),
               Center(
                 child: Text(
@@ -134,7 +144,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
             ],
-          ),
+            );
+          },
         ),
       ),
     );

@@ -9,6 +9,7 @@ import '../../../daily_plan/domain/entities/plan_entry.dart';
 import '../../../daily_plan/domain/repositories/daily_plan_repository.dart';
 import '../../../gamification/domain/repositories/gamification_repository.dart';
 import '../../../gamification/domain/services/level_service.dart';
+import '../../../health/domain/repositories/health_repository.dart';
 import '../../../rewards/domain/repositories/reward_repository.dart';
 import '../../../settings/domain/repositories/settings_repository.dart';
 import '../../../statistics/domain/usecases/get_weekly_statistics.dart';
@@ -19,6 +20,7 @@ import '../../../tasks/domain/repositories/task_repository.dart';
 import '../../../tracker/domain/repositories/tracker_repository.dart';
 import '../entities/chat_message.dart';
 import '../gamification_chat_tools.dart';
+import '../health_chat_tools.dart';
 import '../plan_chat_tools.dart';
 import '../reward_chat_tools.dart';
 import '../services/ai_chat_service.dart';
@@ -47,9 +49,11 @@ class SendChatMessage {
     required RewardChatTools rewardTools,
     required PlanChatTools planTools,
     required GamificationChatTools gamificationTools,
+    required HealthChatTools healthTools,
     required DailyPlanRepository dailyPlanRepository,
     required AchievementRepository achievementRepository,
     required TrackerRepository trackerRepository,
+    required HealthRepository healthRepository,
     LevelService levelService = const LevelService(),
     TaskContextBuilder contextBuilder = const TaskContextBuilder(),
   })  : _settings = settingsRepository,
@@ -62,9 +66,11 @@ class SendChatMessage {
         _rewardChatTools = rewardTools,
         _planChatTools = planTools,
         _gamificationChatTools = gamificationTools,
+        _healthChatTools = healthTools,
         _plan = dailyPlanRepository,
         _achievements = achievementRepository,
         _trackers = trackerRepository,
+        _health = healthRepository,
         _levels = levelService,
         _ctxBuilder = contextBuilder;
 
@@ -78,9 +84,11 @@ class SendChatMessage {
   final RewardChatTools _rewardChatTools;
   final PlanChatTools _planChatTools;
   final GamificationChatTools _gamificationChatTools;
+  final HealthChatTools _healthChatTools;
   final DailyPlanRepository _plan;
   final AchievementRepository _achievements;
   final TrackerRepository _trackers;
+  final HealthRepository _health;
   final LevelService _levels;
   final TaskContextBuilder _ctxBuilder;
 
@@ -146,6 +154,10 @@ class SendChatMessage {
     // The user's progress trackers (read-only context).
     final trackers = await _trackers.watchTrackers().first;
 
+    // BMI profile (read-only) + the meal plan the health tools can change.
+    final healthProfile = (await _health.getProfile()).valueOrNull;
+    final meals = (await _health.getMeals()).valueOrNull ?? const [];
+
     // Recently completed tasks (last 7 days) so the model can recap what the
     // user got done. getCompletedHistory is newest-first and capped at 100.
     final completedHistory =
@@ -190,6 +202,8 @@ class SendChatMessage {
       upcomingPlan: upcomingPlan,
       planSeries: planSeries,
       trackers: trackers,
+      healthProfile: healthProfile,
+      meals: meals,
       completedThisWeek: completedThisWeek,
       level: level,
       streakFreezeCost: AppConstants.streakFreezeCost,
@@ -210,6 +224,7 @@ class SendChatMessage {
           ..._rewardChatTools.definitions,
           ..._planChatTools.definitions,
           ..._gamificationChatTools.definitions,
+          ..._healthChatTools.definitions,
         ],
         onToolCall: (name, args) {
           if (_rewardChatTools.toolNames.contains(name)) {
@@ -217,6 +232,9 @@ class SendChatMessage {
           }
           if (_planChatTools.toolNames.contains(name)) {
             return _planChatTools.execute(name, args);
+          }
+          if (_healthChatTools.toolNames.contains(name)) {
+            return _healthChatTools.execute(name, args);
           }
           if (GamificationChatTools.toolNames.contains(name)) {
             return _gamificationChatTools.execute(name, args);

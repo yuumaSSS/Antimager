@@ -6,6 +6,12 @@ class AppTabs {
 
   static const int tasks = 0;
   static const int plan = 1;
+  static const int rewards = 2;
+  static const int coach = 3;
+  static const int stats = 4;
+  static const int tracker = 5;
+  static const int health = 6;
+  static const int settings = 7;
 }
 
 /// Bumped by the shell every time a tab becomes the active one. Screens fold

@@ -49,6 +49,10 @@ class BackupService {
         'planOverrides': snap.planOverrides.map(_planOverrideToJson).toList(),
         'trackers': snap.trackers.map(_trackerToJson).toList(),
         'trackerItems': snap.trackerItems.map(_trackerItemToJson).toList(),
+        'healthProfile': snap.healthProfile == null
+            ? null
+            : _healthProfileToJson(snap.healthProfile!),
+        'meals': snap.meals.map(_mealToJson).toList(),
       };
       return success(const JsonEncoder.withIndent('  ').convert(map));
     } catch (e) {
@@ -84,6 +88,11 @@ class BackupService {
         planOverrides: _list(decoded['planOverrides'], _planOverrideFromJson),
         trackers: _list(decoded['trackers'], _trackerFromJson),
         trackerItems: _list(decoded['trackerItems'], _trackerItemFromJson),
+        healthProfile: decoded['healthProfile'] == null
+            ? null
+            : _healthProfileFromJson(
+                decoded['healthProfile'] as Map<String, dynamic>),
+        meals: _list(decoded['meals'], _mealFromJson),
       );
     } on FormatException {
       return failure(
@@ -370,6 +379,45 @@ class BackupService {
         done: (j['done'] as bool?) ?? false,
         sortOrder: (j['sortOrder'] as int?) ?? 0,
         createdAt: _dateReq(j['createdAt']),
+      );
+
+  Map<String, dynamic> _healthProfileToJson(HealthProfileRow p) => {
+        'id': p.id,
+        'gender': p.gender,
+        'heightCm': p.heightCm,
+        'weightKg': p.weightKg,
+        'updatedAt': _ms(p.updatedAt),
+      };
+
+  HealthProfileRow _healthProfileFromJson(Map<String, dynamic> j) =>
+      HealthProfileRow(
+        id: (j['id'] as int?) ?? 1,
+        gender: (j['gender'] as int?) ?? 0,
+        heightCm: _num(j['heightCm']) ?? 0,
+        weightKg: _num(j['weightKg']) ?? 0,
+        updatedAt: _dateReq(j['updatedAt']),
+      );
+
+  Map<String, dynamic> _mealToJson(MealRow m) => {
+        'mealType': m.mealType,
+        'title': m.title,
+        'description': m.description,
+        'calories': m.calories,
+        'proteinG': m.proteinG,
+        'carbsG': m.carbsG,
+        'fatG': m.fatG,
+        'updatedAt': _ms(m.updatedAt),
+      };
+
+  MealRow _mealFromJson(Map<String, dynamic> j) => MealRow(
+        mealType: j['mealType'] as int,
+        title: j['title'] as String,
+        description: j['description'] as String?,
+        calories: (j['calories'] as int?) ?? 0,
+        proteinG: _num(j['proteinG']) ?? 0,
+        carbsG: _num(j['carbsG']) ?? 0,
+        fatG: _num(j['fatG']) ?? 0,
+        updatedAt: _dateReq(j['updatedAt']),
       );
 
   Map<String, dynamic> _achievementToJson(AchievementUnlockRow a) => {

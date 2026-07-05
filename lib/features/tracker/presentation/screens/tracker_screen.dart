@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/tab_visits.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/glass.dart';
+import '../../../../shared/widgets/pop_in.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/tracker.dart';
 import '../providers/tracker_providers.dart';
@@ -55,11 +57,17 @@ class TrackerScreen extends ConsumerWidget {
         child: AsyncValueView<List<Tracker>>(
           value: trackersAsync,
           data: (trackers) {
+            // Folding the visit count into the PopIn keys remounts them, so
+            // the entrance replays every time this tab is opened.
+            final visit = ref.watch(tabVisitProvider(AppTabs.tracker));
             if (trackers.isEmpty) {
-              return EmptyState(
-                icon: Icons.track_changes_rounded,
-                title: l.noTrackersTitle,
-                message: l.noTrackersMessage,
+              return PopIn(
+                key: ValueKey('tracker-empty-$visit'),
+                child: EmptyState(
+                  icon: Icons.track_changes_rounded,
+                  title: l.noTrackersTitle,
+                  message: l.noTrackersMessage,
+                ),
               );
             }
             return ListView(
@@ -70,12 +78,18 @@ class TrackerScreen extends ConsumerWidget {
                 96,
               ),
               children: [
-                for (final tracker in trackers)
-                  TrackerCard(
-                    tracker: tracker,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => TrackerDetailScreen(id: tracker.id),
+                for (var i = 0; i < trackers.length; i++)
+                  PopIn(
+                    key: ValueKey('tracker-$visit-${trackers[i].id}'),
+                    // Staggered; capped so a long list never waits.
+                    delay: Duration(milliseconds: 40 * (i < 8 ? i : 8)),
+                    child: TrackerCard(
+                      tracker: trackers[i],
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              TrackerDetailScreen(id: trackers[i].id),
+                        ),
                       ),
                     ),
                   ),

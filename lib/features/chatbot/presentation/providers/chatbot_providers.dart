@@ -7,6 +7,7 @@ import '../../../daily_plan/domain/entities/plan_location.dart';
 import '../../../achievements/presentation/providers/achievement_providers.dart';
 import '../../../daily_plan/presentation/providers/daily_plan_providers.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
+import '../../../health/presentation/providers/health_providers.dart';
 import '../../../rewards/presentation/providers/reward_providers.dart';
 import '../../../settings/domain/entities/app_settings.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
@@ -18,6 +19,7 @@ import '../../data/chat_history_repository.dart';
 import '../../data/gemini_chat_service.dart';
 import '../../data/openai_chat_service.dart';
 import '../../domain/gamification_chat_tools.dart';
+import '../../domain/health_chat_tools.dart';
 import '../../domain/plan_chat_tools.dart';
 import '../../domain/reward_chat_tools.dart';
 import '../../domain/services/ai_chat_service.dart';
@@ -70,6 +72,15 @@ final taskChatToolsProvider = Provider<TaskChatTools>((ref) {
 final gamificationChatToolsProvider = Provider<GamificationChatTools>((ref) {
   return GamificationChatTools(
     buyStreakFreeze: ref.watch(buyStreakFreezeProvider),
+  );
+});
+
+/// Meal-recommendation tools the chatbot (and the automatic BMI-triggered
+/// generation) can call.
+final healthChatToolsProvider = Provider<HealthChatTools>((ref) {
+  return HealthChatTools(
+    healthRepository: ref.watch(healthRepositoryProvider),
+    now: ref.watch(clockProvider),
   );
 });
 
@@ -132,9 +143,11 @@ final sendChatMessageProvider = Provider<SendChatMessage>((ref) {
     rewardTools: ref.watch(rewardChatToolsProvider),
     planTools: ref.watch(planChatToolsProvider),
     gamificationTools: ref.watch(gamificationChatToolsProvider),
+    healthTools: ref.watch(healthChatToolsProvider),
     dailyPlanRepository: ref.watch(dailyPlanRepositoryProvider),
     achievementRepository: ref.watch(achievementRepositoryProvider),
     trackerRepository: ref.watch(trackerRepositoryProvider),
+    healthRepository: ref.watch(healthRepositoryProvider),
     levelService: ref.watch(levelServiceProvider),
   );
 });

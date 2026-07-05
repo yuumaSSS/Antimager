@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import '../../../../shared/widgets/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/tab_visits.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/depth_card.dart';
+import '../../../../shared/widgets/pop_in.dart';
 import '../../../achievements/domain/achievement_catalog.dart';
 import '../../../achievements/presentation/providers/achievement_providers.dart';
 import '../../../achievements/presentation/screens/achievements_screen.dart';
@@ -48,70 +50,108 @@ class StatisticsScreen extends ConsumerWidget {
       body: SafeArea(
         child: AsyncValueView<WeeklyStatistics>(
           value: statsAsync,
-          data: (stats) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              const DepthCard(child: LevelProgressCard()),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.local_fire_department_rounded,
-                      color: AppColors.streak,
-                      value: '$streak',
-                      label: l.dayStreak,
-                    ),
+          data: (stats) {
+            // Folding the visit count into the PopIn keys remounts them, so
+            // the entrance replays every time this tab is opened.
+            final visit = ref.watch(tabVisitProvider(AppTabs.stats));
+            Duration stagger(int i) => Duration(milliseconds: 40 * i);
+
+            return ListView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              children: [
+                PopIn(
+                  key: ValueKey('stats-level-$visit'),
+                  child: const DepthCard(child: LevelProgressCard()),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                PopIn(
+                  key: ValueKey('stats-streaks-$visit'),
+                  delay: stagger(1),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.local_fire_department_rounded,
+                          color: AppColors.streak,
+                          value: '$streak',
+                          label: l.dayStreak,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.emoji_events_rounded,
+                          color: AppColors.accent,
+                          value: '${userStats?.longestStreak ?? 0}',
+                          label: l.bestStreak,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.emoji_events_rounded,
-                      color: AppColors.accent,
-                      value: '${userStats?.longestStreak ?? 0}',
-                      label: l.bestStreak,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                PopIn(
+                  key: ValueKey('stats-week-$visit'),
+                  delay: stagger(2),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.check_circle_rounded,
+                          color: AppColors.success,
+                          value: '${stats.tasksCompletedThisWeek}',
+                          label: l.doneThisWeek,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.star_rounded,
+                          color: AppColors.primary,
+                          value: '${stats.pointsThisWeek}',
+                          label: l.pointsThisWeekLabel,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.check_circle_rounded,
-                      color: AppColors.success,
-                      value: '${stats.tasksCompletedThisWeek}',
-                      label: l.doneThisWeek,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                PopIn(
+                  key: ValueKey('stats-freeze-$visit'),
+                  delay: stagger(3),
+                  child: const StreakFreezeCard(),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text(l.completedLast7Days, style: theme.textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.md),
+                PopIn(
+                  key: ValueKey('stats-bars-$visit'),
+                  delay: stagger(4),
+                  child: DepthCard(
+                    child: WeeklyBarChart(data: stats.dailyCompletions),
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.star_rounded,
-                      color: AppColors.primary,
-                      value: '${stats.pointsThisWeek}',
-                      label: l.pointsThisWeekLabel,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text(l.quadrantDistribution,
+                    style: theme.textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.md),
+                PopIn(
+                  key: ValueKey('stats-donut-$visit'),
+                  delay: stagger(5),
+                  child: DepthCard(
+                    child:
+                        QuadrantDonut(distribution: stats.quadrantDistribution),
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              const StreakFreezeCard(),
-              const SizedBox(height: AppSpacing.xl),
-              Text(l.completedLast7Days, style: theme.textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.md),
-              DepthCard(child: WeeklyBarChart(data: stats.dailyCompletions)),
-              const SizedBox(height: AppSpacing.xl),
-              Text(l.quadrantDistribution, style: theme.textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.md),
-              DepthCard(
-                child: QuadrantDonut(distribution: stats.quadrantDistribution),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              const _AchievementsTile(),
-            ],
-          ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                PopIn(
+                  key: ValueKey('stats-achievements-$visit'),
+                  delay: stagger(6),
+                  child: const _AchievementsTile(),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

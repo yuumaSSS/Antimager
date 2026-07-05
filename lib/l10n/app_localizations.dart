@@ -1271,7 +1271,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourSummaryBody.
   ///
   /// In en, this message translates to:
-  /// **'Your score at a glance: total points on the left, your day streak (the flame) on the right. You earn points every time you complete a task, and the streak grows for each day you complete at least 90% of your daily plan — keep it alive!'**
+  /// **'Your score at a glance: your total points and level. You earn points every time you complete a task. Your day streak (the flame) lives on the Daily Plan tab — it grows for each day you complete at least 90% of your plan, so keep it alive!'**
   String get tourSummaryBody;
 
   /// No description provided for @tourQuadrantsTitle.
@@ -2221,6 +2221,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t get your location.'**
   String get planLocationError;
+
+  /// No description provided for @navHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get navHealth;
+
+  /// No description provided for @bmiCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your BMI'**
+  String get bmiCardTitle;
+
+  /// No description provided for @bmiNoProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your health'**
+  String get bmiNoProfileTitle;
+
+  /// No description provided for @bmiNoProfileMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your gender, height and weight to see your BMI — the AI coach then puts together meal recommendations for your day.'**
+  String get bmiNoProfileMessage;
+
+  /// No description provided for @bmiSetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set my info'**
+  String get bmiSetButton;
+
+  /// No description provided for @bmiFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Body info'**
+  String get bmiFormTitle;
+
+  /// No description provided for @genderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get genderLabel;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get genderFemale;
+
+  /// No description provided for @heightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get heightLabel;
+
+  /// No description provided for @weightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get weightLabel;
+
+  /// No description provided for @bmiInvalidInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid height and weight.'**
+  String get bmiInvalidInput;
+
+  /// No description provided for @bmiCategoryUnderweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Underweight'**
+  String get bmiCategoryUnderweight;
+
+  /// No description provided for @bmiCategoryNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy'**
+  String get bmiCategoryNormal;
+
+  /// No description provided for @bmiCategoryOverweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Overweight'**
+  String get bmiCategoryOverweight;
+
+  /// No description provided for @bmiCategoryObese.
+  ///
+  /// In en, this message translates to:
+  /// **'Obese'**
+  String get bmiCategoryObese;
+
+  /// No description provided for @bmiBodySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{gender} · {height} cm · {weight} kg'**
+  String bmiBodySummary(String gender, String height, String weight);
+
+  /// No description provided for @healthMealsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals for today'**
+  String get healthMealsTitle;
+
+  /// No description provided for @mealBreakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get mealBreakfast;
+
+  /// No description provided for @mealLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get mealLunch;
+
+  /// No description provided for @mealDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get mealDinner;
+
+  /// No description provided for @mealCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String mealCalories(int kcal);
+
+  /// No description provided for @macroProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get macroProtein;
+
+  /// No description provided for @macroCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get macroCarbs;
+
+  /// No description provided for @macroFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get macroFat;
+
+  /// No description provided for @gramsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g'**
+  String gramsValue(String grams);
+
+  /// No description provided for @healthTotalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily totals'**
+  String get healthTotalsTitle;
+
+  /// No description provided for @mealsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal plan yet'**
+  String get mealsEmptyTitle;
+
+  /// No description provided for @mealsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your body info above and the AI coach will put together breakfast, lunch and dinner for you.'**
+  String get mealsEmptyMessage;
+
+  /// No description provided for @mealsGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI coach is preparing your meals…'**
+  String get mealsGenerating;
+
+  /// No description provided for @mealsRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'New suggestions'**
+  String get mealsRegenerate;
+
+  /// No description provided for @mealsGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal recommendations updated.'**
+  String get mealsGenerated;
+
+  /// No description provided for @healthAiNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the AI assistant in Settings first — then meal recommendations can be generated.'**
+  String get healthAiNotConfigured;
+
+  /// No description provided for @healthChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Want something different? Ask the AI coach, e.g. \"swap my lunch for something lighter\".'**
+  String get healthChatHint;
+
+  /// No description provided for @tourHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health & meals'**
+  String get tourHealthTitle;
+
+  /// No description provided for @tourHealthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your body and eat smarter: this tab shows your BMI and an AI-recommended meal plan for your day.'**
+  String get tourHealthBody;
+
+  /// No description provided for @tourHealthBmiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with your body info'**
+  String get tourHealthBmiTitle;
+
+  /// No description provided for @tourHealthBmiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your gender, height and weight to get your BMI — the AI coach then builds breakfast, lunch and dinner with calories and nutrition. Want changes? Just ask the coach in chat.'**
+  String get tourHealthBmiBody;
 }
 
 class _AppLocalizationsDelegate

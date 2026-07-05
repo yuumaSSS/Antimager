@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../tables/achievement_unlock_table.dart';
+import '../tables/health_table.dart';
 import '../tables/plan_entry_table.dart';
 import '../tables/plan_occurrence_override_table.dart';
 import '../tables/plan_series_table.dart';
@@ -29,6 +30,8 @@ class BackupSnapshot {
     this.planOverrides = const [],
     this.trackers = const [],
     this.trackerItems = const [],
+    this.healthProfile,
+    this.meals = const [],
   });
 
   final List<TaskRow> tasks;
@@ -51,6 +54,11 @@ class BackupSnapshot {
   final List<TrackerRow> trackers;
 
   final List<TrackerItemRow> trackerItems;
+
+  /// The singleton BMI profile row (id = 1), or null if never set.
+  final HealthProfileRow? healthProfile;
+
+  final List<MealRow> meals;
 }
 
 /// Reads and replaces the whole database for export/import (PRD §6.10 — the app
@@ -74,6 +82,8 @@ class BackupSnapshot {
     PlanOccurrenceOverrides,
     Trackers,
     TrackerItems,
+    HealthProfiles,
+    Meals,
   ],
 )
 class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
@@ -96,6 +106,10 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
       planOverrides: await select(planOccurrenceOverrides).get(),
       trackers: await select(trackers).get(),
       trackerItems: await select(trackerItems).get(),
+      healthProfile: await (select(healthProfiles)
+            ..where((p) => p.id.equals(1)))
+          .getSingleOrNull(),
+      meals: await select(meals).get(),
     );
   }
 
@@ -107,6 +121,8 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
     return transaction(() async {
       await delete(trackerItems).go();
       await delete(trackers).go();
+      await delete(meals).go();
+      await delete(healthProfiles).go();
       await delete(reminders).go();
       await delete(subtasks).go();
       await delete(rewardRedemptions).go();
@@ -130,8 +146,11 @@ class BackupDao extends DatabaseAccessor<AppDatabase> with _$BackupDaoMixin {
         b.insertAll(planOccurrenceOverrides, snapshot.planOverrides);
         b.insertAll(trackers, snapshot.trackers);
         b.insertAll(trackerItems, snapshot.trackerItems);
+        b.insertAll(meals, snapshot.meals);
         final stats = snapshot.userStats;
         if (stats != null) b.insert(userStats, stats);
+        final health = snapshot.healthProfile;
+        if (health != null) b.insert(healthProfiles, health);
       });
     });
   }

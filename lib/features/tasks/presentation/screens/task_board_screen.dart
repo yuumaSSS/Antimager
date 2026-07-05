@@ -4,14 +4,12 @@ import '../../../../shared/widgets/pop_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/tab_visits.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../../../shared/widgets/points_badge.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
 import '../../../gamification/presentation/widgets/level_badge.dart';
-import '../../../gamification/presentation/widgets/streak_flame.dart';
 import '../../domain/entities/quadrant.dart';
 import '../providers/task_providers.dart';
 import '../widgets/quadrant_card.dart';
@@ -30,7 +28,6 @@ class TaskBoardScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final counts = ref.watch(quadrantCountsProvider);
     final points = ref.watch(totalPointsProvider);
-    final streak = ref.watch(effectiveStreakProvider);
     // Folding the visit count into the PopIn keys remounts them, so the
     // entrance replays every time this tab is opened.
     final visit = ref.watch(tabVisitProvider(AppTabs.tasks));
@@ -113,7 +110,7 @@ class TaskBoardScreen extends ConsumerWidget {
                 tooltipPosition: TooltipPosition.bottom,
                 child: PopIn(
                   key: ValueKey('board-summary-$visit'),
-                  child: _SummaryRow(points: points, streak: streak),
+                  child: _SummaryRow(points: points),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -150,15 +147,15 @@ class TaskBoardScreen extends ConsumerWidget {
   }
 }
 
+// The day-streak flame lives on the Daily Plan header — the streak is earned
+// from completing the daily plan, not tasks — so this row shows points + level.
 class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.points, required this.streak});
+  const _SummaryRow({required this.points});
 
   final int points;
-  final int streak;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return GlassContainer(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -167,31 +164,6 @@ class _SummaryRow extends StatelessWidget {
       child: Row(
         children: [
           PointsBadge(points: points),
-          const SizedBox(width: AppSpacing.md),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.xs,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.streak.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                StreakFlame(streak: streak, size: 18),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  '$streak',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.streak,
-                  ),
-                ),
-              ],
-            ),
-          ),
           const Spacer(),
           const LevelBadge(),
         ],

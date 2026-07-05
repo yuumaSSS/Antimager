@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../../../../shared/widgets/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/tab_visits.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/pop_in.dart';
 import '../../../gamification/presentation/providers/gamification_providers.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/reward.dart';
@@ -26,6 +28,9 @@ class RewardCenterScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final rewardsAsync = ref.watch(rewardsProvider);
     final points = ref.watch(totalPointsProvider);
+    // Folding the visit count into the PopIn keys remounts them, so the
+    // entrance replays every time this tab is opened.
+    final visit = ref.watch(tabVisitProvider(AppTabs.rewards));
 
     return Scaffold(
       appBar: glassAppBar(
@@ -61,30 +66,33 @@ class RewardCenterScreen extends ConsumerWidget {
                 title: l.tourRewardsTitle,
                 description: l.tourRewardsBody,
                 tooltipPosition: TooltipPosition.bottom,
-                child: GlassContainer(
-                  tint: AppColors.accent,
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: AppColors.accent,
-                        size: 32,
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l.yourBalance,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                          Text(
-                            l.pointsValue(points),
-                            style: theme.textTheme.headlineSmall,
-                          ),
-                        ],
-                      ),
-                    ],
+                child: PopIn(
+                  key: ValueKey('rewards-balance-$visit'),
+                  child: GlassContainer(
+                    tint: AppColors.accent,
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.account_balance_wallet_rounded,
+                          color: AppColors.accent,
+                          size: 32,
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l.yourBalance,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                            Text(
+                              l.pointsValue(points),
+                              style: theme.textTheme.headlineSmall,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -105,13 +113,19 @@ class RewardCenterScreen extends ConsumerWidget {
                       horizontal: AppSpacing.lg,
                     ),
                     children: [
-                      for (final reward in rewards)
-                        RewardTile(
-                          reward: reward,
-                          totalPoints: points,
-                          onRedeem: () => _redeem(context, ref, reward),
-                          onEdit: () => _editReward(context, reward),
-                          onDelete: () => _deleteReward(context, ref, reward),
+                      for (var i = 0; i < rewards.length; i++)
+                        PopIn(
+                          key: ValueKey('reward-$visit-${rewards[i].id}'),
+                          // Staggered; capped so a long list never waits.
+                          delay: Duration(milliseconds: 60 + 40 * (i < 8 ? i : 8)),
+                          child: RewardTile(
+                            reward: rewards[i],
+                            totalPoints: points,
+                            onRedeem: () => _redeem(context, ref, rewards[i]),
+                            onEdit: () => _editReward(context, rewards[i]),
+                            onDelete: () =>
+                                _deleteReward(context, ref, rewards[i]),
+                          ),
                         ),
                       const SizedBox(height: 80),
                     ],

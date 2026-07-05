@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/glass.dart';
+import '../../../../shared/widgets/pop_in.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/entities/task_status.dart';
 import '../providers/task_providers.dart';
@@ -49,13 +50,18 @@ class TaskAgendaScreen extends ConsumerWidget {
                       count: entry.value.length,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    for (final task in entry.value)
-                      TaskTile(
-                        task: task,
-                        showCheckbox: false,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => TaskDetailScreen(taskId: task.id),
+                    for (var i = 0; i < entry.value.length; i++)
+                      PopIn(
+                        key: ValueKey('agenda-${entry.value[i].id}'),
+                        delay: Duration(milliseconds: 40 * (i < 8 ? i : 8)),
+                        child: TaskTile(
+                          task: entry.value[i],
+                          showCheckbox: false,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => TaskDetailScreen(
+                                  taskId: entry.value[i].id),
+                            ),
                           ),
                         ),
                       ),

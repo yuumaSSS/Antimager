@@ -3,6 +3,8 @@ import '../../../daily_plan/domain/entities/plan_series.dart';
 import '../../../daily_plan/domain/entities/recurrence_rule.dart';
 import '../../../gamification/domain/entities/user_stats.dart';
 import '../../../gamification/domain/services/level_service.dart';
+import '../../../health/domain/entities/health_profile.dart';
+import '../../../health/domain/entities/meal.dart';
 import '../../../rewards/domain/entities/reward.dart';
 import '../../../rewards/domain/entities/reward_redemption.dart';
 import '../../../statistics/domain/entities/weekly_statistics.dart';
@@ -67,6 +69,8 @@ class TaskContextBuilder {
     Map<DateTime, List<PlanEntry>> upcomingPlan = const {},
     List<PlanSeries> planSeries = const [],
     List<Tracker> trackers = const [],
+    HealthProfile? healthProfile,
+    List<Meal> meals = const [],
     List<Task> completedThisWeek = const [],
     LevelInfo? level,
     int streakFreezeCost = 0,
@@ -166,6 +170,17 @@ class TaskContextBuilder {
       )
       ..writeln()
       ..writeln(
+        'The app has a Health tab with the user\'s BMI profile and a '
+        'recommended daily meal plan (breakfast, lunch, dinner), both listed '
+        'below when set. When the user asks to change a meal recommendation, '
+        'call update_meal (one meal) or save_meal_plan (all three at once, '
+        'replacing the plan) — size portions to the BMI profile, estimate '
+        'calories and macros, and write dish names in the user\'s language. '
+        'The BMI profile itself is read-only; the user edits it on the '
+        'Health tab.',
+      )
+      ..writeln()
+      ..writeln(
         'You can read the user\'s progress and statistics below to answer '
         'questions and give encouragement — points, level, streak and '
         'achievements are read-only (they come from completing tasks, not set '
@@ -183,6 +198,7 @@ class TaskContextBuilder {
     _writePlan(buffer, planEntries, upcomingPlan);
     _writeHabits(buffer, planSeries);
     _writeTrackers(buffer, trackers);
+    _writeHealth(buffer, healthProfile, meals);
     _writeCompleted(buffer, completedThisWeek);
     _writeProgress(
       buffer,
@@ -315,6 +331,52 @@ class TaskContextBuilder {
       buffer.writeln(
         '- "${t.title}" (${_trackerCategories[t.category]}): '
         '${t.doneCount}/${t.totalCount} items$pct$status',
+      );
+    }
+    buffer.writeln();
+  }
+
+  void _writeHealth(
+    StringBuffer buffer,
+    HealthProfile? profile,
+    List<Meal> meals,
+  ) {
+    if (profile == null && meals.isEmpty) return;
+    buffer.writeln('Health:');
+    if (profile == null) {
+      buffer.writeln('- No BMI profile set yet (the user sets it on the '
+          'Health tab).');
+    } else {
+      buffer.writeln(
+        '- BMI profile: ${profile.gender.name}, '
+        '${profile.heightCm.toStringAsFixed(0)} cm, '
+        '${profile.weightKg.toStringAsFixed(1)} kg — BMI '
+        '${profile.bmi.toStringAsFixed(1)} (${profile.category.name})',
+      );
+    }
+    if (meals.isEmpty) {
+      buffer.writeln('- No meal recommendation saved yet.');
+    } else {
+      var kcal = 0;
+      double protein = 0, carbs = 0, fat = 0;
+      for (final m in meals) {
+        kcal += m.calories;
+        protein += m.proteinG;
+        carbs += m.carbsG;
+        fat += m.fatG;
+        final desc = (m.description == null || m.description!.isEmpty)
+            ? ''
+            : ' — ${m.description}';
+        buffer.writeln(
+          '- ${m.type.name}: "${m.title}"$desc (${m.calories} kcal, '
+          '${m.proteinG.toStringAsFixed(0)}g protein, '
+          '${m.carbsG.toStringAsFixed(0)}g carbs, '
+          '${m.fatG.toStringAsFixed(0)}g fat)',
+        );
+      }
+      buffer.writeln(
+        '- Daily total: $kcal kcal, ${protein.toStringAsFixed(0)}g protein, '
+        '${carbs.toStringAsFixed(0)}g carbs, ${fat.toStringAsFixed(0)}g fat',
       );
     }
     buffer.writeln();

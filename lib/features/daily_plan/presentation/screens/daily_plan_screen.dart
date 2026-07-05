@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/tab_visits.dart';
 import '../../../../core/providers/core_providers.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -13,6 +14,8 @@ import '../../../../shared/widgets/glass.dart';
 import '../../../../shared/widgets/glass_pickers.dart';
 import '../../../../shared/widgets/pop_in.dart';
 import '../../../achievements/presentation/achievement_notifier.dart';
+import '../../../gamification/presentation/providers/gamification_providers.dart';
+import '../../../gamification/presentation/widgets/streak_flame.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/plan_entry.dart';
 import '../open_in_maps.dart';
@@ -364,6 +367,9 @@ class _PlanHeader extends ConsumerWidget {
     final done = entries.where((e) => e.done).length;
     final total = entries.length;
     final progress = total == 0 ? 0.0 : done / total;
+    // The streak is earned from completing the daily plan (≥90% of the day),
+    // so its flame lives here rather than on the task board.
+    final streak = ref.watch(effectiveStreakProvider);
 
     return GlassContainer(
       child: Row(
@@ -390,6 +396,31 @@ class _PlanHeader extends ConsumerWidget {
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
+              ],
+            ),
+          ),
+          Container(
+            margin: const EdgeInsetsDirectional.only(end: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.streak.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                StreakFlame(streak: streak, size: 18),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  '$streak',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.streak,
+                  ),
+                ),
               ],
             ),
           ),

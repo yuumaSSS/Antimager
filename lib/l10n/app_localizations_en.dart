@@ -643,7 +643,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'Your score at a glance: total points on the left, your day streak (the flame) on the right. You earn points every time you complete a task, and the streak grows for each day you complete at least 90% of your daily plan — keep it alive!';
+      'Your score at a glance: your total points and level. You earn points every time you complete a task. Your day streak (the flame) lives on the Daily Plan tab — it grows for each day you complete at least 90% of your plan, so keep it alive!';
 
   @override
   String get tourQuadrantsTitle => 'The Eisenhower Matrix';
@@ -1160,4 +1160,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planLocationError => 'Couldn\'t get your location.';
+
+  @override
+  String get navHealth => 'Health';
+
+  @override
+  String get bmiCardTitle => 'Your BMI';
+
+  @override
+  String get bmiNoProfileTitle => 'Track your health';
+
+  @override
+  String get bmiNoProfileMessage =>
+      'Enter your gender, height and weight to see your BMI — the AI coach then puts together meal recommendations for your day.';
+
+  @override
+  String get bmiSetButton => 'Set my info';
+
+  @override
+  String get bmiFormTitle => 'Body info';
+
+  @override
+  String get genderLabel => 'Gender';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get heightLabel => 'Height (cm)';
+
+  @override
+  String get weightLabel => 'Weight (kg)';
+
+  @override
+  String get bmiInvalidInput => 'Enter a valid height and weight.';
+
+  @override
+  String get bmiCategoryUnderweight => 'Underweight';
+
+  @override
+  String get bmiCategoryNormal => 'Healthy';
+
+  @override
+  String get bmiCategoryOverweight => 'Overweight';
+
+  @override
+  String get bmiCategoryObese => 'Obese';
+
+  @override
+  String bmiBodySummary(String gender, String height, String weight) {
+    return '$gender · $height cm · $weight kg';
+  }
+
+  @override
+  String get healthMealsTitle => 'Meals for today';
+
+  @override
+  String get mealBreakfast => 'Breakfast';
+
+  @override
+  String get mealLunch => 'Lunch';
+
+  @override
+  String get mealDinner => 'Dinner';
+
+  @override
+  String mealCalories(int kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get macroProtein => 'Protein';
+
+  @override
+  String get macroCarbs => 'Carbs';
+
+  @override
+  String get macroFat => 'Fat';
+
+  @override
+  String gramsValue(String grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get healthTotalsTitle => 'Daily totals';
+
+  @override
+  String get mealsEmptyTitle => 'No meal plan yet';
+
+  @override
+  String get mealsEmptyMessage =>
+      'Set your body info above and the AI coach will put together breakfast, lunch and dinner for you.';
+
+  @override
+  String get mealsGenerating => 'The AI coach is preparing your meals…';
+
+  @override
+  String get mealsRegenerate => 'New suggestions';
+
+  @override
+  String get mealsGenerated => 'Meal recommendations updated.';
+
+  @override
+  String get healthAiNotConfigured =>
+      'Set up the AI assistant in Settings first — then meal recommendations can be generated.';
+
+  @override
+  String get healthChatHint =>
+      'Want something different? Ask the AI coach, e.g. \"swap my lunch for something lighter\".';
+
+  @override
+  String get tourHealthTitle => 'Health & meals';
+
+  @override
+  String get tourHealthBody =>
+      'Track your body and eat smarter: this tab shows your BMI and an AI-recommended meal plan for your day.';
+
+  @override
+  String get tourHealthBmiTitle => 'Start with your body info';
+
+  @override
+  String get tourHealthBmiBody =>
+      'Enter your gender, height and weight to get your BMI — the AI coach then builds breakfast, lunch and dinner with calories and nutrition. Want changes? Just ask the coach in chat.';
 }
