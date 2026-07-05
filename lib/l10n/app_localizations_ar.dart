@@ -1193,6 +1193,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bmiInvalidInput => 'أدخل طولًا ووزنًا صحيحين.';
 
   @override
+  String get bmiUseLocationTitle => 'استخدام موقعي';
+
+  @override
+  String get bmiUseLocationSubtitle =>
+      'اقتراحات وجبات تناسب الأطباق الشائعة في منطقتك.';
+
+  @override
   String get bmiCategoryUnderweight => 'نحافة';
 
   @override

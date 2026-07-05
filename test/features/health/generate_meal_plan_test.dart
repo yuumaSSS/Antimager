@@ -86,24 +86,30 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> seedProfile() async {
+  Future<void> seedProfile({bool useLocation = false}) async {
     final result = await health.saveProfile(
       HealthProfile(
         gender: Gender.female,
         heightCm: 165,
         weightKg: 60,
+        useLocation: useLocation,
         updatedAt: DateTime(2026, 7, 1),
       ),
     );
     expect(result.isSuccess, isTrue);
   }
 
-  GenerateMealPlan usecase(AiChatService? service, {bool configured = true}) {
+  GenerateMealPlan usecase(
+    AiChatService? service, {
+    bool configured = true,
+    LocalityResolver? resolveLocality,
+  }) {
     return GenerateMealPlan(
       settingsRepository: _FakeSettings(configured: configured),
       healthRepository: health,
       resolveService: () => service,
       healthTools: HealthChatTools(healthRepository: health),
+      resolveLocality: resolveLocality,
     );
   }
 
@@ -120,6 +126,48 @@ void main() {
     // The prompt carries the profile and the app language for the dish names.
     expect(service.seenContext, contains('165'));
     expect(service.seenContext, contains('Indonesian'));
+  });
+
+  test('carries the resolved locality in the prompt when opted in', () async {
+    await seedProfile(useLocation: true);
+    final service = _FakeAiService(callsTool: true);
+
+    final result = await usecase(
+      service,
+      resolveLocality: () async => 'Bandung, Jawa Barat, Indonesia',
+    ).call();
+
+    expect(result.isSuccess, isTrue);
+    expect(service.seenContext, contains('Bandung'));
+  });
+
+  test('skips the locality resolver when the profile opts out', () async {
+    await seedProfile();
+    final service = _FakeAiService(callsTool: true);
+    var resolved = false;
+
+    final result = await usecase(
+      service,
+      resolveLocality: () async {
+        resolved = true;
+        return 'Bandung';
+      },
+    ).call();
+
+    expect(result.isSuccess, isTrue);
+    expect(resolved, isFalse);
+    expect(service.seenContext, isNot(contains('Bandung')));
+  });
+
+  test('generates without location when the resolver comes up empty', () async {
+    await seedProfile(useLocation: true);
+    final service = _FakeAiService(callsTool: true);
+
+    final result =
+        await usecase(service, resolveLocality: () async => null).call();
+
+    expect(result.isSuccess, isTrue);
+    expect(service.seenContext, contains('165'));
   });
 
   test('fails when the model never saves a plan', () async {

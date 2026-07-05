@@ -372,6 +372,8 @@
   "heightLabel": "الطول (سم)",
   "weightLabel": "الوزن (كجم)",
   "bmiInvalidInput": "أدخل طولًا ووزنًا صحيحين.",
+  "bmiUseLocationTitle": "استخدام موقعي",
+  "bmiUseLocationSubtitle": "اقتراحات وجبات تناسب الأطباق الشائعة في منطقتك.",
   "bmiCategoryUnderweight": "نحافة",
   "bmiCategoryNormal": "صحي",
   "bmiCategoryOverweight": "زيادة وزن",

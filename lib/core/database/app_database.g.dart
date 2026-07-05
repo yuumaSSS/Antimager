@@ -7420,6 +7420,21 @@ class $HealthProfilesTable extends HealthProfiles
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _useLocationMeta = const VerificationMeta(
+    'useLocation',
+  );
+  @override
+  late final GeneratedColumn<bool> useLocation = GeneratedColumn<bool>(
+    'use_location',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("use_location" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -7437,6 +7452,7 @@ class $HealthProfilesTable extends HealthProfiles
     gender,
     heightCm,
     weightKg,
+    useLocation,
     updatedAt,
   ];
   @override
@@ -7478,6 +7494,15 @@ class $HealthProfilesTable extends HealthProfiles
     } else if (isInserting) {
       context.missing(_weightKgMeta);
     }
+    if (data.containsKey('use_location')) {
+      context.handle(
+        _useLocationMeta,
+        useLocation.isAcceptableOrUnknown(
+          data['use_location']!,
+          _useLocationMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -7511,6 +7536,10 @@ class $HealthProfilesTable extends HealthProfiles
         DriftSqlType.double,
         data['${effectivePrefix}weight_kg'],
       )!,
+      useLocation: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}use_location'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -7533,12 +7562,17 @@ class HealthProfileRow extends DataClass
   final int gender;
   final double heightCm;
   final double weightKg;
+
+  /// Whether meal recommendations may use the device location, so dishes match
+  /// what's commonly eaten where the user lives.
+  final bool useLocation;
   final DateTime updatedAt;
   const HealthProfileRow({
     required this.id,
     required this.gender,
     required this.heightCm,
     required this.weightKg,
+    required this.useLocation,
     required this.updatedAt,
   });
   @override
@@ -7548,6 +7582,7 @@ class HealthProfileRow extends DataClass
     map['gender'] = Variable<int>(gender);
     map['height_cm'] = Variable<double>(heightCm);
     map['weight_kg'] = Variable<double>(weightKg);
+    map['use_location'] = Variable<bool>(useLocation);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -7558,6 +7593,7 @@ class HealthProfileRow extends DataClass
       gender: Value(gender),
       heightCm: Value(heightCm),
       weightKg: Value(weightKg),
+      useLocation: Value(useLocation),
       updatedAt: Value(updatedAt),
     );
   }
@@ -7572,6 +7608,7 @@ class HealthProfileRow extends DataClass
       gender: serializer.fromJson<int>(json['gender']),
       heightCm: serializer.fromJson<double>(json['heightCm']),
       weightKg: serializer.fromJson<double>(json['weightKg']),
+      useLocation: serializer.fromJson<bool>(json['useLocation']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -7583,6 +7620,7 @@ class HealthProfileRow extends DataClass
       'gender': serializer.toJson<int>(gender),
       'heightCm': serializer.toJson<double>(heightCm),
       'weightKg': serializer.toJson<double>(weightKg),
+      'useLocation': serializer.toJson<bool>(useLocation),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -7592,12 +7630,14 @@ class HealthProfileRow extends DataClass
     int? gender,
     double? heightCm,
     double? weightKg,
+    bool? useLocation,
     DateTime? updatedAt,
   }) => HealthProfileRow(
     id: id ?? this.id,
     gender: gender ?? this.gender,
     heightCm: heightCm ?? this.heightCm,
     weightKg: weightKg ?? this.weightKg,
+    useLocation: useLocation ?? this.useLocation,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   HealthProfileRow copyWithCompanion(HealthProfilesCompanion data) {
@@ -7606,6 +7646,9 @@ class HealthProfileRow extends DataClass
       gender: data.gender.present ? data.gender.value : this.gender,
       heightCm: data.heightCm.present ? data.heightCm.value : this.heightCm,
       weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
+      useLocation: data.useLocation.present
+          ? data.useLocation.value
+          : this.useLocation,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -7617,13 +7660,15 @@ class HealthProfileRow extends DataClass
           ..write('gender: $gender, ')
           ..write('heightCm: $heightCm, ')
           ..write('weightKg: $weightKg, ')
+          ..write('useLocation: $useLocation, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, gender, heightCm, weightKg, updatedAt);
+  int get hashCode =>
+      Object.hash(id, gender, heightCm, weightKg, useLocation, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7632,6 +7677,7 @@ class HealthProfileRow extends DataClass
           other.gender == this.gender &&
           other.heightCm == this.heightCm &&
           other.weightKg == this.weightKg &&
+          other.useLocation == this.useLocation &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -7640,12 +7686,14 @@ class HealthProfilesCompanion extends UpdateCompanion<HealthProfileRow> {
   final Value<int> gender;
   final Value<double> heightCm;
   final Value<double> weightKg;
+  final Value<bool> useLocation;
   final Value<DateTime> updatedAt;
   const HealthProfilesCompanion({
     this.id = const Value.absent(),
     this.gender = const Value.absent(),
     this.heightCm = const Value.absent(),
     this.weightKg = const Value.absent(),
+    this.useLocation = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   HealthProfilesCompanion.insert({
@@ -7653,6 +7701,7 @@ class HealthProfilesCompanion extends UpdateCompanion<HealthProfileRow> {
     required int gender,
     required double heightCm,
     required double weightKg,
+    this.useLocation = const Value.absent(),
     required DateTime updatedAt,
   }) : gender = Value(gender),
        heightCm = Value(heightCm),
@@ -7663,6 +7712,7 @@ class HealthProfilesCompanion extends UpdateCompanion<HealthProfileRow> {
     Expression<int>? gender,
     Expression<double>? heightCm,
     Expression<double>? weightKg,
+    Expression<bool>? useLocation,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -7670,6 +7720,7 @@ class HealthProfilesCompanion extends UpdateCompanion<HealthProfileRow> {
       if (gender != null) 'gender': gender,
       if (heightCm != null) 'height_cm': heightCm,
       if (weightKg != null) 'weight_kg': weightKg,
+      if (useLocation != null) 'use_location': useLocation,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -7679,6 +7730,7 @@ class HealthProfilesCompanion extends UpdateCompanion<HealthProfileRow> {
     Value<int>? gender,
     Value<double>? heightCm,
     Value<double>? weightKg,
+    Value<bool>? useLocation,
     Value<DateTime>? updatedAt,
   }) {
     return HealthProfilesCompanion(
@@ -7686,6 +7738,7 @@ class HealthProfilesCompanion extends UpdateCompanion<HealthProfileRow> {
       gender: gender ?? this.gender,
       heightCm: heightCm ?? this.heightCm,
       weightKg: weightKg ?? this.weightKg,
+      useLocation: useLocation ?? this.useLocation,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -7705,6 +7758,9 @@ class HealthProfilesCompanion extends UpdateCompanion<HealthProfileRow> {
     if (weightKg.present) {
       map['weight_kg'] = Variable<double>(weightKg.value);
     }
+    if (useLocation.present) {
+      map['use_location'] = Variable<bool>(useLocation.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -7718,6 +7774,7 @@ class HealthProfilesCompanion extends UpdateCompanion<HealthProfileRow> {
           ..write('gender: $gender, ')
           ..write('heightCm: $heightCm, ')
           ..write('weightKg: $weightKg, ')
+          ..write('useLocation: $useLocation, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -11982,6 +12039,7 @@ typedef $$HealthProfilesTableCreateCompanionBuilder =
       required int gender,
       required double heightCm,
       required double weightKg,
+      Value<bool> useLocation,
       required DateTime updatedAt,
     });
 typedef $$HealthProfilesTableUpdateCompanionBuilder =
@@ -11990,6 +12048,7 @@ typedef $$HealthProfilesTableUpdateCompanionBuilder =
       Value<int> gender,
       Value<double> heightCm,
       Value<double> weightKg,
+      Value<bool> useLocation,
       Value<DateTime> updatedAt,
     });
 
@@ -12019,6 +12078,11 @@ class $$HealthProfilesTableFilterComposer
 
   ColumnFilters<double> get weightKg => $composableBuilder(
     column: $table.weightKg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get useLocation => $composableBuilder(
+    column: $table.useLocation,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12057,6 +12121,11 @@ class $$HealthProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get useLocation => $composableBuilder(
+    column: $table.useLocation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -12083,6 +12152,11 @@ class $$HealthProfilesTableAnnotationComposer
 
   GeneratedColumn<double> get weightKg =>
       $composableBuilder(column: $table.weightKg, builder: (column) => column);
+
+  GeneratedColumn<bool> get useLocation => $composableBuilder(
+    column: $table.useLocation,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -12129,12 +12203,14 @@ class $$HealthProfilesTableTableManager
                 Value<int> gender = const Value.absent(),
                 Value<double> heightCm = const Value.absent(),
                 Value<double> weightKg = const Value.absent(),
+                Value<bool> useLocation = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => HealthProfilesCompanion(
                 id: id,
                 gender: gender,
                 heightCm: heightCm,
                 weightKg: weightKg,
+                useLocation: useLocation,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -12143,12 +12219,14 @@ class $$HealthProfilesTableTableManager
                 required int gender,
                 required double heightCm,
                 required double weightKg,
+                Value<bool> useLocation = const Value.absent(),
                 required DateTime updatedAt,
               }) => HealthProfilesCompanion.insert(
                 id: id,
                 gender: gender,
                 heightCm: heightCm,
                 weightKg: weightKg,
+                useLocation: useLocation,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0

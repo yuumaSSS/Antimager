@@ -588,6 +588,8 @@
   "heightLabel": "Height (cm)",
   "weightLabel": "Weight (kg)",
   "bmiInvalidInput": "Enter a valid height and weight.",
+  "bmiUseLocationTitle": "Use my location",
+  "bmiUseLocationSubtitle": "Meal ideas match dishes common around where you live.",
   "bmiCategoryUnderweight": "Underweight",
   "bmiCategoryNormal": "Healthy",
   "bmiCategoryOverweight": "Overweight",

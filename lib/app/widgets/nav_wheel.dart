@@ -87,6 +87,10 @@ class NavWheel extends StatelessWidget {
 class NavWheelDock extends StatelessWidget {
   const NavWheelDock({super.key, required this.child, this.bottomInset = 10});
 
+  /// Vertical space the docked pill occupies above the system inset. Tab
+  /// screens raise their toasts by this so a snackbar never covers the pill.
+  static const double clearance = NavWheel.height + 10;
+
   /// The pill to dock (e.g. a glass surface wrapping a [NavWheel]). It is sized
   /// to the capped width and should size its own height (typically
   /// [NavWheel.height]).

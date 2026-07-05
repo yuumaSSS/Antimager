@@ -30,23 +30,21 @@ class TourKeys {
   static final healthBmi = GlobalKey();
 
   /// The ordered tour: each step paired with the tab index it lives on.
+  /// Follows the shell's tab order (see `AppTabs`); Settings has no step.
   static List<(GlobalKey, int)> get steps => [
         (summary, 0),
         (quadrants, 0),
         (addTask, 0),
         (organize, 0),
         (nav, 0),
-        // Tab 1 is Daily Plan; the rest shift right by one.
         (plan, 1),
         (rewards, 2),
-        (assistant, 3),
-        (stats, 4),
-        // Tab 5 is the Tracker (before Settings, which has no step).
-        (tracker, 5),
-        (trackerAdd, 5),
-        // Tab 6 is Health (BMI + AI meal plan); Settings still has no step.
-        (health, 6),
-        (healthBmi, 6),
+        (stats, 3),
+        (tracker, 4),
+        (trackerAdd, 4),
+        (health, 5),
+        (healthBmi, 5),
+        (assistant, 6),
       ];
 
   static List<GlobalKey> get all => [for (final s in steps) s.$1];

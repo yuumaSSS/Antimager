@@ -2294,6 +2294,18 @@ abstract class AppLocalizations {
   /// **'Enter a valid height and weight.'**
   String get bmiInvalidInput;
 
+  /// No description provided for @bmiUseLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get bmiUseLocationTitle;
+
+  /// No description provided for @bmiUseLocationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal ideas match dishes common around where you live.'**
+  String get bmiUseLocationSubtitle;
+
   /// No description provided for @bmiCategoryUnderweight.
   ///
   /// In en, this message translates to:

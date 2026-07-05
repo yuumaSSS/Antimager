@@ -9,8 +9,15 @@ import '../../../settings/domain/repositories/settings_repository.dart';
 import '../entities/health_profile.dart';
 import '../repositories/health_repository.dart';
 
+/// Resolves the device's location to a coarse place name ("Bandung,
+/// Indonesia"), or null when unavailable/denied — generation then proceeds
+/// without it.
+typedef LocalityResolver = Future<String?> Function();
+
 /// Asks the configured AI for a fresh 3-meal recommendation sized to the
 /// user's BMI profile and persists it (via [HealthChatTools]' save_meal_plan).
+/// When the profile opts into location, the prompt carries the user's
+/// whereabouts so dishes match the local cuisine instead of being guessed.
 ///
 /// Runs automatically when the profile is first set or changed, and from the
 /// Health tab's regenerate button. Fails with [AiNotConfiguredFailure] when no
@@ -21,17 +28,20 @@ class GenerateMealPlan {
     required HealthRepository healthRepository,
     required AiChatServiceResolver resolveService,
     required HealthChatTools healthTools,
+    LocalityResolver? resolveLocality,
     DateTime Function()? now,
   })  : _settings = settingsRepository,
         _health = healthRepository,
         _resolve = resolveService,
         _tools = healthTools,
+        _locality = resolveLocality,
         _now = now ?? DateTime.now;
 
   final SettingsRepository _settings;
   final HealthRepository _health;
   final AiChatServiceResolver _resolve;
   final HealthChatTools _tools;
+  final LocalityResolver? _locality;
   final DateTime Function() _now;
 
   static const _languageNames = {
@@ -69,12 +79,16 @@ class GenerateMealPlan {
       );
     }
 
+    final locality = profile.useLocation && _locality != null
+        ? await _locality()
+        : null;
+
     final startedAt = _now();
     try {
       await service.sendMessage(
         model: model,
         apiKey: apiKey,
-        systemContext: _prompt(profile, settings.language),
+        systemContext: _prompt(profile, settings.language, locality),
         history: [
           ChatMessage(
             role: ChatRole.user,
@@ -111,8 +125,12 @@ class GenerateMealPlan {
     return const Success(null);
   }
 
-  String _prompt(HealthProfile profile, AppLanguage language) {
+  String _prompt(HealthProfile profile, AppLanguage language, String? locality) {
     final bmi = profile.bmi.toStringAsFixed(1);
+    final localNote = locality == null
+        ? ''
+        : 'The user lives around $locality — pick dishes commonly eaten and '
+            'easily found there rather than generic international food. ';
     return 'You are a nutrition assistant inside the Antimager app. '
         'The user\'s body profile: gender ${profile.gender.name}, height '
         '${profile.heightCm.toStringAsFixed(0)} cm, weight '
@@ -121,9 +139,9 @@ class GenerateMealPlan {
         'Design one day of eating — breakfast, lunch and dinner — with a '
         'sensible total calorie target for this profile (maintenance for a '
         'normal BMI, a moderate deficit for overweight/obese, a surplus for '
-        'underweight). Prefer simple, affordable, commonly available dishes. '
-        'For each meal estimate calories (kcal), protein, carbs and fat in '
-        'grams.\n\n'
+        'underweight). ${localNote}Prefer simple, affordable, commonly '
+        'available dishes. For each meal estimate calories (kcal), protein, '
+        'carbs and fat in grams.\n\n'
         'You MUST save the result by calling the save_meal_plan tool exactly '
         'once with all three meals. Write the meal titles and descriptions in '
         '${_languageNames[language]}. After the tool call, reply with a '

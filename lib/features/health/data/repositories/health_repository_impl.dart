@@ -20,6 +20,7 @@ class HealthRepositoryImpl implements HealthRepository {
         gender: Gender.fromIndex(row.gender),
         heightCm: row.heightCm,
         weightKg: row.weightKg,
+        useLocation: row.useLocation,
         updatedAt: row.updatedAt,
       );
 
@@ -87,6 +88,7 @@ class HealthRepositoryImpl implements HealthRepository {
           gender: profile.gender.index,
           heightCm: profile.heightCm,
           weightKg: profile.weightKg,
+          useLocation: Value(profile.useLocation),
           updatedAt: _now(),
         ),
       );

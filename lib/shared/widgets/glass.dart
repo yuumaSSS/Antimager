@@ -103,11 +103,15 @@ OverlayEntry? _activeSnack;
 /// visible above modal bottom sheets and dialogs too — a Scaffold snackbar
 /// draws *behind* a full-height sheet, which made form validation errors
 /// invisible (Save appeared to silently do nothing).
+/// [bottomOffset] raises the toast above bottom chrome the root overlay can't
+/// know about — e.g. the shell's floating nav pill, which the default position
+/// would otherwise cover.
 void showGlassSnackBar(
   BuildContext context,
   String message, {
   GlassSnackKind kind = GlassSnackKind.info,
   Duration duration = const Duration(seconds: 3),
+  double bottomOffset = 0,
 }) {
   final overlay = Overlay.of(context, rootOverlay: true);
   _activeSnack?.remove();
@@ -119,6 +123,7 @@ void showGlassSnackBar(
       right: AppSpacing.lg,
       bottom: MediaQuery.of(context).viewInsets.bottom +
           MediaQuery.of(context).viewPadding.bottom +
+          bottomOffset +
           AppSpacing.lg,
       // Overlay entries have no Material ancestor of their own.
       child: Material(

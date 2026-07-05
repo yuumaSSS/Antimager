@@ -1199,6 +1199,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bmiInvalidInput => 'Enter a valid height and weight.';
 
   @override
+  String get bmiUseLocationTitle => 'Use my location';
+
+  @override
+  String get bmiUseLocationSubtitle =>
+      'Meal ideas match dishes common around where you live.';
+
+  @override
   String get bmiCategoryUnderweight => 'Underweight';
 
   @override

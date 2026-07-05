@@ -443,6 +443,8 @@
   "heightLabel": "Tinggi (cm)",
   "weightLabel": "Berat (kg)",
   "bmiInvalidInput": "Masukkan tinggi dan berat yang valid.",
+  "bmiUseLocationTitle": "Gunakan lokasi saya",
+  "bmiUseLocationSubtitle": "Rekomendasi makanan disesuaikan dengan masakan umum di tempat tinggalmu.",
   "bmiCategoryUnderweight": "Berat kurang",
   "bmiCategoryNormal": "Sehat",
   "bmiCategoryOverweight": "Berat berlebih",

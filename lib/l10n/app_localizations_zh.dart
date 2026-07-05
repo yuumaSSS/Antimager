@@ -1176,6 +1176,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bmiInvalidInput => '请输入有效的身高和体重。';
 
   @override
+  String get bmiUseLocationTitle => '使用我的位置';
+
+  @override
+  String get bmiUseLocationSubtitle => '根据你居住地常见的菜肴推荐餐食。';
+
+  @override
   String get bmiCategoryUnderweight => '偏瘦';
 
   @override

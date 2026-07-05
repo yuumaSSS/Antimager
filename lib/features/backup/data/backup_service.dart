@@ -386,6 +386,7 @@ class BackupService {
         'gender': p.gender,
         'heightCm': p.heightCm,
         'weightKg': p.weightKg,
+        'useLocation': p.useLocation,
         'updatedAt': _ms(p.updatedAt),
       };
 
@@ -395,6 +396,7 @@ class BackupService {
         gender: (j['gender'] as int?) ?? 0,
         heightCm: _num(j['heightCm']) ?? 0,
         weightKg: _num(j['weightKg']) ?? 0,
+        useLocation: (j['useLocation'] as bool?) ?? false,
         updatedAt: _dateReq(j['updatedAt']),
       );
 

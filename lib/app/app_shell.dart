@@ -83,16 +83,15 @@ class _ShellState extends ConsumerState<_Shell> {
   /// builds the first tab instead of all six at once.
   final Set<int> _built = {0};
 
+  // Order must match `AppTabs` and the tour's tab indices (`TourKeys.steps`).
   static const _tabs = <Widget>[
     TaskBoardScreen(),
     DailyPlanScreen(),
     RewardCenterScreen(),
-    ChatScreen(),
     StatisticsScreen(),
     TrackerScreen(),
-    // Health sits after the Tracker so the tour's tab indices (0–5) stay
-    // unchanged; Settings stays last.
     HealthScreen(),
+    ChatScreen(),
     SettingsScreen(),
   ];
 
@@ -216,10 +215,6 @@ class _ShellState extends ConsumerState<_Shell> {
             selectedIcon: Icons.card_giftcard_rounded,
             label: l.navRewards),
         NavWheelDestination(
-            icon: Icons.chat_bubble_outline_rounded,
-            selectedIcon: Icons.chat_bubble_rounded,
-            label: l.navCoach),
-        NavWheelDestination(
             icon: Icons.insights_outlined,
             selectedIcon: Icons.insights_rounded,
             label: l.navStats),
@@ -231,6 +226,10 @@ class _ShellState extends ConsumerState<_Shell> {
             icon: Icons.monitor_heart_outlined,
             selectedIcon: Icons.monitor_heart_rounded,
             label: l.navHealth),
+        NavWheelDestination(
+            icon: Icons.chat_bubble_outline_rounded,
+            selectedIcon: Icons.chat_bubble_rounded,
+            label: l.navCoach),
         NavWheelDestination(
             icon: Icons.settings_outlined,
             selectedIcon: Icons.settings_rounded,

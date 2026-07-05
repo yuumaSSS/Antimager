@@ -372,6 +372,8 @@
   "heightLabel": "身長（cm）",
   "weightLabel": "体重（kg）",
   "bmiInvalidInput": "有効な身長と体重を入力してください。",
+  "bmiUseLocationTitle": "現在地を使う",
+  "bmiUseLocationSubtitle": "住んでいる地域でよく食べられる料理をおすすめします。",
   "bmiCategoryUnderweight": "やせ型",
   "bmiCategoryNormal": "標準",
   "bmiCategoryOverweight": "太り気味",

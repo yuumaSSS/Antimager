@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -38,6 +39,7 @@ class _BmiFormSheetState extends ConsumerState<_BmiFormSheet> {
   late final TextEditingController _height;
   late final TextEditingController _weight;
   late Gender _gender;
+  late bool _useLocation;
   bool _saving = false;
 
   @override
@@ -45,6 +47,7 @@ class _BmiFormSheetState extends ConsumerState<_BmiFormSheet> {
     super.initState();
     final p = widget.existing;
     _gender = p?.gender ?? Gender.male;
+    _useLocation = p?.useLocation ?? false;
     _height = TextEditingController(
       text: p == null ? '' : _trimmed(p.heightCm),
     );
@@ -81,6 +84,7 @@ class _BmiFormSheetState extends ConsumerState<_BmiFormSheet> {
             gender: _gender,
             heightCm: height,
             weightKg: weight,
+            useLocation: _useLocation,
             updatedAt: ref.read(clockProvider)(),
           ),
         );
@@ -90,6 +94,31 @@ class _BmiFormSheetState extends ConsumerState<_BmiFormSheet> {
       (f) => showGlassSnackBar(context, f.message, kind: GlassSnackKind.error),
       (_) => Navigator.of(context).pop(true),
     );
+  }
+
+  /// Asks for the location permission as soon as the toggle turns on, so the
+  /// system dialog appears here (with the switch as context) rather than
+  /// mid-generation. Denial reverts the switch.
+  Future<void> _toggleLocation(bool enabled) async {
+    if (!enabled) {
+      setState(() => _useLocation = false);
+      return;
+    }
+    setState(() => _useLocation = true);
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (!mounted) return;
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      setState(() => _useLocation = false);
+      showGlassSnackBar(
+        context,
+        AppLocalizations.of(context).planLocationPermissionDenied,
+        kind: GlassSnackKind.error,
+      );
+    }
   }
 
   @override
@@ -183,7 +212,22 @@ class _BmiFormSheetState extends ConsumerState<_BmiFormSheet> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.lg),
+                SwitchListTile.adaptive(
+                  value: _useLocation,
+                  onChanged: _saving ? null : _toggleLocation,
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.place_rounded),
+                  title: Text(l.bmiUseLocationTitle,
+                      style: theme.textTheme.titleSmall),
+                  subtitle: Text(
+                    l.bmiUseLocationSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
                 DepthButton(
                   label: l.save,
                   onPressed: _saving ? null : _save,

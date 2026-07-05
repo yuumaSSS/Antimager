@@ -372,6 +372,8 @@
   "heightLabel": "身高（cm）",
   "weightLabel": "体重（kg）",
   "bmiInvalidInput": "请输入有效的身高和体重。",
+  "bmiUseLocationTitle": "使用我的位置",
+  "bmiUseLocationSubtitle": "根据你居住地常见的菜肴推荐餐食。",
   "bmiCategoryUnderweight": "偏瘦",
   "bmiCategoryNormal": "健康",
   "bmiCategoryOverweight": "超重",

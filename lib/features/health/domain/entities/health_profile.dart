@@ -15,12 +15,18 @@ class HealthProfile {
     required this.gender,
     required this.heightCm,
     required this.weightKg,
+    this.useLocation = false,
     required this.updatedAt,
   });
 
   final Gender gender;
   final double heightCm;
   final double weightKg;
+
+  /// Opt-in: meal recommendations may use the device location so dishes match
+  /// what's commonly eaten where the user lives.
+  final bool useLocation;
+
   final DateTime updatedAt;
 
   double get bmi {
@@ -41,12 +47,14 @@ class HealthProfile {
     Gender? gender,
     double? heightCm,
     double? weightKg,
+    bool? useLocation,
     DateTime? updatedAt,
   }) {
     return HealthProfile(
       gender: gender ?? this.gender,
       heightCm: heightCm ?? this.heightCm,
       weightKg: weightKg ?? this.weightKg,
+      useLocation: useLocation ?? this.useLocation,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }

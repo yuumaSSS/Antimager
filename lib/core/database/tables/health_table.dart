@@ -14,6 +14,11 @@ class HealthProfiles extends Table {
 
   RealColumn get weightKg => real()();
 
+  /// Whether meal recommendations may use the device location, so dishes match
+  /// what's commonly eaten where the user lives.
+  BoolColumn get useLocation =>
+      boolean().withDefault(const Constant(false))();
+
   DateTimeColumn get updatedAt => dateTime()();
 
   @override

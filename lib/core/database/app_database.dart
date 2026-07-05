@@ -77,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -214,6 +214,19 @@ class AppDatabase extends _$AppDatabase {
           if (from < 16) {
             await m.createTable(healthProfiles);
             await m.createTable(meals);
+          }
+          // v17: opt-in device location for AI meal recommendations. Two
+          // isolates open this file (main + the reminder foreground service)
+          // and can race the same upgrade; ADD COLUMN has no IF NOT EXISTS,
+          // so skip it when the winner already added the column.
+          if (from < 17) {
+            final existing = await customSelect(
+              "SELECT 1 FROM pragma_table_info('health_profiles') "
+              "WHERE name = 'use_location'",
+            ).get();
+            if (existing.isEmpty) {
+              await m.addColumn(healthProfiles, healthProfiles.useLocation);
+            }
           }
         },
         beforeOpen: (details) async {

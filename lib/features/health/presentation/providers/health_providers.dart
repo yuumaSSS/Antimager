@@ -4,6 +4,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../chatbot/presentation/providers/chatbot_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../data/locality_resolver.dart';
 import '../../data/repositories/health_repository_impl.dart';
 import '../../domain/entities/health_profile.dart';
 import '../../domain/entities/meal.dart';
@@ -32,6 +33,7 @@ final generateMealPlanProvider = Provider<GenerateMealPlan>((ref) {
     healthRepository: ref.watch(healthRepositoryProvider),
     resolveService: () => ref.read(aiChatServiceProvider),
     healthTools: ref.watch(healthChatToolsProvider),
+    resolveLocality: const GeoLocalityResolver().resolve,
     now: ref.watch(clockProvider),
   );
 });

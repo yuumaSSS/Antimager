@@ -1179,6 +1179,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bmiInvalidInput => '有効な身長と体重を入力してください。';
 
   @override
+  String get bmiUseLocationTitle => '現在地を使う';
+
+  @override
+  String get bmiUseLocationSubtitle => '住んでいる地域でよく食べられる料理をおすすめします。';
+
+  @override
   String get bmiCategoryUnderweight => 'やせ型';
 
   @override

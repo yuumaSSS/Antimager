@@ -127,6 +127,7 @@ void main() {
           gender: 1,
           heightCm: 165,
           weightKg: 62.5,
+          useLocation: true,
           updatedAt: now,
         ),
         meals: [

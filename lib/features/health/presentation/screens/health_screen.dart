@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/tab_visits.dart';
+import '../../../../app/widgets/nav_wheel.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/depth_button.dart';
@@ -192,15 +194,18 @@ class HealthScreen extends ConsumerWidget {
         await ref.read(mealGenerationProvider.notifier).generate();
     if (!context.mounted) return;
     final l = AppLocalizations.of(context);
+    // These toasts show on the tab itself, so lift them clear of the floating
+    // nav pill (the default position would land right on top of it).
     switch (failure) {
       case null:
         showGlassSnackBar(context, l.mealsGenerated,
-            kind: GlassSnackKind.success);
+            kind: GlassSnackKind.success, bottomOffset: NavWheelDock.clearance);
       case AiNotConfiguredFailure():
-        showGlassSnackBar(context, l.healthAiNotConfigured);
+        showGlassSnackBar(context, l.healthAiNotConfigured,
+            bottomOffset: NavWheelDock.clearance);
       default:
         showGlassSnackBar(context, failure.message,
-            kind: GlassSnackKind.error);
+            kind: GlassSnackKind.error, bottomOffset: NavWheelDock.clearance);
     }
   }
 }
@@ -308,6 +313,8 @@ class _BmiCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.md),
+          _BmiScaleBar(bmi: profile.bmi, category: category),
           const SizedBox(height: AppSpacing.sm),
           Text(
             l.bmiBodySummary(
@@ -321,6 +328,130 @@ class _BmiCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A sticker-style BMI scale: the four WHO ranges as candy-colored segments
+/// with a knob gliding to the user's value, so the number gets a place on the
+/// spectrum at a glance.
+class _BmiScaleBar extends StatelessWidget {
+  const _BmiScaleBar({required this.bmi, required this.category});
+
+  final double bmi;
+  final BmiCategory category;
+
+  /// Display window of the scale; values outside clamp to the ends.
+  static const _min = 15.0;
+  static const _max = 40.0;
+
+  /// WHO category boundaries shown as tick labels.
+  static const _stops = [18.5, 25.0, 30.0];
+
+  static double _fraction(double value) =>
+      ((value - _min) / (_max - _min)).clamp(0.0, 1.0);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+
+    final segments = [
+      (_stops[0] - _min, BmiCategory.underweight.color),
+      (_stops[1] - _stops[0], BmiCategory.normal.color),
+      (_stops[2] - _stops[1], BmiCategory.overweight.color),
+      (_max - _stops[2], BmiCategory.obese.color),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 24,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                height: 12,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                  border: Border.all(
+                    color: AppColors.outline(dark),
+                    width: AppSpacing.line,
+                  ),
+                ),
+                child: Row(
+                  // Stretch, or the childless ColoredBoxes size to zero height
+                  // and the segments never paint.
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (span, color) in segments)
+                      Expanded(
+                        flex: (span * 10).round(),
+                        child: ColoredBox(color: color),
+                      ),
+                  ],
+                ),
+              ),
+              AnimatedAlign(
+                alignment: Alignment(_fraction(bmi) * 2 - 1, 0),
+                duration: reduceMotion ? Duration.zero : AppMotion.medium,
+                curve: AppMotion.emphasized,
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface(dark),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.outline(dark),
+                      width: AppSpacing.line,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.shadow(dark),
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: category.color,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const SizedBox(width: 9, height: 9),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 2),
+        SizedBox(
+          height: 16,
+          child: Stack(
+            children: [
+              for (final stop in _stops)
+                Align(
+                  alignment: Alignment(_fraction(stop) * 2 - 1, 0),
+                  child: Text(
+                    stop == stop.roundToDouble()
+                        ? stop.toStringAsFixed(0)
+                        : stop.toString(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
