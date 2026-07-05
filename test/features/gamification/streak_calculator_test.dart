@@ -41,6 +41,36 @@ void main() {
     });
   });
 
+  group('StreakCalculator.unregisterCompletion', () {
+    test('is a no-op when nothing was registered today', () {
+      final stats = calc.registerCompletion(const UserStats(), day1);
+      expect(identical(calc.unregisterCompletion(stats, day2), stats), isTrue);
+      expect(
+        identical(calc.unregisterCompletion(const UserStats(), day1),
+            const UserStats()),
+        isTrue,
+      );
+    });
+
+    test('rolls a continued streak back to yesterday', () {
+      var stats = calc.registerCompletion(const UserStats(), day1);
+      stats = calc.registerCompletion(stats, day2); // streak 2
+      final reverted = calc.unregisterCompletion(stats, day2);
+      expect(reverted.currentStreak, 1);
+      expect(reverted.lastCompletionDate, DateTime(2026, 6, 10));
+      // Re-earning the day counts as a normal advance again.
+      expect(calc.registerCompletion(reverted, day2).currentStreak, 2);
+    });
+
+    test('reverts a first-ever registration to zero', () {
+      final stats = calc.registerCompletion(const UserStats(), day1);
+      final reverted = calc.unregisterCompletion(stats, day1);
+      expect(reverted.currentStreak, 0);
+      expect(calc.effectiveStreak(reverted, day1), 0);
+      expect(calc.registerCompletion(reverted, day1).currentStreak, 1);
+    });
+  });
+
   group('StreakCalculator.effectiveStreak', () {
     test('is 0 when there is no completion yet', () {
       expect(calc.effectiveStreak(const UserStats(), day1), 0);
@@ -86,6 +116,16 @@ void main() {
       // Treated as if completed yesterday so it stays alive today.
       expect(maintained.lastCompletionDate, DateTime(2026, 6, 11));
       expect(calc.effectiveStreak(maintained, day3), 1);
+    });
+
+    test('never burns freezes protecting a zero streak', () {
+      final stats = calc
+          .registerCompletion(const UserStats(), day1)
+          .copyWith(streakFreezes: 2);
+      final reverted = calc.unregisterCompletion(stats, day1); // streak 0
+      final maintained = calc.maintain(reverted, day3);
+      expect(identical(maintained, reverted), isTrue);
+      expect(maintained.streakFreezes, 2);
     });
 
     test('resets the streak when freezes cannot cover the gap', () {

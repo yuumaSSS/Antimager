@@ -1,7 +1,6 @@
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/result.dart';
 import '../../../gamification/domain/repositories/gamification_repository.dart';
-import '../../../gamification/domain/services/streak_calculator.dart';
 import '../../../notifications/domain/notification_scheduler.dart';
 import '../entities/task.dart';
 import '../entities/task_draft.dart';
@@ -9,30 +8,29 @@ import '../entities/task_status.dart';
 import '../repositories/task_repository.dart';
 import 'create_task.dart';
 
-/// Completes a task atomically with all its side effects (PRD §6.1, §6.2, §6.8):
+/// Completes a task atomically with all its side effects (PRD §6.1, §6.2):
 ///
 /// 1. Marks the task completed (stamping `completedAt`).
 /// 2. Awards the task's points to the user total.
-/// 3. Advances the daily streak.
-/// 4. Cancels the task's pending reminders.
-/// 5. Prunes completed-task history to its cap.
-/// 6. Spawns the next occurrence if the task is recurring (PRD §6.1 follow-up).
+/// 3. Cancels the task's pending reminders.
+/// 4. Prunes completed-task history to its cap.
+/// 5. Spawns the next occurrence if the task is recurring (PRD §6.1 follow-up).
+///
+/// The daily streak is no longer advanced here — it is earned from the daily
+/// plan's completion ratio instead (see `SyncPlanStreak`).
 class CompleteTask {
   CompleteTask({
     required TaskRepository taskRepository,
     required GamificationRepository gamificationRepository,
-    required StreakCalculator streakCalculator,
     required NotificationScheduler notifications,
     required CreateTask createTask,
   })  : _tasks = taskRepository,
         _gamification = gamificationRepository,
-        _streaks = streakCalculator,
         _scheduler = notifications,
         _create = createTask;
 
   final TaskRepository _tasks;
   final GamificationRepository _gamification;
-  final StreakCalculator _streaks;
   final NotificationScheduler _scheduler;
   final CreateTask _create;
 
@@ -57,16 +55,6 @@ class CompleteTask {
     }
 
     await _gamification.addPoints(task.points);
-
-    final statsResult = await _gamification.getStats();
-    if (statsResult case Success(value: final stats)) {
-      final updated = _streaks.registerCompletion(stats, completedAt);
-      await _gamification.updateStreak(
-        currentStreak: updated.currentStreak,
-        longestStreak: updated.longestStreak,
-        lastCompletionDate: updated.lastCompletionDate!,
-      );
-    }
 
     // Capture custom reminder times before cancelling so the next recurring
     // occurrence can re-create them.

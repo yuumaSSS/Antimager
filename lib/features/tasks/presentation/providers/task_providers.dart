@@ -41,7 +41,6 @@ final completeTaskProvider = Provider<CompleteTask>((ref) {
   return CompleteTask(
     taskRepository: ref.watch(taskRepositoryProvider),
     gamificationRepository: ref.watch(gamificationRepositoryProvider),
-    streakCalculator: ref.watch(streakCalculatorProvider),
     notifications: ref.watch(notificationSchedulerProvider),
     createTask: ref.watch(createTaskProvider),
   );

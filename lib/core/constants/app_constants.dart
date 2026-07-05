@@ -48,6 +48,11 @@ class AppConstants {
   /// but not older — avoids surfacing very stale reminders.
   static const Duration planReminderGrace = Duration(hours: 1);
 
+  // ---- Streak (gamification follow-up) ----
+  /// Fraction of the day's plan entries that must be done for the day to count
+  /// toward the streak.
+  static const double planStreakCompletion = 0.9;
+
   // ---- Streak freeze (gamification follow-up) ----
   /// Point cost to buy one streak freeze.
   static const int streakFreezeCost = 50;

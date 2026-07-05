@@ -201,7 +201,7 @@
   "deleteApiKeyMessage": "Hapus \"{name}\"? Tindakan ini tidak bisa dibatalkan.",
   "removeAllKeysMessage": "Ini menghapus semua API key tersimpan dari perangkat ini.",
   "tourSummaryTitle": "Poin & streak",
-  "tourSummaryBody": "Ringkasan skormu: total poin di kiri, streak harian (api) di kanan. Kamu dapat poin tiap kali menyelesaikan tugas, dan streak bertambah setiap hari kamu menyelesaikan minimal satu tugas — jaga agar tetap menyala!",
+  "tourSummaryBody": "Ringkasan skormu: total poin di kiri, streak harian (api) di kanan. Kamu dapat poin tiap kali menyelesaikan tugas, dan streak bertambah setiap hari kamu menyelesaikan minimal 90% rencana harianmu — jaga agar tetap menyala!",
   "tourQuadrantsTitle": "Matriks Eisenhower",
   "tourQuadrantsBody": "Tugasmu dikelompokkan ke empat kuadran berdasarkan penting & mendesak: Do First, Schedule, Delegate, Eliminate. Ketuk satu kuadran untuk membuka tugasnya, dan tekan-tahan sebuah tugas lalu seret untuk memindahkannya ke kuadran lain.",
   "tourAddTitle": "Tambah tugas",

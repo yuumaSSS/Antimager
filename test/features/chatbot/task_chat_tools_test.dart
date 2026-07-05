@@ -1,7 +1,6 @@
 import 'package:antimager/core/database/app_database.dart';
 import 'package:antimager/features/chatbot/domain/task_chat_tools.dart';
 import 'package:antimager/features/gamification/data/repositories/gamification_repository_impl.dart';
-import 'package:antimager/features/gamification/domain/services/streak_calculator.dart';
 import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
 import 'package:antimager/features/tasks/data/repositories/task_repository_impl.dart';
 import 'package:antimager/features/tasks/domain/entities/quadrant.dart';
@@ -60,7 +59,6 @@ void main() {
       completeTask: CompleteTask(
         taskRepository: tasks,
         gamificationRepository: gamification,
-        streakCalculator: const StreakCalculator(),
         notifications: _NoopScheduler(),
         createTask: createTask,
       ),
@@ -148,8 +146,7 @@ void main() {
     expect(await activeTasks(), isEmpty);
   });
 
-  test('complete_task marks done, awards points and advances the streak',
-      () async {
+  test('complete_task marks done and awards points', () async {
     await tools.execute('create_task', {
       'title': 'Ship release',
       'quadrant': 'do_first',
@@ -160,11 +157,12 @@ void main() {
     final msg = await tools.execute('complete_task', {'id': id});
     expect(msg, contains('Completed task'));
 
-    // No longer active; awarded its points; streak advanced.
+    // No longer active; awarded its points. The streak is untouched — it is
+    // earned from the daily plan, not from tasks.
     expect(await activeTasks(), isEmpty);
     final stats = (await gamification.getStats()).valueOrNull!;
     expect(stats.totalPoints, 6);
-    expect(stats.currentStreak, 1);
+    expect(stats.currentStreak, 0);
   });
 
   test('complete_task reports a missing id', () async {

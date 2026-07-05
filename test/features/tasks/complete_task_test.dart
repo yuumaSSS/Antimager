@@ -1,6 +1,5 @@
 import 'package:antimager/core/database/app_database.dart';
 import 'package:antimager/features/gamification/data/repositories/gamification_repository_impl.dart';
-import 'package:antimager/features/gamification/domain/services/streak_calculator.dart';
 import 'package:antimager/features/notifications/domain/notification_scheduler.dart';
 import 'package:antimager/features/tasks/data/repositories/task_repository_impl.dart';
 import 'package:antimager/features/tasks/domain/entities/quadrant.dart';
@@ -50,7 +49,8 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('completing a task awards its points and advances the streak', () async {
+  test('completing a task awards its points but leaves the streak alone',
+      () async {
     final created = await tasks.createTask(
       const TaskDraft(
         title: 'Write report',
@@ -63,7 +63,6 @@ void main() {
     final completeTask = CompleteTask(
       taskRepository: tasks,
       gamificationRepository: gamification,
-      streakCalculator: const StreakCalculator(),
       notifications: _NoopScheduler(),
       createTask: CreateTask(
         taskRepository: tasks,
@@ -77,7 +76,8 @@ void main() {
 
     final stats = (await gamification.getStats()).valueOrNull!;
     expect(stats.totalPoints, 7);
-    expect(stats.currentStreak, 1);
+    // The streak is earned from the daily plan, not from tasks.
+    expect(stats.currentStreak, 0);
   });
 
   test('completing a recurring task spawns the next occurrence', () async {
@@ -95,7 +95,6 @@ void main() {
     final completeTask = CompleteTask(
       taskRepository: tasks,
       gamificationRepository: gamification,
-      streakCalculator: const StreakCalculator(),
       notifications: _NoopScheduler(),
       createTask: CreateTask(
         taskRepository: tasks,

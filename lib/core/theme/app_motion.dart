@@ -31,19 +31,19 @@ class AppMotion {
   static const Curve bouncy = Curves.easeOutBack;
 }
 
-/// A refined page transition: a gentle slide-up paired with a fade, so pushing a
-/// route feels smooth and a touch premium.
+/// A pure cross-fade page transition — the most stable motion on real
+/// hardware.
 ///
-/// Deliberately **does not scale** the incoming page. These screens carry
-/// frosted (`BackdropFilter`) app bars, and animating a *scale* over a blur
-/// forces the whole blur to re-rasterize at a changing transform every frame —
-/// ruinously expensive on real GPUs (an emulator hides it), which made the
-/// open animation drop frames and look "skipped". A translate + fade only
-/// re-samples the backdrop (cheap) and reads clearly even if a frame hitches.
-/// Applied app-wide via [ThemeData.pageTransitionsTheme]; iOS is left off the
-/// map so it keeps the native Cupertino transition (and its edge swipe-back).
-class FadeSlidePageTransitionsBuilder extends PageTransitionsBuilder {
-  const FadeSlidePageTransitionsBuilder();
+/// Deliberately has **no spatial movement at all** (no scale, no slide): any
+/// transform animated over these heavy first builds re-rasterizes every frame,
+/// and a single dropped frame in a translate/scale reads as a visible jump —
+/// which made the previous fade+slide look "skipped" on device. Opacity is the
+/// one property where a hitched frame is imperceptible, so the push always
+/// reads smooth. Applied app-wide via [ThemeData.pageTransitionsTheme]; iOS is
+/// left off the map so it keeps the native Cupertino transition (and its edge
+/// swipe-back).
+class FadePageTransitionsBuilder extends PageTransitionsBuilder {
+  const FadePageTransitionsBuilder();
 
   @override
   Duration get transitionDuration => AppMotion.page;
@@ -56,20 +56,13 @@ class FadeSlidePageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: AppMotion.emphasized,
-      reverseCurve: AppMotion.emphasized.flipped,
-    );
     return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.04),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
+      opacity: CurvedAnimation(
+        parent: animation,
+        curve: AppMotion.standard,
+        reverseCurve: AppMotion.standard.flipped,
       ),
+      child: child,
     );
   }
 }

@@ -3,6 +3,7 @@ import '../../../../shared/widgets/glass.dart';
 import '../../../../shared/widgets/pop_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/tab_visits.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -30,9 +31,13 @@ class TaskBoardScreen extends ConsumerWidget {
     final counts = ref.watch(quadrantCountsProvider);
     final points = ref.watch(totalPointsProvider);
     final streak = ref.watch(effectiveStreakProvider);
+    // Folding the visit count into the PopIn keys remounts them, so the
+    // entrance replays every time this tab is opened.
+    final visit = ref.watch(tabVisitProvider(AppTabs.tasks));
 
     // Staggered so the board assembles like stickers being placed one by one.
     Widget quadrantCard(Quadrant q) => PopIn(
+      key: ValueKey('board-q${q.index}-$visit'),
       delay: Duration(milliseconds: 60 + 50 * q.index),
       child: QuadrantCard(
         quadrant: q,
@@ -106,7 +111,10 @@ class TaskBoardScreen extends ConsumerWidget {
                 description: l.tourSummaryBody,
                 // Near the top — drop the tooltip below, clear of the app bar.
                 tooltipPosition: TooltipPosition.bottom,
-                child: PopIn(child: _SummaryRow(points: points, streak: streak)),
+                child: PopIn(
+                  key: ValueKey('board-summary-$visit'),
+                  child: _SummaryRow(points: points, streak: streak),
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               Expanded(

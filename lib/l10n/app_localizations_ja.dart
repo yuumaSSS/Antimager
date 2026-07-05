@@ -630,7 +630,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'スコアがひと目で分かります。左は合計ポイント、右は連続日数（炎）です。タスクを完了するたびにポイントが貯まり、1日に最低1つ完了すると連続日数が伸びます——途切れさせないようにしましょう！';
+      'スコアがひと目で分かります。左は合計ポイント、右は連続日数（炎）です。タスクを完了するたびにポイントが貯まり、その日のデイリープランを90%以上こなすと連続日数が伸びます——途切れさせないようにしましょう！';
 
   @override
   String get tourQuadrantsTitle => 'アイゼンハワー・マトリクス';

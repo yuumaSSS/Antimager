@@ -46,11 +46,11 @@ class AppTheme {
       // transition so edge swipe-back still works).
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeSlidePageTransitionsBuilder(),
-          TargetPlatform.fuchsia: FadeSlidePageTransitionsBuilder(),
-          TargetPlatform.linux: FadeSlidePageTransitionsBuilder(),
-          TargetPlatform.windows: FadeSlidePageTransitionsBuilder(),
-          TargetPlatform.macOS: FadeSlidePageTransitionsBuilder(),
+          TargetPlatform.android: FadePageTransitionsBuilder(),
+          TargetPlatform.fuchsia: FadePageTransitionsBuilder(),
+          TargetPlatform.linux: FadePageTransitionsBuilder(),
+          TargetPlatform.windows: FadePageTransitionsBuilder(),
+          TargetPlatform.macOS: FadePageTransitionsBuilder(),
         },
       ),
       appBarTheme: AppBarTheme(

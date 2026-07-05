@@ -201,7 +201,7 @@
   "deleteApiKeyMessage": "删除“{name}”？此操作无法撤销。",
   "removeAllKeysMessage": "这将从本设备移除所有已保存的 API 密钥。",
   "tourSummaryTitle": "积分与连胜",
-  "tourSummaryBody": "一眼看清你的成绩：左侧是总积分，右侧是每日连续记录（火焰）。每完成一个任务都会获得积分，每天至少完成一个任务连续记录就会增长——别让它中断！",
+  "tourSummaryBody": "一眼看清你的成绩：左侧是总积分，右侧是每日连续记录（火焰）。每完成一个任务都会获得积分，每天完成当日计划的至少 90% 连续记录就会增长——别让它中断！",
   "tourQuadrantsTitle": "艾森豪威尔矩阵",
   "tourQuadrantsBody": "你的任务按重要性和紧急程度分为四个象限：立即做、计划做、委托做、删除。点按某个象限查看其任务；长按任务并拖动可移到其他象限。",
   "tourAddTitle": "添加任务",

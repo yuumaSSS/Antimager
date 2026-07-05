@@ -629,7 +629,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      '一眼看清你的成绩：左侧是总积分，右侧是每日连续记录（火焰）。每完成一个任务都会获得积分，每天至少完成一个任务连续记录就会增长——别让它中断！';
+      '一眼看清你的成绩：左侧是总积分，右侧是每日连续记录（火焰）。每完成一个任务都会获得积分，每天完成当日计划的至少 90% 连续记录就会增长——别让它中断！';
 
   @override
   String get tourQuadrantsTitle => '艾森豪威尔矩阵';

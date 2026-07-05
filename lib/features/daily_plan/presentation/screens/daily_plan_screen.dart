@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/tab_visits.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/result.dart';
@@ -10,6 +11,8 @@ import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/glass.dart';
 import '../../../../shared/widgets/glass_pickers.dart';
+import '../../../../shared/widgets/pop_in.dart';
+import '../../../achievements/presentation/achievement_notifier.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/plan_entry.dart';
 import '../open_in_maps.dart';
@@ -97,6 +100,11 @@ class _PlanBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    // Folding the visit count into the PopIn keys remounts them, so the
+    // entrance replays every time this tab is opened. Selecting another day
+    // replays too (new entry ids), while ticking an entry keeps its key and
+    // stays still.
+    final visit = ref.watch(tabVisitProvider(AppTabs.plan));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -106,38 +114,59 @@ class _PlanBody extends ConsumerWidget {
         96, // clear the FAB
       ),
       children: [
-        _PlanHeader(date: date, entries: entries),
+        PopIn(
+          key: ValueKey('plan-header-$visit'),
+          child: _PlanHeader(date: date, entries: entries),
+        ),
         const SizedBox(height: AppSpacing.lg),
         if (entries.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xxl),
-            child: EmptyState(
-              icon: Icons.event_note_rounded,
-              title: l.planEmptyTitle,
-              message: l.planEmptyHint,
+            child: PopIn(
+              key: ValueKey('plan-empty-$visit'),
+              delay: const Duration(milliseconds: 60),
+              child: EmptyState(
+                icon: Icons.event_note_rounded,
+                title: l.planEmptyTitle,
+                message: l.planEmptyHint,
+              ),
             ),
           )
         else
           for (var i = 0; i < entries.length; i++)
-            PlanEntryCard(
-              entry: entries[i],
-              isFirst: i == 0,
-              isLast: i == entries.length - 1,
-              onTap: () =>
-                  _openEntry(context, ref, date, entries[i]),
-              onToggleDone: () => ref
-                  .read(setPlanEntryDoneProvider)
-                  .call(entries[i].id, !entries[i].done),
-              onDoubleTap: entries[i].link == null ||
-                      entries[i].link!.trim().isEmpty
-                  ? null
-                  : () => openPlanLink(context, entries[i].link!),
-              onLongPress: entries[i].location == null
-                  ? null
-                  : () => openInGoogleMaps(context, entries[i].location!),
+            PopIn(
+              key: ValueKey('plan-$visit-${entries[i].id}'),
+              // Staggered like the task board; capped so a long day never
+              // waits on its last blocks.
+              delay: Duration(milliseconds: 60 + 40 * (i < 8 ? i : 8)),
+              child: PlanEntryCard(
+                entry: entries[i],
+                isFirst: i == 0,
+                isLast: i == entries.length - 1,
+                onTap: () =>
+                    _openEntry(context, ref, date, entries[i]),
+                onToggleDone: () => _toggleDone(context, ref, entries[i]),
+                onDoubleTap: entries[i].link == null ||
+                        entries[i].link!.trim().isEmpty
+                    ? null
+                    : () => openPlanLink(context, entries[i].link!),
+                onLongPress: entries[i].location == null
+                    ? null
+                    : () => openInGoogleMaps(context, entries[i].location!),
+              ),
             ),
       ],
     );
+  }
+
+  Future<void> _toggleDone(
+    BuildContext context,
+    WidgetRef ref,
+    PlanEntry entry,
+  ) async {
+    await ref.read(setPlanEntryDoneProvider).call(entry.id, !entry.done);
+    // The plan drives the streak now, so completing it can unlock badges.
+    if (context.mounted) await evaluateAchievements(context, ref);
   }
 
   Future<void> _openEntry(

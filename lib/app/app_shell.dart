@@ -5,6 +5,7 @@ import 'package:showcaseview/showcaseview.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../l10n/app_localizations.dart';
+import 'tab_visits.dart';
 import 'widgets/nav_wheel.dart';
 import '../features/chatbot/presentation/screens/chat_screen.dart';
 import '../features/daily_plan/presentation/screens/daily_plan_screen.dart';
@@ -123,6 +124,8 @@ class _ShellState extends ConsumerState<_Shell> {
         _index = index;
         _built.add(index);
       });
+      // Lets screens replay their entrance animation on every visit.
+      ref.read(tabVisitProvider(index).notifier).state++;
     }
     if (animate && _wheel.hasClients && _wheel.selectedItem != index) {
       _wheel.animateToItem(

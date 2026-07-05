@@ -643,7 +643,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'Your score at a glance: total points on the left, your day streak (the flame) on the right. You earn points every time you complete a task, and the streak grows for each day you finish at least one — keep it alive!';
+      'Your score at a glance: total points on the left, your day streak (the flame) on the right. You earn points every time you complete a task, and the streak grows for each day you complete at least 90% of your daily plan — keep it alive!';
 
   @override
   String get tourQuadrantsTitle => 'The Eisenhower Matrix';

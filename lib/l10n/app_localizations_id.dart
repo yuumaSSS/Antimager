@@ -645,7 +645,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'Ringkasan skormu: total poin di kiri, streak harian (api) di kanan. Kamu dapat poin tiap kali menyelesaikan tugas, dan streak bertambah setiap hari kamu menyelesaikan minimal satu tugas — jaga agar tetap menyala!';
+      'Ringkasan skormu: total poin di kiri, streak harian (api) di kanan. Kamu dapat poin tiap kali menyelesaikan tugas, dan streak bertambah setiap hari kamu menyelesaikan minimal 90% rencana harianmu — jaga agar tetap menyala!';
 
   @override
   String get tourQuadrantsTitle => 'Matriks Eisenhower';

@@ -326,7 +326,7 @@
   },
   "removeAllKeysMessage": "This removes every saved API key from this device.",
   "tourSummaryTitle": "Points & streak",
-  "tourSummaryBody": "Your score at a glance: total points on the left, your day streak (the flame) on the right. You earn points every time you complete a task, and the streak grows for each day you finish at least one — keep it alive!",
+  "tourSummaryBody": "Your score at a glance: total points on the left, your day streak (the flame) on the right. You earn points every time you complete a task, and the streak grows for each day you complete at least 90% of your daily plan — keep it alive!",
   "tourQuadrantsTitle": "The Eisenhower Matrix",
   "tourQuadrantsBody": "Your tasks sit in four quadrants by importance and urgency: Do First, Schedule, Delegate, Eliminate. Tap a quadrant to open its tasks, and long-press a task then drag it to move it to another quadrant.",
   "tourAddTitle": "Add a task",

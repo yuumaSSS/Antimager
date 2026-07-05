@@ -95,7 +95,8 @@ class TaskContextBuilder {
         'delete_task, and complete_task tools. When the user asks to add, '
         'change, remove, or finish a task, call the matching tool — do not just '
         'describe the change. When the user says they finished or did a task, '
-        'call complete_task (it awards points and advances the streak); only '
+        'call complete_task (it awards points; the daily streak comes from '
+        'completing the daily plan, not tasks); only '
         'use delete_task when they want it removed without credit. To '
         'edit, delete, or complete a task, use its exact id from the list below. '
         'Quadrant values: do_first, schedule, delegate, eliminate. Points are '
@@ -398,8 +399,8 @@ class TaskContextBuilder {
         );
       if (stats.currentStreak > 0 && !completedToday) {
         buffer.writeln(
-          '- Streak at risk: no task completed yet today — completing one keeps '
-          'the ${stats.currentStreak}-day streak alive'
+          "- Streak at risk: today's daily plan is not at 90% completion yet — "
+          'finishing the plan keeps the ${stats.currentStreak}-day streak alive'
           '${stats.streakFreezes > 0 ? ', otherwise a freeze will be used' : ''}.',
         );
       }

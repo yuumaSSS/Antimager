@@ -5,7 +5,6 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/database/app_database.dart';
 import '../../gamification/data/repositories/gamification_repository_impl.dart';
-import '../../gamification/domain/services/streak_calculator.dart';
 import '../../tasks/data/mappers/task_mapper.dart';
 import '../../tasks/data/repositories/task_repository_impl.dart';
 import '../../tasks/domain/entities/task.dart';
@@ -79,7 +78,6 @@ Future<void> _completeTask(AppDatabase db, String taskId) async {
   final complete = CompleteTask(
     taskRepository: tasks,
     gamificationRepository: gamification,
-    streakCalculator: const StreakCalculator(),
     notifications: noop,
     createTask: CreateTask(taskRepository: tasks, notifications: noop),
   );

@@ -1,10 +1,11 @@
 import '../entities/user_stats.dart';
 
-/// Pure, dependency-free streak math (PRD §6.8).
+/// Pure, dependency-free streak math (PRD §6.8, reworked to the daily plan).
 ///
-/// Streaks are measured in whole calendar days. A streak advances when at
-/// least one task is completed on a new day, and resets when a full calendar
-/// day passes with no completion.
+/// Streaks are measured in whole calendar days. A day counts when the daily
+/// plan reaches the completion threshold; the streak resets when a
+/// full calendar day passes without earning it. This class only does the date
+/// math — deciding *whether* a day is earned lives in `SyncPlanStreak`.
 class StreakCalculator {
   const StreakCalculator();
 
@@ -48,6 +49,26 @@ class StreakCalculator {
     );
   }
 
+  /// Reverts a same-day [registerCompletion] — used when the day drops back
+  /// under the plan-completion threshold (e.g. an entry is un-ticked or a new
+  /// one is added). No-op unless the streak was registered today.
+  ///
+  /// The date rolls back to yesterday so a later re-registration today counts
+  /// as a normal next-day advance. [UserStats.longestStreak] is deliberately
+  /// left alone: a bump can't be attributed to today with certainty, and being
+  /// generous there is harmless.
+  UserStats unregisterCompletion(UserStats stats, DateTime at) {
+    final today = dateOnly(at);
+    final last = stats.lastCompletionDate;
+    if (last == null || _daysBetween(last, today) != 0) return stats;
+
+    final reverted = stats.currentStreak > 0 ? stats.currentStreak - 1 : 0;
+    return stats.copyWith(
+      currentStreak: reverted,
+      lastCompletionDate: () => today.subtract(const Duration(days: 1)),
+    );
+  }
+
   /// The effective current streak as observed at [now].
   ///
   /// A streak survives missed days up to the number of [UserStats.streakFreezes]
@@ -73,7 +94,9 @@ class StreakCalculator {
   /// - Missed days exceed freezes → streak resets to 0.
   UserStats maintain(UserStats stats, DateTime now) {
     final last = stats.lastCompletionDate;
-    if (last == null) return stats;
+    // A zero streak has nothing to protect — never burn freezes on it (the
+    // date can be recent after an unregisterCompletion).
+    if (last == null || stats.currentStreak == 0) return stats;
     final missed = _daysBetween(last, now) - 1;
     if (missed <= 0) return stats;
 
