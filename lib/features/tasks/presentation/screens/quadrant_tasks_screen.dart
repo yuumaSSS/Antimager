@@ -6,10 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/async_value_view.dart';
-import '../../../../shared/widgets/celebration.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/pop_in.dart';
-import '../../../achievements/presentation/achievement_notifier.dart';
 import '../../domain/entities/quadrant.dart';
 import '../../domain/entities/task.dart';
 import '../providers/task_providers.dart';
@@ -86,7 +84,6 @@ class _QuadrantTasksScreenState extends ConsumerState<QuadrantTasksScreen> {
                           builder: (_) => TaskDetailScreen(taskId: task.id),
                         ),
                       ),
-                      onToggleComplete: () => _complete(context, task),
                     );
                     // Keyed by task id so stream updates (e.g. completing a
                     // task) don't replay the entrance of the remaining tiles.
@@ -129,25 +126,6 @@ class _QuadrantTasksScreenState extends ConsumerState<QuadrantTasksScreen> {
     );
   }
 
-  Future<void> _complete(BuildContext context, Task task) async {
-    final result = await ref.read(completeTaskProvider)(task.id);
-    if (!context.mounted) return;
-    final l = AppLocalizations.of(context);
-    result.fold(
-      (failure) =>
-          showGlassSnackBar(context, failure.message, kind: GlassSnackKind.error),
-      (_) {
-        ref.read(celebrationProvider.notifier).celebrate(points: task.points);
-        showGlassSnackBar(
-          context,
-          l.pointsEarned(task.points),
-          kind: GlassSnackKind.success,
-          duration: const Duration(seconds: 2),
-        );
-        evaluateAchievements(context, ref);
-      },
-    );
-  }
 }
 
 /// The little card that follows the finger while dragging a task.

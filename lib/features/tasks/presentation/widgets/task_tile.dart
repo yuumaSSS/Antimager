@@ -6,21 +6,19 @@ import '../../../../shared/widgets/depth_card.dart';
 import '../../../../shared/widgets/points_badge.dart';
 import '../../domain/entities/task.dart';
 
-/// A task row used in quadrant lists and history. Shows a completion checkbox,
-/// title, deadline (with overdue styling) and point value.
+/// A task row used in quadrant lists and history. Shows the title, deadline
+/// (with overdue styling) and point value. Deliberately has no quick-complete
+/// gesture — completing goes through the detail screen's button, so a stray
+/// tap in the list can never finish a task.
 class TaskTile extends StatelessWidget {
   const TaskTile({
     super.key,
     required this.task,
     this.onTap,
-    this.onToggleComplete,
-    this.showCheckbox = true,
   });
 
   final Task task;
   final VoidCallback? onTap;
-  final VoidCallback? onToggleComplete;
-  final bool showCheckbox;
 
   @override
   Widget build(BuildContext context) {
@@ -35,19 +33,10 @@ class TaskTile extends StatelessWidget {
         borderColor: accent,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          vertical: AppSpacing.md,
         ),
         child: Row(
           children: [
-            if (showCheckbox)
-              IconButton(
-                onPressed: onToggleComplete,
-                icon: Icon(
-                  Icons.check_circle_outline_rounded,
-                  color: accent,
-                  size: 28,
-                ),
-              ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

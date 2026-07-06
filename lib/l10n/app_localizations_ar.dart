@@ -408,19 +408,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bestStreak => 'أفضل تتابع';
 
   @override
-  String get doneThisWeek => 'المُنجز هذا الأسبوع';
+  String get planDoneThisWeekLabel => 'كتل الخطة المنجزة';
 
   @override
   String get pointsThisWeekLabel => 'نقاط هذا الأسبوع';
 
   @override
-  String get completedLast7Days => 'المُكتمل في آخر 7 أيام';
+  String get planCompletedLast7Days => 'كتل الخطة المنجزة في آخر 7 أيام';
 
   @override
-  String get quadrantDistribution => 'توزيع الأرباع';
+  String get planWeekCompletionTitle => 'إنجاز الخطة الأسبوعي';
 
   @override
-  String get distributionEmpty => 'أكمل المهام لرؤية التوزيع.';
+  String planWeekRatio(int done, int total) {
+    return 'أُنجز $done من $total كتلة هذا الأسبوع';
+  }
+
+  @override
+  String get planWeekEmpty => 'خطّط أيامك لترى تقدمك الأسبوعي هنا.';
 
   @override
   String get aiCoach => 'مساعد الذكاء الاصطناعي';
@@ -653,7 +658,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'اضغط + لإنشاء مهمة: اختر ربعها، وحدّد قيمتها بالنقاط (1–10) وموعدًا نهائيًا اختياريًا، واجعلها تتكرر يوميًا/أسبوعيًا/شهريًا، وأضف قائمة تحقق أو تذكيرات إضافية. علِّمها كمكتملة لاحقًا لتكسب النقاط.';
+      'اضغط + لإنشاء مهمة: اختر ربعها، وحدّد قيمتها بالنقاط (1–10) وموعدًا نهائيًا اختياريًا، واجعلها تتكرر يوميًا/أسبوعيًا/شهريًا، وأضف قائمة تحقق أو تذكيرات إضافية. لاحقًا، افتح المهمة واضغط \"إكمال\" لتكسب نقاطها.';
 
   @override
   String get tourOrganizeTitle => 'البحث والتنظيم';
@@ -695,7 +700,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourStatsBody =>
-      'اطّلع على الصورة الأكبر: مستواك ورتبتك، والإنجازات المفتوحة، وسلسلتك الحالية والأطول، والمهام المكتملة يوميًا هذا الأسبوع، وكيفية توزّع مهامك على الأرباع. يمكنك أيضًا شراء تجميد السلسلة هنا لحمايتها.';
+      'اطّلع على الصورة الأكبر: مستواك ورتبتك، والإنجازات المفتوحة، وسلسلتك الحالية والأطول، وكتل الخطة المنجزة يوميًا هذا الأسبوع مع إنجاز الخطة الأسبوعي، إضافة إلى النقاط المكتسبة من المهام. يمكنك أيضًا شراء تجميد السلسلة هنا لحمايتها.';
 
   @override
   String get tourTrackerTitle => 'متتبعات التقدم';
@@ -1269,6 +1274,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get healthAiNotConfigured =>
       'قم أولًا بإعداد مساعد الذكاء الاصطناعي في الإعدادات — بعدها يمكن إنشاء توصيات الوجبات.';
+
+  @override
+  String get healthLocationUnavailableTitle => 'الموقع غير متاح';
+
+  @override
+  String get healthLocationServiceOffMessage =>
+      'خدمة الموقع مُعطّلة على هذا الجهاز، لذا لن تناسب توصيات الوجبات منطقتك. هل تريد الإنشاء بدون الموقع؟';
+
+  @override
+  String get healthLocationDeniedMessage =>
+      'تم رفض إذن الموقع، لذا لن تناسب توصيات الوجبات منطقتك. هل تريد الإنشاء بدون الموقع؟';
+
+  @override
+  String get healthGenerateAnyway => 'أنشئ على أي حال';
 
   @override
   String get healthChatHint =>

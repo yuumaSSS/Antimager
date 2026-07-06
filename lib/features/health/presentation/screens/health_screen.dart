@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../../app/tab_visits.dart';
 import '../../../../app/widgets/nav_wheel.dart';
@@ -8,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/depth_button.dart';
 import '../../../../shared/widgets/depth_card.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -189,7 +191,38 @@ class HealthScreen extends ConsumerWidget {
     if (saved == true && context.mounted) await _generate(context, ref);
   }
 
+  /// When the profile opts into location, verifies the device's location
+  /// service is on and the permission granted before generating. If either is
+  /// missing the user decides: generate without location, or cancel and fix
+  /// it first — instead of silently getting non-local dishes.
+  Future<bool> _confirmLocation(BuildContext context, WidgetRef ref) async {
+    final profile = ref.read(healthProfileProvider).valueOrNull;
+    if (profile == null || !profile.useLocation) return true;
+
+    final serviceOn = await Geolocator.isLocationServiceEnabled();
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    final granted = permission != LocationPermission.denied &&
+        permission != LocationPermission.deniedForever;
+    if (serviceOn && granted) return true;
+
+    if (!context.mounted) return false;
+    final l = AppLocalizations.of(context);
+    return showConfirmDialog(
+      context,
+      title: l.healthLocationUnavailableTitle,
+      message: serviceOn
+          ? l.healthLocationDeniedMessage
+          : l.healthLocationServiceOffMessage,
+      confirmLabel: l.healthGenerateAnyway,
+    );
+  }
+
   Future<void> _generate(BuildContext context, WidgetRef ref) async {
+    if (!await _confirmLocation(context, ref)) return;
+    if (!context.mounted) return;
     final failure =
         await ref.read(mealGenerationProvider.notifier).generate();
     if (!context.mounted) return;

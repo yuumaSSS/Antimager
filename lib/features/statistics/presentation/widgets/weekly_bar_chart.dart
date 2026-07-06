@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/weekly_statistics.dart';
 
-/// Bar chart of tasks completed per day over the last 7 days (PRD §6.8).
+/// Bar chart of daily-plan blocks completed per day over the last 7 days
+/// (PRD §6.8).
 class WeeklyBarChart extends StatelessWidget {
   const WeeklyBarChart({super.key, required this.data});
 

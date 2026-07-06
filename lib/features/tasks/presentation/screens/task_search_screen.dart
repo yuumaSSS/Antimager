@@ -119,7 +119,6 @@ class _TaskSearchScreenState extends ConsumerState<TaskSearchScreen> {
                         final task = results[i];
                         return TaskTile(
                           task: task,
-                          showCheckbox: false,
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) =>

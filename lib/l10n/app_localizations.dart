@@ -836,11 +836,11 @@ abstract class AppLocalizations {
   /// **'Best streak'**
   String get bestStreak;
 
-  /// No description provided for @doneThisWeek.
+  /// No description provided for @planDoneThisWeekLabel.
   ///
   /// In en, this message translates to:
-  /// **'Done this week'**
-  String get doneThisWeek;
+  /// **'Plan blocks done'**
+  String get planDoneThisWeekLabel;
 
   /// No description provided for @pointsThisWeekLabel.
   ///
@@ -848,23 +848,29 @@ abstract class AppLocalizations {
   /// **'Points this week'**
   String get pointsThisWeekLabel;
 
-  /// No description provided for @completedLast7Days.
+  /// No description provided for @planCompletedLast7Days.
   ///
   /// In en, this message translates to:
-  /// **'Completed in last 7 days'**
-  String get completedLast7Days;
+  /// **'Plan blocks completed in last 7 days'**
+  String get planCompletedLast7Days;
 
-  /// No description provided for @quadrantDistribution.
+  /// No description provided for @planWeekCompletionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Quadrant distribution'**
-  String get quadrantDistribution;
+  /// **'Weekly plan completion'**
+  String get planWeekCompletionTitle;
 
-  /// No description provided for @distributionEmpty.
+  /// No description provided for @planWeekRatio.
   ///
   /// In en, this message translates to:
-  /// **'Complete tasks to see your distribution.'**
-  String get distributionEmpty;
+  /// **'{done} of {total} blocks done this week'**
+  String planWeekRatio(int done, int total);
+
+  /// No description provided for @planWeekEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your days to see weekly progress here.'**
+  String get planWeekEmpty;
 
   /// No description provided for @aiCoach.
   ///
@@ -1295,7 +1301,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourAddBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap + to create a task: choose its quadrant, set how many points it\'s worth (1–10) and an optional deadline, make it repeat daily/weekly/monthly, and add a checklist or extra reminders. Mark it done later to earn the points.'**
+  /// **'Tap + to create a task: choose its quadrant, set how many points it\'s worth (1–10) and an optional deadline, make it repeat daily/weekly/monthly, and add a checklist or extra reminders. Later, open the task and hit Complete to earn its points.'**
   String get tourAddBody;
 
   /// No description provided for @tourOrganizeTitle.
@@ -1367,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourStatsBody.
   ///
   /// In en, this message translates to:
-  /// **'See the bigger picture: your level and rank, unlocked achievements, current and longest streak, tasks completed per day this week, and how your work splits across the quadrants. You can also buy a streak freeze here to protect your streak.'**
+  /// **'See the bigger picture: your level and rank, unlocked achievements, current and longest streak, plan blocks completed per day this week and your weekly plan completion, plus the points your tasks earned. You can also buy a streak freeze here to protect your streak.'**
   String get tourStatsBody;
 
   /// No description provided for @tourTrackerTitle.
@@ -2431,6 +2437,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set up the AI assistant in Settings first — then meal recommendations can be generated.'**
   String get healthAiNotConfigured;
+
+  /// No description provided for @healthLocationUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location unavailable'**
+  String get healthLocationUnavailableTitle;
+
+  /// No description provided for @healthLocationServiceOffMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on this device, so meal ideas won\'t match your area. Generate without it?'**
+  String get healthLocationServiceOffMessage;
+
+  /// No description provided for @healthLocationDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied, so meal ideas won\'t match your area. Generate without it?'**
+  String get healthLocationDeniedMessage;
+
+  /// No description provided for @healthGenerateAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate anyway'**
+  String get healthGenerateAnyway;
 
   /// No description provided for @healthChatHint.
   ///

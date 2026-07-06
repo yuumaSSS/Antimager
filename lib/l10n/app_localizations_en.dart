@@ -411,19 +411,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bestStreak => 'Best streak';
 
   @override
-  String get doneThisWeek => 'Done this week';
+  String get planDoneThisWeekLabel => 'Plan blocks done';
 
   @override
   String get pointsThisWeekLabel => 'Points this week';
 
   @override
-  String get completedLast7Days => 'Completed in last 7 days';
+  String get planCompletedLast7Days => 'Plan blocks completed in last 7 days';
 
   @override
-  String get quadrantDistribution => 'Quadrant distribution';
+  String get planWeekCompletionTitle => 'Weekly plan completion';
 
   @override
-  String get distributionEmpty => 'Complete tasks to see your distribution.';
+  String planWeekRatio(int done, int total) {
+    return '$done of $total blocks done this week';
+  }
+
+  @override
+  String get planWeekEmpty => 'Plan your days to see weekly progress here.';
 
   @override
   String get aiCoach => 'AI Assistant';
@@ -657,7 +662,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'Tap + to create a task: choose its quadrant, set how many points it\'s worth (1–10) and an optional deadline, make it repeat daily/weekly/monthly, and add a checklist or extra reminders. Mark it done later to earn the points.';
+      'Tap + to create a task: choose its quadrant, set how many points it\'s worth (1–10) and an optional deadline, make it repeat daily/weekly/monthly, and add a checklist or extra reminders. Later, open the task and hit Complete to earn its points.';
 
   @override
   String get tourOrganizeTitle => 'Find & organise';
@@ -699,7 +704,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourStatsBody =>
-      'See the bigger picture: your level and rank, unlocked achievements, current and longest streak, tasks completed per day this week, and how your work splits across the quadrants. You can also buy a streak freeze here to protect your streak.';
+      'See the bigger picture: your level and rank, unlocked achievements, current and longest streak, plan blocks completed per day this week and your weekly plan completion, plus the points your tasks earned. You can also buy a streak freeze here to protect your streak.';
 
   @override
   String get tourTrackerTitle => 'Progress trackers';
@@ -1275,6 +1280,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthAiNotConfigured =>
       'Set up the AI assistant in Settings first — then meal recommendations can be generated.';
+
+  @override
+  String get healthLocationUnavailableTitle => 'Location unavailable';
+
+  @override
+  String get healthLocationServiceOffMessage =>
+      'Location is turned off on this device, so meal ideas won\'t match your area. Generate without it?';
+
+  @override
+  String get healthLocationDeniedMessage =>
+      'Location permission was denied, so meal ideas won\'t match your area. Generate without it?';
+
+  @override
+  String get healthGenerateAnyway => 'Generate anyway';
 
   @override
   String get healthChatHint =>

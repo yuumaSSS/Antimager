@@ -18,7 +18,6 @@ import '../../../gamification/presentation/widgets/streak_freeze_card.dart';
 import '../../../onboarding/presentation/tour.dart';
 import '../../domain/entities/weekly_statistics.dart';
 import '../providers/statistics_providers.dart';
-import '../widgets/quadrant_donut.dart';
 import '../widgets/weekly_bar_chart.dart';
 
 /// Statistics dashboard: streak, weekly completions and quadrant distribution
@@ -97,10 +96,10 @@ class StatisticsScreen extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: _StatCard(
-                          icon: Icons.check_circle_rounded,
+                          icon: Icons.event_available_rounded,
                           color: AppColors.success,
-                          value: '${stats.tasksCompletedThisWeek}',
-                          label: l.doneThisWeek,
+                          value: '${stats.planDoneThisWeek}',
+                          label: l.planDoneThisWeekLabel,
                         ),
                       ),
                       const SizedBox(width: AppSpacing.md),
@@ -122,26 +121,24 @@ class StatisticsScreen extends ConsumerWidget {
                   child: const StreakFreezeCard(),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                Text(l.completedLast7Days, style: theme.textTheme.titleMedium),
+                Text(l.planCompletedLast7Days,
+                    style: theme.textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.md),
                 PopIn(
                   key: ValueKey('stats-bars-$visit'),
                   delay: stagger(4),
                   child: DepthCard(
-                    child: WeeklyBarChart(data: stats.dailyCompletions),
+                    child: WeeklyBarChart(data: stats.planDailyCompletions),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                Text(l.quadrantDistribution,
+                Text(l.planWeekCompletionTitle,
                     style: theme.textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.md),
                 PopIn(
-                  key: ValueKey('stats-donut-$visit'),
+                  key: ValueKey('stats-plan-week-$visit'),
                   delay: stagger(5),
-                  child: DepthCard(
-                    child:
-                        QuadrantDonut(distribution: stats.quadrantDistribution),
-                  ),
+                  child: _PlanWeekCard(stats: stats),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 PopIn(
@@ -153,6 +150,65 @@ class StatisticsScreen extends ConsumerWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// This week's plan completion: percentage, progress bar and done/total ratio.
+class _PlanWeekCard extends StatelessWidget {
+  const _PlanWeekCard({required this.stats});
+
+  final WeeklyStatistics stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
+
+    if (stats.planTotalThisWeek == 0) {
+      return DepthCard(
+        borderColor: AppColors.primary,
+        child: Row(
+          children: [
+            const Icon(Icons.event_note_rounded, color: AppColors.primary),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(l.planWeekEmpty, style: theme.textTheme.bodyMedium),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final rate = stats.planCompletionRate;
+    return DepthCard(
+      borderColor: AppColors.primary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${(rate * 100).round()}%',
+            style: theme.textTheme.headlineMedium,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            child: LinearProgressIndicator(
+              value: rate,
+              minHeight: 10,
+              color: AppColors.primary,
+              backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l.planWeekRatio(stats.planDoneThisWeek, stats.planTotalThisWeek),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }

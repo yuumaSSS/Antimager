@@ -403,19 +403,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bestStreak => '最佳连续';
 
   @override
-  String get doneThisWeek => '本周完成';
+  String get planDoneThisWeekLabel => '本周完成的计划块';
 
   @override
   String get pointsThisWeekLabel => '本周积分';
 
   @override
-  String get completedLast7Days => '最近 7 天完成情况';
+  String get planCompletedLast7Days => '最近 7 天完成的计划块';
 
   @override
-  String get quadrantDistribution => '象限分布';
+  String get planWeekCompletionTitle => '本周计划完成度';
 
   @override
-  String get distributionEmpty => '完成任务后即可查看分布。';
+  String planWeekRatio(int done, int total) {
+    return '本周已完成 $done / $total 个计划块';
+  }
+
+  @override
+  String get planWeekEmpty => '安排每日计划后，这里会显示每周进度。';
 
   @override
   String get aiCoach => 'AI 助手';
@@ -643,7 +648,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      '点按 + 创建任务：选择象限，设置积分（1–10）和可选的截止时间，让它按日/周/月重复，并添加清单或额外提醒。之后标记完成即可获得积分。';
+      '点按 + 创建任务：选择象限，设置积分（1–10）和可选的截止时间，让它按日/周/月重复，并添加清单或额外提醒。之后打开任务并点按“完成”即可获得积分。';
 
   @override
   String get tourOrganizeTitle => '查找与整理';
@@ -685,7 +690,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tourStatsBody =>
-      '查看全局：你的等级与段位、已解锁成就、当前与最长连续记录、本周每天完成的任务，以及任务在各象限的分布。你也可以在此购买连续记录保护卡。';
+      '查看全局：你的等级与段位、已解锁成就、当前与最长连续记录、本周每天完成的计划块与每周计划完成度，以及任务带来的积分。你也可以在此购买连续记录保护卡。';
 
   @override
   String get tourTrackerTitle => '进度追踪';
@@ -1249,6 +1254,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthAiNotConfigured => '请先在设置中配置 AI 助手，然后才能生成饮食建议。';
+
+  @override
+  String get healthLocationUnavailableTitle => '位置不可用';
+
+  @override
+  String get healthLocationServiceOffMessage =>
+      '设备的位置服务已关闭，饮食建议将无法匹配你所在的地区。要在没有位置的情况下生成吗？';
+
+  @override
+  String get healthLocationDeniedMessage =>
+      '位置权限被拒绝，饮食建议将无法匹配你所在的地区。要在没有位置的情况下生成吗？';
+
+  @override
+  String get healthGenerateAnyway => '仍然生成';
 
   @override
   String get healthChatHint => '想换口味？直接问 AI 教练，例如“把午餐换成清淡一点的”。';

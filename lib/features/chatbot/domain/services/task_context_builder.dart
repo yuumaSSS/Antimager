@@ -486,21 +486,26 @@ class TaskContextBuilder {
       }
     }
     if (weekly != null) {
+      buffer.writeln(
+        '- This week: completed ${weekly.tasksCompletedThisWeek} task(s), '
+        'earned ${weekly.pointsThisWeek} points (points and rewards come '
+        'from tasks)',
+      );
+      final rate = weekly.planTotalThisWeek == 0
+          ? ''
+          : ' (${(weekly.planCompletionRate * 100).round()}%)';
       buffer
         ..writeln(
-          '- This week: completed ${weekly.tasksCompletedThisWeek} task(s), '
-          'earned ${weekly.pointsThisWeek} points',
+          '- Daily plan this week: ${weekly.planDoneThisWeek} of '
+          '${weekly.planTotalThisWeek} block(s) done$rate — the streak and '
+          'the statistics dashboard track this',
         )
         ..writeln(
-          '- Completions by day (last 7 days): '
-          '${weekly.dailyCompletions.map((d) => '${_date(d.date)} '
+          '- Plan blocks done by day (last 7 days): '
+          '${weekly.planDailyCompletions.map((d) => '${_date(d.date)} '
               '(${_weekdays[d.date.weekday - 1].substring(0, 3)}): '
               '${d.count}').join(', ')}',
         );
-      final dist = weekly.quadrantDistribution.entries
-          .map((e) => '${_quadrantShort[e.key]} ${e.value}')
-          .join(', ');
-      buffer.writeln('- Completed-task quadrant split this week: $dist');
     }
     buffer.writeln();
   }

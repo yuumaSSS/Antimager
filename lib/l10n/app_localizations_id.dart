@@ -412,20 +412,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get bestStreak => 'Streak terbaik';
 
   @override
-  String get doneThisWeek => 'Selesai minggu ini';
+  String get planDoneThisWeekLabel => 'Blok rencana selesai';
 
   @override
   String get pointsThisWeekLabel => 'Poin minggu ini';
 
   @override
-  String get completedLast7Days => 'Selesai dalam 7 hari terakhir';
+  String get planCompletedLast7Days => 'Blok rencana selesai 7 hari terakhir';
 
   @override
-  String get quadrantDistribution => 'Distribusi kuadran';
+  String get planWeekCompletionTitle => 'Penyelesaian rencana mingguan';
 
   @override
-  String get distributionEmpty =>
-      'Selesaikan tugas untuk melihat distribusimu.';
+  String planWeekRatio(int done, int total) {
+    return '$done dari $total blok selesai minggu ini';
+  }
+
+  @override
+  String get planWeekEmpty =>
+      'Susun rencana harianmu untuk melihat progres mingguan di sini.';
 
   @override
   String get aiCoach => 'Asisten AI';
@@ -659,7 +664,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'Ketuk + untuk membuat tugas: pilih kuadrannya, tentukan nilai poin (1–10) dan tenggat opsional, atur agar berulang harian/mingguan/bulanan, serta tambahkan checklist atau pengingat tambahan. Tandai selesai nanti untuk mendapatkan poinnya.';
+      'Ketuk + untuk membuat tugas: pilih kuadrannya, tentukan nilai poin (1–10) dan tenggat opsional, atur agar berulang harian/mingguan/bulanan, serta tambahkan checklist atau pengingat tambahan. Nanti, buka tugasnya lalu ketuk Selesaikan untuk mendapatkan poinnya.';
 
   @override
   String get tourOrganizeTitle => 'Temukan & atur';
@@ -701,7 +706,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourStatsBody =>
-      'Lihat gambaran besarnya: level dan rank, pencapaian yang terbuka, streak saat ini dan terpanjang, tugas selesai per hari minggu ini, serta sebaran tugas per kuadran. Kamu juga bisa membeli streak freeze di sini untuk melindungi streak.';
+      'Lihat gambaran besarnya: level dan rank, pencapaian yang terbuka, streak saat ini dan terpanjang, blok rencana selesai per hari minggu ini beserta penyelesaian rencana mingguan, plus poin yang didapat dari tugas. Kamu juga bisa membeli streak freeze di sini untuk melindungi streak.';
 
   @override
   String get tourTrackerTitle => 'Pelacak progres';
@@ -1278,6 +1283,20 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get healthAiNotConfigured =>
       'Atur asisten AI di Pengaturan dulu — setelah itu rekomendasi makan bisa dibuat.';
+
+  @override
+  String get healthLocationUnavailableTitle => 'Lokasi tidak tersedia';
+
+  @override
+  String get healthLocationServiceOffMessage =>
+      'Layanan lokasi perangkat sedang mati, jadi rekomendasi makanan tidak akan sesuai daerahmu. Buat tanpa lokasi?';
+
+  @override
+  String get healthLocationDeniedMessage =>
+      'Izin lokasi ditolak, jadi rekomendasi makanan tidak akan sesuai daerahmu. Buat tanpa lokasi?';
+
+  @override
+  String get healthGenerateAnyway => 'Buat saja';
 
   @override
   String get healthChatHint =>

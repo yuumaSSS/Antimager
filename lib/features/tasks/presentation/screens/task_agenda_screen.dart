@@ -56,7 +56,6 @@ class TaskAgendaScreen extends ConsumerWidget {
                         delay: Duration(milliseconds: 40 * (i < 8 ? i : 8)),
                         child: TaskTile(
                           task: entry.value[i],
-                          showCheckbox: false,
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => TaskDetailScreen(

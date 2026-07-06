@@ -404,19 +404,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bestStreak => '最高連続';
 
   @override
-  String get doneThisWeek => '今週の完了';
+  String get planDoneThisWeekLabel => '完了したプランブロック';
 
   @override
   String get pointsThisWeekLabel => '今週のポイント';
 
   @override
-  String get completedLast7Days => '過去7日間の完了数';
+  String get planCompletedLast7Days => '過去7日間に完了したプランブロック';
 
   @override
-  String get quadrantDistribution => '象限の分布';
+  String get planWeekCompletionTitle => '今週のプラン達成度';
 
   @override
-  String get distributionEmpty => 'タスクを完了すると分布が表示されます。';
+  String planWeekRatio(int done, int total) {
+    return '今週 $done / $total ブロック完了';
+  }
+
+  @override
+  String get planWeekEmpty => 'デイリープランを立てると、ここに週間の進捗が表示されます。';
 
   @override
   String get aiCoach => 'AI アシスタント';
@@ -644,7 +649,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      '＋をタップしてタスクを作成：領域を選び、ポイント（1〜10）と任意の期限を設定し、毎日/毎週/毎月の繰り返しにしたり、チェックリストや追加リマインダーを付けられます。後で完了にするとポイントが入ります。';
+      '＋をタップしてタスクを作成：領域を選び、ポイント（1〜10）と任意の期限を設定し、毎日/毎週/毎月の繰り返しにしたり、チェックリストや追加リマインダーを付けられます。後でタスクを開いて「完了」をタップするとポイントが入ります。';
 
   @override
   String get tourOrganizeTitle => '検索と整理';
@@ -686,7 +691,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tourStatsBody =>
-      '全体像を把握：レベルとランク、解除した実績、現在と最長の連続日数、今週の日別の完了数、タスクの領域別の内訳が分かります。ここで連続日数を守るストリークフリーズも購入できます。';
+      '全体像を把握：レベルとランク、解除した実績、現在と最長の連続日数、今週の日別に完了したプランブロックと週間のプラン達成度、そしてタスクで得たポイントが分かります。ここで連続日数を守るストリークフリーズも購入できます。';
 
   @override
   String get tourTrackerTitle => '進捗トラッカー';
@@ -1253,6 +1258,20 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get healthAiNotConfigured =>
       '先に設定でAIアシスタントを設定してください。その後、食事の提案を作成できます。';
+
+  @override
+  String get healthLocationUnavailableTitle => '位置情報が利用できません';
+
+  @override
+  String get healthLocationServiceOffMessage =>
+      '端末の位置情報サービスがオフのため、食事の提案が地域に合わなくなります。位置情報なしで作成しますか？';
+
+  @override
+  String get healthLocationDeniedMessage =>
+      '位置情報の権限が拒否されているため、食事の提案が地域に合わなくなります。位置情報なしで作成しますか？';
+
+  @override
+  String get healthGenerateAnyway => 'そのまま作成';
 
   @override
   String get healthChatHint => '変えたいときはAIコーチに頼んでください。例：「昼食をもっと軽いものにして」';
