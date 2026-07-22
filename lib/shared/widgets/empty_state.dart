@@ -75,10 +75,9 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// A sticker "illustration" for the [EmptyState]: an outlined candy disc with a
-/// hard offset shadow and a small accent dot peeking out behind it, lifting a
-/// plain glyph into something friendlier (PRD §8 — never just an icon on
-/// emptiness).
+/// A restrained "illustration" for the [EmptyState]: a single outlined disc
+/// with a soft shadow and the glyph centred — minimal, never just a bare icon
+/// on emptiness.
 class _IllustratedGlyph extends StatelessWidget {
   const _IllustratedGlyph({required this.icon});
 
@@ -89,43 +88,31 @@ class _IllustratedGlyph extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final scheme = theme.colorScheme;
-    final ink = AppColors.outline(dark);
     return SizedBox(
-      width: 140,
-      height: 140,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            top: 14,
-            right: 16,
-            child: Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.accent,
-                border: Border.all(color: ink, width: AppSpacing.line),
+      width: 120,
+      height: 120,
+      child: Center(
+        child: Container(
+          width: 96,
+          height: 96,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: scheme.surfaceContainerHigh,
+            border: Border.all(
+              color: AppColors.outline(dark),
+              width: AppSpacing.line,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadow(dark),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+                spreadRadius: -8,
               ),
-            ),
+            ],
           ),
-          Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: scheme.primaryContainer,
-              border: Border.all(color: ink, width: AppSpacing.line),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.shadow(dark),
-                  offset: const Offset(AppSpacing.depth, AppSpacing.depth),
-                ),
-              ],
-            ),
-            child: Icon(icon, size: 40, color: scheme.onPrimaryContainer),
-          ),
-        ],
+          child: Icon(icon, size: 40, color: scheme.onSurfaceVariant),
+        ),
       ),
     );
   }

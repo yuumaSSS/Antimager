@@ -323,13 +323,19 @@ class _QuadrantSelector extends StatelessWidget {
       runSpacing: AppSpacing.sm,
       children: [
         for (final q in Quadrant.values)
-          ChoiceChip(
-            selected: q == selected,
-            onSelected: (_) => onChanged(q),
-            avatar: Icon(q.icon, size: 18, color: AppColors.forQuadrant(q)),
-            label: Text(q.label(l)),
-            selectedColor: AppColors.forQuadrant(q).withValues(alpha: 0.25),
-          ),
+          Builder(builder: (context) {
+            final isSel = q == selected;
+            final onPrimary = Theme.of(context).colorScheme.onPrimary;
+            return ChoiceChip(
+              selected: isSel,
+              onSelected: (_) => onChanged(q),
+              showCheckmark: false,
+              avatar: Icon(q.icon,
+                  size: 18, color: isSel ? onPrimary : AppColors.forQuadrant(q)),
+              label: Text(q.label(l),
+                  style: isSel ? TextStyle(color: onPrimary) : null),
+            );
+          }),
       ],
     );
   }
@@ -411,13 +417,19 @@ class _RecurrenceSelector extends StatelessWidget {
       runSpacing: AppSpacing.sm,
       children: [
         for (final r in Recurrence.values)
-          ChoiceChip(
-            selected: r == selected,
-            onSelected: (_) => onChanged(r),
-            avatar: Icon(r.icon, size: 18, color: AppColors.accent),
-            label: Text(r.label(l)),
-            selectedColor: AppColors.accent.withValues(alpha: 0.25),
-          ),
+          Builder(builder: (context) {
+            final isSel = r == selected;
+            final onPrimary = Theme.of(context).colorScheme.onPrimary;
+            return ChoiceChip(
+              selected: isSel,
+              onSelected: (_) => onChanged(r),
+              showCheckmark: false,
+              avatar: Icon(r.icon,
+                  size: 18, color: isSel ? onPrimary : AppColors.accent),
+              label: Text(r.label(l),
+                  style: isSel ? TextStyle(color: onPrimary) : null),
+            );
+          }),
       ],
     );
   }

@@ -5,10 +5,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_spacing.dart';
 
-/// A neo-brutalist "sticker" card: solid fill, ink outline, and a hard offset
-/// shadow (PRD §8). Tappable cards press *into* their shadow — the card slides
-/// to the shadow's position and the shadow disappears — for a chunky, tactile
-/// feel (cheap: only the pressed card animates).
+/// A minimalist card surface: flat fill, a single hairline border and a whisper
+/// of soft shadow. Tappable cards give a restrained press response — a gentle
+/// scale-down — instead of the old sticker "press into shadow" slide.
 class DepthCard extends StatefulWidget {
   const DepthCard({
     super.key,
@@ -26,7 +25,7 @@ class DepthCard extends StatefulWidget {
   final Widget child;
   final Color? color;
 
-  /// Accent for the hard shadow block (defaults to ink).
+  /// Optional tint for the hairline border (e.g. a quadrant's grayscale tone).
   final Color? borderColor;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
@@ -35,6 +34,8 @@ class DepthCard extends StatefulWidget {
   /// give this to cards that really need a second gesture.
   final VoidCallback? onDoubleTap;
   final VoidCallback? onLongPress;
+
+  /// Retained for API compatibility; unused now that shadows are soft/uniform.
   final double depth;
   final double radius;
 
@@ -50,15 +51,13 @@ class _DepthCardState extends State<DepthCard> {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final onTap = widget.onTap;
-    final depth = widget.depth;
     final radius = widget.radius;
 
-    // Explicit [color]s (accent tints) paint over the warm paper base so
-    // translucent tints from call sites still land on a solid surface.
+    // Explicit [color]s (accent tints) paint over the base surface so
+    // translucent tints from call sites still land on a solid fill.
     final surface = widget.color == null
         ? AppColors.surface(dark)
         : Color.alphaBlend(widget.color!, AppColors.surface(dark));
-    final shadow = widget.borderColor ?? AppColors.shadow(dark);
 
     final enabled = onTap != null ||
         widget.onDoubleTap != null ||
@@ -84,29 +83,29 @@ class _DepthCardState extends State<DepthCard> {
         onHighlightChanged:
             enabled ? (v) => setState(() => _pressed = v) : null,
         borderRadius: BorderRadius.circular(radius),
-        child: AnimatedContainer(
+        child: AnimatedScale(
+          scale: pressed ? 0.985 : 1,
           duration: AppMotion.fast,
           curve: AppMotion.standard,
-          transform: Matrix4.translationValues(
-              pressed ? depth : 0, pressed ? depth : 0, 0),
-          decoration: BoxDecoration(
-            color: surface,
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: AppColors.outline(dark),
-              width: AppSpacing.line,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: surface,
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(
+                color: widget.borderColor ?? AppColors.outline(dark),
+                width: AppSpacing.line,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.shadow(dark),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                  spreadRadius: -8,
+                ),
+              ],
             ),
-            boxShadow: pressed
-                ? const []
-                : [
-                    BoxShadow(
-                      color: shadow,
-                      offset: Offset(depth, depth),
-                    ),
-                  ],
+            child: Padding(padding: widget.padding, child: widget.child),
           ),
-          padding: widget.padding,
-          child: widget.child,
         ),
       ),
     );

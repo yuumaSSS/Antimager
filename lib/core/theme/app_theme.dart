@@ -5,10 +5,13 @@ import 'app_colors.dart';
 import 'app_motion.dart';
 import 'app_spacing.dart';
 
-/// Builds the light and dark [ThemeData] for Antimager (PRD §8).
+/// Builds the light and dark [ThemeData] for Antimager.
 ///
-/// Material 3, seeded from the brand color, styled playful neo-brutalist:
-/// chunky display type, ink outlines on inputs/buttons, candy accents.
+/// A Mibu-inspired minimalist monochrome system: pure white (near-black in dark)
+/// canvases, the bold rounded-geometric Poppins type family, fully-rounded pill
+/// chips and buttons, solid-black selection states, big bold numbers and very
+/// flat, airy surfaces. No colour — hierarchy comes from weight, contrast and
+/// whitespace.
 class AppTheme {
   AppTheme._();
 
@@ -16,34 +19,30 @@ class AppTheme {
   static ThemeData dark() => _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: brightness,
-    );
     final isDark = brightness == Brightness.dark;
-    final ink = AppColors.outline(isDark);
+    final colorScheme = isDark ? _darkScheme : _lightScheme;
+    final border = AppColors.outline(isDark);
 
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      // Transparent so the app-wide AmbientBackground (confetti backdrop)
-      // shows through every screen.
       scaffoldBackgroundColor: Colors.transparent,
+      splashFactory: InkSparkle.splashFactory,
     );
 
-    // Nunito body (rounded, friendly) under Baloo 2 headings (chunky, bouncy)
-    // — the type pairing that carries the playful neo-brutalist character.
-    // Fetched + cached by google_fonts on first use; bundle as assets to go
-    // fully offline.
-    final rounded = GoogleFonts.nunitoTextTheme(base.textTheme);
-    TextStyle? chunky(TextStyle? style) => style == null
-        ? null
-        : GoogleFonts.baloo2(textStyle: style)
-            .copyWith(fontWeight: FontWeight.w700);
+    // Poppins throughout — a bold, friendly, geometric sans. Big figures get a
+    // heavy weight and tight tracking; labels a clean medium.
+    final text = GoogleFonts.poppinsTextTheme(base.textTheme);
+    TextStyle? number(TextStyle? s) =>
+        s?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5);
+    TextStyle? title(TextStyle? s) =>
+        s?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2);
+
+    final stadium = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.pill),
+    );
 
     return base.copyWith(
-      // A subtle fade + slide on route changes (iOS keeps its native Cupertino
-      // transition so edge swipe-back still works).
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: FadePageTransitionsBuilder(),
@@ -59,39 +58,65 @@ class AppTheme {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        titleTextStyle: chunky(rounded.titleLarge)
-            ?.copyWith(color: colorScheme.onSurface),
+        titleTextStyle:
+            title(text.titleLarge)?.copyWith(color: colorScheme.onSurface),
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
+        color: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radius),
-          side: BorderSide(color: ink, width: AppSpacing.line),
+          side: BorderSide(color: border, width: AppSpacing.line),
         ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: border,
+        thickness: AppSpacing.line,
+        space: AppSpacing.line,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-            side: BorderSide(color: ink, width: AppSpacing.line),
-          ),
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
+          elevation: 0,
+          shape: stadium,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.1,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: colorScheme.onSurface,
+          shape: stadium,
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colorScheme.onSurface,
+          side: BorderSide(color: border, width: AppSpacing.line),
+          shape: stadium,
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface(isDark),
+        fillColor: colorScheme.surface,
         hintStyle: TextStyle(
-          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
         ),
         labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
-        floatingLabelStyle: const TextStyle(
-          color: AppColors.primary,
-          fontWeight: FontWeight.w700,
+        floatingLabelStyle: TextStyle(
+          color: colorScheme.onSurface,
+          fontWeight: FontWeight.w600,
         ),
         prefixIconColor: colorScheme.onSurfaceVariant,
         suffixIconColor: colorScheme.onSurfaceVariant,
@@ -100,67 +125,153 @@ class AppTheme {
           vertical: AppSpacing.md,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          borderSide: BorderSide(color: ink, width: AppSpacing.line),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          borderSide: BorderSide(color: border, width: AppSpacing.line),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          borderSide:
-              const BorderSide(color: AppColors.primary, width: 2.5),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          borderSide:
-              const BorderSide(color: AppColors.danger, width: AppSpacing.line),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          borderSide: BorderSide(color: colorScheme.error, width: AppSpacing.line),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          borderSide: const BorderSide(color: AppColors.danger, width: 2.5),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          borderSide: BorderSide(color: colorScheme.error, width: 1.5),
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          borderSide: BorderSide(color: ink, width: AppSpacing.line),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          borderSide: BorderSide(color: border, width: AppSpacing.line),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: AppColors.accent,
-        foregroundColor: AppColors.ink,
-        elevation: 0,
-        focusElevation: 0,
-        hoverElevation: 0,
-        highlightElevation: 0,
-        extendedTextStyle: const TextStyle(fontWeight: FontWeight.w800),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          side: BorderSide(color: ink, width: AppSpacing.line),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        elevation: 2,
+        focusElevation: 2,
+        hoverElevation: 3,
+        highlightElevation: 1,
+        extendedTextStyle: const TextStyle(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.1,
         ),
+        shape: stadium,
       ),
       chipTheme: base.chipTheme.copyWith(
-        side: BorderSide(color: ink, width: 1.5),
-        labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+        backgroundColor: colorScheme.surface,
+        selectedColor: colorScheme.primary,
+        side: BorderSide(color: border, width: AppSpacing.line),
+        shape: stadium,
+        labelStyle: TextStyle(
+          color: colorScheme.onSurface,
+          fontWeight: FontWeight.w500,
+        ),
+        secondaryLabelStyle: TextStyle(
+          color: colorScheme.onPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        // Transparent: the bottom bar's sticker pill is provided by AppShell.
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
         elevation: 0,
         height: 68,
-        indicatorColor:
-            colorScheme.primary.withValues(alpha: isDark ? 0.30 : 0.18),
+        indicatorColor: colorScheme.onSurface.withValues(alpha: 0.08),
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
       ),
-      textTheme: rounded.copyWith(
-        displayLarge: chunky(rounded.displayLarge),
-        displayMedium: chunky(rounded.displayMedium),
-        displaySmall: chunky(rounded.displaySmall),
-        headlineLarge: chunky(rounded.headlineLarge),
-        headlineMedium: chunky(rounded.headlineMedium),
-        headlineSmall: chunky(rounded.headlineSmall),
-        titleLarge: chunky(rounded.titleLarge),
-        titleMedium:
-            rounded.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colorScheme.inverseSurface,
+        contentTextStyle: TextStyle(color: colorScheme.onInverseSurface),
+      ),
+      sliderTheme: base.sliderTheme.copyWith(
+        activeTrackColor: colorScheme.primary,
+        inactiveTrackColor: colorScheme.onSurface.withValues(alpha: 0.12),
+        thumbColor: colorScheme.primary,
+        overlayColor: colorScheme.primary.withValues(alpha: 0.12),
+      ),
+      textTheme: text.copyWith(
+        displayLarge: number(text.displayLarge),
+        displayMedium: number(text.displayMedium),
+        displaySmall: number(text.displaySmall),
+        headlineLarge: number(text.headlineLarge),
+        headlineMedium: title(text.headlineMedium),
+        headlineSmall: title(text.headlineSmall),
+        titleLarge: title(text.titleLarge),
+        titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
     );
   }
+
+  static const ColorScheme _lightScheme = ColorScheme(
+    brightness: Brightness.light,
+    primary: AppColors.ink,
+    onPrimary: Color(0xFFFFFFFF),
+    secondary: Color(0xFF2E2E2E),
+    onSecondary: Color(0xFFFFFFFF),
+    tertiary: Color(0xFF8A8A8A),
+    onTertiary: Color(0xFFFFFFFF),
+    error: Color(0xFF6E6E6E),
+    onError: Color(0xFFFFFFFF),
+    surface: AppColors.paper,
+    onSurface: AppColors.ink,
+    onSurfaceVariant: Color(0xFF757575),
+    outline: Color(0xFFEAEAEA),
+    outlineVariant: Color(0xFFF0F0F0),
+    primaryContainer: Color(0xFFF2F2F2),
+    onPrimaryContainer: AppColors.ink,
+    secondaryContainer: Color(0xFFF2F2F2),
+    onSecondaryContainer: AppColors.ink,
+    surfaceContainerLowest: Color(0xFFFFFFFF),
+    surfaceContainerLow: Color(0xFFFAFAFA),
+    surfaceContainer: Color(0xFFF6F6F6),
+    surfaceContainerHigh: Color(0xFFF1F1F1),
+    surfaceContainerHighest: Color(0xFFECECEC),
+    inverseSurface: AppColors.ink,
+    onInverseSurface: Color(0xFFF6F6F6),
+    inversePrimary: Color(0xFFF6F6F6),
+    shadow: Color(0xFF000000),
+    scrim: Color(0xFF000000),
+  );
+
+  static const ColorScheme _darkScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: AppColors.inkDark,
+    onPrimary: AppColors.ink,
+    secondary: Color(0xFFD0D0D0),
+    onSecondary: AppColors.ink,
+    tertiary: Color(0xFF8A8A8A),
+    onTertiary: AppColors.ink,
+    error: Color(0xFF9A9A9A),
+    onError: AppColors.ink,
+    surface: AppColors.paperDark,
+    onSurface: AppColors.inkDark,
+    onSurfaceVariant: Color(0xFF9A9A9A),
+    outline: Color(0xFF262626),
+    outlineVariant: Color(0xFF1E1E1E),
+    primaryContainer: Color(0xFF262626),
+    onPrimaryContainer: AppColors.inkDark,
+    secondaryContainer: Color(0xFF1F1F1F),
+    onSecondaryContainer: AppColors.inkDark,
+    surfaceContainerLowest: Color(0xFF000000),
+    surfaceContainerLow: Color(0xFF101010),
+    surfaceContainer: Color(0xFF161616),
+    surfaceContainerHigh: Color(0xFF1C1C1C),
+    surfaceContainerHighest: Color(0xFF222222),
+    inverseSurface: AppColors.inkDark,
+    onInverseSurface: AppColors.ink,
+    inversePrimary: AppColors.ink,
+    shadow: Color(0xFF000000),
+    scrim: Color(0xFF000000),
+  );
 }

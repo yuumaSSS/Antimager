@@ -29,18 +29,20 @@ class QuadrantCard extends StatelessWidget {
 
     return DepthCard(
       onTap: onTap,
-      color: accent.withValues(alpha: 0.14),
-      borderColor: accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(quadrant.icon, color: accent),
+              Icon(quadrant.icon, color: accent, size: 26),
               const Spacer(),
               Text(
                 '$count',
-                style: theme.textTheme.headlineMedium?.copyWith(color: accent),
+                style: theme.textTheme.headlineLarge?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),

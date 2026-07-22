@@ -260,7 +260,9 @@ class _GlassNavBar extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppColors.shadow(dark),
+            blurRadius: 20,
             offset: const Offset(0, AppSpacing.depth),
+            spreadRadius: -6,
           ),
         ],
       ),

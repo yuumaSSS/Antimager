@@ -161,6 +161,7 @@ class _CelebrationLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     // Checkmark pops in over the first ~40% then holds; points rise and fade.
     final pop = Curves.easeOutBack.transform(math.min(1.0, t / 0.4));
     final fade = (1 - math.max(0.0, (t - 0.7) / 0.3)).clamp(0.0, 1.0).toDouble();
@@ -178,13 +179,13 @@ class _CelebrationLayer extends StatelessWidget {
             scale: pop,
             child: Container(
               padding: const EdgeInsets.all(18),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
+              decoration: BoxDecoration(
+                color: scheme.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_rounded,
-                color: Colors.white,
+                color: scheme.onPrimary,
                 size: 44,
               ),
             ),
@@ -197,10 +198,10 @@ class _CelebrationLayer extends StatelessWidget {
               opacity: fade,
               child: Text(
                 '+$points',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
+                  color: scheme.onSurface,
                 ),
               ),
             ),

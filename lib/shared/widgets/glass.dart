@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
-/// A neo-brutalist panel: solid warm-paper fill, ink outline, and a hard offset
-/// shadow — the app's hero surface (header cards, sheets, dialogs).
+/// A minimalist panel: flat surface fill, a hairline border and a soft shadow —
+/// the app's hero surface (header cards, sheets, dialogs).
 ///
 /// Kept the "Glass" name (and the [blur]/[opaque] parameters) from the earlier
-/// liquid-glass design so the many call sites didn't need to change; blur is no
-/// longer painted — panels are flat and opaque by design now.
+/// designs so the many call sites didn't need to change; blur is no longer
+/// painted — panels are flat and opaque by design.
 class GlassContainer extends StatelessWidget {
   const GlassContainer({
     super.key,
@@ -28,13 +28,13 @@ class GlassContainer extends StatelessWidget {
   final double blur;
   final VoidCallback? onTap;
 
-  /// Optional accent tint blended into the paper fill.
+  /// Optional accent tint blended into the surface fill.
   final Color? tint;
 
   final bool opaque;
 
-  /// Paints the hard offset shadow. Set false when an outer wrapper owns the
-  /// shadow (so a clipping wrapper doesn't crop it).
+  /// Paints the soft shadow. Set false when an outer wrapper owns the shadow
+  /// (so a clipping wrapper doesn't crop it).
   final bool shadow;
 
   @override
@@ -46,7 +46,7 @@ class GlassContainer extends StatelessWidget {
     final fill = tint == null
         ? AppColors.surface(dark)
         : Color.alphaBlend(
-            tint!.withValues(alpha: dark ? 0.24 : 0.16),
+            tint!.withValues(alpha: dark ? 0.16 : 0.08),
             AppColors.surface(dark),
           );
 
@@ -62,7 +62,9 @@ class GlassContainer extends StatelessWidget {
             ? [
                 BoxShadow(
                   color: AppColors.shadow(dark),
-                  offset: const Offset(AppSpacing.depth, AppSpacing.depth),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                  spreadRadius: -8,
                 ),
               ]
             : null,
@@ -91,12 +93,12 @@ class GlassContainer extends StatelessWidget {
   }
 }
 
-/// Tone of a snackbar — drives the leading icon and accent fill.
+/// Tone of a snackbar — drives the leading icon (colour stays monochrome).
 enum GlassSnackKind { info, success, error }
 
 OverlayEntry? _activeSnack;
 
-/// Shows a floating sticker-style toast (replaces plain
+/// Shows a floating minimalist toast (replaces plain
 /// `ScaffoldMessenger.showSnackBar(SnackBar(...))` call sites).
 ///
 /// Rendered in the **root overlay**, not a Scaffold's snackbar slot, so it is
@@ -151,28 +153,26 @@ class _GlassSnackContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
+    final scheme = theme.colorScheme;
 
-    final (accent, icon) = switch (kind) {
-      GlassSnackKind.success => (AppColors.success, Icons.check_circle_rounded),
-      GlassSnackKind.error => (AppColors.danger, Icons.error_outline_rounded),
-      GlassSnackKind.info => (theme.colorScheme.primary, Icons.info_outline_rounded),
+    final icon = switch (kind) {
+      GlassSnackKind.success => Icons.check_circle_outline_rounded,
+      GlassSnackKind.error => Icons.error_outline_rounded,
+      GlassSnackKind.info => Icons.info_outline_rounded,
     };
 
+    // A high-contrast solid pill (inverse surface): dark toast in light mode,
+    // light toast in dark mode. Kind is conveyed by the icon, not colour.
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          accent.withValues(alpha: dark ? 0.30 : 0.22),
-          AppColors.surface(dark),
-        ),
+        color: scheme.inverseSurface,
         borderRadius: BorderRadius.circular(AppSpacing.radius),
-        border: Border.all(
-          color: AppColors.outline(dark),
-          width: AppSpacing.line,
-        ),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadow(dark),
-            offset: const Offset(AppSpacing.depth, AppSpacing.depth),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+            spreadRadius: -6,
           ),
         ],
       ),
@@ -183,14 +183,14 @@ class _GlassSnackContent extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, color: accent, size: 22),
+            Icon(icon, color: scheme.onInverseSurface, size: 22),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(
                 message,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
+                  color: scheme.onInverseSurface,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -201,7 +201,7 @@ class _GlassSnackContent extends StatelessWidget {
   }
 }
 
-/// A sticker-panel dialog surface, used by [showConfirmDialog] and any custom
+/// A minimalist panel dialog surface, used by [showConfirmDialog] and any custom
 /// modal that wants the same look. Pairs a [title] and [content] body with a
 /// trailing row of [actions].
 class GlassDialog extends StatelessWidget {
@@ -256,8 +256,8 @@ class GlassDialog extends StatelessWidget {
   }
 }
 
-/// Builds the app's [AppBar]: transparent, backed by a flat paper strip with an
-/// ink underline so scrolled content tucks under it cleanly.
+/// Builds the app's [AppBar]: transparent, backed by a flat surface strip with
+/// a hairline underline so scrolled content tucks under it cleanly.
 AppBar glassAppBar({
   required Widget title,
   List<Widget>? actions,
@@ -279,8 +279,8 @@ AppBar glassAppBar({
   );
 }
 
-/// The paper strip painted behind the app bar (covers the status-bar inset too,
-/// since it fills the whole `flexibleSpace`).
+/// The surface strip painted behind the app bar (covers the status-bar inset
+/// too, since it fills the whole `flexibleSpace`).
 class _GlassBar extends StatelessWidget {
   const _GlassBar();
 
@@ -289,7 +289,7 @@ class _GlassBar extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface(dark).withValues(alpha: 0.92),
+        color: AppColors.background(dark).withValues(alpha: 0.9),
         border: Border(
           bottom: BorderSide(
             color: AppColors.outline(dark),
