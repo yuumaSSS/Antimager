@@ -95,10 +95,11 @@ class _CelebrationOverlayState extends ConsumerState<CelebrationOverlay>
       AppColors.primary,
       AppColors.accent,
       AppColors.success,
+      AppColors.streak,
       AppColors.quadrantSchedule,
-      AppColors.quadrantDelegate,
+      AppColors.quadrantDoFirst,
     ];
-    return List.generate(18, (_) {
+    return List.generate(22, (_) {
       // Launch upward-ish from just above centre, fanning left and right.
       final angle = -math.pi / 2 + (_rng.nextDouble() - 0.5) * 2.4;
       return _Confetto(
@@ -180,12 +181,19 @@ class _CelebrationLayer extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: scheme.primary,
+                color: AppColors.success,
                 shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.shadeLip(AppColors.success),
+                    offset: const Offset(0, 4),
+                    blurRadius: 0,
+                  ),
+                ],
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.check_rounded,
-                color: scheme.onPrimary,
+                color: Colors.white,
                 size: 44,
               ),
             ),
@@ -193,15 +201,22 @@ class _CelebrationLayer extends StatelessWidget {
         ),
         if (points > 0)
           Transform.translate(
-            offset: Offset(0, -64 - rise),
+            offset: Offset(0, -68 - rise),
             child: Opacity(
               opacity: fade,
               child: Text(
                 '+$points',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 30,
                   fontWeight: FontWeight.w800,
-                  color: scheme.onSurface,
+                  color: AppColors.accent,
+                  shadows: [
+                    Shadow(
+                      color: scheme.shadow.withValues(alpha: 0.25),
+                      offset: const Offset(0, 2),
+                      blurRadius: 4,
+                    ),
+                  ],
                 ),
               ),
             ),

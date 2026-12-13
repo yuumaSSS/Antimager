@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
-/// A minimalist pill showing a point value with a glyph. A subtle filled chip
-/// with a hairline border — monochrome, readable in both modes. The [color]
-/// param is kept for API compatibility but only lightly tints the fill.
+/// A warm, friendly pill showing a point value with a star/accent glyph.
+/// Softly tinted with [color] (warm gold by default) and framed by a crisp
+/// outline so it reads effortlessly in both light and dark modes.
 class PointsBadge extends StatelessWidget {
   const PointsBadge({
     super.key,
@@ -27,8 +27,12 @@ class PointsBadge extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     final fill = Color.alphaBlend(
-      color.withValues(alpha: dark ? 0.14 : 0.08),
-      scheme.surfaceContainerHigh,
+      color.withValues(alpha: dark ? 0.18 : 0.12),
+      AppColors.surface(dark),
+    );
+    final border = Color.alphaBlend(
+      color.withValues(alpha: dark ? 0.45 : 0.36),
+      AppColors.outline(dark),
     );
 
     return Container(
@@ -38,13 +42,13 @@ class PointsBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.outline(dark), width: AppSpacing.line),
+        borderRadius: BorderRadius.circular(AppSpacing.pill),
+        border: Border.all(color: border, width: AppSpacing.line),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: compact ? 16 : 18, color: scheme.onSurface),
+          Icon(icon, size: compact ? 16 : 19, color: color),
           const SizedBox(width: AppSpacing.xs),
           Text(
             '$points',
@@ -52,7 +56,7 @@ class PointsBadge extends StatelessWidget {
                     ? theme.textTheme.labelLarge
                     : theme.textTheme.titleMedium)
                 ?.copyWith(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
               color: scheme.onSurface,
             ),
           ),

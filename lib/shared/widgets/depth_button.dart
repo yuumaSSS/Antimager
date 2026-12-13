@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
-/// A solid minimalist button: filled with the foreground ink (black on white /
-/// white on black), no border, a soft lift shadow. Pressing gently scales it
-/// down instead of the old sticker "press into shadow" slide.
+/// A Duolingo-inspired tactile 3D button: vibrant solid fill over a crisp,
+/// darker bottom lip (`AppSpacing.depth`). Pressing smoothly pushes the button
+/// down into its lip for a satisfying physical click without looking toy-like.
 class DepthButton extends StatefulWidget {
   const DepthButton({
     super.key,
@@ -43,11 +44,14 @@ class _DepthButtonState extends State<DepthButton> {
 
     final bg = enabled
         ? base
-        : theme.colorScheme.onSurface.withValues(alpha: 0.12);
+        : theme.colorScheme.surfaceContainerHighest;
     final fgColor = enabled
         ? fg
-        : theme.colorScheme.onSurface.withValues(alpha: 0.38);
+        : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6);
+    final lip = enabled ? AppColors.shadeLip(base, dark: dark) : null;
     final pressed = _pressed && enabled;
+    const lipDepth = AppSpacing.depth;
+    final radius = BorderRadius.circular(AppSpacing.radiusSm + 2);
 
     return GestureDetector(
       onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
@@ -59,25 +63,32 @@ class _DepthButtonState extends State<DepthButton> {
           ? null
           : () {
               if (_pressed) setState(() => _pressed = false);
+              HapticFeedback.lightImpact();
               widget.onPressed!();
             },
-      child: AnimatedScale(
-        scale: pressed ? 0.98 : 1,
-        duration: const Duration(milliseconds: 90),
-        curve: Curves.easeOut,
+      // Reserve space below for the 3D lip so parent clips never crop it.
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: lipDepth),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 90),
+          duration: const Duration(milliseconds: 85),
+          curve: Curves.easeOut,
           width: widget.expand ? double.infinity : null,
+          transform: Matrix4.translationValues(0, pressed ? lipDepth : 0, 0),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(AppSpacing.pill),
-            boxShadow: enabled
+            borderRadius: radius,
+            border: enabled
+                ? null
+                : Border.all(
+                    color: AppColors.outline(dark),
+                    width: AppSpacing.line,
+                  ),
+            boxShadow: enabled && !pressed
                 ? [
                     BoxShadow(
-                      color: AppColors.shadow(dark),
-                      blurRadius: 14,
-                      offset: const Offset(0, 5),
-                      spreadRadius: -6,
+                      color: lip!,
+                      offset: const Offset(0, lipDepth),
+                      blurRadius: 0,
                     ),
                   ]
                 : const [],
@@ -98,8 +109,8 @@ class _DepthButtonState extends State<DepthButton> {
                 widget.label,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: fgColor,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.1,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.1,
                 ),
               ),
             ],

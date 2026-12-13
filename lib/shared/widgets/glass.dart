@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
-/// A minimalist panel: flat surface fill, a hairline border and a soft shadow —
-/// the app's hero surface (header cards, sheets, dialogs).
+/// A clean tactile panel: crisp outlined surface with subtle elevation — the
+/// app's hero container for summary headers, sheets, and dialogs.
 ///
-/// Kept the "Glass" name (and the [blur]/[opaque] parameters) from the earlier
-/// designs so the many call sites didn't need to change; blur is no longer
-/// painted — panels are flat and opaque by design.
+/// Kept the "Glass" name (and the [blur]/[opaque] parameters) from earlier
+/// designs so existing call sites stay compatible.
 class GlassContainer extends StatelessWidget {
   const GlassContainer({
     super.key,
@@ -28,7 +27,7 @@ class GlassContainer extends StatelessWidget {
   final double blur;
   final VoidCallback? onTap;
 
-  /// Optional accent tint blended into the surface fill.
+  /// Optional accent tint blended subtly into the surface fill and border.
   final Color? tint;
 
   final bool opaque;
@@ -46,8 +45,14 @@ class GlassContainer extends StatelessWidget {
     final fill = tint == null
         ? AppColors.surface(dark)
         : Color.alphaBlend(
-            tint!.withValues(alpha: dark ? 0.16 : 0.08),
+            tint!.withValues(alpha: dark ? 0.14 : 0.08),
             AppColors.surface(dark),
+          );
+    final border = tint == null
+        ? AppColors.outline(dark)
+        : Color.alphaBlend(
+            tint!.withValues(alpha: dark ? 0.42 : 0.34),
+            AppColors.outline(dark),
           );
 
     Widget content = DecoratedBox(
@@ -55,16 +60,16 @@ class GlassContainer extends StatelessWidget {
         color: fill,
         borderRadius: radius,
         border: Border.all(
-          color: AppColors.outline(dark),
+          color: border,
           width: AppSpacing.line,
         ),
         boxShadow: shadow
             ? [
                 BoxShadow(
                   color: AppColors.shadow(dark),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                  spreadRadius: -8,
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                  spreadRadius: -6,
                 ),
               ]
             : null,
@@ -93,12 +98,12 @@ class GlassContainer extends StatelessWidget {
   }
 }
 
-/// Tone of a snackbar — drives the leading icon (colour stays monochrome).
+/// Semantic tone of a snackbar — drives both the leading icon and its colour.
 enum GlassSnackKind { info, success, error }
 
 OverlayEntry? _activeSnack;
 
-/// Shows a floating minimalist toast (replaces plain
+/// Shows a floating toast (replaces plain
 /// `ScaffoldMessenger.showSnackBar(SnackBar(...))` call sites).
 ///
 /// Rendered in the **root overlay**, not a Scaffold's snackbar slot, so it is
@@ -155,14 +160,12 @@ class _GlassSnackContent extends StatelessWidget {
     final dark = theme.brightness == Brightness.dark;
     final scheme = theme.colorScheme;
 
-    final icon = switch (kind) {
-      GlassSnackKind.success => Icons.check_circle_outline_rounded,
-      GlassSnackKind.error => Icons.error_outline_rounded,
-      GlassSnackKind.info => Icons.info_outline_rounded,
+    final (icon, badgeColor) = switch (kind) {
+      GlassSnackKind.success => (Icons.check_circle_rounded, AppColors.success),
+      GlassSnackKind.error => (Icons.error_rounded, AppColors.danger),
+      GlassSnackKind.info => (Icons.info_rounded, AppColors.primaryDark),
     };
 
-    // A high-contrast solid pill (inverse surface): dark toast in light mode,
-    // light toast in dark mode. Kind is conveyed by the icon, not colour.
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.inverseSurface,
@@ -172,7 +175,7 @@ class _GlassSnackContent extends StatelessWidget {
             color: AppColors.shadow(dark),
             blurRadius: 18,
             offset: const Offset(0, 8),
-            spreadRadius: -6,
+            spreadRadius: -4,
           ),
         ],
       ),
@@ -183,14 +186,21 @@ class _GlassSnackContent extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, color: scheme.onInverseSurface, size: 22),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: badgeColor.withValues(alpha: 0.18),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: badgeColor, size: 20),
+            ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(
                 message,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onInverseSurface,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -201,9 +211,9 @@ class _GlassSnackContent extends StatelessWidget {
   }
 }
 
-/// A minimalist panel dialog surface, used by [showConfirmDialog] and any custom
-/// modal that wants the same look. Pairs a [title] and [content] body with a
-/// trailing row of [actions].
+/// A clean dialog surface, used by [showConfirmDialog] and any custom modal
+/// that wants the same look. Pairs a [title] and [content] body with a trailing
+/// row of [actions].
 class GlassDialog extends StatelessWidget {
   const GlassDialog({
     super.key,
@@ -256,8 +266,8 @@ class GlassDialog extends StatelessWidget {
   }
 }
 
-/// Builds the app's [AppBar]: transparent, backed by a flat surface strip with
-/// a hairline underline so scrolled content tucks under it cleanly.
+/// Builds the app's [AppBar]: transparent, backed by a calm surface strip with
+/// a crisp bottom hairline so scrolled content tucks under it cleanly.
 AppBar glassAppBar({
   required Widget title,
   List<Widget>? actions,
@@ -289,11 +299,11 @@ class _GlassBar extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.background(dark).withValues(alpha: 0.9),
+        color: AppColors.background(dark).withValues(alpha: 0.94),
         border: Border(
           bottom: BorderSide(
             color: AppColors.outline(dark),
-            width: AppSpacing.line,
+            width: 1,
           ),
         ),
       ),

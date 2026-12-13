@@ -237,8 +237,8 @@ class _ShellState extends ConsumerState<_Shell> {
       ];
 }
 
-/// Sticker **pill** for the floating navigation wheel — solid paper fill, ink
-/// outline, hard offset shadow; fully rounded and sized to its child.
+/// Tactile pill for the floating navigation wheel — crisp surface fill, clean
+/// outline, subtle Duolingo bottom lip, and soft ambient shadow.
 class _GlassNavBar extends StatelessWidget {
   const _GlassNavBar({required this.child});
 
@@ -259,9 +259,14 @@ class _GlassNavBar extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
+            color: AppColors.lip(dark),
+            offset: const Offset(0, AppSpacing.cardDepth),
+            blurRadius: 0,
+          ),
+          BoxShadow(
             color: AppColors.shadow(dark),
-            blurRadius: 20,
-            offset: const Offset(0, AppSpacing.depth),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
             spreadRadius: -6,
           ),
         ],

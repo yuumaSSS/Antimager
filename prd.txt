@@ -151,19 +151,21 @@ Alur hidup task:
   dipakai karena Genkit berjalan di sisi server dan tak bisa jalan di dalam app
   Flutter; pendekatan on-device sesuai prinsip lokal-first/tanpa server.)
 - Provider & model: ditentukan API key yang diinput user — Google Gemini,
-  OpenAI, dan Anthropic (Claude); model dipilih dari dropdown (termasuk varian
-  lite/mini)
+  OpenAI, dan Anthropic (Claude); model dipilih dari dropdown (`AiCatalog`,
+  khusus model teks/chat + tool calling — model image/video/audio/realtime/
+  embedding sengaja dikecualikan)
 - Konteks yang diberikan ke AI: tanggal & waktu lokal saat ini (real-time, agar
   model bisa menalar "hari ini/besok/minggu ini") + seluruh daftar task aktif
   user (id, judul, kuadran, deadline, poin, reminder kustom, **recurrence,
   checklist/subtask beserta id-nya, dan flag `[OVERDUE]`**) + **rencana harian
-  hari ini** (blok-waktu; blok yang berasal dari habit ditandai jadwal
-  pengulangannya) + **daftar rencana berulang (habit) yang aktif** + **progres
-  & statistik** (total poin, streak,
+  hari ini dan 6 hari berikutnya** (total 7 hari; blok yang berasal dari habit
+  ditandai jadwal pengulangannya) + **daftar rencana berulang (habit) yang
+  aktif** + **progress tracker** (read-only) + **profil kesehatan BMI & rencana
+  makan (Health)** + **progres & statistik** (total poin, streak,
   ringkasan mingguan, **level/rank, achievement yang terbuka/total + yang
   terdekat berikutnya, streak freeze yang dimiliki + biayanya, catatan
-  "streak berisiko" bila belum ada task selesai hari ini, dan task selesai 7
-  hari terakhir**) + **daftar reward** (id, nama, biaya, keterjangkauan) dan
+  "streak berisiko" bila target streak hari ini belum tercapai, dan task selesai
+  7 hari terakhir**) + **daftar reward** (id, nama, biaya, keterjangkauan) dan
   riwayat penukaran terbaru
 - Contoh pertanyaan yang bisa dijawab:
   - "Tugas mana yang harus saya kerjakan sekarang?"
@@ -172,18 +174,19 @@ Alur hidup task:
   - "Berapa streak saya?" / "Reward apa yang sudah bisa saya tukar?" / "Bagaimana progres saya?"
 - **Aksi (tool/function calling)**: chatbot dapat membuat, mengedit, dan menghapus
   **task** (termasuk mengatur reminder kustom, recurrence, dan checklist) —
-  **menyelesaikan task** (memberi poin, menaikkan streak, membuat occurrence
-  berulang berikutnya, dan membuka achievement) serta **menandai/membuka satu
-  item checklist** — maupun **reward** (buat/edit/hapus + **menukar reward**
-  `redeem_reward`, memotong poin sesuai aturan keterjangkauan), mengelola
-  **rencana harian** (buat/edit/hapus/selesaikan blok-waktu; blok yang dibuat
-  AI ikut mendapat reminder 10 menit sebelum mulai) — **termasuk membuat
-  rencana berulang/habit** (harian, hari tertentu tiap minggu, atau tiap
-  beberapa hari, dengan tanggal berakhir opsional) dan mengedit/menghapus
-  **hanya satu hari atau seluruh seri** (scope) — dan **membeli streak
-  freeze** pakai poin. Eksekusi memakai use case/repository yang sama dengan UI.
-  Selain menukar reward & membeli streak freeze, poin/level/streak/achievement
-  hanya dibaca (read-only) — berubah lewat menyelesaikan task.
+  **menyelesaikan task** (memberi poin, membuat occurrence berulang berikutnya,
+  dan membuka achievement) serta **menandai/membuka satu item checklist** —
+  maupun **reward** (buat/edit/hapus + **menukar reward** `redeem_reward`,
+  memotong poin sesuai aturan keterjangkauan), mengelola **rencana harian**
+  (buat/edit/hapus/selesaikan blok-waktu; blok yang dibuat AI ikut mendapat
+  reminder 10 menit sebelum mulai) — **termasuk membuat rencana berulang/habit**
+  (harian, hari tertentu tiap minggu, bulanan, atau tiap N periode, dengan
+  tanggal berakhir opsional) dan mengedit/menghapus **hanya satu hari, hari ini
+  dan seterusnya, atau seluruh seri** (scope) — mengelola **rencana makan
+  Health** (`save_meal_plan` / `update_meal`), dan **membeli streak freeze**
+  pakai poin. Eksekusi memakai use case/repository yang sama dengan UI. Selain
+  menukar reward & membeli streak freeze, poin/level/streak/achievement hanya
+  dibaca (read-only).
 - Chatbot tidak memiliki akses ke riwayat task yang sudah dihapus
 - **Riwayat percakapan tersimpan di perangkat** (tabel lokal) sehingga bertahan
   setelah app ditutup; tombol **"Percakapan baru"** menghapusnya. Riwayat ini
@@ -224,11 +227,11 @@ Alur hidup task:
 - Implementasi: **guided tour interaktif in-app** (package `showcaseview`) yang
   menyorot elemen UI nyata satu per satu — bukan halaman intro terpisah. Tur
   berpindah antar tab secara otomatis sesuai langkah.
-- Langkah tur: ringkasan poin & streak → matriks Eisenhower (kuadran) → tombol
-  tambah task → agenda & pencarian → bar navigasi → Rencana Harian → **rencana
-  berulang/habit** (menyorot tombol tambah di tab Rencana) → Reward Center →
-  AI Assistant → Statistik (kini juga menyebut task berulang/checklist,
-  level/pencapaian, dan streak freeze pada langkah terkait)
+- Langkah tur (13 langkah mengikuti urutan tab): ringkasan poin & streak →
+  matriks Eisenhower (kuadran) → tombol tambah task → agenda & pencarian →
+  navigasi roda bawah (`NavWheel`) → Rencana Harian → Reward Center → Statistik
+  → Progress Tracker + tombol tambah tracker → Kesehatan (Health) + profil BMI
+  → AI Assistant (Coach)
 - Bisa dilewati (skip) kapan saja lewat tombol **Skip** di tiap langkah
 - Tersedia tombol "Ulangi Tutorial" di halaman Settings yang menjalankan ulang
   tur (berpindah ke tab Tasks lalu memulai dari awal)
@@ -237,12 +240,19 @@ Alur hidup task:
 
 ### 6.8 Streak & Statistik
 
-- **Streak**: dihitung berdasarkan hari kalender; bertambah jika minimal 1 task diselesaikan hari itu;
-  reset ke 0 jika tidak ada task selesai dalam 1 hari penuh
+- **Streak (berbasis Daily Plan)**: dihitung berdasarkan hari kalender; hari ini
+  dihitung menambah streak apabila minimal **90%** (`planStreakCompletion = 0.9`)
+  blok pada Rencana Harian hari ini selesai, dan dapat dibatalkan kembali
+  (rollback) jika rasio hari ini turun di bawah 90%. Streak freeze (harga 50
+  poin, maks. 3 stok) melindungi streak saat 1 hari terlewat. Penyelesaian task
+  tetap memberi poin, achievement, dan recurrence tanpa mengubah streak.
 - **Statistik mingguan**:
-  - Jumlah task selesai per hari dalam 7 hari terakhir (bar chart sederhana)
-  - Distribusi task per kuadran (pie/donut chart)
-  - Total poin diperoleh minggu ini
+  - Kartu progres Level/Rank
+  - Streak saat ini & streak terbaik + kartu Streak Freeze
+  - Jumlah blok rencana selesai minggu ini & total poin diperoleh minggu ini
+  - Jumlah blok rencana harian selesai per hari dalam 7 hari terakhir (bar chart)
+  - Tingkat penyelesaian rencana minggu ini (persentase, progress bar, rasio selesai/total)
+  - Kartu menuju grid Achievement (jumlah terbuka/total)
 
 ### 6.9 Riwayat & Batasan Data
 
@@ -253,11 +263,12 @@ Untuk menjaga aplikasi tetap ringan:
 
 ### 6.10 Database Lokal
 
-- **SQLite via Drift** (dipilih saat implementasi)
+- **SQLite via Drift** (schema v17, 16 tabel, 10 DAO)
 - Semua data tersimpan di perangkat, tidak ada sinkronisasi cloud
 - Data yang disimpan: tasks, reminders, subtask, rewards, riwayat penukaran,
   total poin, streak (+ streak freeze), achievement, rencana harian (+ template
-  rencana berulang/habit), progress tracker (+ item checklist), riwayat percakapan
+  rencana berulang/habit & override per kemunculan), progress tracker (+ item
+  checklist), profil kesehatan BMI & rencana makan (Health), riwayat percakapan
   chatbot, pengaturan user (termasuk provider/model AI)
 
 ### 6.11 Progress Tracker
@@ -291,14 +302,31 @@ Alur:
   chatbot, sehingga asisten bisa menjawab "sudah sampai mana?" dan memberi
   dorongan untuk menuntaskannya.
 
+### 6.12 Kesehatan & Rencana Makan AI (Health)
+
+- Tab **Health** menyimpan profil tubuh user (jenis kelamin, tinggi badan cm,
+  berat badan kg) serta opsi opt-in **gunakan lokasi** untuk menyesuaikan menu
+  dengan kuliner daerah sekitar (koordinat GPS di-reverse-geocode secara lokal
+  menjadi nama kota/wilayah kasar, bukan alamat presisi).
+- **BMI & kategori WHO** (Underweight / Normal / Overweight / Obese) dihitung
+  otomatis dari tinggi & berat badan.
+- Saat profil pertama kali diisi atau diubah (atau saat tombol **Regenerate**
+  ditekan), AI yang terkonfigurasi menghasilkan **rekomendasi 3 kali makan**
+  (sarapan, makan siang, makan malam) lengkap dengan estimasi **kalori (kcal)**
+  serta **makro (protein, karbohidrat, lemak dalam gram)** dan total harian.
+- Terhubung dengan **AI Assistant**: chatbot membaca profil BMI & daftar makan
+  saat ini, dan dapat mengganti seluruh rencana (`save_meal_plan`) maupun
+  menyesuaikan satu waktu makan saja (`update_meal`).
+- Profil BMI dan rencana makan ikut dalam backup/restore JSON.
+
 ---
 
 ## 7. Screen Flow / Navigation
 
 ```
 App Launch
-  ├── (first time) → Guided tour interaktif (overlay menyorot UI nyata, bisa di-skip)
-  └── Home / Dashboard (bottom nav 7 tab: Tasks, Plan, Rewards, Coach, Stats, Tracker, Settings)
+  ├── (first time) → Guided tour interaktif 13 langkah (overlay menyorot UI nyata, bisa di-skip)
+  └── Home / Dashboard (floating horizontal NavWheel 8 tab: Tasks, Plan, Rewards, Stats, Tracker, Health, Coach, Settings)
         ├── Task Board (Eisenhower Matrix — 4 kuadran)
         │     ├── Tap kuadran → List task di kuadran tersebut
         │     │     ├── Tap task → Task Detail / Edit (+ checklist, recurring)
@@ -308,30 +336,35 @@ App Launch
         │     └── Ikon Cari → pencarian + filter status + sorting
         ├── Daily Plan (Rencana Harian)
         │     ├── Date strip mingguan + pemilih tanggal (hari ini / tanggal apa pun)
-        │     ├── Header dengan progress ring; timeline blok-waktu (jam:menit)
-        │     ├── FAB (+) → Tambah blok waktu (mulai/selesai, warna, catatan,
-        │     │     + opsi pengulangan: harian / mingguan / tiap N hari + tgl berakhir)
-        │     └── Blok berulang ditandai ikon; edit/hapus menawarkan "hari ini" / "semua"
+        │     ├── Header dengan progress ring (≥90% selesai → streak harian); timeline blok-waktu
+        │     ├── FAB (+) → Tambah blok waktu (mulai/selesai, warna, catatan, lokasi peta,
+        │     │     tautan URL, + pengulangan: harian / mingguan / bulanan / tiap N periode)
+        │     └── Long-press lokasi → buka Google Maps; double-tap tautan → buka URL
         ├── Reward Center
         │     ├── Total poin user (ditampilkan prominent)
         │     ├── Daftar reward yang dibuat user
         │     ├── Tombol tukar reward (disabled jika poin tidak cukup)
         │     ├── Riwayat penukaran (maks. 50 entri)
         │     └── FAB (+) → Buat Reward Baru
-        ├── Chatbot (AI Assistant)
-        │     └── Chat interface (tanya jawab + kelola task/reward/rencana harian,
-        │         tukar reward, baca progres; long-press untuk salin pesan)
         ├── Statistics
-        │     ├── Level/Rank + Achievement; streak harian (+ streak freeze)
-        │     ├── Task selesai per hari (7 hari terakhir)
-        │     └── Distribusi task per kuadran
+        │     ├── Level/Rank + streak harian & terbaik + Streak Freeze
+        │     ├── Ringkasan mingguan (blok rencana selesai & poin minggu ini)
+        │     ├── Grafik batang blok rencana selesai 7 hari terakhir + persentase penyelesaian minggu ini
+        │     └── Kartu menuju grid Achievement
         ├── Tracker (Progress Tracker)
         │     ├── Daftar tracker dengan progress bar + jumlah "3/8" + persentase
         │     ├── Tap tracker → Detail (progress ring + checklist item: centang/
         │     │     tambah/hapus; edit/hapus tracker)
         │     └── FAB (+) → Buat Tracker Baru (kategori + item checklist awal)
+        ├── Health (Kesehatan & Rencana Makan AI)
+        │     ├── Kartu BMI (jenis kelamin, tinggi, berat, kategori WHO, toggle lokasi)
+        │     ├── Total kalori & makro harian + 3 kartu makan (sarapan, siang, malam)
+        │     └── Tombol Regenerate (minta rencana makan baru ke AI)
+        ├── Coach (Chatbot AI Assistant)
+        │     └── Chat interface (tanya jawab + kelola task/reward/rencana harian/health,
+        │         tukar reward, beli streak freeze, baca progres; long-press untuk salin pesan)
         └── Settings
-              ├── Pilihan bahasa
+              ├── Pilihan bahasa (EN, ID, ZH, JA, AR)
               ├── Mode gelap / terang
               ├── AI Assistant (kelola banyak API key: pilih / edit / hapus; provider + model)
               ├── Data (export / import backup JSON)
@@ -344,30 +377,24 @@ App Launch
 ## 8. UI Specification
 
 - **Mode**: Gelap dan Terang (system default + toggle manual di Settings)
-- **Tema warna**: Clean-pastel — warna lembut dengan kontras cukup, kesan profesional namun tidak kaku
-- **Referensi gaya visual**: Duolingo — gamified, card-based, warna cerah yang tidak noisy,
-  celebratory micro-interaction saat pencapaian, ikon dan ilustrasi yang friendly
-- **Depth & dimensi**:
-  - Setiap card dan tombol memiliki subtle shadow berlapis (seperti card Duolingo yang memiliki
-    "bottom border" tebal sebagai efek 3D/depth)
-  - Tombol memiliki efek "press down" saat ditekan (shadow berkurang, card sedikit turun)
-  - Kuadran Eisenhower memiliki warna aksen berbeda untuk identifikasi visual yang cepat
+- **Gaya visual ("Duolingo Tactile × Clean Productivity")**:
+  - Kanvas tenang dan bersih (cloud-gray lembut di mode terang, slate-navy dalam
+    di mode gelap — datar tanpa animasi latar yang mengganggu agar kartu dan
+    tipografi menjadi fokus utama)
+  - Kartu dan tombol berbingkai tegas dengan efek **bottom lip** ala Duolingo
+    (`DepthCard`, `DepthButton`) dan efek *press down* saat ditekan
+  - Navigasi bawah berupa **floating horizontal navigation wheel** (`NavWheel`)
+    berbentuk pil yang menggulir halus untuk 8 tab
+  - Kuadran Eisenhower memiliki warna aksen berbeda untuk identifikasi visual cepat
 - **Micro-interactions**:
-  - Animasi celebrasi saat task selesai (confetti ringan atau checkmark animation)
-  - Animasi poin bertambah (angka "fly up" dari task ke counter poin)
-  - Animasi streak (api/flame yang membesar saat streak naik, seperti Duolingo)
-- **Empty states**: Setiap halaman yang bisa kosong memiliki ilustrasi kecil dan teks panduan
-  yang encouraging (bukan hanya teks "Belum ada data")
-- **Liquid glass**: latar ambient tampil di belakang seluruh app — kini berupa
-  **aurora beranimasi** (beberapa wash warna lembut bergaya Gemini: biru→violet→
-  magenta→cyan yang mengapung & "bernafas" dengan gerak lebih hidup namun tetap
-  ringan — laju repaint dibatasi terpisah dari kecepatan gerak — tanpa blur, dan
-  menghormati setelan "reduce motion"); app bar, bottom nav, kartu hero, **snackbar, dan dialog**
-  memakai permukaan frosted (backdrop blur). Warna primer brand: periwinkle `#8F9AFE`.
-- **Input field**: gaya frosted translusen dengan border tipis pastel saat diam yang
-  "mekar" jadi ring primer 2px saat fokus, floating label berwarna primer, dan state
-  error memakai warna danger.
-- **Typography**: Bersih, konsisten, readable — heading bold, body regular, spacing lega
+  - Animasi masuk bertahap (`PopIn`) setiap kali berpindah tab
+  - Animasi celebrasi saat task / tracker selesai (confetti ringan + checkmark)
+  - Animasi poin bertambah (angka "fly up") dan flame streak (menghormati reduce-motion)
+- **Empty states**: Setiap halaman kosong memiliki ikon/ilustrasi dan teks panduan
+  yang encouraging
+- **Typography**: Font **Nunito** (`google_fonts`) yang hangat, ramah, dan rapi
+  untuk seluruh UI; balasan chatbot memakai huruf serif bergaya Claude dan
+  dirender sebagai Markdown (`gpt_markdown`). Warna primer brand: periwinkle `#8F9AFE`.
 
 ---
 
@@ -399,16 +426,18 @@ App Launch
 
 | Layer          | Teknologi                                              |
 |----------------|--------------------------------------------------------|
-| Framework      | Flutter (Dart 3)                                       |
-| State Mgmt     | Riverpod                                               |
-| Database       | SQLite via Drift                                       |
-| Notifikasi     | flutter_local_notifications + timezone; flutter_foreground_task (reminder saat app tertutup) |
+| Framework      | Flutter (Dart `^3.12.0`)                               |
+| State Mgmt     | Riverpod (`flutter_riverpod`)                          |
+| Database       | SQLite via Drift (schema v17 — 16 tabel, 10 DAO)       |
+| Notifikasi     | `flutter_local_notifications` + `timezone`; `flutter_foreground_task` (reminder saat app tertutup) |
 | Chatbot AI     | REST langsung on-device ke Gemini / OpenAI / Anthropic |
-| Render balasan | gpt_markdown + google_fonts (Markdown, gaya Claude)    |
-| Secure Storage | flutter_secure_storage                                 |
-| Grafik         | fl_chart                                               |
-| Guided tour    | showcaseview (onboarding interaktif)                   |
-| Ikon / Splash  | flutter_launcher_icons, flutter_native_splash          |
+| Tipografi & chat | `google_fonts` (Nunito + serif gaya Claude) + `gpt_markdown` |
+| Secure Storage | `flutter_secure_storage`                               |
+| Grafik         | `fl_chart`                                             |
+| Backup         | `share_plus` + `file_picker` (export / import JSON)    |
+| Peta & lokasi  | `google_maps_flutter`, `geolocator`, `geocoding`, `url_launcher` |
+| Guided tour    | `showcaseview` (onboarding interaktif 13 langkah)      |
+| Ikon / Splash  | `flutter_launcher_icons`, `flutter_native_splash`      |
 
 ---
 
@@ -498,8 +527,22 @@ App Launch
   panjang (mis. progres belajar pelajar atau milestone proyek). Tiap tracker
   punya kategori dan **checklist milestone** — user mencentang item satu per satu;
   progres = item selesai ÷ total ("3/8" + persentase), mencentang item terakhir
-  memicu perayaan. UI liquid-glass (kartu progress bar, detail progress ring +
-  checklist). Ikut backup JSON dan menjadi konteks read-only bagi chatbot
+  memicu perayaan. Kartu menampilkan progress bar dan detail menampilkan progress
+  ring + checklist. Ikut backup JSON dan menjadi konteks read-only bagi chatbot
+- **Kesehatan & Rencana Makan AI (Health)** (§6.12): tab "Health" untuk
+  menghitung BMI & kategori WHO dari profil tubuh (gender, tinggi, berat) dengan
+  opsi lokasi lokal opt-in, serta menghasilkan rekomendasi 3 kali makan harian
+  (sarapan, makan siang, makan malam) lengkap dengan estimasi kalori & makro via
+  AI. Dapat diubah lewat tombol Regenerate maupun lewat chatbot (`save_meal_plan`
+  / `update_meal`); ikut backup JSON
+- **Rework Streak & Statistik** (§6.8): streak harian dihitung dari penyelesaian
+  ≥90% blok Daily Plan hari ini (bukan dari penyelesaian task); tab Statistik
+  menampilkan bar chart penyelesaian rencana 7 hari terakhir, rasio penyelesaian
+  rencana minggu ini, level/rank, streak freeze, dan grid achievement
+- **Redesign UI & Navigasi 8 Tab** (§7, §8): gaya visual "Duolingo Tactile ×
+  Clean Productivity" dengan font Nunito, kartu berbingkai depth lip di atas
+  kanvas tenang, animasi masuk `PopIn`, dan floating horizontal `NavWheel` untuk
+  8 tab (Tasks, Plan, Rewards, Stats, Tracker, Health, Coach, Settings)
 
 **Belum / sebagian (lihat catatan di tiap bagian):**
 - Validasi "Test & Save" API key (§6.6, Should Have) — belum

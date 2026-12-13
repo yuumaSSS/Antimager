@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:showcaseview/showcaseview.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 
 // Let screens set a step's tooltip side via just the tour import.
@@ -82,7 +83,7 @@ Showcase tourStep(
     // Keep the tooltip clear of the target so it doesn't run into the system
     // navigation bar for bottom-anchored targets (the add-task FAB, nav bar).
     tooltipPosition: tooltipPosition,
-    tooltipBackgroundColor: dark ? const Color(0xFF1F1E2B) : Colors.white,
+    tooltipBackgroundColor: AppColors.surface(dark),
     textColor: theme.colorScheme.onSurface,
     titleTextStyle: theme.textTheme.titleMedium?.copyWith(
       fontWeight: FontWeight.w800,

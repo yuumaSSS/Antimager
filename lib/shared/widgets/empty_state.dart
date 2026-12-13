@@ -75,9 +75,8 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// A restrained "illustration" for the [EmptyState]: a single outlined disc
-/// with a soft shadow and the glyph centred — minimal, never just a bare icon
-/// on emptiness.
+/// A warm, tactile emblem for [EmptyState]: a primary-tinted disc framed by a
+/// crisp outline and subtle 3D bottom lip so empty views feel welcoming.
 class _IllustratedGlyph extends StatelessWidget {
   const _IllustratedGlyph({required this.icon});
 
@@ -88,30 +87,38 @@ class _IllustratedGlyph extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final scheme = theme.colorScheme;
+    final border = Color.alphaBlend(
+      scheme.primary.withValues(alpha: dark ? 0.40 : 0.28),
+      AppColors.outline(dark),
+    );
+    final lip = Color.alphaBlend(
+      scheme.primary.withValues(alpha: dark ? 0.45 : 0.24),
+      AppColors.lip(dark),
+    );
+
     return SizedBox(
-      width: 120,
-      height: 120,
+      width: 116,
+      height: 116,
       child: Center(
         child: Container(
-          width: 96,
-          height: 96,
+          width: 92,
+          height: 92,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: scheme.surfaceContainerHigh,
+            color: scheme.primaryContainer,
             border: Border.all(
-              color: AppColors.outline(dark),
+              color: border,
               width: AppSpacing.line,
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.shadow(dark),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-                spreadRadius: -8,
+                color: lip,
+                offset: const Offset(0, AppSpacing.cardDepth),
+                blurRadius: 0,
               ),
             ],
           ),
-          child: Icon(icon, size: 40, color: scheme.onSurfaceVariant),
+          child: Icon(icon, size: 40, color: scheme.primary),
         ),
       ),
     );

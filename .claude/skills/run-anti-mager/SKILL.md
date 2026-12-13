@@ -3,112 +3,82 @@ name: run-anti-mager
 description: Run, build, screenshot, or start the Antimager Flutter app. Use when asked to run, launch, start, build, or take a screenshot of the app.
 ---
 
-Antimager is a Flutter mobile app (Android/iOS). For a headless run/screenshot the agent path is **web** (Flutter dev server + Chromium headless screenshot). Note: the web build renders the UI but the native-SQLite (`dart:ffi`) layer doesn't run on web, so data-backed screens may be empty — for full behaviour run on an Android device/emulator.
+Antimager is a Flutter mobile app (Android/iOS, minimum Android API 26 / iOS 14).
+**Web is intentionally not a product target** because the local Drift SQLite database uses native `dart:ffi`.
 
 ## Prerequisites
 
 ```bash
-# Flutter 3.44+ required (already installed at /home/y3/flutter)
-flutter --version
-
-# For web target — Chromium must be available
-which chromium
+# Flutter 3.44+ (Dart ^3.12.0), managed via FVM (e.g. 3.50.3)
+fvm list
+fvm spawn 3.50.3 --version
 ```
 
-## Build
+## Build & Code Generation
 
 ```bash
-cd /home/y3/Documents/Codes/flutter/anti_mager
-flutter pub get
+fvm spawn 3.50.3 pub get
+# Regenerate Drift database / DAO code after any table or DAO edit:
+fvm spawn 3.50.3 pub run build_runner build --delete-conflicting-outputs
+# Regenerate localizations after editing lib/l10n/*.arb:
+fvm spawn 3.50.3 gen-l10n
 ```
 
-No code generation step needed at this stage.
+> If a project SDK is pinned with `fvm use <version>`, you can run `fvm flutter ...` and `fvm dart ...` instead of `fvm spawn <version> ...`.
 
-## Run (agent path — web target)
-
-Start the dev server in the background, then screenshot with Chromium headless:
+## Run
 
 ```bash
-# 1. Start Flutter web server
-flutter run -d web-server --web-port 8080 &
-FLUTTER_PID=$!
-
-# 2. Wait for it to be ready
-until curl -sf http://localhost:8080 > /dev/null; do sleep 1; done
-
-# 3. Screenshot with Chromium headless
-chromium --headless --no-sandbox --disable-gpu \
-  --screenshot=/tmp/antimager.png \
-  --window-size=390,844 \
-  http://localhost:8080
-
-# 4. View screenshot
-xdg-open /tmp/antimager.png   # or: display /tmp/antimager.png
-
-# 5. Stop dev server
-kill $FLUTTER_PID
-```
-
-Screenshot lands at `/tmp/antimager.png`.
-
-## Run (human path)
-
-```bash
-flutter run -d android     # requires connected device or emulator
-flutter run -d chrome      # opens in Chrome browser (UI only; no native SQLite)
+fvm spawn 3.50.3 run -d android     # requires connected device or emulator
 ```
 
 Press `r` for hot reload, `R` for hot restart, `q` to quit.
 
-## Test
+## Test & Analyze
 
 ```bash
-flutter test
+fvm spawn 3.50.3 analyze
+fvm spawn 3.50.3 test
 ```
 
-## Regenerate splash (after changing logo or colors)
+## Regenerate Splash & Launcher Icons
 
 ```bash
-dart run flutter_native_splash:create
+fvm spawn 3.50.3 pub run flutter_native_splash:create
+fvm spawn 3.50.3 pub run flutter_launcher_icons
 ```
 
-Config ada di bagian `flutter_native_splash:` di `pubspec.yaml`.
-- `color` / `color_dark` — background splash light/dark
-- `image` / `image_dark` — logo yang digunakan (`Logo_transparent.png`)
-- `android_12` — config khusus Android 12+ (adaptive icon splash)
+Config lives in `pubspec.yaml` under `flutter_native_splash:` and `flutter_launcher_icons:`.
 
-## App structure
+## App Structure
 
 ```
 lib/
-  main.dart        — App entry point, ThemeMode.system, home: MyHomePage
-  assets/
-    Logo_light.png
-    Logo_dark.png
-    Logo_transparent.png   ← dipakai oleh native splash
-android/app/src/main/res/
-  drawable/            — splash light (generated)
-  drawable-night/      — splash dark (generated)
-  drawable-v21/        — splash light Android 21+ (generated)
-  drawable-night-v21/  — splash dark Android 21+ (generated)
-  values-v31/styles.xml        — Android 12 splash config (generated)
-  values-night-v31/styles.xml  — Android 12 dark splash (generated)
-ios/Runner/
-  Assets.xcassets/LaunchImage.imageset/  — iOS splash (generated)
+├── main.dart            # Entry point + bootstrap
+├── app/                 # AntimagerApp + 8-tab horizontal NavWheel shell
+├── core/                # Drift AppDatabase (schema v17), theme, constants, error/Result, providers
+├── shared/widgets/      # DepthCard, DepthButton, GlassContainer, PopIn, Celebration, pickers
+├── l10n/                # ARB localizations (en, id, zh, ja, ar)
+├── assets/              # Logos & branding PNGs
+└── features/
+    ├── tasks/           # Eisenhower matrix board, agenda, search, recurring, subtasks
+    ├── daily_plan/      # Time-blocked schedule, recurring habits, Google Maps locations, links, streak sync
+    ├── gamification/    # Points, daily-plan streak (≥90%), level/rank, streak freeze
+    ├── achievements/    # Badge catalogue & unlocks
+    ├── rewards/         # Custom rewards & redemption history
+    ├── statistics/      # Weekly plan bar chart & completion rate dashboard
+    ├── tracker/         # Milestone checklist progress trackers
+    ├── health/          # BMI profile, optional local-cuisine locality, AI 3-meal planner
+    ├── chatbot/         # On-device AI assistant (Gemini / OpenAI / Anthropic) + tools
+    ├── backup/          # Portable JSON export / import
+    ├── settings/        # Theme, language, multi-key AI catalog, data backup
+    ├── onboarding/      # 13-step interactive guided tour (showcaseview)
+    └── notifications/   # Local reminders + foreground service + notification actions
 ```
 
 ## Gotchas
 
-- **Jangan edit file generated** di `android/app/src/main/res/drawable*` secara manual — selalu ubah via config `pubspec.yaml` lalu jalankan ulang `dart run flutter_native_splash:create`.
-- **Asset path di Dart code**: file di `lib/assets/` direferensikan sebagai `'lib/assets/Logo_light.png'` (sertakan prefix `lib/`).
-- **Web tidak didukung** oleh `flutter_native_splash` — perintah generate akan skip folder `web/` secara otomatis.
-- **Web bukan target produk** — native SQLite (`dart:ffi`) tak jalan di web; pakai untuk preview UI saja, jalankan di Android untuk perilaku penuh.
-- **Hot reload** bekerja di semua target; kirim `r\n` ke stdin proses flutter jika driving secara programatik.
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| `No supported devices found` | Jalankan `flutter devices` — gunakan `-d web-server`, `-d chrome`, atau `-d android` |
-| Splash tidak muncul di Android | Pastikan `dart run flutter_native_splash:create` sudah dijalankan setelah ubah config |
-| `Unable to load asset: lib/assets/...` | Jalankan `flutter pub get` dan pastikan `lib/assets/` ada di bagian `flutter: assets:` di `pubspec.yaml` |
+- **Jangan edit file generated** (`*.g.dart`, `lib/l10n/app_localizations*.dart`, atau `android/app/src/main/res/drawable*`) secara manual — selalu regenerate via `build_runner`, `gen-l10n`, atau `flutter_native_splash:create`.
+- **Google Maps API key**: untuk peta lokasi di Daily Plan, salin `android/secrets.properties.example` ke `android/secrets.properties` (atau `ios/Runner/Secrets.plist` di iOS) dan isi `MAPS_API_KEY`. Tanpa key, app tetap bisa build tetapi peta tampil kosong.
+- **Asset path di Dart code**: file di `lib/assets/` direferensikan dengan prefix `'lib/assets/...'`.
+- **Web tidak didukung** — SQLite native (`dart:ffi`) tidak berjalan di web; jalankan di Android/iOS untuk perilaku penuh.

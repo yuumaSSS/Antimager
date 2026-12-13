@@ -76,11 +76,13 @@ below).
   "Snooze 1 h" action buttons** right on the notification, alongside deadline-miss
   penalty alerts. A lightweight background service keeps reminders firing **even
   when the app is closed**. Works offline.
-- **Streaks & weekly stats** — daily streak with an animated flame, a buyable
-  **streak freeze** to survive a missed day, plus a 7-day completion bar chart
-  and per-quadrant distribution donut.
+- **Streaks & weekly stats** — daily streak earned by completing at least
+  **90%** of today's Daily Plan blocks, with an animated flame and a buyable
+  **streak freeze** (50 pts, up to 3 stockpiled) to survive a missed day, plus
+  a **7-day daily-plan completion bar chart**, **weekly plan completion rate**,
+  and points earned this week.
 - **Celebrations** — confetti, a checkmark pop, a "+N" points fly-up, and a
-  short sound/haptic when you complete a task.
+  short sound/haptic when you complete a task or finish a tracker.
 - **Progress trackers** — break long-running goals into a **checklist of
   milestones** and tick them off one by one, so you never lose track of where you
   are: a **student** can follow study progress (*"Read Biology textbook"* with an
@@ -89,16 +91,26 @@ below).
   the progress bar, ring and percentage fill up (shown as a plain *"3/8"* too), and
   ticking the last item is celebrated. Trackers travel in your backup and the AI
   assistant can see them.
+- **Health & AI meal plan** — enter your body profile (gender, height, weight)
+  to compute your **BMI and WHO category** (Underweight / Normal / Overweight /
+  Obese), and let the configured AI generate a **3-meal daily plan** (breakfast,
+  lunch, dinner) with estimated **calories (kcal) and macros** (protein, carbs,
+  fat) plus daily totals. Opt into **device location** so dishes match your
+  local cuisine (resolved to a coarse city/region name on-device). Swap any meal
+  or regenerate the plan via the Health tab or by asking the AI coach. Travels
+  in your backup.
 - **AI assistant** — chat with Gemini / OpenAI / Anthropic using your own API
   key, on-device. It sees your active tasks (with reminders, recurrence and
   checklists), your plan for **today and the coming week** (so it can answer
   *"what's my schedule tomorrow?"* and plan other days), your **progress
-  trackers**, and full progress (points,
-  **level/rank, achievements, streak, streak freeze**) and rewards, and can **create, edit, delete and complete
-  tasks, manage checklists & recurrence, build daily-plan blocks (including
-  **repeating habits** — daily / weekly on chosen weekdays / monthly, every N
-  periods, edited for this day, this-and-following, or the whole series),
-  manage and redeem rewards, and buy a streak freeze** for you — and answer questions about your points, streak and stats. The **conversation is saved on-device** (it survives
+  trackers**, your **health BMI profile & meal plan**, and full progress (points,
+  **level/rank, achievements, streak, streak freeze**) and rewards, and can
+  **create, edit, delete and complete tasks, manage checklists & recurrence,
+  build daily-plan blocks (including repeating habits — daily / weekly on chosen
+  weekdays / monthly, every N periods, edited for this day, this-and-following,
+  or the whole series), manage and redeem rewards, update your daily meal plan,
+  and buy a streak freeze** for you — and answer questions about your points,
+  streak and stats. The **conversation is saved on-device** (it survives
   restarts; tap "New conversation" to clear it), with tappable suggested prompts, a
   **Stop** button while replying and **Retry** on failure. Replies render as
   Markdown; long-press any message to copy it. Save **multiple API keys** (each with
@@ -106,10 +118,12 @@ below).
 - **Backup & restore** — export all your data to a portable **JSON** file and
   import it on another device (**Settings → Data**); device settings, the AI
   key and the chat history are deliberately excluded.
-- **Polished UI** — Duolingo-inspired depth cards + a "liquid glass" frosted
-  aesthetic (including frosted snackbars, dialogs and **date/time pickers**) over
-  a softly **animated ambient background**, light/dark themes, and an
-  **interactive first-run guided tour** you can skip or replay.
+- **Polished UI** — a **"Duolingo Tactile × Clean Productivity"** design system:
+  calm cloud-gray (light) and deep slate-navy (dark) canvases, crisp outlined
+  tactile cards and buttons with a subtle bottom lip, friendly **Nunito**
+  typography, smooth staggered entrance animations, a floating **horizontal
+  navigation wheel** across all 8 tabs, light/dark themes, and an **interactive
+  first-run guided tour** you can skip or replay.
 - **5 languages** — English, Indonesian, 中文, 日本語, العربية (Arabic renders
   right-to-left). Pick yours in **Settings → Language**.
 
@@ -132,21 +146,33 @@ key; Antimager only sends it to that provider.
 - **Multiple keys** — save several keys and **select / edit / delete** them;
   each remembers its own provider + model, and the active key drives the chat.
 - **Providers** — Google Gemini, OpenAI, Anthropic (Claude).
-- **Models** — selectable per provider (incl. lite/mini variants). A model only
-  works if your key has access to it.
-- **What it can do** — answer questions about your tasks, progress and rewards,
-  and **act via chat**: manage tasks (e.g. *"Add 'Pay electricity' to Do First,
-  6 points, due tomorrow 5pm, repeat monthly, remind me at noon"*, *"Move the
-  report to Schedule"*, *"Add a checklist to the launch task"*), build your
-  **daily plan** — for today **or any other day** it can see (the coming week
-  is in its context) — (*"Plan my day: deep work 9–11, gym at 6pm"*, *"What's
-  on my schedule tomorrow?"*) including **repeating habits** (*"Schedule a
-  workout at 7am every Mon/Wed/Fri"*, *"Move my class to 10am from next
-  week"*, *"Delete the reading habit entirely"*), with a **place**
-  (*"…at Senayan gym"* — pinned on the map) or a **link** (*"add the Meet link
-  to my standup"*), manage rewards
-  (*"Create a 'Movie night' reward for 200 points"*, *"Redeem my coffee reward"*),
-  mark things done (*"Complete the gym task"*) or buy a streak freeze, or ask
+- **Models** — curated text/chat & tool-calling models per provider (defined in
+  [`lib/features/settings/domain/ai_catalog.dart`](lib/features/settings/domain/ai_catalog.dart)):
+  - **Google Gemini:** `gemini-3.8-flash` (default), `gemini-4-hydrogen`,
+    `gemini-4-neon`, `gemini-4-carbon`, `gemini-3.6-flash`,
+    `gemini-3.5-flash-lite`, `gemini-3.1-pro-preview`, `gemini-2.5-flash-lite`.
+  - **OpenAI:** `gpt-6-luna` (default), `gpt-6.1-terra`, `gpt-6.2-sol`,
+    `gpt-6.3-astra`.
+  - **Anthropic:** `claude-sonnet-5-5` (default), `claude-haiku-5-5`,
+    `claude-opus-5-5`, `claude-fable-5-2`, `claude-sonnet-4-6`,
+    `claude-haiku-4-5`, `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`.
+  Image, video, audio/realtime/live, TTS, and embedding models are excluded on
+  purpose — only text chat/tool-calling models needed by the Coach and Health
+  meal planner are listed. A model only works if your key has access to it.
+- **What it can do** — answer questions about your tasks, progress, trackers,
+  health profile and rewards, and **act via chat**: manage tasks (e.g. *"Add
+  'Pay electricity' to Do First, 6 points, due tomorrow 5pm, repeat monthly,
+  remind me at noon"*, *"Move the report to Schedule"*, *"Add a checklist to the
+  launch task"*), build your **daily plan** — for today **or any other day** it
+  can see (the coming week is in its context) — (*"Plan my day: deep work 9–11,
+  gym at 6pm"*, *"What's on my schedule tomorrow?"*) including **repeating
+  habits** (*"Schedule a workout at 7am every Mon/Wed/Fri"*, *"Move my class to
+  10am from next week"*, *"Delete the reading habit entirely"*), with a
+  **place** (*"…at Senayan gym"* — pinned on the map) or a **link** (*"add the
+  Meet link to my standup"*), manage rewards (*"Create a 'Movie night' reward
+  for 200 points"*, *"Redeem my coffee reward"*), generate or adjust your
+  **Health meal plan** (*"Swap my lunch for something high-protein"*), mark
+  things done (*"Complete the gym task"*) or buy a streak freeze, or ask
   *"How's my streak this week?"*. It reads your stats and can't change points
   directly — those come from completing tasks.
 - **Where to get a key** — from your chosen provider's own console (Google AI
@@ -163,13 +189,18 @@ other feature works without it.
 For contributors, or to build your own binary.
 
 **Prerequisites:** the [Flutter SDK](https://docs.flutter.dev/get-started/install)
-3.44+ (Dart 3) available on your `PATH`.
+3.44+ (Dart `^3.12.0`, tested with Flutter 3.50.3 / Dart 3.14.3) available on
+your `PATH` or managed via [FVM](https://fvm.app/).
 
 ```bash
 flutter pub get
 dart run build_runner build      # generate Drift code (after any table/DAO edit)
 flutter run -d android           # on a connected device or emulator
 ```
+
+> **Using FVM:** prefix `flutter` / `dart` commands with `fvm` (after pinning a
+> version with `fvm use <version>`), or invoke a cached SDK directly with
+> `fvm spawn <version> <command>` (e.g. `fvm spawn 3.50.3 test`).
 
 ### Android
 
@@ -236,18 +267,18 @@ are declared for the **My location** button and are requested at runtime.
 
 | Layer            | Choice                                            |
 | ---------------- | ------------------------------------------------- |
-| Framework        | Flutter (Dart 3)                                  |
-| State management | Riverpod                                          |
-| Local database   | Drift (SQLite)                                     |
-| Secure storage   | flutter_secure_storage (AI API keys)              |
-| Notifications    | flutter_local_notifications + timezone; flutter_foreground_task (closed-app reminders) |
-| Charts           | fl_chart                                           |
+| Framework        | Flutter (Dart `^3.12.0`)                          |
+| State management | Riverpod (`flutter_riverpod`)                     |
+| Local database   | Drift (SQLite, schema v17 — 16 tables, 10 DAOs)   |
+| Secure storage   | `flutter_secure_storage` (AI API keys)            |
+| Notifications    | `flutter_local_notifications` + `timezone`; `flutter_foreground_task` (closed-app reminders) |
+| Charts           | `fl_chart`                                        |
 | AI               | Direct REST to Gemini / OpenAI / Anthropic (no backend) |
-| Chat rendering   | gpt_markdown + google_fonts (Markdown, Claude-like serif) |
-| Backup           | share_plus + file_picker (JSON export / import)   |
-| Maps / location  | google_maps_flutter + geolocator + geocoding (daily-plan locations); url_launcher (open in Maps app / plan links) |
-| Onboarding tour  | showcaseview (interactive guided tour)            |
-| Icons / splash   | flutter_launcher_icons, flutter_native_splash     |
+| Typography & chat | `google_fonts` (Nunito UI + Claude-like serif chat) + `gpt_markdown` |
+| Backup           | `share_plus` + `file_picker` (JSON export / import) |
+| Maps / location  | `google_maps_flutter` + `geolocator` + `geocoding` (daily-plan locations & Health opt-in local cuisine); `url_launcher` (open in Maps app / plan links) |
+| Onboarding tour  | `showcaseview` (13-step interactive guided tour)  |
+| Icons / splash   | `flutter_launcher_icons`, `flutter_native_splash` |
 
 ### Architecture
 
@@ -255,28 +286,29 @@ Feature-first **Clean Architecture**. Each feature under `lib/features/<f>/`
 has `domain/` (pure entities, repository contracts, services, use cases),
 `data/` (Drift-backed repositories + mappers), and `presentation/`
 (Riverpod providers, screens, widgets). Shared infrastructure lives in
-`lib/core/` (database, theme, error/Result types, providers) and reusable UI in
-`lib/shared/`. See [`CLAUDE.md`](CLAUDE.md) for conventions (the `Result<T>`
-type, single `AppDatabase`, use-case orchestration, the liquid-glass system).
+`lib/core/` (single `AppDatabase`, `Result<T>` error handling, theme, constants,
+providers) and reusable tactile UI primitives live in `lib/shared/`.
 Full product spec: [`prd.txt`](prd.txt).
 
 ```
 lib/
-├── app/                 # root app + 6-tab bottom-nav shell (hosts the guided tour)
-├── core/                # database (Drift), theme, constants, error, providers, bootstrap
-├── shared/widgets/      # DepthCard/Button, GlassContainer, glass pickers, EmptyState, …
+├── app/                 # root app + 8-tab horizontal NavWheel shell (hosts the guided tour)
+├── core/                # database (Drift, schema v17), theme (Nunito), constants, error/Result, providers, bootstrap
+├── shared/widgets/      # DepthCard/Button, GlassContainer (tactile panels), pickers, PopIn, EmptyState, Celebration
 └── features/
     ├── tasks/           # Eisenhower board, CRUD, recurring, subtasks, search, agenda, reminders
-    ├── daily_plan/      # time-blocked daily schedule + recurring plans (habits) + map locations
-    ├── gamification/    # points, streak, level/rank, streak freeze
+    ├── daily_plan/      # time-blocked daily schedule, recurring plans (habits), map locations, links, streak sync
+    ├── gamification/    # points, daily-plan streak, level/rank, streak freeze
     ├── achievements/    # badge catalogue + unlock tracking
     ├── rewards/         # custom rewards + redemption
-    ├── statistics/      # weekly charts
-    ├── chatbot/         # on-device AI assistant + task / reward / plan tools
+    ├── statistics/      # weekly plan bar chart, weekly completion rate, streak & level dashboard
+    ├── tracker/         # long-running progress trackers with milestone checklists
+    ├── health/          # BMI profile, optional local-cuisine locality resolver, AI 3-meal planner
+    ├── chatbot/         # on-device AI assistant + task / reward / plan / gamification / health tools
     ├── backup/          # JSON export / import of all content tables
-    ├── settings/        # theme, language, AI keys/provider/model, data backup
-    ├── onboarding/      # first-run guided tour
-    └── notifications/   # local notification scheduler + action handlers
+    ├── settings/        # theme, language, multi-key AI provider/model catalog, data backup
+    ├── onboarding/      # 13-step first-run guided tour
+    └── notifications/   # local notification scheduler, foreground service & action handlers
 ```
 
 ### Localization
@@ -289,14 +321,20 @@ add or change a string, edit every `app_*.arb` and run `flutter gen-l10n`
 
 ```bash
 flutter test
+# or with FVM:
+fvm spawn 3.50.3 test
 ```
 
-Covered: pure domain logic (streak calculator incl. freezes, level service),
-Drift-backed integration (task completion → points/streak, recurring respawn,
-overdue penalties, daily-plan CRUD, achievement unlocks, buy streak freeze,
-backup round-trip), the chatbot tool executors (task / plan create/update/delete
-against an in-memory DB), and widget render smoke tests. Provider AI wire formats
-can't be tested without real API keys.
+Covered: pure domain logic (streak calculator incl. freezes and rollbacks, level
+service, recurrence engine, AI model catalog validation), Drift-backed
+integration (task completion → points, recurring respawn, overdue penalties,
+daily-plan CRUD & ≥90% streak sync, recurring series/overrides & reminders,
+tracker milestone checklists, achievement unlocks, buy streak freeze, Health
+meal-plan generation, backup round-trip across all 14 exported datasets), the
+chatbot tool executors (task / plan / reward / health tools against an in-memory
+DB, bounded history & persistence), and widget tests (app smoke test, horizontal
+`NavWheel`, `PlanEntryCard` gestures). Provider AI wire formats can't be tested
+without real API keys.
 
 ### Platform support
 
@@ -310,17 +348,20 @@ Implemented: full task / reward / gamification / stats backend + UI, recurring
 tasks, subtask checklists, search/filter/sort, an agenda view and drag-and-drop
 quadrant moves; a time-blocked **Daily Plan** with **repeating plans / habits**
 (daily / weekly on chosen weekdays / monthly, every N periods, edited for this
-day / this-and-following / the whole series) and **map locations** per
-block; **progress trackers** (per-goal milestone checklists you tick off);
-levels/ranks and achievements; a
-buyable streak freeze; custom reminders with closed-app delivery (foreground
-service) plus "Mark done"/"Snooze" notification actions; celebratory animations
-(confetti / points fly-up / flame) with sound/haptic; an on-device AI assistant
-with task, reward, daily-plan **and** gamification tools (incl. complete task,
-redeem reward, buy streak freeze) plus progress/stats reading, a **saved
+day / this-and-following / the whole series), **map locations**, **links**, and
+**≥90% daily-plan streak sync**; **progress trackers** (per-goal milestone
+checklists you tick off); **Health & AI meal planning** (BMI profile, optional
+local-cuisine locality, AI-generated breakfast/lunch/dinner with calories &
+macros); levels/ranks and achievements; a buyable streak freeze; custom
+reminders with closed-app delivery (foreground service) plus "Mark done"/"Snooze"
+notification actions; celebratory animations (confetti / points fly-up / flame)
+with sound/haptic; an on-device AI assistant with task, reward, daily-plan,
+health **and** gamification tools (incl. complete task, redeem reward, buy
+streak freeze, update meal plan) plus progress/stats reading, a **saved
 conversation** (stop/retry, suggested prompts) and multi-key management; JSON
-backup export/import; an interactive guided-tour onboarding; liquid-glass theming (incl. frosted date/time pickers)
-over an animated background; and 5-language localization.
+backup export/import; a 13-step interactive guided-tour onboarding; a tactile
+Duolingo-inspired clean UI (Nunito typography, outlined depth cards, floating
+8-tab horizontal nav wheel); and 5-language localization.
 
 Not yet done (see [`prd.txt`](prd.txt) §12): API-key "Test & Save" validation,
 and CSV export (JSON export already ships).
